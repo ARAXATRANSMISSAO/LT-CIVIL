@@ -1,6 +1,6 @@
 # Dimensionamento de Fundações 2.0 — documento de projeto
 
-Data: 30/11/2026 · Situação: aguardando aprovação da engenheira responsável
+Data: 30/11/2026 · Situação: aprovado pela engenheira responsável em 30/11/2026
 
 Itens marcados com **[decisão do projetista]** foram propostos durante a conversa e não vieram da engenheira responsável. Ela pode revisá-los. Os demais foram definidos por ela.
 
