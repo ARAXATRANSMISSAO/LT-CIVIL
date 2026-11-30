@@ -237,7 +237,15 @@ Cada etapa deixa o programa utilizável.
 
 ## 9. Em aberto
 
-- **Casos de referência (pendente).** A engenheira fornece as torres validadas na pasta 2.0: projetos salvos da versão 1 e, se houver, as planilhas correspondentes. Pelo menos uma por tipo de fundação, de preferência com mais de um solo. O trabalho pode começar sem eles, mas a etapa 1 só é dada como concluída depois da comparação com esses casos.
+- **Casos de referência (recebidos em 30/11/2026).** Cinco planilhas validadas (`.xlsm`) estão na pasta `2.0/referencia/`:
+  - sapata: torres M5SL e M5TR;
+  - tubulão sem base: M5SLSC-T;
+  - tubulão com base: M5SLSC-TB;
+  - tubulão com 5 solos: M2SP.
+
+  Os valores de entrada e os resultados salvos nas planilhas (aba Inputs e abas por solo) viram os casos de teste. As planilhas são abertas só para leitura, sem executar macros. Projetos salvos da versão 1 não foram fornecidos. A abertura desses arquivos é testada com projetos montados a partir das mesmas torres.
+- **Confidencialidade.** As planilhas têm códigos de documento da ARAXA e do cliente. **[decisão do projetista]** A pasta `2.0/referencia/` fica fora do git (`.gitignore`), porque o repositório é publicado pelo GitHub Pages. Os testes guardam só os números de entrada e saída necessários, sem nomes de cliente nem códigos de documento.
+- As abas `SPT` e `BD Fundações` das planilhas de tubulão servem de referência para a etapa 4 (tipificação).
 
 ## 10. Deixado a quem constrói
 
