@@ -4,6 +4,8 @@ import math
 
 import numpy as np
 
+from .erros import NaoAtende
+
 from .comum import (ES_KGF_CM2, EPS_SU, arred_excel, arred_cima_excel, arred_baixo_excel, parametros_concreto,
                     secao_circular, barras_circulares, caminho_ultimo, Envoltoria, envoltoria_pontos,
                     fibras_circulo, barras_circulares_xy, contorno_mxmy, alfa_c)
@@ -91,7 +93,7 @@ def interpolar_abaco(nu: float, mu: float, tabela: dict) -> float:
     ms = np.asarray(tabela["m"], dtype=float)
     z = np.asarray(tabela["omega"], dtype=float)
     if not (us.min() <= nu <= us.max() and ms.min() <= mu <= ms.max()):
-        raise ValueError(f"Ponto fora do ábaco: ν={nu:.5f}, μ={mu:.5f}")
+        raise NaoAtende("fora_abaco", f"Ponto fora do ábaco: ν={nu:.5f}, μ={mu:.5f}", {"nu": nu, "mu": mu})
 
     iu = np.searchsorted(us, nu, side="right")
     im = np.searchsorted(ms, mu, side="right")
@@ -234,7 +236,7 @@ def _casos_n1(solo, geometria, materiais, fatores, cargas_compressao, cargas_tra
                 lam = le / (d_m / 4)
                 lam_lim = min(90.0, max(35.0, (25 + 12.5 * (m1 / nd) / d_m) / 0.9))  # αb = 0,90 (balanço)
                 if lam > 90:
-                    raise ValueError(f"Hipótese {carga.hipotese}: esbeltez do fuste λ = {lam:.1f} > 90 — método de 2ª ordem não habilitado.")
+                    raise NaoAtende("esbeltez_90", f"Hipótese {carga.hipotese}: esbeltez do fuste λ = {lam:.1f} > 90 — método de 2ª ordem não habilitado.", {"hipotese": carga.hipotese, "lambda": lam})
                 m2 = 0.0
                 md_tot = m1
                 nu_nbr = nd / (area_cm2 * materiais.fcd_mpa * 10)
@@ -357,7 +359,7 @@ def dimensionar_n1_envoltoria(solo, geometria, materiais, fatores, cargas_compre
     for c in casos:
         As = anel.as_necessaria(c["Nd"], c["md"] * 100, as_max)
         if As is None:
-            raise ValueError(f"Hipótese {c['hipotese']} ({c['tipo']}): As > 8% da seção — aumentar o diâmetro.")
+            raise NaoAtende("as_maior_8", f"Hipótese {c['hipotese']} ({c['tipo']}): As > 8% da seção — aumentar o diâmetro.", {"hipotese": c["hipotese"]})
         as_casos.append(As)
     i_gov = int(np.argmax(as_casos))
     gov = casos[i_gov]
@@ -495,7 +497,7 @@ def dimensionar_n2(geometria, materiais, todas_cargas, armaduras):
                                  "atende": vsw_alternativa > vd})
     viaveis = [item for item in alternativas if item["atende"]]
     if not viaveis:
-        raise ValueError("Nenhuma combinação Ø6,3/Ø8 com espaçamento 10/15 cm atende Vsw > Vd. Revise as entradas.")
+        raise NaoAtende("estribo_nao_atende", "Nenhuma combinação Ø6,3/Ø8 com espaçamento 10/15 cm atende Vsw > Vd. Revise as entradas.")
     escolhida = min(viaveis, key=lambda item: (item["consumo_kg_m"], -item["espacamento_cm"], item["bitola_mm"]))
     bitola_adotada = escolhida["bitola_mm"]
     espacamento_adotado = escolhida["espacamento_cm"]
@@ -565,3 +567,131 @@ def calcular_stub(stub_dados):
     calc["x_real_mm"] = x
     calc["total_real_mm"] = x + calc["projecao_real_mm"]
     return calc
+
+
+# =====================================================================
+# Contexto do cálculo (substitui as variáveis globais da versão 1)
+# =====================================================================
+@dataclass
+class ContextoTubulao:
+    nome_torre: str
+    tipo_fundacao: str
+    stub: dict
+    excentricidade_vertical_mm: float
+    excentricidade_horizontal_mm: float
+    materiais: "Materiais"
+    nomes: list
+    solos: dict
+    ordem: dict
+    cargas_compressao: list
+    cargas_tracao: list
+    armaduras: "Armaduras"
+    metodo_n1: str
+    lancamento: str
+    afloramentos_cm: object
+    acrescimo_nivelamento_n1_m: float = 0.0
+
+
+def preparar_tubulao(e, tipo_padrao):
+    stub = calcular_stub(e["stub"])
+    solos_in = [dict(x) for x in e["solos"]]
+    # posição original do solo na tipificação (a precisão de tan φ depende dela, mesmo com solos desmarcados)
+    ordem = {d["nome"]: d.pop("ordem", i) for i, d in enumerate(solos_in)}
+    return ContextoTubulao(
+        nome_torre=e["nome_torre"], tipo_fundacao=e.get("tipo_fundacao", tipo_padrao), stub=stub,
+        excentricidade_vertical_mm=stub["x_real_mm"],
+        excentricidade_horizontal_mm=float(e.get("excentricidade_horizontal_mm", 0.0)),
+        materiais=Materiais(**e["materiais"]), nomes=[d["nome"] for d in solos_in],
+        solos={d["nome"]: Solo(**d) for d in solos_in}, ordem=ordem,
+        cargas_compressao=[Carga(**c) for c in e["cargas_compressao"]],
+        cargas_tracao=[Carga(**c) for c in e["cargas_tracao"]],
+        armaduras=Armaduras(**e["armaduras"]), metodo_n1=e.get("metodo_n1", "envoltoria"),
+        lancamento=e.get("lancamento_mxmy", "eixo"), afloramentos_cm=e.get("afloramentos_cm", {}),
+        acrescimo_nivelamento_n1_m=float(e.get("acrescimo_nivelamento_n1_m", 0.0)))
+
+
+def afloramentos_do_solo(ctx, nome, geometria):
+    """Afloramentos (cm) da tabela de quantitativos: os informados na entrada ou, se faltarem, de G mín a G máx a cada 10 cm."""
+    a = _afl({"afloramentos_cm": ctx.afloramentos_cm}, nome)
+    if a:
+        return a
+    mn, mx = round(geometria.afloramento_min_m * 100), round(geometria.afloramento_max_m * 100)
+    lst = list(range(mn, mx + 1, 10))
+    if not lst or lst[-1] != mx:
+        lst.append(mx)
+    return lst
+
+
+def dimensionar_n1_ctx(ctx, solo, geometria, fatores, bitola_estribo_mm, abaco):
+    args = (solo, geometria, ctx.materiais, fatores, ctx.cargas_compressao, ctx.cargas_tracao, ctx.armaduras,
+            bitola_estribo_mm, ctx.excentricidade_vertical_mm, ctx.excentricidade_horizontal_mm)
+    if ctx.metodo_n1 == "abaco":
+        return abaco(*args)
+    return dimensionar_n1_envoltoria(*args, lancamento=ctx.lancamento)
+
+
+def _hip_max(cargas, chave):
+    return max(cargas, key=chave).hipotese if cargas else None
+
+
+def _fs(a, b):
+    return a / b if b else None
+
+
+def _verif(fs, atende, hipotese=None):
+    return {"fs": fs, "hipotese": hipotese, "atende": bool(atende)}
+
+
+def governa(verificacoes):
+    reprovadas = {k: v for k, v in verificacoes.items() if not v["atende"]}
+    grupo = reprovadas or {k: v for k, v in verificacoes.items() if v["fs"] is not None}
+    if not grupo:
+        return {"verificacao": None, "fs": None, "hipotese": None}
+    k = min(grupo, key=lambda n: grupo[n]["fs"] if grupo[n]["fs"] is not None else -math.inf)
+    return {"verificacao": k, "fs": grupo[k]["fs"], "hipotese": grupo[k]["hipotese"]}
+
+
+def resultado_tubulao(ctx, linha, etapa, volume_m3, profundidade_m, quantitativos):
+    cc, ct = ctx.cargas_compressao, ctx.cargas_tracao
+    v = {"compressao": _verif(_fs(linha["sigma_admissivel_kgf_cm2"], linha["sigma_solicitante_kgf_cm2"]) if linha["sigma_solicitante_kgf_cm2"] > 0 else None,
+                              linha["compressao"] == "ATENDE", _hip_max(cc, lambda c: c.vertical_kgf)),
+         "tombamento": _verif(linha["fs_tombamento"], linha["tombamento"] == "ATENDE", _hip_max(cc + ct, lambda c: c.horizontal_kgf))}
+    if ct:
+        v["arrancamento"] = _verif(linha["fs_arrancamento"], linha["arrancamento"] == "ATENDE", _hip_max(ct, lambda c: c.vertical_kgf))
+    else:
+        v["arrancamento"] = _verif(None, True)
+    if etapa == "completa":
+        u = linha.get("utilizacao_n1")
+        v["n1"] = _verif(_fs(1.0, u) if u else None, True, linha.get("hipotese_verificacao_n1"))
+        v["n2"] = _verif(linha.get("fs_cisalhamento"), linha.get("cisalhamento") == "ATENDE")
+        v["vsw"] = _verif(_fs(linha.get("Vsw_kgf"), linha.get("Vd_kgf")), linha.get("criterio_Vsw_maior_Vd") == "ATENDE")
+    return {"atende": all(x["atende"] for x in v.values()), "verificacoes": v, "governa": governa(v),
+            "volume_concreto_m3": volume_m3, "profundidade_m": profundidade_m,
+            "linha": linha if etapa == "completa" else None,
+            "quantitativos": quantitativos if etapa == "completa" else None}
+
+
+def verificar_tubulao(modulo, entrada):
+    """Modo "verificar geometria" (saída igual à da versão 1)."""
+    from .erros import nome_do_erro
+    ctx = modulo.preparar(entrada)
+    resultados, quantitativos, erros = {}, {}, {}
+    for nome in ctx.nomes:
+        try:
+            r = modulo.verificar_solo(ctx, nome, entrada["geometrias"][nome], "completa")
+            resultados[nome], quantitativos[nome] = r["linha"], r["quantitativos"]
+        except Exception as ex:
+            erros[nome] = f"{nome_do_erro(ex)}: {ex}"
+    _padronizar_transpasse(resultados)
+    return {"solos": list(ctx.nomes), "stub": ctx.stub, "excentricidade_vertical_mm": ctx.excentricidade_vertical_mm,
+            "resultados": resultados, "quantitativos": quantitativos, "erros": erros}
+
+
+def verificar_tubulao_json(modulo, entrada):
+    import json
+    return json.loads(json.dumps(verificar_tubulao(modulo, entrada), default=float))
+
+
+def rodar_tubulao(modulo, entrada_json):
+    import json
+    return json.dumps(verificar_tubulao_json(modulo, json.loads(entrada_json)), default=float)

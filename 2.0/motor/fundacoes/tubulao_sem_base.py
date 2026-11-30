@@ -14,7 +14,9 @@ from .comum import *  # noqa: F401,F403
 from .comum import _quantidade  # noqa: F401
 from .tubulao_comum import *  # noqa: F401,F403
 from .tubulao_comum import (_casos_n1, _raio_barras_cm, _verificar_barras, _alternativas_n1,  # noqa: F401
-                            _componentes_mxmy, _mxmy_tubulao, _afl, _padronizar_transpasse, _arredondar_transpasse)
+                            _componentes_mxmy, _mxmy_tubulao, _afl, _padronizar_transpasse, _arredondar_transpasse,
+                            ContextoTubulao, preparar_tubulao, afloramentos_do_solo, dimensionar_n1_ctx,
+                            resultado_tubulao, verificar_tubulao, verificar_tubulao_json, rodar_tubulao)
 
 
 
@@ -56,8 +58,6 @@ class Geometria:
 
 
 
-# Método do N1: "envoltoria" (compatibilidade de deformações) ou "abaco" (planilha).
-METODO_N1 = "envoltoria"
 
 
 
@@ -256,11 +256,6 @@ def dimensionar_n1_abaco(solo, geometria, materiais, fatores, cargas_compressao,
 
 
 
-# Lançamento dos momentos no plano Mx × My:
-#   "eixo"       → momento resultante no eixo Mx (My = 0), como no P-Calc;
-#   "componentes" → decomposto pelas cargas transversal (Mx) e longitudinal (My).
-# Na seção circular a direção não altera o MRd; só muda a posição do ponto.
-LANCAMENTO_MXMY = "eixo"
 
 
 
@@ -295,26 +290,28 @@ def calcular_quantidade_estribos(comprimento_unitario_m, espacamento_cm, tipo_fu
 # INTERFACE COM O SOFTWARE — recebe as entradas em JSON e devolve JSON
 # =====================================================================
 import json
+import sys
+from functools import partial
 
 
 
-def _quantitativos(nome_solo, r, afloramentos_cm, tipo):
-    geometria = GEOMETRIAS[nome_solo]
+def _quantitativos(ctx, geometria, r, afloramentos_cm):
     area = geometria.area_m2
+    mat = ctx.materiais
     n1_q = int(r["quantidade_barras"]); n1_b = float(r["bitola_longitudinal_mm"])
     n2_b = float(r["bitola_estribo_adotada_mm"]); n2_s = float(r["espacamento_estribo_adotado_cm"])
-    n2_c = comprimento_estribo_cm(geometria, MATERIAIS, ARMADURAS, n2_b)
+    n2_c = comprimento_estribo_cm(geometria, mat, ctx.armaduras, n2_b)
     a1 = math.pi * (n1_b / 2000) ** 2
     a2 = math.pi * (n2_b / 2000) ** 2
     linhas = []
     for g in afloramentos_cm:
         h = geometria.comprimento_enterrado_m + g / 100
-        n1_u = h - 2 * MATERIAIS.cobrimento_cm / 100
+        n1_u = h - 2 * mat.cobrimento_cm / 100
         n1_t = n1_u * n1_q
-        n1_p = n1_t * a1 * MATERIAIS.peso_especifico_aco_kgf_m3
-        n2_q = calcular_quantidade_estribos(n1_u, n2_s, tipo)
+        n1_p = n1_t * a1 * mat.peso_especifico_aco_kgf_m3
+        n2_q = calcular_quantidade_estribos(n1_u, n2_s, ctx.tipo_fundacao)
         n2_t = n2_q / 100 * n2_c
-        n2_p = n2_t * a2 * MATERIAIS.peso_especifico_aco_kgf_m3
+        n2_p = n2_t * a2 * mat.peso_especifico_aco_kgf_m3
         linhas.append({"G_cm": g, "H_m": h, "concreto_m3": area * h, "escavacao_m3": area * geometria.comprimento_enterrado_m,
                        "n1_comp_unit_m": n1_u, "n1_comp_total_m": n1_t, "n1_peso_kgf": n1_p,
                        "n2_quantidade": n2_q, "n2_comp_total_m": n2_t, "n2_peso_kgf": n2_p, "peso_total_kgf": n1_p + n2_p})
@@ -323,53 +320,31 @@ def _quantitativos(nome_solo, r, afloramentos_cm, tipo):
             "linhas": linhas}
 
 
+def preparar(entrada: dict) -> ContextoTubulao:
+    return preparar_tubulao(entrada, "T")
 
 
+def verificar_solo(ctx: ContextoTubulao, solo: str, geometria: dict, etapa: str = "completa") -> dict:
+    s = ctx.solos[solo]
+    g = Geometria(**geometria)
+    mat = ctx.materiais
+    fatores = fatores_solo(s, ctx.ordem[solo])
+    linha = {"solo": s.nome, "D_m": g.diametro_m, "L_enterrado_m": g.comprimento_enterrado_m}
+    linha.update(verificar_compressao(s, g, mat, fatores, ctx.cargas_compressao))
+    linha.update(verificar_tombamento(s, g, mat, fatores, ctx.cargas_compressao + ctx.cargas_tracao))
+    if ctx.cargas_tracao:
+        linha.update(verificar_arrancamento_grenoble(s, g, mat, ctx.cargas_tracao))
+    quant = None
+    if etapa == "completa":
+        r2 = dimensionar_n2(g, mat, ctx.cargas_compressao + ctx.cargas_tracao, ctx.armaduras)
+        r1 = dimensionar_n1_ctx(ctx, s, g, fatores, r2["bitola_estribo_adotada_mm"], dimensionar_n1_abaco)
+        linha.update(r1)
+        linha.update(r2)
+        linha["fatores"] = fatores
+        quant = _quantitativos(ctx, g, linha, afloramentos_do_solo(ctx, solo, g))
+    return resultado_tubulao(ctx, linha, etapa, g.area_m2 * g.altura_max_m, g.comprimento_enterrado_m, quant)
 
 
-def rodar(entrada_json):
-    global NOME_TORRE, TIPO_DE_FUNDACAO, STUB_CALCULADO, EXCENTRICIDADE_VERTICAL_MM, EXCENTRICIDADE_HORIZONTAL_MM
-    global MATERIAIS, SOLOS, GEOMETRIAS, CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS, METODO_N1
-    e = json.loads(entrada_json)
-    METODO_N1 = e.get("metodo_n1", "envoltoria")
-    global LANCAMENTO_MXMY
-    LANCAMENTO_MXMY = e.get("lancamento_mxmy", "eixo")
-    NOME_TORRE = e["nome_torre"]
-    TIPO_DE_FUNDACAO = e.get("tipo_fundacao", "T")
-    STUB_CALCULADO = calcular_stub(e["stub"])
-    EXCENTRICIDADE_VERTICAL_MM = STUB_CALCULADO["x_real_mm"]
-    EXCENTRICIDADE_HORIZONTAL_MM = float(e.get("excentricidade_horizontal_mm", 0.0))
-    MATERIAIS = Materiais(**e["materiais"])
-    solos_in = [dict(x) for x in e["solos"]]
-    # posição original do solo na tipificação (a precisão de tan φ depende dela, mesmo com solos desmarcados)
-    ORDEM_SOLOS = {d["nome"]: d.pop("ordem", i) for i, d in enumerate(solos_in)}
-    SOLOS = [Solo(**d) for d in solos_in]
-    GEOMETRIAS = {k: Geometria(**v) for k, v in e["geometrias"].items()}
-    CARGAS_COMPRESSAO = [Carga(**c) for c in e["cargas_compressao"]]
-    CARGAS_TRACAO = [Carga(**c) for c in e["cargas_tracao"]]
-    ARMADURAS = Armaduras(**e["armaduras"])
-    todas_cargas = CARGAS_COMPRESSAO + CARGAS_TRACAO
-    resultados, quantitativos, erros = {}, {}, {}
-    for indice, solo in enumerate(SOLOS):
-        try:
-            geometria = GEOMETRIAS[solo.nome]
-            fatores = fatores_solo(solo, ORDEM_SOLOS[solo.nome])
-            linha = {"solo": solo.nome, "D_m": geometria.diametro_m, "L_enterrado_m": geometria.comprimento_enterrado_m}
-            linha.update(verificar_compressao(solo, geometria, MATERIAIS, fatores, CARGAS_COMPRESSAO))
-            linha.update(verificar_tombamento(solo, geometria, MATERIAIS, fatores, todas_cargas))
-            linha.update(verificar_arrancamento_grenoble(solo, geometria, MATERIAIS, CARGAS_TRACAO))
-            r2 = dimensionar_n2(geometria, MATERIAIS, todas_cargas, ARMADURAS)
-            r1 = (dimensionar_n1_abaco if METODO_N1 == "abaco" else dimensionar_n1_envoltoria)(solo, geometria, MATERIAIS, fatores, CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS,
-                                r2["bitola_estribo_adotada_mm"], EXCENTRICIDADE_VERTICAL_MM, EXCENTRICIDADE_HORIZONTAL_MM,
-                **({} if METODO_N1 == "abaco" else {"lancamento": LANCAMENTO_MXMY}))
-            linha.update(r1)
-            linha.update(r2)
-            linha["fatores"] = fatores
-            resultados[solo.nome] = linha
-            quantitativos[solo.nome] = _quantitativos(solo.nome, linha, _afl(e, solo.nome), TIPO_DE_FUNDACAO)
-        except Exception as ex:
-            erros[solo.nome] = f"{type(ex).__name__}: {ex}"
-    _padronizar_transpasse(resultados)
-    return json.dumps({"solos": [s.nome for s in SOLOS], "stub": STUB_CALCULADO,
-                       "excentricidade_vertical_mm": EXCENTRICIDADE_VERTICAL_MM,
-                       "resultados": resultados, "quantitativos": quantitativos, "erros": erros}, default=float)
+# Modo "verificar geometria" (saída igual à da versão 1) e compatibilidade com rodar(entrada_json) da versão 1.
+verificar = partial(verificar_tubulao_json, sys.modules[__name__])
+rodar = partial(rodar_tubulao, sys.modules[__name__])

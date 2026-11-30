@@ -7,9 +7,12 @@
 
 
 import math
+from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_UP, ROUND_CEILING
 import numpy as np
 import pandas as pd
+
+from .erros import NaoAtende, nome_do_erro
 
 from .comum import (ES_KGF_CM2, EPS_SU, parametros_concreto, secao_circular, secao_quadrada, barras_circulares,  # noqa: F401
                     barras_quadradas, caminho_ultimo, Envoltoria, envoltoria_pontos, fibras_circulo,
@@ -25,8 +28,8 @@ def acima(x, passo=1):
 def area_barra(phi_mm):
     return math.pi * (phi_mm / 10)**2 / 4  # cm²
 
-def peso_m(phi_mm):
-    return area_barra(phi_mm) / 10000 * MATERIAIS['gamma_aco']
+def peso_m(ctx, phi_mm):
+    return area_barra(phi_mm) / 10000 * ctx.materiais['gamma_aco']
 
 def calcular_stub(stub):
     out = dict(stub)
@@ -39,12 +42,12 @@ def calcular_stub(stub):
         out['projecao_' + nome + '_mm'] = stub['H_mm'] * math.sqrt(sec**2 - 1)
     return out
 
-def geometria(s):
+def geometria(ctx, s):
     A, a, La, Lb, Lf = [s[k] for k in ['A','a','La','Lb','Lf']]
     if not (A > a > 0 and min(La,Lb,Lf) > 0):
-        raise ValueError('Geometria inválida: exigir A > a > 0 e alturas positivas.')
-    if Lb * 100 <= 2 * MATERIAIS['cob_cm']:
-        raise ValueError('Borda insuficiente para os cobrimentos.')
+        raise NaoAtende('geometria_invalida', 'Geometria inválida: exigir A > a > 0 e alturas positivas.')
+    if Lb * 100 <= 2 * ctx.materiais['cob_cm']:
+        raise NaoAtende('geometria_invalida', 'Borda insuficiente para os cobrimentos.')
     if not (0 <= s['gmin'] <= s['gmax']):
         raise ValueError('Afloramentos inválidos.')
     L = La + Lb + Lf
@@ -56,8 +59,8 @@ def geometria(s):
     return dict(L=L, D=La+Lf, Dc=2.5*(A-a), vb=vb, vent=vent,
                 vmedio=vent+a*a*(s['gmin']+s['gmax'])/2,
                 vmin=vmin, vmax=vmax, reaterro=vr, escavacao=A*A*(L+0.05),
-                Pmin=arred(vmin*MATERIAIS['gamma_concreto']),
-                Pmax=arred(vmax*MATERIAIS['gamma_concreto']),
+                Pmin=arred(vmin*ctx.materiais['gamma_concreto']),
+                Pmax=arred(vmax*ctx.materiais['gamma_concreto']),
                 Ps=vr*s['gamma'], Psc=vr*s['gamma_sc'],
                 rigida=La+Lb+1e-12 >= (A-a)/3)
 
@@ -260,22 +263,22 @@ def coef_k_borda(ex_A, ey_A):
     k=busca(x,y)
     if not isinstance(k,(int,float)) or k<=0:k=busca(y,x)
     if not isinstance(k,(int,float)) or k<=0:
-        raise ValueError(f'Fora da tabela de contato: ex/A={x}, ey/A={y}.')
+        raise NaoAtende('fora_tabela_contato', f'Fora da tabela de contato: ex/A={x}, ey/A={y}.', {'ex_A': x, 'ey_A': y})
     return k
 
 def arrancamento(s,g):
     # Biarez, categoria 2, areia, ruptura generalizada: B147:B154.
     if g['D'] >= g['Dc']:
-        raise ValueError('D >= Dc: modelo localizado não habilitado; revisar antes de dimensionar.')
+        raise NaoAtende('metodo_nao_disponivel', 'D >= Dc: modelo localizado não habilitado; revisar antes de dimensionar.', {'caso': 'D>=Dc'})
     if s['coesao'] != 0:
-        raise ValueError('Este cadastro usa categoria 2 / areia / c=0. Modelo coesivo não habilitado.')
+        raise NaoAtende('metodo_nao_disponivel', 'Este cadastro usa categoria 2 / areia / c=0. Modelo coesivo não habilitado.', {'caso': 'coesivo'})
     phi=math.radians(s['phi']); rel=g['D']/(2*s['A']/math.pi)
     mg=-.5*math.tan(-phi)*(1-math.tan(-phi)*rel/3)
     ps=g['Psc'] if s['solo_cimento']=='Sim' else g['Ps']
     return 4*s['A']*g['D']**2*s['gamma']*mg+g['Pmin']+ps
 
-def verificar_geotecnia(s):
-    g=geometria(s); A=s['A'];a=s['a'];phi=math.radians(s['phi'])
+def verificar_geotecnia(ctx, s):
+    g=geometria(ctx, s); A=s['A'];a=s['a'];phi=math.radians(s['phi'])
     gamma=s['gamma'];c=s['coesao'];L=g['L'];altura=L+s['gmax']
     nq=math.exp(math.pi*math.tan(phi))*math.tan(math.pi/4+phi/2)**2
     nc=(nq-1)/math.tan(phi);ng=2*(nq+1)*math.tan(phi)
@@ -285,31 +288,31 @@ def verificar_geotecnia(s):
     ep=(.5*gamma*kp*L**2+2*c*L*math.sqrt(kp))*A/2
     ps=g['Psc'] if s['solo_cimento']=='Sim' else g['Ps']
     qrt=arrancamento(s,g); out=[]; cel={}
-    for i,ca in enumerate(CARGAS_COMPRESSAO):
+    for i,ca in enumerate(ctx.cargas_compressao):
         V,T,H=[ca[k] for k in ['vertical_kgf','transversal_kgf','longitudinal_kgf']]
-        med=(V*COEF_GEO+g['Pmax']+g['Ps'])/(A*A*10000)
-        borda=(V*COEF_GEO+g['Pmax']+ps)/(A*A*10000)+6*(T+H)*altura/(A**3*10000)
+        med=(V*ctx.coef_geo+g['Pmax']+g['Ps'])/(A*A*10000)
+        borda=(V*ctx.coef_geo+g['Pmax']+ps)/(A*A*10000)+6*(T+H)*altura/(A**3*10000)
         ex=max(0,(H*altura-(ep*(s['gmax']+2*L/3) if s['solo_cimento']=='Sim' else 0))/(V+g['Pmax']+ps))
         ey=max(0,(T*altura-(ep*(s['gmax']+2*L/3) if s['solo_cimento']=='Sim' else 0))/(V+g['Pmax']+ps))
         x,y=arred(ex/A,2),arred(ey/A,2)
         # Conserva a classificação da planilha para rastreabilidade.
         zona1=x==y==0 or math.hypot(1/6-y,1/6-x)>=math.hypot(x,y)
         k=None if zona1 else coef_k_borda(x,y)
-        sb=borda if zona1 else (V*COEF_GEO+g['Ps']+g['Pmax'])/(A*A*10000)*k
+        sb=borda if zona1 else (V*ctx.coef_geo+g['Ps']+g['Pmax'])/(A*A*10000)*k
         adm_b=sadm*(1.3 if i==0 else 1) # H69:K69 da referência
         fscomp=min(sadm/med,adm_b/sb)
         fs_emp=min(sempir/med,1.3*sempir/borda)
         sigmin=med-6*(T+H)*altura/(A**3*10000)
-        fsdes=((V+g['Pmin']+g['Ps'])*math.tan(phi)+A*A*c)/(math.hypot(T,H)*COEF_GEO)
+        fsdes=((V+g['Pmin']+g['Ps'])*math.tan(phi)+A*A*c)/(math.hypot(T,H)*ctx.coef_geo)
         out.append(dict(tipo='Compressão',hipotese=ca['hipotese'],sigma_media=med,sigma_borda=sb,
                         sigma_min_linear=sigmin,FS_compressao=fscomp,FS_empirico=fs_emp,FS_deslizamento=fsdes,
                         contato='Integral (classificação Excel)' if zona1 else 'Parcial (tabela Excel)',
                         resultado='ATENDE aos critérios calculados' if min(fscomp,fs_emp,fsdes)>=1 else 'NÃO ATENDE'))
         col='BCDE'[i]
         cel.update({col+str(r):v for r,v in {34:med,35:borda,42:sadm,46:sempir,160:sigmin,168:fsdes}.items()})
-    for i,ca in enumerate(CARGAS_TRACAO):
+    for i,ca in enumerate(ctx.cargas_tracao):
         V=ca['vertical_kgf'];h=max(ca['transversal_kgf'],ca['longitudinal_kgf'])
-        mt=h*altura; tomb=(COEF_GEO*V-g['Pmax'])*A/3+COEF_GEO*mt
+        mt=h*altura; tomb=(ctx.coef_geo*V-g['Pmax'])*A/3+ctx.coef_geo*mt
         meq=qrt*A/3
         ps1=(A-a)/2*(g['D']-s['La']/2)*A*gamma
         ps2a=g['D']**2*math.tan(phi)/2*A*gamma
@@ -318,7 +321,7 @@ def verificar_geotecnia(s):
         meq_usbr=(ps1+ps2c)*(7*A+3*a)/12+(ps2a+ps2b)*(5*A+2*g['D']*math.tan(phi))/6
         fs_t=meq/tomb if tomb>0 else math.inf
         fs_u=meq_usbr/tomb if tomb>0 else math.inf
-        fs_a=qrt/(COEF_GEO*V)
+        fs_a=qrt/(ctx.coef_geo*V)
         out.append(dict(tipo='Tração',hipotese=ca['hipotese'],FS_arrancamento=fs_a,
                         FS_tombamento=fs_t,FS_USBR=fs_u,
                         resultado='ATENDE aos critérios calculados' if min(fs_a,fs_t)>=1 else 'NÃO ATENDE'))
@@ -332,7 +335,7 @@ def verificar_geotecnia(s):
 def interpolar_abaco(u,m,tipo):
     t=TABELAS['abaco_'+tipo];us=np.array(t['u']);ms=np.array(t['m']);z=np.array(t['omega'],float)
     if not (us[0]<=u<=us[-1] and ms[0]<=m<=ms[-1]):
-        raise ValueError(f'Fora do ábaco 3.8 ({tipo}): u={u:.4f}, m={m:.4f}; sem extrapolação.')
+        raise NaoAtende('fora_abaco', f'Fora do ábaco 3.8 ({tipo}): u={u:.4f}, m={m:.4f}; sem extrapolação.', {'u': u, 'm': m})
     # Bilinear na malha real: tração tem passo u=0,02, não 0,01.
     vals=np.array([np.interp(m,ms,row) for row in z])
     return float(np.interp(u,us,vals))
@@ -366,42 +369,40 @@ def interpolar_abaco(u,m,tipo):
 
 
 # Método do N1 do fuste: "envoltoria" (compatibilidade de deformações) ou "abaco" (planilha).
-METODO_N1 = "envoltoria"
 # Momentos no plano Mx × My: "eixo" (resultante em Mx, como no P-Calc) ou "componentes".
-LANCAMENTO_MXMY = "eixo"
 
-def ks_por_kc(kc):
-    t=TABELAS['kc_ks'];fck=MATERIAIS['fck_kgf_cm2']
+def ks_por_kc(ctx, kc):
+    t=TABELAS['kc_ks'];fck=ctx.materiais['fck_kgf_cm2']
     if fck not in t['fck']:
         raise ValueError('fck deve constar na tabela kc/ks incorporada.')
     j=t['fck'].index(fck)
     for limites,ks in zip(t['kc'],t['ks']):
         if kc>limites[j]:return ks
-    raise ValueError('Seção fora dos limites da tabela kc/ks.')
+    raise NaoAtende('fora_tabela_kc', 'Seção fora dos limites da tabela kc/ks.')
 
-def transpasse(phi,as_calc,as_adot,aderencia=1):
+def transpasse(ctx, phi,as_calc,as_adot,aderencia=1):
     # H182/H219/H261; cm; mantém o critério da referência, arredonda em 5 cm.
-    fyd=MATERIAIS['fyk_kgf_cm2']/MATERIAIS['gamma_s']
-    fck=MATERIAIS['fck_kgf_cm2'];gc=MATERIAIS['gamma_c']
+    fyd=ctx.materiais['fyk_kgf_cm2']/ctx.materiais['gamma_s']
+    fck=ctx.materiais['fck_kgf_cm2'];gc=ctx.materiais['gamma_c']
     fbd=aderencia*2.25*(.7*.3*(fck/10)**(2/3)*10/gc)
     lb=max(phi/40*fyd/fbd,25*phi/10)
     minimo=max(.3*max(phi/40*fyd/(fck/gc),25*phi/10),10*phi/10,10)
     return acima(2*max(lb,minimo)*as_calc/as_adot,5)
 
-def dimensionar_base(s):
-    g=geometria(s);A,a=s['A'],s['a'];phi=s['barra_base_mm'];cob=MATERIAIS['cob_cm']
+def dimensionar_base(ctx, s):
+    g=geometria(ctx, s);A,a=s['A'],s['a'];phi=s['barra_base_mm'];cob=ctx.materiais['cob_cm']
     linhas=[];cel={}; calculadas={}
-    for tipo,cargas,altura,mdrow,asrow in [('N3',CARGAS_TRACAO,s['La'],181,187),('N4',CARGAS_COMPRESSAO,s['La']+s['Lb'],218,224)]:
+    for tipo,cargas,altura,mdrow,asrow in [('N3',ctx.cargas_tracao,s['La'],181,187),('N4',ctx.cargas_compressao,s['La']+s['Lb'],218,224)]:
         for i,ca in enumerate(cargas):
             V=ca['vertical_kgf'];h=max(ca['transversal_kgf'],ca['longitudinal_kgf'])
-            q=max(0,(V*COEF_ESTR-g['Pmin']-g['Ps'])/A**2) if tipo=='N3' else (V*COEF_ESTR+g['Pmax']+g['Ps'])/A**2
+            q=max(0,(V*ctx.coef_estr-g['Pmin']-g['Ps'])/A**2) if tipo=='N3' else (V*ctx.coef_estr+g['Pmax']+g['Ps'])/A**2
             md=q*A**3/8+h*(s['Lf']+s['gmax'])
-            mdmin=.8*(1.3*.3*(MATERIAIS['fck_kgf_cm2']/10)**(2/3))*A*altura**2/6*101971.62129779
+            mdmin=.8*(1.3*.3*(ctx.materiais['fck_kgf_cm2']/10)**(2/3))*A*altura**2/6*101971.62129779
             d=altura*100-cob-1.5*phi/10
-            if d<=0:raise ValueError('Altura útil da base não positiva.')
+            if d<=0:raise NaoAtende('geometria_invalida', 'Altura útil da base não positiva.')
             # Preserva B185/B222 e B187/B224, documentando a assimetria.
             kc=(a if tipo=='N3' else A)*100*d*d/((md if tipo=='N3' else max(md,mdmin))*.980665)
-            ks=ks_por_kc(kc)
+            ks=ks_por_kc(ctx, kc)
             ascalc=arred(ks*(max(md,mdmin) if tipo=='N3' else md)/d,2)
             asmin=.0015*.67*A*100*altura*100
             linhas.append(dict(marca=tipo,hipotese=ca['hipotese'],Md_kgfm=md,Mdmin_kgfm=mdmin,d_cm=d,kc=kc,ks=ks,As_calc_cm2=ascalc,As_min_cm2=asmin))
@@ -413,18 +414,18 @@ def dimensionar_base(s):
     n=int(acima(req/area_barra(phi)))+s['barras_extra_base']
     asad=n*area_barra(phi);esp=(A*100-2*cob-2*phi/10)/(n-1)
     arm={k:dict(phi_mm=phi,n_por_direcao=n,As_cm2=asad,esp_cm=esp,
-               transpasse_cm=transpasse(phi,calculadas[k],asad,.7)) for k in ['N3','N4']}
+               transpasse_cm=transpasse(ctx, phi,calculadas[k],asad,.7)) for k in ['N3','N4']}
     cel.update(H181=asad,H218=asad,H182=arm['N3']['transpasse_cm'],H219=arm['N4']['transpasse_cm'])
     return tb,arm,cel
 
-def escolher_estribos(s):
-    a=s['a']*100;d=a-MATERIAIS['cob_cm'];fck=MATERIAIS['fck_kgf_cm2'];gc=MATERIAIS['gamma_c']
-    fyd=MATERIAIS['fyk_kgf_cm2']/MATERIAIS['gamma_s'];av=1-fck/2500
-    vd=max(math.hypot(c['transversal_kgf'],c['longitudinal_kgf']) for c in CARGAS_COMPRESSAO+CARGAS_TRACAO)*COEF_ESTR
+def escolher_estribos(ctx, s):
+    a=s['a']*100;d=a-ctx.materiais['cob_cm'];fck=ctx.materiais['fck_kgf_cm2'];gc=ctx.materiais['gamma_c']
+    fyd=ctx.materiais['fyk_kgf_cm2']/ctx.materiais['gamma_s'];av=1-fck/2500
+    vd=max(math.hypot(c['transversal_kgf'],c['longitudinal_kgf']) for c in ctx.cargas_compressao+ctx.cargas_tracao)*ctx.coef_estr
     vrd2=.27*av*fck/gc*a*d
     vc=.6*.21*10*(fck/10)**(2/3)/gc*a*d
-    asmin=.2*.3*(fck/10)**(2/3)/(MATERIAIS['fyk_kgf_cm2']/10)*100*a
-    comp=(4*(a-2*MATERIAIS['cob_cm'])+15)/100
+    asmin=.2*.3*(fck/10)**(2/3)/(ctx.materiais['fyk_kgf_cm2']/10)*100*a
+    comp=(4*(a-2*ctx.materiais['cob_cm'])+15)/100
     opts=[]
     for phi in [6.3,8.0]:
         for esp in [10,15]:
@@ -432,16 +433,16 @@ def escolher_estribos(s):
             asmetro=2*area_barra(phi)*math.floor(100/esp) # B334, critério discreto da planilha
             ok=vsw>vd and vd<=vrd2 and vd<=vc+vsw and asmetro>=asmin
             opts.append(dict(phi_mm=phi,esp_cm=esp,Vd_kgf=vd,Vsw_kgf=vsw,Vc_kgf=vc,VRd2_kgf=vrd2,
-                             As_metro_cm2=asmetro,As_min_cm2=asmin,kg_por_m=comp*peso_m(phi)*100/esp,atende=ok))
+                             As_metro_cm2=asmetro,As_min_cm2=asmin,kg_por_m=comp*peso_m(ctx, phi)*100/esp,atende=ok))
     df=pd.DataFrame(opts);validas=[x for x in opts if x['atende']]
-    if not validas:raise ValueError('Nenhuma opção de estribo atende; rever seção ou ampliar opções.')
+    if not validas:raise NaoAtende('estribo_nao_atende', 'Nenhuma opção de estribo atende; rever seção ou ampliar opções.')
     melhor=min(validas,key=lambda x:(x['kg_por_m'],-x['esp_cm']))
     melhor=dict(melhor,comprimento_m=comp)
     return melhor,df
 
-def _barras_fuste(a_cm, phi_mm, phi_estribo_mm):
+def _barras_fuste(ctx, a_cm, phi_mm, phi_estribo_mm):
     # Lado do quadrado que passa pelo centro das barras N1 (cm).
-    return a_cm - 2 * (MATERIAIS['cob_cm'] + phi_estribo_mm / 10 + phi_mm / 20)
+    return a_cm - 2 * (ctx.materiais['cob_cm'] + phi_estribo_mm / 10 + phi_mm / 20)
 
 # ---------------------------------------------------------------------
 # Flexão oblíqua: contorno resistente Mx × My para um Nd fixo.
@@ -460,32 +461,32 @@ def _barras_fuste(a_cm, phi_mm, phi_estribo_mm):
 
 
 
-def _envoltorias_fuste(a_cm, n, lado_util, sigma_cd, fyd):
+def _envoltorias_fuste(ctx, a_cm, n, lado_util, sigma_cd, fyd):
     # Flexão em torno do eixo principal e da diagonal (direção mais desfavorável).
-    return [Envoltoria(*secao_quadrada(a_cm, diag), barras_quadradas(n, lado_util, diag), sigma_cd, fyd, MATERIAIS['fck_mpa'])
+    return [Envoltoria(*secao_quadrada(a_cm, diag), barras_quadradas(n, lado_util, diag), sigma_cd, fyd, ctx.materiais['fck_mpa'])
             for diag in (False, True)]
 
 
-def dimensionar_fuste(s,stub,phi_estribo_mm=6.3):
-    a=s['a'];ell=s['Lf']+s['gmax'];fck=MATERIAIS['fck_kgf_cm2']
-    fcd=arred(.85*fck/MATERIAIS['gamma_c']);fyd=MATERIAIS['fyk_kgf_cm2']/MATERIAIS['gamma_s']
-    fck_mpa=MATERIAIS['fck_mpa'];a_cm=a*100
+def dimensionar_fuste(ctx, s,stub,phi_estribo_mm=6.3):
+    a=s['a'];ell=s['Lf']+s['gmax'];fck=ctx.materiais['fck_kgf_cm2']
+    fcd=arred(.85*fck/ctx.materiais['gamma_c']);fyd=ctx.materiais['fyk_kgf_cm2']/ctx.materiais['gamma_s']
+    fck_mpa=ctx.materiais['fck_mpa'];a_cm=a*100
     # fcd acima já inclui 0,85; acima de C50 aplica o αc da NBR 6118:2023.
     sigma_cd=fcd if fck_mpa<=50 else fcd*(1-(fck_mpa-50)/200)
-    phi=s['barra_fuste_mm'];lado_util=_barras_fuste(a_cm,phi,phi_estribo_mm)
-    usar_envoltoria=METODO_N1!='abaco'
-    envs=_envoltorias_fuste(a_cm,40,lado_util,sigma_cd,fyd) if usar_envoltoria else None
+    phi=s['barra_fuste_mm'];lado_util=_barras_fuste(ctx, a_cm,phi,phi_estribo_mm)
+    usar_envoltoria=ctx.metodo_n1!='abaco'
+    envs=_envoltorias_fuste(ctx, a_cm,40,lado_util,sigma_cd,fyd) if usar_envoltoria else None
     as_max=.08*a_cm**2
     lam=2*ell/(a/math.sqrt(12));linhas=[];cel={};casos=[]
-    for tipo,cargas in [('tracao',CARGAS_TRACAO),('compressao',CARGAS_COMPRESSAO)]:
+    for tipo,cargas in [('tracao',ctx.cargas_tracao),('compressao',ctx.cargas_compressao)]:
         for i,ca in enumerate(cargas):
-            nd=ca['vertical_kgf']*COEF_ESTR
-            hd=math.hypot(ca['transversal_kgf'],ca['longitudinal_kgf'])*COEF_ESTR
-            md=hd*ell+a*a*ell*MATERIAIS['gamma_concreto']*math.tan(stub['beta_rad'])*ell/2
+            nd=ca['vertical_kgf']*ctx.coef_estr
+            hd=math.hypot(ca['transversal_kgf'],ca['longitudinal_kgf'])*ctx.coef_estr
+            md=hd*ell+a*a*ell*ctx.materiais['gamma_concreto']*math.tan(stub['beta_rad'])*ell/2
             nu=nd/(fcd*(a*100)**2);md_adot=md;lim=0
             if tipo=='compressao':
                 lim=min(90,max(35/.9,(25+12.5*(md/nd)/a)/.9))
-                if lam>90:raise ValueError('Esbeltez > 90: método de segunda ordem não habilitado.')
+                if lam>90:raise NaoAtende('esbeltez_90', 'Esbeltez > 90: método de segunda ordem não habilitado.', {'lambda': lam})
                 if lam>lim:
                     curva=min(.005/(a*(nu+.5)),.005/a)
                     md_adot=max(md,.9*md+nd*(2*ell)**2/10*curva)
@@ -499,7 +500,7 @@ def dimensionar_fuste(s,stub,phi_estribo_mm=6.3):
                 Nd=nd if tipo=='compressao' else -nd
                 as_dir=[env.as_necessaria(Nd,md_adot*100,as_max) for env in envs]
                 if any(x is None for x in as_dir):
-                    raise ValueError(f'Fuste: hipótese {ca["hipotese"]} ({tipo}) exige As > 8% da seção — aumentar o lado a.')
+                    raise NaoAtende('as_maior_8', f'Fuste: hipótese {ca["hipotese"]} ({tipo}) exige As > 8% da seção — aumentar o lado a.', {'hipotese': ca['hipotese']})
                 ascalc=max(as_dir);omega=ascalc*fyd/(fcd*a_cm**2)
                 casos.append(dict(Nd=Nd,Md=md_adot,hipotese=ca['hipotese'],tipo=tipo))
             else:
@@ -507,9 +508,9 @@ def dimensionar_fuste(s,stub,phi_estribo_mm=6.3):
             ht,hl=abs(ca['transversal_kgf']),abs(ca['longitudinal_kgf']);hr=math.hypot(ht,hl)
             # momento no eixo principal Mx (direção mais desfavorável do quadrado), ou decomposto
             sx=1 if tipo=='compressao' else -1  # compressão em +Mx, tração em −Mx
-            mx,my=(sx*md_adot,0.0) if (hr==0 or LANCAMENTO_MXMY=='eixo') else (md_adot*ht/hr,md_adot*hl/hr)
+            mx,my=(sx*md_adot,0.0) if (hr==0 or ctx.lancamento=='eixo') else (md_adot*ht/hr,md_adot*hl/hr)
             # seção intermediária do fuste (meia altura, em balanço a partir da base)
-            m_meio=hd*ell/2+a*a*(ell/2)*MATERIAIS['gamma_concreto']*math.tan(stub['beta_rad'])*(ell/2)/2
+            m_meio=hd*ell/2+a*a*(ell/2)*ctx.materiais['gamma_concreto']*math.tan(stub['beta_rad'])*(ell/2)/2
             # envoltória mínima com 2ª ordem (NBR 6118, 15.3.2): αb = 1,0 e λ1 com e1,mín
             m1min=nd*(.015+.03*a);m2min=0.0
             if tipo=='compressao':
@@ -526,7 +527,7 @@ def dimensionar_fuste(s,stub,phi_estribo_mm=6.3):
     verif=None
     if usar_envoltoria:
         # As barras saem da As da envoltória; aqui só se informa o MRd das barras adotadas.
-        ev=_envoltorias_fuste(a_cm,n,lado_util,sigma_cd,fyd);As=n*area_barra(phi);pior=None
+        ev=_envoltorias_fuste(ctx, a_cm,n,lado_util,sigma_cd,fyd);As=n*area_barra(phi);pior=None
         for c in casos:
             mrd=min(e.momento_resistente(c['Nd'],As) for e in ev)/100
             u=math.inf if mrd<=0 else c['Md']/mrd
@@ -545,12 +546,12 @@ def dimensionar_fuste(s,stub,phi_estribo_mm=6.3):
               f" | pior {pior['caso']['hipotese']}: Md = {pior['caso']['Md']:.0f} ≤ MRd = {pior['MRd_kgfm']:.0f} kgf·m (utilização {pior['utilizacao']:.2f})")
     asad=n*area_barra(phi)
     arm=dict(phi_mm=phi,n=n,As_cm2=asad,As_req_cm2=req,
-             esp_cm=4*(a*100-2*MATERIAIS['cob_cm'])/n,
-             transpasse_cm=transpasse(phi,tb.As_calc_cm2.max(),asad))
+             esp_cm=4*(a*100-2*ctx.materiais['cob_cm'])/n,
+             transpasse_cm=transpasse(ctx, phi,tb.As_calc_cm2.max(),asad))
     if verif:
         arm.update(metodo='Envoltória N×M — NBR 6118',MRd_kgfm=verif['MRd_kgfm'],utilizacao=verif['utilizacao'],
                    hipotese_verificacao=verif['caso']['hipotese'],
-                   envoltoria=envoltoria_pontos(min(_envoltorias_fuste(a_cm,n,lado_util,sigma_cd,fyd),
+                   envoltoria=envoltoria_pontos(min(_envoltorias_fuste(ctx, a_cm,n,lado_util,sigma_cd,fyd),
                                                     key=lambda e:e.momento_resistente(verif['caso']['Nd'],asad)),asad))
     if verif:
         # Plano Mx × My: contornos resistentes no Nd crítico de compressão e de tração.
@@ -564,10 +565,10 @@ def dimensionar_fuste(s,stub,phi_estribo_mm=6.3):
         cont=[]
         for t,p in zip(tipos,pts):
             g=grupos[t];item=dict(tipo=nome_t[t],hipotese=g['hipotese'],Nd_kgf=(1 if t=='compressao' else -1)*g['Nd_kgf'],pontos=p,secoes=[])
-            hyp=next(c for c in (CARGAS_TRACAO if t=='tracao' else CARGAS_COMPRESSAO) if c['hipotese']==g['hipotese'])
+            hyp=next(c for c in (ctx.cargas_tracao if t=='tracao' else ctx.cargas_compressao) if c['hipotese']==g['hipotese'])
             ht,hl=abs(hyp['transversal_kgf']),abs(hyp['longitudinal_kgf']);hr=math.hypot(ht,hl)
             for sec,m in (('topo',0.0),('intermediária',g['M_meio_kgfm']),('base',g['Md_adot_kgfm'])):
-                ex=hr==0 or LANCAMENTO_MXMY=='eixo'
+                ex=hr==0 or ctx.lancamento=='eixo'
                 sx=1 if t=='compressao' else -1
                 item['secoes'].append(dict(secao=sec,M_kgfm=m,Mx_kgfm=sx*m if ex else m*ht/hr,My_kgfm=0.0 if ex else m*hl/hr))
             if t=='compressao':
@@ -580,15 +581,15 @@ def dimensionar_fuste(s,stub,phi_estribo_mm=6.3):
     return tb,arm,cel
 
 
-def verificar_puncao(s,tfuste):
+def verificar_puncao(ctx, s,tfuste):
     # Reprodução do perímetro da face do pilar da referência B342:B351.
-    a=s['a'];d=(s['La']*100-MATERIAIS['cob_cm']-1.5*s['barra_base_mm']/10)/100
+    a=s['a'];d=(s['La']*100-ctx.materiais['cob_cm']-1.5*s['barra_base_mm']/10)/100
     wp=1.5*a*a+4*a*d+16*d*d+2*math.pi*d*a
-    resistente=.27*(1-MATERIAIS['fck_kgf_cm2']/2500)*MATERIAIS['fck_kgf_cm2']/MATERIAIS['gamma_c']*10000
+    resistente=.27*(1-ctx.materiais['fck_kgf_cm2']/2500)*ctx.materiais['fck_kgf_cm2']/ctx.materiais['gamma_c']*10000
     rows=[];cel={}
-    for i,ca in enumerate(CARGAS_COMPRESSAO):
+    for i,ca in enumerate(ctx.cargas_compressao):
         md=tfuste[tfuste.tipo=='compressao'].iloc[i].Md_adot_kgfm
-        solic=COEF_GEO*ca['vertical_kgf']/(4*a*d)+.6*md/(wp*d)
+        solic=ctx.coef_geo*ca['vertical_kgf']/(4*a*d)+.6*md/(wp*d)
         rows.append(dict(hipotese=ca['hipotese'],tau_sd_kgf_m2=solic,tau_Rd2_kgf_m2=resistente,FS=resistente/solic))
         cel['BCDE'[i]+'349']=solic;cel['BCDE'[i]+'351']=resistente/solic
     return pd.DataFrame(rows),cel
@@ -598,12 +599,12 @@ def quantidade_estribos(p_vertical_m,esp_cm,stub,modo='corrigido'):
     # Excel usa COS(N19/100); corrigido usa COS(RADIANS(N19)).
     fator=(1/math.cos(stub['alfa_long_graus']/100) if modo=='excel' else stub['sec_alfa_long'])
     livre=p_vertical_m*fator-.05-.2-.1-.8
-    if livre<0:raise ValueError('Fuste menor que os trechos fixos de estribos.')
+    if livre<0:raise NaoAtende('fuste_curto', 'Fuste menor que os trechos fixos de estribos.')
     return int(acima(14+livre/(esp_cm/100)))
 
-def ferro_base(s,arm):
+def ferro_base(ctx, s,arm):
     # N3 em grupos simétricos, acompanhando o talude; N4 reto com ganchos 10 cm.
-    A,a,La,Lb=[s[k] for k in ['A','a','La','Lb']];cob=MATERIAIS['cob_cm'];n=arm['N3']['n_por_direcao']
+    A,a,La,Lb=[s[k] for k in ['A','a','La','Lb']];cob=ctx.materiais['cob_cm'];n=arm['N3']['n_por_direcao']
     esp=arm['N3']['esp_cm'];lim=(A-a)*50
     grupos=min(int(math.floor(lim/esp+1e-10))+1,int(math.ceil(n/2)))
     linhas=[]
@@ -612,16 +613,16 @@ def ferro_base(s,arm):
         qtd=4 if j<grupos-1 else 2*n-4*(grupos-1)
         linhas.append(dict(marca='N3-'+str(j+1),quantidade=qtd,comprimento_m=comp,phi_mm=arm['N3']['phi_mm']))
     linhas.append(dict(marca='N4',quantidade=2*arm['N4']['n_por_direcao'],comprimento_m=A-2*cob/100+.2,phi_mm=arm['N4']['phi_mm']))
-    for l in linhas:l['peso_kg']=l['quantidade']*l['comprimento_m']*peso_m(l['phi_mm'])
+    for l in linhas:l['peso_kg']=l['quantidade']*l['comprimento_m']*peso_m(ctx, l['phi_mm'])
     return pd.DataFrame(linhas)
 
-def quantitativos(s,stub,n1,n2,base):
-    g=geometria(s);a=s['a'];cob=MATERIAIS['cob_cm'];fixo=ferro_base(s,base);linhas=[]
+def quantitativos(ctx, s,stub,n1,n2,base):
+    g=geometria(ctx, s);a=s['a'];cob=ctx.materiais['cob_cm'];fixo=ferro_base(ctx, s,base);linhas=[]
     for gcm in range(int(arred(s['gmin']*100)),int(arred(s['gmax']*100))+1,10):
         afl=gcm/100;p=s['Lf']+afl
         l1=p*stub['sec_beta']-2*cob/100+.2+s['La']+s['Lb']
         qtd=quantidade_estribos(p,n2['esp_cm'],stub)
-        kg1=l1*n1['n']*peso_m(n1['phi_mm']);kg2=qtd*n2['comprimento_m']*peso_m(n2['phi_mm'])
+        kg1=l1*n1['n']*peso_m(ctx, n1['phi_mm']);kg2=qtd*n2['comprimento_m']*peso_m(ctx, n2['phi_mm'])
         linhas.append(dict(G_cm=gcm,H_m=g['L']+afl,P_m=p,
             X_cm=(p+stub['nivel_concreto_mm']/1000)*math.tan(stub['alfa_long_rad'])*100,
             Y_cm=(p+stub['nivel_concreto_mm']/1000)*math.tan(stub['alfa_trans_rad'])*100,
@@ -631,11 +632,11 @@ def quantitativos(s,stub,n1,n2,base):
             base_kg=fixo.peso_kg.sum(),aco_total_kg=kg1+kg2+fixo.peso_kg.sum()))
     return pd.DataFrame(linhas),fixo
 
-def calcular_sapata(s,stub):
-    geo,cel=verificar_geotecnia(s)
-    b,armb,cb=dimensionar_base(s);n2,op=escolher_estribos(s)
-    f,n1,cf=dimensionar_fuste(s,stub,n2['phi_mm']);pun,cp=verificar_puncao(s,f)
-    qt,fixo=quantitativos(s,stub,n1,n2,armb)
+def calcular_sapata(ctx, s,stub):
+    geo,cel=verificar_geotecnia(ctx, s)
+    b,armb,cb=dimensionar_base(ctx, s);n2,op=escolher_estribos(ctx, s)
+    f,n1,cf=dimensionar_fuste(ctx, s,stub,n2['phi_mm']);pun,cp=verificar_puncao(ctx, s,f)
+    qt,fixo=quantitativos(ctx, s,stub,n1,n2,armb)
     cel.update(cb);cel.update(cf);cel.update(cp)
     cel['B326']=n2['Vsw_kgf'];cel['B337']=n2['As_metro_cm2']/n2['As_min_cm2']
     for i,row in qt.iterrows():
@@ -687,61 +688,141 @@ def _padronizar_transpasses(resultados):
             r[chave.replace("_cm", "_calculado_cm")] = r[chave]
             r[chave] = maior
 
-def rodar(entrada_json):
-    global NOME_TORRE, COEF_GEO, COEF_ESTR, MATERIAIS, CARGAS_COMPRESSAO, CARGAS_TRACAO, STUB_DADOS, METODO_N1
-    e = json.loads(entrada_json)
-    METODO_N1 = e.get("metodo_n1", "envoltoria")
-    global LANCAMENTO_MXMY
-    LANCAMENTO_MXMY = e.get("lancamento_mxmy", "eixo")
-    NOME_TORRE = e["nome_torre"]
-    COEF_GEO = float(e["coef_geo"]); COEF_ESTR = float(e["coef_estr"])
-    MATERIAIS = e["materiais"]
-    CARGAS_COMPRESSAO = e["cargas_compressao"]; CARGAS_TRACAO = e["cargas_tracao"]
-    STUB_DADOS = e["stub_sapata"]
-    stub = calcular_stub(STUB_DADOS)
+@dataclass
+class ContextoSapata:
+    nome_torre: str
+    coef_geo: float
+    coef_estr: float
+    materiais: dict
+    cargas_compressao: list
+    cargas_tracao: list
+    stub: dict
+    metodo_n1: str
+    lancamento: str
+    nomes: list
+    solos: dict
+
+
+def preparar(entrada: dict) -> ContextoSapata:
+    e = entrada
+    return ContextoSapata(
+        nome_torre=e["nome_torre"], coef_geo=float(e["coef_geo"]), coef_estr=float(e["coef_estr"]),
+        materiais=e["materiais"], cargas_compressao=e["cargas_compressao"], cargas_tracao=e["cargas_tracao"],
+        stub=calcular_stub(e["stub_sapata"]), metodo_n1=e.get("metodo_n1", "envoltoria"),
+        lancamento=e.get("lancamento_mxmy", "eixo"), nomes=[s["nome"] for s in e["solos"]],
+        solos={s["nome"]: dict(s) for s in e["solos"]})
+
+
+def _verif(fs, atende, hipotese=None):
+    return {"fs": fs, "hipotese": hipotese or None, "atende": bool(atende)}
+
+
+def _governa(v):
+    reprovadas = {k: x for k, x in v.items() if not x["atende"]}
+    grupo = reprovadas or {k: x for k, x in v.items() if x["fs"] is not None}
+    if not grupo:
+        return {"verificacao": None, "fs": None, "hipotese": None}
+    k = min(grupo, key=lambda n: grupo[n]["fs"] if grupo[n]["fs"] is not None else -math.inf)
+    return {"verificacao": k, "fs": grupo[k]["fs"], "hipotese": grupo[k]["hipotese"]}
+
+
+def _resumo_geotecnia(geo):
+    comp = geo[geo.tipo == "Compressão"].copy()
+    trac = geo[geo.tipo == "Tração"].copy()
+    fsc, hc = _minimo(comp, "FS_compressao"); fse, _ = _minimo(comp, "FS_empirico"); fsd, hd = _minimo(comp, "FS_deslizamento")
+    if len(trac):
+        fsa, ha = _minimo(trac, "FS_arrancamento"); fst, ht = _minimo(trac, "FS_tombamento"); fsu, _ = _minimo(trac, "FS_USBR")
+    else:
+        fsa, ha, fst, ht, fsu = None, "", None, "", None
+    return comp, trac, dict(fsc=fsc, hc=hc, fse=fse, fsd=fsd, hd=hd, fsa=fsa, ha=ha, fst=fst, ht=ht, fsu=fsu)
+
+
+def _verificacoes_geotecnia(f, rigida):
+    fs_comp = [x for x in (f["fsc"], f["fse"]) if x is not None]
+    return {"compressao": _verif(min(fs_comp) if fs_comp else None,
+                                 f["fsc"] is not None and f["fsc"] >= 1 and f["fse"] is not None and f["fse"] >= 1, f["hc"]),
+            "deslizamento": _verif(f["fsd"], f["fsd"] is not None and f["fsd"] >= 1, f["hd"]),
+            "arrancamento": _verif(f["fsa"], f["fsa"] is None or f["fsa"] >= 1, f["ha"]),
+            "tombamento": _verif(f["fst"], f["fst"] is None or f["fst"] >= 1, f["ht"]),
+            "rigidez": _verif(None, rigida)}
+
+
+def _linha(s, g, cel, comp, f, r):
+    pun = r["puncao"]; fsp = float(pun.FS.min())
+    n1 = r["N1"]; n2 = r["N2"]; ab = r["arm_base"]
+    res = dict(sap=True, solo=s["nome"], A_m=s["A"], a_m=s["a"], La_m=s["La"], Lb_m=s["Lb"], Lf_m=s["Lf"],
+               L_m=g["L"], D_m=g["D"], Dc_m=g["Dc"], rigidez=_st(g["rigida"]),
+               vent_m3=g["vent"], reaterro_m3=g["reaterro"], escavacao_m3=g["escavacao"], Pmin_kgf=g["Pmin"], Pmax_kgf=g["Pmax"], Ps_kgf=g["Ps"],
+               sigma_adm_calc=cel.get("B42"), sigma_empirica=cel.get("B46"), Qrt_kgf=cel.get("B153"),
+               sigma_media_max=float(comp.sigma_media.max()), sigma_borda_max=float(comp.sigma_borda.max()),
+               FS_compressao_min=f["fsc"], hip_compressao=f["hc"], FS_empirico_min=f["fse"], FS_deslizamento_min=f["fsd"], hip_deslizamento=f["hd"],
+               FS_arrancamento_min=f["fsa"], hip_arrancamento=f["ha"], FS_tombamento_min=f["fst"], hip_tombamento=f["ht"], FS_USBR_min=f["fsu"], FS_puncao_min=fsp)
+    res["compressao"] = _st(f["fsc"] is not None and f["fsc"] >= 1 and f["fse"] is not None and f["fse"] >= 1)
+    res["deslizamento"] = _st(f["fsd"] is not None and f["fsd"] >= 1)
+    res["arrancamento"] = _st(f["fsa"] is None or f["fsa"] >= 1)
+    res["tombamento"] = _st(f["fst"] is None or f["fst"] >= 1)
+    res["puncao"] = _st(fsp >= 1)
+    res["situacao"] = _st(all(res[k] == "ATENDE" for k in ["compressao", "deslizamento", "arrancamento", "tombamento", "puncao", "rigidez"]))
+    res.update(N1_phi_mm=n1["phi_mm"], N1_n=n1["n"], N1_As_cm2=n1["As_cm2"], N1_As_req_cm2=n1["As_req_cm2"], N1_esp_cm=n1["esp_cm"], N1_transpasse_cm=n1["transpasse_cm"],
+               N1_metodo=n1.get("metodo", "Ábaco"), N1_MRd_kgfm=n1.get("MRd_kgfm"), N1_utilizacao=n1.get("utilizacao"), N1_hip_verificacao=n1.get("hipotese_verificacao"), N1_envoltoria=n1.get("envoltoria"), N1_mxmy=n1.get("mxmy"),
+               N2_phi_mm=n2["phi_mm"], N2_esp_cm=n2["esp_cm"], N2_Vd_kgf=n2["Vd_kgf"], N2_Vsw_kgf=n2["Vsw_kgf"], N2_Vc_kgf=n2["Vc_kgf"], N2_VRd2_kgf=n2["VRd2_kgf"], N2_comp_m=n2["comprimento_m"],
+               base_phi_mm=ab["N4"]["phi_mm"], base_n=ab["N4"]["n_por_direcao"], base_As_cm2=ab["N4"]["As_cm2"], base_esp_cm=ab["N4"]["esp_cm"],
+               N3_transpasse_cm=ab["N3"]["transpasse_cm"], N4_transpasse_cm=ab["N4"]["transpasse_cm"])
+    res["N1_txt"] = f"{n1['n']} Ø {n1['phi_mm']:g}"; res["N2_txt"] = f"Ø {n2['phi_mm']:g} c/{n2['esp_cm']:g}"
+    res["base_txt"] = f"{ab['N4']['n_por_direcao']} Ø {ab['N4']['phi_mm']:g} c/{ab['N4']['esp_cm']:.1f}"
+    return res, fsp
+
+
+def verificar_solo(ctx: ContextoSapata, solo: str, geometria_solo: dict, etapa: str = "completa") -> dict:
+    """`geometria_solo`: chaves do solo v1 que mudam (A, a, La, Lb, Lf, gmin, gmax…); o resto vem da entrada."""
+    s = dict(ctx.solos[solo]); s.update(geometria_solo)
+    s["barras_extra_base"] = int(s["barras_extra_base"])
+    g = geometria(ctx, s)
+    linha = tabelas = quant = None
+    if etapa == "completa":
+        r = calcular_sapata(ctx, s, ctx.stub)
+        geo, cel = r["geotecnia"], r["celulas"]
+    else:
+        geo, cel = verificar_geotecnia(ctx, s)
+    comp, trac, f = _resumo_geotecnia(geo)
+    v = _verificacoes_geotecnia(f, g["rigida"])
+    if etapa == "completa":
+        linha, fsp = _linha(s, g, cel, comp, f, r)
+        pun, n1, n2 = r["puncao"], r["N1"], r["N2"]
+        tabelas = dict(compressao=comp.to_dict("records"), tracao=trac.to_dict("records"),
+                       base=r["base"].to_dict("records"), fuste=r["fuste"].to_dict("records"),
+                       estribos=r["opcoes_estribos"].to_dict("records"), puncao=pun.to_dict("records"),
+                       ferro_base=r["ferro_base"].to_dict("records"))
+        q = r["quantitativos"].to_dict("records")
+        for l in q:
+            l["peso_total_kgf"] = l["aco_total_kg"]
+        quant = dict(n1=f"N1 — {n1['n']} Ø {n1['phi_mm']:g} mm", n2=f"N2 — Ø {n2['phi_mm']:g} mm c/{n2['esp_cm']:g} cm", linhas=q)
+        u = n1.get("utilizacao")
+        hip_p = str(pun.loc[pun.FS.idxmin(), "hipotese"]) if len(pun) and "hipotese" in pun else None
+        v["puncao"] = _verif(fsp, fsp >= 1, hip_p)
+        v["n1"] = _verif(1.0 / u if u else None, True, n1.get("hipotese_verificacao"))
+        v["n2"] = _verif(n2["Vsw_kgf"] / n2["Vd_kgf"] if n2["Vd_kgf"] else None, True)
+        v["base"] = _verif(None, True)
+    return {"atende": all(x["atende"] for x in v.values()), "verificacoes": v, "governa": _governa(v),
+            "volume_concreto_m3": g["vmax"], "profundidade_m": g["L"],
+            "linha": linha, "tabelas": tabelas, "quantitativos": quant}
+
+
+def verificar(entrada: dict) -> dict:
+    """Modo "verificar geometria" (saída igual à da versão 1)."""
+    ctx = preparar(entrada)
     resultados, tabelas, quant, erros = {}, {}, {}, {}
-    for s in e["solos"]:
-        nome = s["nome"]
+    for nome in ctx.nomes:
         try:
-            s = dict(s); s["barras_extra_base"] = int(s["barras_extra_base"])
-            r = calcular_sapata(s, stub)
-            g = geometria(s)
-            geo = r["geotecnia"]
-            comp = geo[geo.tipo == "Compressão"].copy(); trac = geo[geo.tipo == "Tração"].copy()
-            fsc, hc = _minimo(comp, "FS_compressao"); fse, _ = _minimo(comp, "FS_empirico"); fsd, hd = _minimo(comp, "FS_deslizamento")
-            fsa, ha = _minimo(trac, "FS_arrancamento"); fst, ht = _minimo(trac, "FS_tombamento"); fsu, _ = _minimo(trac, "FS_USBR")
-            pun = r["puncao"]; fsp = float(pun.FS.min())
-            cel = r["celulas"]; n1 = r["N1"]; n2 = r["N2"]; ab = r["arm_base"]
-            res = dict(sap=True, solo=nome, A_m=s["A"], a_m=s["a"], La_m=s["La"], Lb_m=s["Lb"], Lf_m=s["Lf"],
-                       L_m=g["L"], D_m=g["D"], Dc_m=g["Dc"], rigidez=_st(g["rigida"]),
-                       vent_m3=g["vent"], reaterro_m3=g["reaterro"], escavacao_m3=g["escavacao"], Pmin_kgf=g["Pmin"], Pmax_kgf=g["Pmax"], Ps_kgf=g["Ps"],
-                       sigma_adm_calc=cel.get("B42"), sigma_empirica=cel.get("B46"), Qrt_kgf=cel.get("B153"),
-                       sigma_media_max=float(comp.sigma_media.max()), sigma_borda_max=float(comp.sigma_borda.max()),
-                       FS_compressao_min=fsc, hip_compressao=hc, FS_empirico_min=fse, FS_deslizamento_min=fsd, hip_deslizamento=hd,
-                       FS_arrancamento_min=fsa, hip_arrancamento=ha, FS_tombamento_min=fst, hip_tombamento=ht, FS_USBR_min=fsu, FS_puncao_min=fsp)
-            res["compressao"] = _st(fsc is not None and fsc >= 1 and fse is not None and fse >= 1)
-            res["deslizamento"] = _st(fsd is not None and fsd >= 1)
-            res["arrancamento"] = _st(fsa is None or fsa >= 1)
-            res["tombamento"] = _st(fst is None or fst >= 1)
-            res["puncao"] = _st(fsp >= 1)
-            res["situacao"] = _st(all(res[k] == "ATENDE" for k in ["compressao", "deslizamento", "arrancamento", "tombamento", "puncao", "rigidez"]))
-            res.update(N1_phi_mm=n1["phi_mm"], N1_n=n1["n"], N1_As_cm2=n1["As_cm2"], N1_As_req_cm2=n1["As_req_cm2"], N1_esp_cm=n1["esp_cm"], N1_transpasse_cm=n1["transpasse_cm"],
-                       N1_metodo=n1.get("metodo", "Ábaco"), N1_MRd_kgfm=n1.get("MRd_kgfm"), N1_utilizacao=n1.get("utilizacao"), N1_hip_verificacao=n1.get("hipotese_verificacao"), N1_envoltoria=n1.get("envoltoria"), N1_mxmy=n1.get("mxmy"),
-                       N2_phi_mm=n2["phi_mm"], N2_esp_cm=n2["esp_cm"], N2_Vd_kgf=n2["Vd_kgf"], N2_Vsw_kgf=n2["Vsw_kgf"], N2_Vc_kgf=n2["Vc_kgf"], N2_VRd2_kgf=n2["VRd2_kgf"], N2_comp_m=n2["comprimento_m"],
-                       base_phi_mm=ab["N4"]["phi_mm"], base_n=ab["N4"]["n_por_direcao"], base_As_cm2=ab["N4"]["As_cm2"], base_esp_cm=ab["N4"]["esp_cm"],
-                       N3_transpasse_cm=ab["N3"]["transpasse_cm"], N4_transpasse_cm=ab["N4"]["transpasse_cm"])
-            res["N1_txt"] = f"{n1['n']} Ø {n1['phi_mm']:g}"; res["N2_txt"] = f"Ø {n2['phi_mm']:g} c/{n2['esp_cm']:g}"
-            res["base_txt"] = f"{ab['N4']['n_por_direcao']} Ø {ab['N4']['phi_mm']:g} c/{ab['N4']['esp_cm']:.1f}"
-            resultados[nome] = res
-            tabelas[nome] = dict(compressao=comp.to_dict("records"), tracao=trac.to_dict("records"),
-                                 base=r["base"].to_dict("records"), fuste=r["fuste"].to_dict("records"),
-                                 estribos=r["opcoes_estribos"].to_dict("records"), puncao=pun.to_dict("records"),
-                                 ferro_base=r["ferro_base"].to_dict("records"))
-            q = r["quantitativos"].to_dict("records")
-            for l in q: l["peso_total_kgf"] = l["aco_total_kg"]
-            quant[nome] = dict(n1=f"N1 — {n1['n']} Ø {n1['phi_mm']:g} mm", n2=f"N2 — Ø {n2['phi_mm']:g} mm c/{n2['esp_cm']:g} cm", linhas=q)
+            r = verificar_solo(ctx, nome, {}, "completa")
+            resultados[nome], tabelas[nome], quant[nome] = r["linha"], r["tabelas"], r["quantitativos"]
         except Exception as ex:
-            erros[nome] = f"{type(ex).__name__}: {ex}"
+            erros[nome] = f"{nome_do_erro(ex)}: {ex}"
     _padronizar_transpasses(resultados)
-    return json.dumps(_limpa({"solos": [s["nome"] for s in e["solos"]], "stub": stub, "resultados": resultados,
-                              "tabelas": tabelas, "quantitativos": quant, "erros": erros}))
+    return json.loads(json.dumps(_limpa({"solos": list(ctx.nomes), "stub": ctx.stub, "resultados": resultados,
+                                         "tabelas": tabelas, "quantitativos": quant, "erros": erros})))
+
+
+def rodar(entrada_json):
+    """Compatibilidade com a interface da versão 1 (JSON na entrada e na saída)."""
+    return json.dumps(verificar(json.loads(entrada_json)))
