@@ -1,0 +1,195 @@
+{
+ "tipo": "tubulao_com_base",
+ "nome_torre": "SINT1",
+ "tipo_fundacao": "TB",
+ "stub": {
+  "codigo": "SINT-001",
+  "altura_real_mm": 740,
+  "altura_vertical_mm": 736.4,
+  "altura_enterrada_mm": 200,
+  "espessura_mm": 10.2,
+  "nivel_concreto_mm": 0,
+  "secante_beta_real": 1.0088,
+  "secante_alfa_transversal": 1.0038,
+  "secante_alfa_longitudinal": 1.005,
+  "e_real_mm": null,
+  "e_trans_mm": null,
+  "e_long_mm": null,
+  "e_horiz_mm": null
+ },
+ "materiais": {
+  "fck_mpa": 25,
+  "fyk_mpa": 500,
+  "gamma_aco": 1.15,
+  "gamma_concreto": 2.2,
+  "peso_especifico_concreto_kgf_m3": 2500,
+  "peso_especifico_aco_kgf_m3": 7850,
+  "cobrimento_cm": 5,
+  "coef_geotecnico": 1.1,
+  "coef_estrutural": 1.1
+ },
+ "solos": [
+  {
+   "nome": "I",
+   "gamma_kgf_m3": 1700,
+   "phi_graus": 30,
+   "coesao_kgf_m2": 0,
+   "aderencia_kgf_cm2": 0.3,
+   "submerso": false,
+   "ordem": 0
+  },
+  {
+   "nome": "II",
+   "gamma_kgf_m3": 1500,
+   "phi_graus": 31,
+   "coesao_kgf_m2": 0,
+   "aderencia_kgf_cm2": 0.25,
+   "submerso": false,
+   "ordem": 1
+  },
+  {
+   "nome": "III",
+   "gamma_kgf_m3": 1300,
+   "phi_graus": 26,
+   "coesao_kgf_m2": 0,
+   "aderencia_kgf_cm2": 0.2,
+   "submerso": false,
+   "ordem": 2
+  }
+ ],
+ "geometrias": {
+  "I": {
+   "profundidade_tensao_admissivel": "fuste",
+   "diametro_m": 1.0,
+   "diametro_base_m": 2.0,
+   "comprimento_enterrado_m": 4,
+   "altura_rodape_m": 0.2,
+   "angulo_base_graus": 60,
+   "afloramento_min_m": 0.3,
+   "afloramento_max_m": 1.8
+  },
+  "II": {
+   "profundidade_tensao_admissivel": "fuste",
+   "diametro_m": 1.0,
+   "diametro_base_m": 2.0,
+   "comprimento_enterrado_m": 4.6,
+   "altura_rodape_m": 0.2,
+   "angulo_base_graus": 60,
+   "afloramento_min_m": 0.3,
+   "afloramento_max_m": 1.8
+  },
+  "III": {
+   "profundidade_tensao_admissivel": "fuste",
+   "diametro_m": 1.0,
+   "diametro_base_m": 2.5,
+   "comprimento_enterrado_m": 5.6,
+   "altura_rodape_m": 0.2,
+   "angulo_base_graus": 60,
+   "afloramento_min_m": 0.3,
+   "afloramento_max_m": 1.8
+  }
+ },
+ "cargas_compressao": [
+  {
+   "hipotese": "1",
+   "vertical_kgf": 20500,
+   "transversal_kgf": 1800,
+   "longitudinal_kgf": 2740
+  },
+  {
+   "hipotese": "2",
+   "vertical_kgf": 20480,
+   "transversal_kgf": 3160,
+   "longitudinal_kgf": 1380
+  }
+ ],
+ "cargas_tracao": [
+  {
+   "hipotese": "1",
+   "vertical_kgf": 16170,
+   "transversal_kgf": 2730,
+   "longitudinal_kgf": 960
+  },
+  {
+   "hipotese": "2T",
+   "vertical_kgf": 13620,
+   "transversal_kgf": 3210,
+   "longitudinal_kgf": 230
+  }
+ ],
+ "armaduras": {
+  "bitolas_longitudinais_disponiveis_mm": [
+   10,
+   12.5,
+   16,
+   20,
+   25
+  ],
+  "bitolas_estribos_disponiveis_mm": [
+   6.3,
+   8
+  ],
+  "espacamento_longitudinal_min_cm": 7,
+  "espacamento_longitudinal_ideal_min_cm": 10,
+  "espacamento_longitudinal_ideal_max_cm": 12,
+  "espacamento_longitudinal_max_cm": 15
+ },
+ "afloramentos_cm": {
+  "I": [
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   90,
+   100,
+   110,
+   120,
+   130,
+   140,
+   150,
+   160,
+   170,
+   180
+  ],
+  "II": [
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   90,
+   100,
+   110,
+   120,
+   130,
+   140,
+   150,
+   160,
+   170,
+   180
+  ],
+  "III": [
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   90,
+   100,
+   110,
+   120,
+   130,
+   140,
+   150,
+   160,
+   170,
+   180
+  ]
+ },
+ "excentricidade_horizontal_mm": 0,
+ "acrescimo_nivelamento_n1_m": 0.0
+}
