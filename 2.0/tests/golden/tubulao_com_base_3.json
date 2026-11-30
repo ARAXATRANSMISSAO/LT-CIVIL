@@ -8345,13 +8345,13 @@
    "faixa_espacamento_n1": "IDEAL",
    "fatores": {
     "Kp": 2.561,
-    "Nc": 22.253412,
-    "Ngamma": 12.536805,
-    "Nq": 11.852989,
-    "Sc": 1.532637,
+    "Nc": 22.254426,
+    "Ngamma": 12.538853,
+    "Nq": 11.854218,
+    "Sc": 1.532668,
     "Sgamma": 0.6,
-    "Sq": 1.4877,
-    "tan_phi": 0.4877
+    "Sq": 1.487733,
+    "tan_phi": 0.487733
    },
    "fs_arrancamento": 7.13,
    "fs_cisalhamento": 17.3,
@@ -12297,13 +12297,13 @@
    "faixa_espacamento_n1": "IDEAL",
    "fatores": {
     "Kp": 2.283,
-    "Nc": 18.049178,
-    "Ngamma": 8.202933,
-    "Nq": 8.661876,
-    "Sc": 1.479904,
+    "Nc": 18.048637,
+    "Ngamma": 8.201871,
+    "Nq": 8.661195,
+    "Sc": 1.479881,
     "Sgamma": 0.6,
-    "Sq": 1.4245,
-    "tan_phi": 0.4245
+    "Sq": 1.424475,
+    "tan_phi": 0.424475
    },
    "fs_arrancamento": 10.12,
    "fs_cisalhamento": 17.3,
@@ -16249,13 +16249,13 @@
    "faixa_espacamento_n1": "IDEAL",
    "fatores": {
     "Kp": 2.198,
-    "Nc": 16.882366,
-    "Ngamma": 7.126945,
-    "Nq": 7.820476,
-    "Sc": 1.463233,
+    "Nc": 16.882861,
+    "Ngamma": 7.12792,
+    "Nq": 7.821115,
+    "Sc": 1.463258,
     "Sgamma": 0.6,
-    "Sq": 1.404,
-    "tan_phi": 0.404
+    "Sq": 1.404026,
+    "tan_phi": 0.404026
    },
    "fs_arrancamento": 15.64,
    "fs_cisalhamento": 24.09,

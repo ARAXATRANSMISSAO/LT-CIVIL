@@ -328,7 +328,7 @@ def verificar_solo(ctx: ContextoTubulao, solo: str, geometria: dict, etapa: str 
     s = ctx.solos[solo]
     g = Geometria(**geometria)
     mat = ctx.materiais
-    fatores = fatores_solo(s, ctx.ordem[solo])
+    fatores = fatores_solo(s)
     linha = {"solo": s.nome, "D_m": g.diametro_m, "L_enterrado_m": g.comprimento_enterrado_m}
     linha.update(verificar_compressao(s, g, mat, fatores, ctx.cargas_compressao))
     linha.update(verificar_tombamento(s, g, mat, fatores, ctx.cargas_compressao + ctx.cargas_tracao))

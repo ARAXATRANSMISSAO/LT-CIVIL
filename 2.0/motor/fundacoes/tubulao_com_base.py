@@ -356,7 +356,7 @@ def verificar_solo(ctx: ContextoTubulao, solo: str, geometria: dict, etapa: str 
     criterio = geo.pop("profundidade_tensao_admissivel", "fuste")
     g = Geometria(**geo)
     mat = ctx.materiais
-    fatores = fatores_solo(s, ctx.ordem[solo])
+    fatores = fatores_solo(s)
     linha = {"solo": s.nome, "D_m": g.diametro_m, "Db_m": g.diametro_base_m,
              "La_m": g.altura_alargamento_m, "Lb_m": g.altura_rodape_m,
              "Lf_m": g.comprimento_fuste_m, "L_enterrado_m": g.comprimento_enterrado_m}

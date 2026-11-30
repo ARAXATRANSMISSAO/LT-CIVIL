@@ -7632,13 +7632,13 @@
    "faixa_espacamento_n1": "IDEAL",
    "fatores": {
     "Kp": 3.124,
-    "Nc": 32.673233,
-    "Ngamma": 25.998955,
-    "Nq": 20.633346,
-    "Sc": 1.631506,
+    "Nc": 32.671147,
+    "Ngamma": 25.99423,
+    "Nq": 20.630818,
+    "Sc": 1.631469,
     "Sgamma": 0.6,
-    "Sq": 1.6009,
-    "tan_phi": 0.6009
+    "Sq": 1.600861,
+    "tan_phi": 0.600861
    },
    "fs_arrancamento": 1.99,
    "fs_cisalhamento": 10.96,
@@ -11407,13 +11407,13 @@
    "faixa_espacamento_n1": "IDEAL",
    "fatores": {
     "Kp": 2.561,
-    "Nc": 22.253412,
-    "Ngamma": 12.536805,
-    "Nq": 11.852989,
-    "Sc": 1.532637,
+    "Nc": 22.254426,
+    "Ngamma": 12.538853,
+    "Nq": 11.854218,
+    "Sc": 1.532668,
     "Sgamma": 0.6,
-    "Sq": 1.4877,
-    "tan_phi": 0.4877
+    "Sq": 1.487733,
+    "tan_phi": 0.487733
    },
    "fs_arrancamento": 2.8,
    "fs_cisalhamento": 16.33,

@@ -553,7 +553,7 @@
    "Dc_m": 4.5,
    "FS_USBR_min": 3.4635933852856184,
    "FS_arrancamento_min": 4.440915161831068,
-   "FS_compressao_min": 3.6135619631340807,
+   "FS_compressao_min": 4.697630552074306,
    "FS_deslizamento_min": 7.884098695395488,
    "FS_empirico_min": 3.000585726314576,
    "FS_puncao_min": 26.14540186369841,
@@ -1305,7 +1305,7 @@
    "Dc_m": 6.000000000000001,
    "FS_USBR_min": 6.601227929149432,
    "FS_arrancamento_min": 4.847787532283539,
-   "FS_compressao_min": 2.641333626513834,
+   "FS_compressao_min": 3.433733714467984,
    "FS_deslizamento_min": 8.239214105885404,
    "FS_empirico_min": 3.085906844729909,
    "FS_puncao_min": 36.76065302271043,
@@ -2185,7 +2185,7 @@
     {
      "FS_USBR": null,
      "FS_arrancamento": null,
-     "FS_compressao": 3.8498398223438923,
+     "FS_compressao": 5.004791769047061,
      "FS_deslizamento": 9.403508290077392,
      "FS_empirico": 3.1967832674172687,
      "FS_tombamento": null,
@@ -2200,7 +2200,7 @@
     {
      "FS_USBR": null,
      "FS_arrancamento": null,
-     "FS_compressao": 3.6135619631340807,
+     "FS_compressao": 4.697630552074306,
      "FS_deslizamento": 7.884098695395488,
      "FS_empirico": 3.000585726314576,
      "FS_tombamento": null,
@@ -2215,7 +2215,7 @@
     {
      "FS_USBR": null,
      "FS_arrancamento": null,
-     "FS_compressao": 5.11966695287729,
+     "FS_compressao": 6.655567038740477,
      "FS_deslizamento": 20.86312452564595,
      "FS_empirico": 4.251206908588447,
      "FS_tombamento": null,
@@ -2698,7 +2698,7 @@
     {
      "FS_USBR": null,
      "FS_arrancamento": null,
-     "FS_compressao": 2.7718278191744656,
+     "FS_compressao": 3.603376164926805,
      "FS_deslizamento": 9.73964465136594,
      "FS_empirico": 3.238365026569074,
      "FS_tombamento": null,
@@ -2713,7 +2713,7 @@
     {
      "FS_USBR": null,
      "FS_arrancamento": null,
-     "FS_compressao": 2.641333626513834,
+     "FS_compressao": 3.433733714467984,
      "FS_deslizamento": 8.239214105885404,
      "FS_empirico": 3.085906844729909,
      "FS_tombamento": null,
@@ -2728,7 +2728,7 @@
     {
      "FS_USBR": null,
      "FS_arrancamento": null,
-     "FS_compressao": 3.491049789021192,
+     "FS_compressao": 4.258427739770361,
      "FS_deslizamento": 21.90868013497414,
      "FS_empirico": 3.827061852401426,
      "FS_tombamento": null,

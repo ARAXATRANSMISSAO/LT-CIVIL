@@ -42,7 +42,7 @@ class Materiais:
     @property
     def fbd_mpa(self) -> float:
         eta1, eta2, eta3 = 2.25, 1.0, 1.0
-        fctm = 0.3 * self.fck_mpa ** (2 / 3) if self.fck_mpa <= 500 else 2.12 * math.log(1 + 0.11 * self.fck_mpa)
+        fctm = 0.3 * self.fck_mpa ** (2 / 3) if self.fck_mpa <= 50 else 2.12 * math.log(1 + 0.11 * self.fck_mpa)
         return arred_excel(0.7 * fctm / self.gamma_concreto * eta1 * eta2 * eta3, 3)
 
 
@@ -113,10 +113,9 @@ def interpolar_abaco(nu: float, mu: float, tabela: dict) -> float:
     return float(z_u0 + (z_u1 - z_u0) * (nu - u0) / (u1 - u0))
 
 
-def fatores_solo(solo: Solo, indice: int) -> dict:
-    # A planilha usa 6 casas para o primeiro solo e 4 para os demais.
-    casas_tan = 6 if indice == 0 else 4
-    tan_phi = arred_excel(math.tan(math.radians(solo.phi_graus)), casas_tan)
+def fatores_solo(solo: Solo) -> dict:
+    # 2.0: tan φ com 6 casas para todos os solos (v1/planilha: 6 no 1º solo e 4 nos demais)
+    tan_phi = arred_excel(math.tan(math.radians(solo.phi_graus)), 6)
     nq = arred_excel(math.exp(math.pi * tan_phi) * math.tan(math.radians(45 + solo.phi_graus / 2)) ** 2, 6)
     nc = arred_excel((nq - 1) / tan_phi, 6)
     ngamma = arred_excel(2 * (nq + 1) * tan_phi, 6)
