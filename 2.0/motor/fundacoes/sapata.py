@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from .erros import NaoAtende, nome_do_erro
+from .comum import _limpa
 
 from .comum import (ES_KGF_CM2, EPS_SU, parametros_concreto, secao_circular, secao_quadrada, barras_circulares,  # noqa: F401
                     barras_quadradas, caminho_ultimo, Envoltoria, envoltoria_pontos, fibras_circulo,
@@ -655,19 +656,6 @@ def calcular_sapata(ctx, s,stub):
 # =====================================================================
 import json
 
-def _limpa(o):
-    if isinstance(o, dict):
-        return {str(k): _limpa(v) for k, v in o.items()}
-    if isinstance(o, (list, tuple)):
-        return [_limpa(v) for v in o]
-    if isinstance(o, (np.bool_, bool)):
-        return bool(o)
-    if isinstance(o, (np.integer,)):
-        return int(o)
-    if isinstance(o, (np.floating, float)):
-        v = float(o)
-        return None if (math.isinf(v) or math.isnan(v)) else v
-    return o
 
 def _st(ok):
     return "ATENDE" if ok else "REVER"

@@ -232,3 +232,19 @@ def contorno_mxmy(fibras, borda, barras, area_barra_cm2, lista_nd, sigma_cd, fyd
 def alfa_c(fck_mpa):
     # NBR 6118:2023, 17.2.2 — fator do bloco de tensões (0,85 até C50).
     return 0.85 if fck_mpa <= 50 else 0.85 * (1 - (fck_mpa - 50) / 200)
+
+
+# Converte tipos numpy/pandas e NaN/inf para valores que o JSON aceita.
+def _limpa(o):
+    if isinstance(o, dict):
+        return {str(k): _limpa(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_limpa(v) for v in o]
+    if isinstance(o, (np.bool_, bool)):
+        return bool(o)
+    if isinstance(o, (np.integer,)):
+        return int(o)
+    if isinstance(o, (np.floating, float)):
+        v = float(o)
+        return None if (math.isinf(v) or math.isnan(v)) else v
+    return o
