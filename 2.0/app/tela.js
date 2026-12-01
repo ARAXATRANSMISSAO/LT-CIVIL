@@ -7,7 +7,7 @@
   const num = t => F2().formato.num(t);
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  const ETAPAS = [['torre', 'Torre'], ['cargas', 'Cargas'], ['solos', 'Solos'], ['resultados', 'Resultados'], ['desenho', 'Desenho'], ['memoria', 'Memória de cálculo']];
+  const ETAPAS = [['linhas', 'Linhas e torres'], ['torre', 'Torre'], ['cargas', 'Cargas'], ['solos', 'Solos'], ['resultados', 'Resultados'], ['desenho', 'Desenho'], ['memoria', 'Memória de cálculo']];
   const TIPOS = { tsb: 'Tubulão sem base', tcb: 'Tubulão com base', sap: 'Sapata' };
   const VERIF = { compressao: 'Compressão', tombamento: 'Tombamento', arrancamento: 'Arrancamento', deslizamento: 'Deslizamento',
                   puncao: 'Punção', rigidez: 'Rigidez', n1: 'N1', n2: 'N2', vsw: 'Vsw', base: 'Base' };
@@ -74,6 +74,7 @@
       return tip ? tip.solos.map(s => (F[tp] || {})[s.nome]) : [];
     });
     return {
+      linhas: estado.torres.length > 0,
       torre: !!(T.nome && T.stub && T.stub.altura_vertical_mm > 0),
       cargas: C.compressao.length > 0 && hs.every(h => h.tipo_carga),
       solos: itens.length > 0 && itens.every(Boolean),
@@ -99,12 +100,14 @@
 
   function criarApp(doc, win) {
     const app = {
-      estado: null, torreId: null, tipId: null, etapa: 'torre', conferencia: null, motor: null, statusMotor: 'Motor parado',
+      estado: null, torreId: null, tipId: null, etapa: 'linhas', conferencia: null, motor: null, statusMotor: 'Motor parado',
       rodando: false, progresso: {}, resultados: {}, verificados: {}, erro: null, aviso: null, preview: null,
     };
     const $ = s => doc.querySelector(s);
     let salvarTimer = null;
 
+    let contadorId = 0;
+    const novoId = pre => pre + Date.now().toString(36) + (++contadorId);
     const torre = () => app.estado.torres.find(t => t.id === app.torreId) || app.estado.torres[0];
     const tipif = () => app.estado.tipificacoes.find(t => t.id === app.tipId) || app.estado.tipificacoes[0];
     const fundTip = () => {
@@ -137,6 +140,28 @@
     }
 
     // ---------------- telas
+    // visão geral: todas as linhas e as torres de cada uma, para não perder o rastro ao criar torres
+    function telaLinhas() {
+      const marca = (ok, t) => `<span class="${ok ? 'ok-sim' : 'ok-nao'}">${ok ? '✓' : '·'} ${t}</span>`;
+      const blocos = app.estado.linhas.map((l, i) => {
+        const torres = app.estado.torres.filter(t => t.linhaId === l.id);
+        const linhasTab = torres.map(t => {
+          const ok = etapasConcluidas(app.estado, t.id);
+          const C = t.cargas[t.sistema || 'ort'];
+          const nSolos = t.tips.reduce((n, tp) => n + ((app.estado.tipificacoes.find(x => x.id === tp) || { solos: [] }).solos.length), 0);
+          return `<tr${t.id === torre().id ? ' class="adotada"' : ''}><td><button class="link" data-acao="abrirTorre" data-torre="${esc(t.id)}">${esc(t.nome)}</button></td>
+            <td class="num">${C.compressao.length} / ${C.tracao.length}</td><td class="num">${nSolos}</td>
+            <td>${marca(ok.cargas, 'cargas')} ${marca(ok.solos, 'solos')} ${marca(ok.resultados, 'resultados')}</td></tr>`;
+        }).join('');
+        return `<section class="cartao"><h2>${esc(l.nome)} <small>${torres.length} torre(s)</small></h2>
+          ${torres.length ? `<table><thead><tr><th>Torre</th><th class="num">Hipóteses (C / T)</th><th class="num">Solos</th><th>Situação</th></tr></thead><tbody>${linhasTab}</tbody></table>`
+                          : '<p class="nota">Nenhuma torre nesta linha.</p>'}
+          <div class="acoes"><button data-acao="novaTorreNaLinha" data-linha="${esc(l.id)}">+ Torre nesta linha</button>${campoTxt('Renomear linha', `linhas.${i}.nome`, l.nome)}</div></section>`;
+      }).join('');
+      return `<div class="cab"><h1>Linhas e torres</h1><p>Todas as linhas do projeto e as torres de cada uma. Clique numa torre para abri-la.</p></div>
+        <section class="cartao"><div class="acoes"><button data-acao="novaLinha">+ Linha</button></div></section>${blocos}`;
+    }
+
     function telaTorre() {
       const T = torre(), i = app.estado.torres.indexOf(T), s = T.stub, b = `torres.${i}`;
       const linhas = app.estado.linhas.map(l => [l.id, l.nome]);
@@ -313,7 +338,7 @@
 
     function render() {
       renderMenu();
-      const telas = { torre: telaTorre, cargas: telaCargas, solos: telaSolos, resultados: telaResultados, desenho: telaDesenho, memoria: telaMemoria };
+      const telas = { linhas: telaLinhas, torre: telaTorre, cargas: telaCargas, solos: telaSolos, resultados: telaResultados, desenho: telaDesenho, memoria: telaMemoria };
       const avisos = (app.erro ? `<div class="aviso-erro">${esc(app.erro)}</div>` : '') + (app.aviso ? `<div class="aviso">${esc(app.aviso)}</div>` : '');
       $('main').innerHTML = avisos + telas[app.etapa]();
       const fr = $('iframe.previa');
@@ -404,7 +429,18 @@
     }
 
     const acoes = {
-      novaTorre() { const id = 't' + Date.now(); app.estado.torres.push(F2().estado.torreVazia(id, 'Torre ' + (app.estado.torres.length + 1))); app.torreId = id; mudou(); },
+      novaLinha() { app.estado.linhas.push({ id: novoId('l'), nome: 'LT ' + (app.estado.linhas.length + 1) }); mudou(); },
+      novaTorreNaLinha(b) {
+        const id = novoId('t');
+        const t = F2().estado.torreVazia(id, 'Torre ' + (app.estado.torres.length + 1));
+        t.linhaId = b.dataset.linha;
+        t.tips = [app.estado.tipificacoes[0].id];
+        app.estado.torres.push(t);
+        app.torreId = id; app.resultados = {}; app.verificados = {};
+        mudou();
+      },
+      abrirTorre(b) { app.torreId = b.dataset.torre; app.resultados = {}; app.verificados = {}; app.etapa = 'torre'; render(); },
+      novaTorre() { const id = novoId('t'); app.estado.torres.push(F2().estado.torreVazia(id, 'Torre ' + (app.estado.torres.length + 1))); app.torreId = id; mudou(); },
       duplicarTorre() { const c = JSON.parse(JSON.stringify(torre())); c.id = 't' + Date.now(); c.nome += ' (cópia)'; app.estado.torres.push(c); app.estado.fund[c.id] = JSON.parse(JSON.stringify(app.estado.fund[torre().id] || {})); app.torreId = c.id; mudou(); },
       excluirTorre() { if (app.estado.torres.length < 2 || !win.confirm('Excluir a torre ' + torre().nome + '?')) return; app.estado.torres = app.estado.torres.filter(t => t !== torre()); app.torreId = app.estado.torres[0].id; mudou(); },
       novaHip(b) { const T = torre(); T.cargas[T.sistema || 'ort'][b.dataset.lado].push({ hipotese: '', descricao: '', tipo_carga: null, vertical_kgf: 0, transversal_kgf: 0, longitudinal_kgf: 0 }); mudou(); },

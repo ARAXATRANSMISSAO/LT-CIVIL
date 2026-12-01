@@ -65,7 +65,7 @@ test('página carrega no navegador simulado: menu C1 sem logo e etapas', async (
   const menu = w.document.querySelector('nav.menu');
   assert.ok(menu, 'menu lateral');
   const itens = [...menu.querySelectorAll('[data-etapa]')].map(b => b.textContent.replace('✓', '').trim());
-  assert.deepEqual(itens, ['Torre', 'Cargas', 'Solos', 'Resultados', 'Desenho', 'Memória de cálculo']);
+  assert.deepEqual(itens, ['Linhas e torres', 'Torre', 'Cargas', 'Solos', 'Resultados', 'Desenho', 'Memória de cálculo']);
   assert.equal(menu.querySelector('img'), null);
   assert.doesNotMatch(menu.textContent, /Fundações 2\.0/);
   menu.querySelector('[data-etapa="cargas"]').click();
@@ -232,6 +232,7 @@ test('motor que não carrega: a tela mostra o erro e não fica em "Calculando…
 
 test('editar um campo não redesenha a tela (o cursor não se perde)', async () => {
   const { w, d } = await abrirPagina();
+  d.querySelector('nav.menu [data-etapa="torre"]').click();
   const sel = 'input[data-path="torres.0.stub.altura_real_mm"]';
   const el = d.querySelector(sel);
   muda(w, el, '745,5');
@@ -252,4 +253,24 @@ test('arquivo sem unidade: a conferência pede a unidade antes de confirmar', as
   muda(w, d.querySelector('select[data-acao-change="unidadeConf"]'), 'tf');
   d.querySelector('[data-acao="confirmarImportacao"]').click();
   assert.equal(app.estado.torres[0].cargas.ort.compressao[0].vertical_kgf, 20500);
+});
+
+test('aba Linhas e torres: lista tudo, cria e seleciona', async () => {
+  const { app, d } = await abrirPagina();
+  d.querySelector('nav.menu [data-etapa="linhas"]').click();
+  const main = () => d.querySelector('main');
+  assert.match(main().textContent, /LT 1/);
+  assert.match(main().textContent, /Torre 1/);
+  d.querySelector('[data-acao="novaLinha"]').click();
+  assert.equal(app.estado.linhas.length, 2);
+  const l2 = app.estado.linhas[1].id;
+  d.querySelector(`[data-acao="novaTorreNaLinha"][data-linha="${l2}"]`).click();
+  d.querySelector(`[data-acao="novaTorreNaLinha"][data-linha="${l2}"]`).click();
+  const daL2 = app.estado.torres.filter(t => t.linhaId === l2);
+  assert.equal(daL2.length, 2);
+  assert.equal(app.etapa, 'linhas', 'continua na aba para ver todas');
+  for (const t of app.estado.torres) assert.match(main().textContent, new RegExp(t.nome));
+  d.querySelector(`[data-acao="abrirTorre"][data-torre="${app.estado.torres[0].id}"]`).click();
+  assert.equal(app.torreId, app.estado.torres[0].id);
+  assert.equal(app.etapa, 'torre');
 });
