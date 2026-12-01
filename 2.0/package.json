@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "scripts": {"test": "node --test tests_js"},
+  "devDependencies": {"pyodide": "0.26.4"}
+}
