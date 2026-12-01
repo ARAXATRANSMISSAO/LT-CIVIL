@@ -1,0 +1,79 @@
+// Saídas: monta o `run` (mesmo formato da v1) com as geometrias adotadas e gera memória (PDF/Word), DXF e .xlsx.
+(function (raiz) {
+  'use strict';
+
+  const F2 = () => raiz.F2 || {};
+  const NOME = { tsb: 'Tubulão sem base', tcb: 'Tubulão com base', sap: 'Sapata' };
+
+  /** Verifica (API `verificar`) a geometria adotada ou digitada de cada solo do `tipo` e devolve o run da memória. */
+  async function run(estado, torreId, tipId, tipo, motor) {
+    const { entrada, erros } = F2().entrada.montar(estado, torreId, tipId, { modo: 'verificar', tipo });
+    if (erros.length) throw new Error(erros.join(' '));
+    const res = await motor.chamar('verificar', [entrada]);
+    const T = estado.torres.find(t => t.id === torreId);
+    const tip = estado.tipificacoes.find(t => t.id === tipId);
+    const F = (estado.fund[torreId] || {})[tipId] || {};
+    const escolhas = Object.entries(F).filter(([, it]) => it.tipo === tipo)
+      .map(([solo, it]) => ({ solo, origem: it.modo === 'verificar' ? 'digitada' : (it.escolhaManual ? 'manual' : 'automatico') }));
+    const tiposCarga = entrada.cargas_compressao.concat(entrada.cargas_tracao)
+      .map(h => ({ hipotese: h.hipotese, tipo_carga: h.tipo_carga }));
+    return {
+      ft: tipo, tipo: NOME[tipo], torreNome: T.nome, entrada, res, tipNome: tip.nome, sistema: entrada.sistema_cargas,
+      linhaNome: entrada.linha, extras20: { alteracoes: estado.alteracoes || {}, escolhas, tiposCarga },
+    };
+  }
+
+  function logos() {
+    return (raiz.F2_EMBUTIDOS && raiz.F2_EMBUTIDOS.logos) || {};
+  }
+
+  function memoriaHtml(r, doc) {
+    return raiz.RelatorioTubulao(r, doc || {}, logos(), F2().figuras.doRun(r));
+  }
+
+  function memoriaDocx(r, doc) {
+    return raiz.RelatorioDocx(r, doc || {}, logos(), F2().figuras.doRun(r));
+  }
+
+  function dxf(r, doc, geom, motor) {
+    return raiz.DxfFundacao(r, doc || {}, geom, json => motor.dxf(json));
+  }
+
+  // .xlsx com números de verdade (formato #,##0.00 aparece como 1.234,56 no Excel em português)
+  function xlsx(r) {
+    const X = raiz.XLSX;
+    const solos = r.res.solos.filter(n => r.res.resultados[n]);
+    const R = n => r.res.resultados[n];
+    const linhas = r.ft === 'sap'
+      ? [['A (m)', 'A_m'], ['a (m)', 'a_m'], ['La (m)', 'La_m'], ['Lb (m)', 'Lb_m'], ['Lf (m)', 'Lf_m'], ['Profundidade (m)', 'L_m'],
+         ['FS compressão', 'FS_compressao_min'], ['FS empírico', 'FS_empirico_min'], ['FS deslizamento', 'FS_deslizamento_min'],
+         ['FS arrancamento', 'FS_arrancamento_min'], ['FS tombamento', 'FS_tombamento_min'], ['FS punção', 'FS_puncao_min'],
+         ['N1 (barras)', 'N1_n'], ['N1 Ø (mm)', 'N1_phi_mm'], ['N2 Ø (mm)', 'N2_phi_mm'], ['N2 espaçamento (cm)', 'N2_esp_cm'],
+         ['Concreto (m³)', 'vent_m3'], ['Situação', 'situacao']]
+      : [['D (m)', 'D_m'], ['L enterrado (m)', 'L_enterrado_m']].concat(r.ft === 'tcb' ? [['Db (m)', 'Db_m']] : []).concat([
+         ['σ solicitante (kgf/cm²)', 'sigma_solicitante_kgf_cm2'], ['σ admissível (kgf/cm²)', 'sigma_admissivel_kgf_cm2'],
+         ['FS tombamento', 'fs_tombamento'], ['FS arrancamento', 'fs_arrancamento'],
+         ['N1 (barras)', 'quantidade_barras'], ['N1 Ø (mm)', 'bitola_longitudinal_mm'], ['N2 Ø (mm)', 'bitola_estribo_adotada_mm'],
+         ['N2 espaçamento (cm)', 'espacamento_estribo_adotado_cm'], ['Transpasse N1 (cm)', 'transpasse_cm'],
+         ['Compressão', 'compressao'], ['Tombamento', 'tombamento'], ['Arrancamento', 'arrancamento']]);
+    const resumo = [[NOME[r.ft] + ' — ' + r.torreNome, ...solos.map(n => 'Solo ' + n)]]
+      .concat(linhas.map(([rot, k]) => [rot, ...solos.map(n => (R(n)[k] === undefined ? null : R(n)[k]))]));
+    const quant = [['Solo', 'G (cm)', 'H (m)', 'Concreto (m³)', 'Escavação (m³)', 'Aço total (kgf)']];
+    for (const n of solos) {
+      const q = (r.res.quantitativos || {})[n];
+      for (const l of (q && q.linhas) || []) quant.push([n, l.G_cm, l.H_m, l.concreto_m3, l.escavacao_m3, l.peso_total_kgf]);
+    }
+    const wb = X.utils.book_new();
+    for (const [nome, aoa] of [['Resumo', resumo], ['Quantitativos', quant]]) {
+      const ws = X.utils.aoa_to_sheet(aoa);
+      for (const [ref, cel] of Object.entries(ws)) if (ref[0] !== '!' && cel.t === 'n') cel.z = Number.isInteger(cel.v) ? '#,##0' : '#,##0.00';
+      X.utils.book_append_sheet(wb, ws, nome);
+    }
+    return X.write(wb, { type: 'array', bookType: 'xlsx' });
+  }
+
+  const api = { NOME, run, memoriaHtml, memoriaDocx, dxf, xlsx };
+  raiz.F2 = raiz.F2 || {};
+  raiz.F2.saidas = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
