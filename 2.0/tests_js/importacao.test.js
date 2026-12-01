@@ -121,3 +121,12 @@ test('CSV do Excel em português (Windows-1252) é lido', () => {
   assert.deepEqual(c.problemas, []);
   assert.equal(c.torres.T1.compressao[0].tipo_carga, 'construcao');
 });
+
+test('sistema Oblíquas é lido e gravado à parte', () => {
+  const c = interpretar(lerArquivo('c.csv', 'Unidade;kgf\nSistema;Oblíquas\nTorre;Hipótese;Tipo;Carga;V;T;L\nM5SL;O1;Compressão;Vento;100;1;1\n'), {});
+  assert.equal(c.sistema, 'obl');
+  const estado = { torres: [{ id: 't1', nome: 'M5SL', fornecedor: '', sistema: 'ort', cargas: { ort: { compressao: [], tracao: [] }, ret: { compressao: [], tracao: [] } } }], codigosFornecedor: {} };
+  const e = aplicar(estado, c);
+  assert.equal(e.torres[0].sistema, 'obl');
+  assert.equal(e.torres[0].cargas.obl.compressao[0].hipotese, 'O1');
+});

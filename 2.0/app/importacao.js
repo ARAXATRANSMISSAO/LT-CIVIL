@@ -65,7 +65,8 @@
         } else if (k.startsWith('unidade')) {
           c.problemas.push({ linha: n, msg: `Unidade "${celulas.join(' ').trim()}" não reconhecida (use kgf, tf ou kN).` });
         } else if (k === 'sistema') {
-          c.sistema = normal(valor).startsWith('ret') ? 'ret' : 'ort';
+          const sv = normal(valor);
+          c.sistema = sv.startsWith('ret') ? 'ret' : sv.startsWith('obl') ? 'obl' : 'ort';
         } else if (k === 'fornecedor') {
           c.fornecedor = valor || c.fornecedor;
         } else {

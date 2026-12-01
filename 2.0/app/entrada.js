@@ -60,7 +60,7 @@
     const base = {
       tipo: TIPO[tipo], nome_torre: T.nome, tipo_fundacao: FUND[tipo], stub,
       cargas_compressao: C.compressao.map(hip), cargas_tracao: C.tracao.map(hip),
-      tipificacao: tip.nome, sistema_cargas: sis === 'ret' ? 'Retangulares' : 'Ortogonais',
+      tipificacao: tip.nome, sistema_cargas: { ort: 'Ortogonais', ret: 'Retangulares', obl: 'Oblíquas' }[sis] || 'Ortogonais',
       linha: ((estado.linhas || []).find(l => l.id === T.linhaId) || {}).nome || '',
     };
 
