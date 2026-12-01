@@ -1,0 +1,96 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { embutidos, caso } = require('./pyodide_util.js');
+
+globalThis.F2_EMBUTIDOS = embutidos();
+const estadoMod = require('../app/estado.js');
+const { montar } = require('../app/entrada.js');
+
+const FT = { tubulao_sem_base: 'tsb', tubulao_com_base: 'tcb', sapata: 'sap' };
+
+// Monta um projeto 2.0 equivalente a um caso sintético do 1A (o caminho inverso do que montar() faz).
+function estadoDeCaso(c) {
+  const e = estadoMod.padrao();
+  const ft = FT[c.tipo];
+  const t = e.torres[0];
+  t.nome = c.nome_torre;
+  t.stub = JSON.parse(JSON.stringify(c.stub));
+  const hip = h => Object.assign({ descricao: '', tipo_carga: 'vento' }, h);
+  t.cargas.ort = { compressao: c.cargas_compressao.map(hip), tracao: c.cargas_tracao.map(hip) };
+  if (ft === 'sap') {
+    e.padrao.materiais.gamma_concreto_demais = c.materiais.gamma_c;
+    e.tipificacoes[0].solos = c.solos.map(s => ({ nome: s.nome, gamma_kgf_m3: s.gamma, phi_graus: s.phi, coesao_kgf_m2: s.coesao,
+                                                  aderencia_kgf_cm2: 0.2, submerso: false }));
+  } else {
+    e.padrao.materiais.gamma_concreto_tubulao = c.materiais.gamma_concreto;
+    e.tipificacoes[0].solos = c.solos.map(s => { const x = Object.assign({}, s); delete x.ordem; return x; });
+  }
+  e.fund[t.id] = { tp1: {} };
+  for (const s of c.solos) {
+    let item;
+    if (ft === 'sap') {
+      item = { tipo: 'sap', modo: 'verificar', geometria: { A: s.A, a: s.a, La: s.La, Lb: s.Lb, Lf: s.Lf }, adotada: null,
+               escolhaManual: false, afl: { min: s.gmin, max: s.gmax },
+               sap: { sigma_adm: s.sigma_adm, solo_cimento: s.solo_cimento, gamma_sc: s.gamma_sc, gmin: s.gmin, gmax: s.gmax,
+                      barra_base_mm: s.barra_base_mm, barra_fuste_mm: s.barra_fuste_mm, barras_extra_base: s.barras_extra_base } };
+    } else {
+      const g = c.geometrias[s.nome];
+      item = { tipo: ft, modo: 'verificar', geometria: JSON.parse(JSON.stringify(g)), adotada: null, escolhaManual: false,
+               sap: null, afl: { min: g.afloramento_min_m, max: g.afloramento_max_m } };
+    }
+    e.fund[t.id].tp1[s.nome] = item;
+  }
+  return e;
+}
+
+function esperadoDe(c) {
+  const x = JSON.parse(JSON.stringify(c));
+  for (const k of ['cargas_compressao', 'cargas_tracao']) x[k] = x[k].map(h => Object.assign({ descricao: '', tipo_carga: 'vento' }, h));
+  return x;
+}
+
+for (const nome of ['tubulao_sem_base_1', 'tubulao_com_base_1', 'sapata_1']) {
+  test(`modo verificar reproduz a entrada do caso ${nome}`, () => {
+    const c = caso(nome);
+    const { entrada, erros } = montar(estadoDeCaso(c), 't1', 'tp1', { modo: 'verificar', tipo: FT[c.tipo] });
+    assert.deepEqual(erros, []);
+    const esperado = esperadoDe(c);
+    for (const k of Object.keys(esperado)) assert.deepEqual(entrada[k], esperado[k], `${nome}.${k}`);
+  });
+}
+
+test('modo dimensionar não envia D nem L e manda a grade do padrão', () => {
+  const c = caso('tubulao_sem_base_1');
+  const e = estadoDeCaso(c);
+  for (const s of Object.values(e.fund.t1.tp1)) s.modo = 'dimensionar';
+  const { entrada } = montar(e, 't1', 'tp1', { modo: 'dimensionar', tipo: 'tsb' });
+  assert.deepEqual(entrada.geometrias.I, { afloramento_min_m: 0.3, afloramento_max_m: 1.5 });
+  assert.deepEqual(entrada.grade, e.padrao.grade);
+  assert.deepEqual(entrada.solos_dimensionar, ['I', 'II', 'III']);
+});
+
+test('tipo_carga null bloqueia', () => {
+  const e = estadoDeCaso(caso('sapata_1'));
+  e.torres[0].cargas.ort.compressao[1].tipo_carga = null;
+  const { erros } = montar(e, 't1', 'tp1', { modo: 'verificar', tipo: 'sap' });
+  assert.equal(erros.length, 1);
+  assert.match(erros[0], /tipo de carga/i);
+  assert.match(erros[0], /2/);
+});
+
+test('sem tração monta sem erro; sem compressão é erro', () => {
+  const e = estadoDeCaso(caso('tubulao_sem_base_1'));
+  e.torres[0].cargas.ort.tracao = [];
+  assert.deepEqual(montar(e, 't1', 'tp1', { modo: 'verificar', tipo: 'tsb' }).erros, []);
+  e.torres[0].cargas.ort.compressao = [];
+  assert.match(montar(e, 't1', 'tp1', { modo: 'verificar', tipo: 'tsb' }).erros[0], /compressão/i);
+});
+
+test('verificar usa a adotada quando o solo foi dimensionado', () => {
+  const e = estadoDeCaso(caso('tubulao_sem_base_1'));
+  const s = e.fund.t1.tp1.II;
+  s.modo = 'dimensionar';
+  s.adotada = { geometria: { diametro_m: 1.2, comprimento_enterrado_m: 4.5, afloramento_min_m: 0.3, afloramento_max_m: 1.5 } };
+  const { entrada } = montar(e, 't1', 'tp1', { modo: 'verificar', tipo: 'tsb' });
+  assert.equal(entrada.geometrias.II.diametro_m, 1.2);
+});
