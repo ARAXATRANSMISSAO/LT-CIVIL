@@ -49,12 +49,29 @@ def test_sapata_aceita_mais_de_4_hipoteses():
         assert len(r["tabelas"][solo]["tracao"]) == 8
 
 
-def test_sapata_fator_13_em_todas():
+def test_sapata_fator_13_vento_10_construcao():
+    """Compressão da sapata: σadm da borda × 1,3 nas hipóteses de vento e × 1,0 nas de construção/montagem."""
+    from fundacoes import api
+    for nome in ("sapata_1", "sapata_2"):
+        e = caso(nome)
+        h = copy.deepcopy(e["cargas_compressao"][0])
+        e["cargas_compressao"] = [dict(h, tipo_carga="vento"), dict(h, hipotese=h["hipotese"] + "c", tipo_carga="construcao")]
+        r = api.verificar(e)
+        for solo, lin in r["resultados"].items():
+            sadm = lin["sigma_adm_calc"]
+            ven, con = r["tabelas"][solo]["compressao"]
+            assert abs(ven["FS_compressao"] - min(sadm / ven["sigma_media"], 1.3 * sadm / ven["sigma_borda"])) < 1e-9, solo
+            assert abs(con["FS_compressao"] - min(sadm / con["sigma_media"], 1.0 * sadm / con["sigma_borda"])) < 1e-9, solo
+
+
+def test_tipo_de_carga_sem_informar_e_vento_e_tubulao_aceita_o_campo():
     from fundacoes import api
     e = caso("sapata_1")
-    h = copy.deepcopy(e["cargas_compressao"][0])
-    e["cargas_compressao"] = [h, dict(h, hipotese=h["hipotese"] + "b")]
-    r = api.verificar(e)
-    for solo in r["resultados"]:
-        linhas = r["tabelas"][solo]["compressao"]
-        assert linhas[0]["FS_compressao"] == linhas[1]["FS_compressao"], solo
+    r1 = api.verificar(e)
+    for c in e["cargas_compressao"]:
+        c["tipo_carga"] = "vento"
+    assert api.verificar(e)["resultados"] == r1["resultados"]
+    t = caso("tubulao_sem_base_1")
+    for c in t["cargas_compressao"] + t["cargas_tracao"]:
+        c["tipo_carga"] = "construcao"
+    assert not api.verificar(t)["erros"]

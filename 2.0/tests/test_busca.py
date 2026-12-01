@@ -222,12 +222,39 @@ def test_sapata_sem_tracao_dimensiona():
     assert r["adotada"] is not None and r["adotada"]["verificacao"]["atende"]
 
 
-def test_sapata_menor_A_quando_la_maior_resolve_o_tombamento():
-    e = caso("sapata_3")
+def _otimo_forca_bruta(e, solo, ate_prof):
+    """Menor (profundidade, A) que atende testando todo `a` e todo La (passo 0,05) — referência para a busca."""
+    from fundacoes.erros import NaoAtende
+    b, m = busca(), motor("sapata")
+    g, ctx = grade(), m.preparar(e)
+    for prof in b._passos(g["prof_min"], ate_prof, g["prof_passo"]):
+        for A in b._passos(g["A_min"], g["A_max"], g["A_passo"]):
+            for a in g["a_opcoes"]:
+                if a >= A:
+                    continue
+                La = b._la_minimo(A, a, 0.2, g["La_passo"])
+                while prof - La - 0.2 >= 0.10 - 1e-9:
+                    geo = b._sapata(A, a, La, 0.2, prof)
+                    try:
+                        # quem não passa na geotecnia não passa no cálculo completo: filtro exato e rápido
+                        if m.verificar_solo(ctx, solo, geo, "geotecnia")["atende"] and \
+                                m.verificar_solo(ctx, solo, geo, "completa")["atende"]:
+                            return prof, A
+                    except NaoAtende:
+                        pass
+                    La = round(La + g["La_passo"], 4)
+    return None
+
+
+@pytest.mark.parametrize("nome,solo", [("sapata_3", "III"), ("sapata_1", "III")])
+def test_sapata_busca_acha_o_mesmo_otimo_da_forca_bruta(nome, solo):
+    """A busca (etapas e atalhos) não pode perder a sapata mais rasa nem, na mesma profundidade, a de menor A."""
+    e = caso(nome)
     for s in e["solos"]:
         s["gmin"] = 0.0
-    r = dimensionar_entrada(e, "III")
-    assert r["adotada"]["geometria"]["A"] <= 2.0, r["adotada"]["geometria"]
+    r = dimensionar_entrada(e, solo)
+    g = r["adotada"]["geometria"]
+    assert (_prof(g), g["A"]) == _otimo_forca_bruta(e, solo, _prof(g))
 
 
 def test_estrutura_falha_com_geotecnia_ok_vira_motivo_estrutural():

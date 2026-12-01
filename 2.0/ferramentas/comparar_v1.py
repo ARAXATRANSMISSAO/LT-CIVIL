@@ -22,7 +22,7 @@ sys.path.insert(0, str(RAIZ / "2.0" / "motor"))
 MUDANCAS = {
     "tan φ com 6 casas": [("    casas_tan = 6 if indice == 0 else 4", "    casas_tan = 6")],
     "fbd até C50": [("if self.fck_mpa <= 500 else", "if self.fck_mpa <= 50 else")],
-    "fator 1,3 em todas": [("adm_b=sadm*(1.3 if i==0 else 1)", "adm_b=sadm*1.3")],
+    "fator 1,3 por tipo de carga": [("adm_b=sadm*(1.3 if i==0 else 1)", "adm_b=sadm*(1.0 if str(ca.get('tipo_carga') or 'vento').lower().startswith(('constr','mont','manut')) else 1.3)")],
 }
 PRINCIPAIS = ("fs_", "FS_", "sigma", "quantidade_barras", "bitola", "N1_n", "N1_phi", "N2_", "base_", "transpasse",
               "compressao", "tombamento", "arrancamento", "situacao", "As_")
@@ -93,7 +93,7 @@ def main():
         f.write("| tan φ com 6 casas | `fatores_solo` (tubulões): a v1 usava 6 casas no 1º solo e 4 nos demais |\n")
         f.write("| fbd até C50 | `Materiais.fbd_mpa`: limite `fck <= 500` corrigido para `<= 50` (NBR 6118); sem efeito até C50 |\n")
         f.write("| hipóteses da sapata | a sapata aceita mais de 4 hipóteses por tipo (v1: até 4); sem efeito nos casos com até 4 |\n")
-        f.write("| fator 1,3 em todas | `verificar_geotecnia` (sapata): acréscimo de 30 % na tensão de borda em todas as hipóteses (v1: só na 1ª) |\n")
+        f.write("| fator 1,3 por tipo de carga | `verificar_geotecnia` (sapata), compressão: σadm da borda × 1,3 nas hipóteses de vento e × 1,0 nas de construção/montagem, conforme o campo `tipo_carga` de cada hipótese (sem o campo = vento). A v1 aplicava 1,3 só na 1ª hipótese |\n")
         f.write("| torre sem tração | tubulões e sapata calculam sem hipóteses de tração (arrancamento \"não se aplica\"; N3 da sapata sem esforço); a v1 parava com erro. Sem efeito nos casos com tração |\n\n")
         f.write(f"Campos principais alterados: {len(linhas)} · demais campos alterados (mesmas causas): {outras} · "
                 f"não explicados: {nao_explicadas}\n\n")

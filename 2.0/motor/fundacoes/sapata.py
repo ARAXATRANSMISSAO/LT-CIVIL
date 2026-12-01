@@ -278,6 +278,15 @@ def arrancamento(s,g):
     ps=g['Psc'] if s['solo_cimento']=='Sim' else g['Ps']
     return 4*s['A']*g['D']**2*s['gamma']*mg+g['Pmin']+ps
 
+TIPOS_SEM_ACRESCIMO = ("constr", "mont", "manut")
+
+
+def fator_borda_compressao(tipo_carga):
+    """1,3 para hipótese de vento (padrão quando não informado); 1,0 para construção, montagem ou manutenção."""
+    t = str(tipo_carga or "vento").strip().lower()
+    return 1.0 if t.startswith(TIPOS_SEM_ACRESCIMO) else 1.3
+
+
 def verificar_geotecnia(ctx, s):
     g=geometria(ctx, s); A=s['A'];a=s['a'];phi=math.radians(s['phi'])
     gamma=s['gamma'];c=s['coesao'];L=g['L'];altura=L+s['gmax']
@@ -300,7 +309,9 @@ def verificar_geotecnia(ctx, s):
         zona1=x==y==0 or math.hypot(1/6-y,1/6-x)>=math.hypot(x,y)
         k=None if zona1 else coef_k_borda(x,y)
         sb=borda if zona1 else (V*ctx.coef_geo+g['Ps']+g['Pmax'])/(A*A*10000)*k
-        adm_b=sadm*1.3 # 2.0: acréscimo de 30 % na borda para todas as hipóteses (v1/planilha: só a 1ª)
+        # 2.0: acréscimo de 30 % na σadm da borda nas hipóteses de vento e nenhum nas de construção/montagem
+        # (a v1 aplicava só na 1ª hipótese). Sem `tipo_carga`, a hipótese é tratada como vento.
+        adm_b=sadm*fator_borda_compressao(ca.get('tipo_carga'))
         fscomp=min(sadm/med,adm_b/sb)
         fs_emp=min(sempir/med,1.3*sempir/borda)
         sigmin=med-6*(T+H)*altura/(A**3*10000)

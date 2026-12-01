@@ -169,6 +169,12 @@ def sapata(wb):
         "coef_geo": a.num("E16"), "coef_estr": a.num("E17"), "solos": solos, "geometrias": {},
         "cargas_compressao": _hipoteses(a, 6), "cargas_tracao": _hipoteses(a, 11),
     }
+    # tipo de carga de cada hipótese de compressão, lido do fator que a própria planilha aplicou na borda:
+    # FS_borda (linha 19) × σborda (linha 35) / σadm (linha 42) = 1,3 (vento) ou 1,0 (construção)
+    for i, c in enumerate(entrada["cargas_compressao"]):
+        fs, sb, sadm = a.num(f"{'EFGH'[i]}19"), a.num(f"{'BCDE'[i]}35"), a.num(f"{'BCDE'[i]}42")
+        fator = fs * sb / sadm if fs and sb and sadm else 1.3
+        c["tipo_carga"] = "construcao" if abs(fator - 1.0) < 0.05 else "vento"
     return entrada, esperado, conhecidas
 
 
