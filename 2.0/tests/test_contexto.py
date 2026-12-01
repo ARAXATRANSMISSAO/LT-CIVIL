@@ -111,3 +111,18 @@ def test_erro_v1_continua_com_a_mesma_mensagem():
     from fundacoes import api
     r = api.verificar(caso("tubulao_sem_base_3"))
     assert r["erros"]["V"].startswith("ValueError: Hipótese 1: esbeltez do fuste")
+
+
+def test_verificar_sapata_mantem_mensagem_v1_com_fuste_curto():
+    """No modo verificar, a ordem das verificações é a da v1: o fuste curto não pode mascarar outro erro."""
+    from fundacoes import api
+    e = caso("sapata_1")
+    for s in e["solos"]:
+        s.update(Lf=0.5, gmin=0.0)
+    e["solos"][0]["coesao"] = 500
+    e["solos"][1]["A"] = 0.5
+    e["solos"][2]["La"] = 0.06
+    erros = api.verificar(e)["erros"]
+    assert "Modelo coesivo" in erros["I"]
+    assert "Geometria inválida" in erros["II"]
+    assert "Altura útil" in erros["III"]

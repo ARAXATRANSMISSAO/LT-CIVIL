@@ -9,6 +9,7 @@ Cada diferença é reproduzida aplicando a mudança intencional ao código da ve
 | fbd até C50 | `Materiais.fbd_mpa`: limite `fck <= 500` corrigido para `<= 50` (NBR 6118); sem efeito até C50 |
 | hipóteses da sapata | a sapata aceita mais de 4 hipóteses por tipo (v1: até 4); sem efeito nos casos com até 4 |
 | fator 1,3 em todas | `verificar_geotecnia` (sapata): acréscimo de 30 % na tensão de borda em todas as hipóteses (v1: só na 1ª) |
+| torre sem tração | tubulões e sapata calculam sem hipóteses de tração (arrancamento "não se aplica"; N3 da sapata sem esforço); a v1 parava com erro. Sem efeito nos casos com tração |
 
 Campos principais alterados: 38 · demais campos alterados (mesmas causas): 108 · não explicados: 0
 

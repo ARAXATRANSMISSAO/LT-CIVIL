@@ -93,7 +93,8 @@ def main():
         f.write("| tan φ com 6 casas | `fatores_solo` (tubulões): a v1 usava 6 casas no 1º solo e 4 nos demais |\n")
         f.write("| fbd até C50 | `Materiais.fbd_mpa`: limite `fck <= 500` corrigido para `<= 50` (NBR 6118); sem efeito até C50 |\n")
         f.write("| hipóteses da sapata | a sapata aceita mais de 4 hipóteses por tipo (v1: até 4); sem efeito nos casos com até 4 |\n")
-        f.write("| fator 1,3 em todas | `verificar_geotecnia` (sapata): acréscimo de 30 % na tensão de borda em todas as hipóteses (v1: só na 1ª) |\n\n")
+        f.write("| fator 1,3 em todas | `verificar_geotecnia` (sapata): acréscimo de 30 % na tensão de borda em todas as hipóteses (v1: só na 1ª) |\n")
+        f.write("| torre sem tração | tubulões e sapata calculam sem hipóteses de tração (arrancamento \"não se aplica\"; N3 da sapata sem esforço); a v1 parava com erro. Sem efeito nos casos com tração |\n\n")
         f.write(f"Campos principais alterados: {len(linhas)} · demais campos alterados (mesmas causas): {outras} · "
                 f"não explicados: {nao_explicadas}\n\n")
         f.write("| Caso | Campo | v1 | 2.0 | Mudança |\n|---|---|---|---|---|\n")

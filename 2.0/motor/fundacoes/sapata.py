@@ -410,7 +410,8 @@ def dimensionar_base(ctx, s):
             asmin=.0015*.67*A*100*altura*100
             linhas.append(dict(marca=tipo,hipotese=ca['hipotese'],Md_kgfm=md,Mdmin_kgfm=mdmin,d_cm=d,kc=kc,ks=ks,As_calc_cm2=ascalc,As_min_cm2=asmin))
             if i<4:cel['BCDE'[i]+str(mdrow)]=md;cel['BCDE'[i]+str(asrow)]=ascalc
-        calculadas[tipo]=max(l['As_calc_cm2'] for l in linhas if l['marca']==tipo)
+        # 2.0: sem hipóteses de tração não há esforço em N3 (a v1 falhava com max() vazio)
+        calculadas[tipo]=max((l['As_calc_cm2'] for l in linhas if l['marca']==tipo),default=0.0)
     tb=pd.DataFrame(linhas)
     req=max(tb.As_calc_cm2.max(),tb.As_min_cm2.max())
     # Unifica as duas malhas, mas verifica também a superior (Excel copia N4 para N3).
@@ -764,13 +765,21 @@ def _linha(s, g, cel, comp, f, r):
     return res, fsp
 
 
+def fuste_insuficiente(ctx: ContextoSapata, solo: str, geometria_solo: dict) -> bool:
+    """O menor fuste da tabela de quantitativos (G mín, arredondado ao cm como na v1) não comporta os trechos
+    fixos de estribos. A busca usa isto para não rodar o cálculo completo de uma geometria sem chance."""
+    s = dict(ctx.solos[solo]); s.update(geometria_solo)
+    try:
+        quantidade_estribos(s["Lf"] + int(arred(s["gmin"] * 100)) / 100, 10, ctx.stub)
+        return False
+    except NaoAtende:
+        return True
+
+
 def verificar_solo(ctx: ContextoSapata, solo: str, geometria_solo: dict, etapa: str = "completa") -> dict:
     """`geometria_solo`: chaves do solo v1 que mudam (A, a, La, Lb, Lf, gmin, gmax…); o resto vem da entrada."""
     s = dict(ctx.solos[solo]); s.update(geometria_solo)
     s["barras_extra_base"] = int(s["barras_extra_base"])
-    # o menor fuste da tabela de quantitativos (G mín) já define se cabem os trechos fixos de estribos;
-    # checar aqui evita o cálculo completo de uma geometria que vai falhar por fuste curto
-    quantidade_estribos(s["Lf"] + s["gmin"], 10, ctx.stub)
     g = geometria(ctx, s)
     linha = tabelas = quant = None
     if etapa == "completa":

@@ -197,3 +197,49 @@ def test_sapata_fuste_curto_nao_repete_calculo():
         sapata.verificar_solo = orig
     assert r["adotada"] is not None
     assert len(chamadas) <= 3, [(g["A"], g["a"], g["La"]) for g in chamadas]
+
+
+# ---------------------------------------------------------------- revisão final
+
+def _prof(g):
+    return round(g["La"] + g["Lb"] + g["Lf"], 4)
+
+
+def test_fuste_curto_nao_pula_geometria_que_passa_com_a_maior():
+    """fuste curto depende de `a` (a maior → La mínimo menor → fuste maior): não pode descartar a profundidade."""
+    e = caso("sapata_1")
+    for s in e["solos"]:
+        s["gmin"] = 0.27
+    r = dimensionar_entrada(e, "I")
+    assert r["adotada"]["verificacao"]["atende"]
+    assert _prof(r["adotada"]["geometria"]) == 1.5, r["adotada"]["geometria"]
+
+
+def test_sapata_sem_tracao_dimensiona():
+    e = caso("sapata_1")
+    e["cargas_tracao"] = []
+    r = dimensionar_entrada(e, "I")
+    assert r["adotada"] is not None and r["adotada"]["verificacao"]["atende"]
+
+
+def test_sapata_menor_A_quando_la_maior_resolve_o_tombamento():
+    e = caso("sapata_3")
+    for s in e["solos"]:
+        s["gmin"] = 0.0
+    r = dimensionar_entrada(e, "III")
+    assert r["adotada"]["geometria"]["A"] <= 2.0, r["adotada"]["geometria"]
+
+
+def test_estrutura_falha_com_geotecnia_ok_vira_motivo_estrutural():
+    e = caso("tubulao_sem_base_1")
+    for chave in ("cargas_compressao", "cargas_tracao"):
+        e[chave] = [dict(c, transversal_kgf=30000) for c in e[chave]]
+    g = grade()
+    g["D"] = [0.6]
+    b = busca()
+    ctx = motor("tubulao_sem_base").preparar(e)
+    gmax = list(b.geometrias("tubulao_sem_base", b.solo_entrada_de(e, "I"), g))[-1]
+    assert motor("tubulao_sem_base").verificar_solo(ctx, "I", gmax, "geotecnia")["atende"]   # geotecnia passa
+    r = dimensionar_entrada(e, "I", g)
+    assert r["adotada"] is None
+    assert r["motivo"]["codigo"] in {"as_maior_8", "estribo_nao_atende", "esbeltez_90", "fora_abaco"}

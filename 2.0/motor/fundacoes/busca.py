@@ -17,8 +17,10 @@ GEOMETRIA_SAPATA = ("A", "a", "La", "Lb", "Lf")
 # falhas da sapata que se resolvem aumentando La (altura da base)
 FALHAS_DA_BASE = {"puncao", "rigidez"}
 CODIGOS_DA_BASE = {"fora_tabela_kc", "geometria_invalida"}
-# falhas que não mudam trocando `a` nem subindo La: a candidata é descartada de uma vez
-CODIGOS_SEM_SAIDA = {"fuste_curto", "metodo_nao_disponivel", "fora_tabela_contato"}
+# falhas geotécnicas que melhoram com mais peso (La ou `a` maiores): a candidata merece a etapa 2
+FALHAS_DE_PESO = {"tombamento", "arrancamento", "deslizamento", "rigidez"}
+# falhas que não mudam trocando `a` nem subindo La (D = La + Lf fica constante): descarta a candidata de uma vez
+CODIGOS_SEM_SAIDA = {"metodo_nao_disponivel"}
 
 
 def _motor(tipo):
@@ -108,24 +110,47 @@ def _tentar(m, ctx, solo, g, etapa):
         return None, ex
 
 
+def _reprovadas(r):
+    return {k for k, v in r["verificacoes"].items() if not v["atende"]}
+
+
 def _completa_sapata(m, ctx, solo, solo_entrada, g0, grade):
-    """Tenta a candidata com `a` crescente e La subindo enquanto a falha for da base; devolve (geometria, resultado, erro)."""
+    """Tenta a candidata (A, profundidade) com `a` crescente e, para cada `a`, La subindo a partir do mínimo de rigidez.
+
+    La sobe enquanto a falha melhora com ele: na geotecnia (rápida), as que dependem do peso; no cálculo completo,
+    as da base. Fuste curto ou falha de fuste passam para o próximo `a` (La maior só encurta o fuste).
+    Devolve (geometria, resultado, erro) da última tentativa.
+    """
     prof = round(g0["La"] + g0["Lb"] + g0["Lf"], 4)
     ultimo = (g0, None, None)
-    for a in grade["a_opcoes"]:
+    for a in sorted(grade["a_opcoes"]):
         if a >= g0["A"]:
             break
         La = _la_minimo(g0["A"], a, g0["Lb"], grade["La_passo"])
         while prof - La - g0["Lb"] >= 0.10 - 1e-9:
             g = _sapata(g0["A"], a, La, g0["Lb"], prof)
+            if m.fuste_insuficiente(ctx, solo, g):
+                break
+            rg, ex = _tentar(m, ctx, solo, g, "geotecnia")
+            if ex is not None and ex.codigo in CODIGOS_SEM_SAIDA:
+                return (g, None, ex)
+            if rg is not None and not rg["atende"]:
+                ultimo = (g, rg, None)
+                if _reprovadas(rg) <= FALHAS_DE_PESO:
+                    La = round(La + grade["La_passo"], 4)
+                    continue
+                break
+            if ex is not None:
+                ultimo = (g, None, ex)
+                if ex.codigo in CODIGOS_DA_BASE:
+                    La = round(La + grade["La_passo"], 4)
+                    continue
+                break
             r, ex = _tentar(m, ctx, solo, g, "completa")
             ultimo = (g, r, ex)
             if r is not None and r["atende"]:
                 return ultimo
-            if ex is not None and ex.codigo in CODIGOS_SEM_SAIDA:
-                return ultimo
-            base = (ex is not None and ex.codigo in CODIGOS_DA_BASE) or \
-                   (r is not None and {k for k, v in r["verificacoes"].items() if not v["atende"]} <= FALHAS_DA_BASE)
+            base = (ex is not None and ex.codigo in CODIGOS_DA_BASE) or (r is not None and _reprovadas(r) <= FALHAS_DA_BASE)
             if not base:
                 break
             La = round(La + grade["La_passo"], 4)
@@ -154,23 +179,26 @@ def dimensionar_solo(tipo: str, ctx, solo: str, solo_entrada: dict, grade: dict,
     todas = list(geometrias(tipo, solo_entrada, grade))
     chaves = {_chave_d(tipo, g) for g in todas}
     adotada, alternativas, vistas = None, [], set()
-    sem_fuste = set()  # sapata: profundidades em que o fuste ficou curto (A maior só encurta o fuste)
+    # sapata: profundidades em que nem o maior `a` (menor La mínimo, maior fuste) comporta o fuste;
+    # A maior na mesma profundidade só aumenta o La mínimo e encurta o fuste, então o resto da profundidade cai junto
+    sem_fuste, a_max = set(), max(grade.get("a_opcoes") or [0])
     for i, g in enumerate(todas):
-        if tipo == "sapata" and _prof(g) in sem_fuste:
-            r = None
-        else:
-            r, exg = _tentar(m, ctx, solo, g, "geotecnia")
-            if tipo == "sapata" and exg is not None and exg.codigo == "fuste_curto":
+        r = None
+        if tipo == "sapata" and _prof(g) not in sem_fuste:
+            g_amax = _sapata(g["A"], a_max, _la_minimo(g["A"], a_max, g["Lb"], grade["La_passo"]), g["Lb"], _prof(g)) \
+                if a_max < g["A"] else g
+            if g_amax["Lf"] < 0.10 - 1e-9 or m.fuste_insuficiente(ctx, solo, g_amax):
                 sem_fuste.add(_prof(g))
-        if r is not None and r["atende"]:
+        if not (tipo == "sapata" and _prof(g) in sem_fuste):
+            r, _ = _tentar(m, ctx, solo, g, "geotecnia")
+        candidata = r is not None and (r["atende"] or (tipo == "sapata" and _reprovadas(r) <= FALHAS_DE_PESO))
+        if candidata:
             if adotada is None:
-                gc, rc, exc = _completa(tipo, m, ctx, solo, solo_entrada, g, grade)
-                if exc is not None and exc.codigo == "fuste_curto":
-                    sem_fuste.add(_prof(g))
+                gc, rc, _ = _completa(tipo, m, ctx, solo, solo_entrada, g, grade)
                 if rc is not None and rc["atende"]:
                     adotada = {"geometria": gc, "verificacao": rc}
                     vistas.add(_chave_d(tipo, gc))
-            elif _chave_d(tipo, g) not in vistas:
+            elif r["atende"] and _chave_d(tipo, g) not in vistas:
                 alternativas.append({"geometria": g, "verificacao": r})
                 vistas.add(_chave_d(tipo, g))
         if progresso:
