@@ -3,6 +3,7 @@
   'use strict';
 
   const CHAVE_LOCAL = 'fundacoes_app_v2';
+  const formato = (raiz.F2 && raiz.F2.formato) || (typeof require === 'function' ? require('./formato.js') : null);
   const clonar = o => JSON.parse(JSON.stringify(o));
 
   function padraoAraxa() {
@@ -60,6 +61,32 @@
              vertical_kgf: c.vertical_kgf, transversal_kgf: c.transversal_kgf, longitudinal_kgf: c.longitudinal_kgf };
   }
 
+  // A v1 guardava o que o engenheiro digitou como texto ("0,70", "20.500") e só convertia na hora do cálculo.
+  const N = v => (v === '' || v === null || v === undefined ? null : (typeof v === 'number' ? v : formato.num(v)));
+  function numerizar(o, exceto = []) {
+    if (!o || typeof o !== 'object') return o;
+    for (const k of Object.keys(o)) if (!exceto.includes(k) && (typeof o[k] === 'string' || o[k] === null)) o[k] = N(o[k]);
+    return o;
+  }
+  function numerizarV1(s) {
+    const cada = (obj, f) => Object.values(obj || {}).forEach(f);
+    for (const t of s.torres || []) {
+      numerizar(t.stub, ['codigo']);
+      numerizar(t.geom);
+      for (const sis of Object.values(t.cargas || {})) for (const lado of ['compressao', 'tracao']) (sis[lado] || []).forEach(h => numerizar(h, ['hipotese']));
+    }
+    for (const tp of s.tipificacoes || []) (tp.solos || []).forEach(so => numerizar(so, ['nome', 'submerso']));
+    numerizar(s.mat);
+    cada(s.fund, F => {
+      if (F.arm) numerizar(F.arm, ['longs', 'estr', 'n1fix', 'n2fix']);
+      cada(F.geo, g => numerizar(g, ['profundidade_tensao_admissivel']));
+      cada(F.geoT, tip => cada(tip, g => numerizar(g, ['profundidade_tensao_admissivel'])));
+      if (F.tb) { cada(F.tb.geoT, tip => cada(tip, g => numerizar(g, ['profundidade_tensao_admissivel']))); if (typeof F.tb.nivel === 'string') F.tb.nivel = N(F.tb.nivel); }
+      if (F.sap) cada(F.sap.solos, tip => cada(tip, p => numerizar(p, ['solo_cimento', 'calc'])));
+    });
+    return s;
+  }
+
   function migrarV1(s) {
     // migrações que a própria v1 fazia ao abrir projetos antigos (restaurar/normT)
     s = clonar(s);
@@ -95,7 +122,7 @@
   }
 
   function deV1(v1) {
-    const s = migrarV1(v1);
+    const s = numerizarV1(migrarV1(v1));
     const e = padrao();
     const pad = padraoAraxa();
     e.linhas = clonar(s.linhas);

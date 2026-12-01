@@ -60,3 +60,23 @@ test('ida e volta v2', () => {
 test('arquivo que não é projeto é recusado', () => {
   assert.throws(() => abrir('{"x": 1}'), /não é um projeto/);
 });
+
+test('projeto v1 real (valores salvos como texto) vira números', () => {
+  const j = JSON.parse(lerFixture('projeto_v1.json'));
+  const v = j.estado;
+  v.fund.t1.geoT.tp1.I = { diametro_m: '0,70', comprimento_enterrado_m: '7,30', afloramento_min_m: '0,3', afloramento_max_m: '1,5' };
+  v.torres[0].cargas.ort.compressao[0].vertical_kgf = '20.500';
+  v.torres[0].stub.altura_vertical_mm = '736,4';
+  v.torres[0].stub.e_real_mm = '';
+  v.tipificacoes[0].solos[0].phi_graus = '30';
+  v.mat.fck_mpa = '25';
+  const { estado } = abrir(JSON.stringify(j));
+  const s = estado.fund.t1.tp1.I;
+  assert.equal(s.geometria.diametro_m, 0.7); assert.equal(s.geometria.comprimento_enterrado_m, 7.3);
+  assert.deepEqual(s.afl, { min: 0.3, max: 1.5 });
+  assert.equal(estado.torres[0].cargas.ort.compressao[0].vertical_kgf, 20500);
+  assert.equal(estado.torres[0].stub.altura_vertical_mm, 736.4);
+  assert.equal(estado.torres[0].stub.e_real_mm, null);
+  assert.equal(estado.tipificacoes[0].solos[0].phi_graus, 30);
+  assert.equal(estado.alteracoes['materiais.fck_mpa'], undefined, 'fck "25" é o padrão, não alteração');
+});

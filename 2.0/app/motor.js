@@ -88,13 +88,19 @@
   }
 
   // ---- lado da página ----
-  function _criar({ criarWorker, timeoutMs = TIMEOUT_MS, embutidos, onStatus = () => {} }) {
+  function _criar({ criarWorker, timeoutMs = TIMEOUT_MS, timeoutInicioMs = 180000, embutidos, onStatus = () => {} }) {
     let worker = null, iniciado = null, seq = 0;
     const pendentes = new Map();
     const m = { reinicios: 0 };
 
-    function receber(ev) {
-      const d = ev.data || {};
+    // encerra o worker atual e falha TODAS as chamadas pendentes (o worker morto não responde mais nenhuma)
+    function derrubar(erro) {
+      for (const p of pendentes.values()) { clearTimeout(p.timer); p.falha(erro); }
+      pendentes.clear();
+      if (worker) { try { worker.terminate(); } catch (e) { /* já encerrado */ } }
+    }
+
+    function receber(d) {
       if (d.tipo === 'status') return onStatus(d.msg);
       const p = pendentes.get(d.id);
       if (!p) return;
@@ -106,15 +112,25 @@
     }
 
     m.iniciar = function () {
-      worker = criarWorker();
-      worker.onmessage = ev => {
-        const d = ev.data || {};
-        if (d.tipo === 'pronto' && worker._pronto) worker._pronto();
-        else if (d.tipo === 'erro' && d.id === undefined && worker._falha) worker._falha(new Error(d.erro));
-        else receber(ev);
-      };
-      iniciado = new Promise((ok, falha) => { worker._pronto = ok; worker._falha = falha; });
-      worker.postMessage({ tipo: 'iniciar', embutidos });
+      const w = worker = criarWorker();
+      iniciado = new Promise((ok, falha) => {
+        const relogio = setTimeout(() => falha(new Error('O motor de cálculo não terminou de carregar (verifique a conexão com a internet).')),
+                                   timeoutInicioMs);
+        w.onmessage = ev => {
+          const d = ev.data || {};
+          if (d.tipo === 'pronto') { clearTimeout(relogio); ok(); }
+          else if (d.tipo === 'erro' && d.id === undefined) { clearTimeout(relogio); falha(new Error(d.erro)); }
+          else receber(d);
+        };
+        w.onerror = ev => {
+          clearTimeout(relogio);
+          const erro = new Error('Falha ao carregar o motor de cálculo: ' + ((ev && ev.message) || 'erro desconhecido'));
+          falha(erro);
+          if (w === worker) derrubar(erro);
+        };
+      });
+      iniciado.catch(() => {});   // quem chama trata; evita aviso de promessa sem tratamento
+      w.postMessage({ tipo: 'iniciar', embutidos });
       return iniciado;
     };
 
@@ -122,11 +138,10 @@
       return iniciado.then(() => new Promise((ok, falha) => {
         const id = ++seq;
         const timer = setTimeout(() => {
-          pendentes.delete(id);
-          try { worker.terminate(); } catch (e) { /* já encerrado */ }
+          const erro = new Error(`Cálculo excedeu ${Math.round(timeoutMs / 1000)} s; o motor foi reiniciado.`);
+          derrubar(erro);
           m.reinicios += 1;
           m.iniciar();
-          falha(new Error(`Cálculo excedeu ${Math.round(timeoutMs / 1000)} s; o motor foi reiniciado.`));
         }, timeoutMs);
         pendentes.set(id, { ok, falha, timer, onProgresso });
         worker.postMessage(Object.assign({ id }, msg));
@@ -146,6 +161,7 @@
       return enviar({ tipo: 'dxf', json, whl });
     };
 
+    m.pronto = () => iniciado;
     return m;
   }
 

@@ -25,14 +25,21 @@
       const ws = wb.Sheets[wb.SheetNames[0]];
       return X.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
     }
-    let txt = typeof conteudo === 'string' ? conteudo : new TextDecoder('utf-8').decode(conteudo);
+    let txt = conteudo;
+    if (typeof conteudo !== 'string') {
+      // o CSV do Excel em português sai em Windows-1252; UTF-8 inválido → tenta Windows-1252
+      try { txt = new TextDecoder('utf-8', { fatal: true }).decode(conteudo); }
+      catch (e) { txt = new TextDecoder('windows-1252').decode(conteudo); }
+    }
     txt = txt.replace(/^﻿/, '');
     const sep = txt.includes(';') ? ';' : '\t';
     return txt.split(/\r?\n/).map(l => l.split(sep).map(c => c.trim()));
   }
 
-  function interpretar(linhas, { codigosFornecedor = {}, fornecedor } = {}) {
-    const c = { unidade: 'kgf', sistema: 'ort', fornecedor: fornecedor || '', torres: {}, problemas: [], naoClassificadas: [] };
+  function interpretar(linhas, { codigosFornecedor = {}, fornecedor, unidade } = {}) {
+    const c = { unidade: 'kgf', unidadeLida: false, sistema: 'ort', fornecedor: fornecedor || '', torres: {}, problemas: [], naoClassificadas: [] };
+    const definirUnidade = u => { c.unidade = u === 'kn' ? 'kN' : u; c.unidadeLida = true; };
+    if (unidade) definirUnidade(normal(unidade));   // escolhida na conferência: prevalece sobre o arquivo
     let cab = null, semCabecalho = 0;
     linhas.forEach((linha, i) => {
       const n = i + 1;
@@ -47,10 +54,16 @@
         }
         const k = chaves[0];
         const valor = String(celulas[1] === undefined ? '' : celulas[1]).trim();
-        if (k === 'unidade') {
+        const txtLinha = chaves.join(' ');
+        const achada = txtLinha.match(/unidade\s*[:=]?\s*(kgf|tf|kn)\b/) || txtLinha.match(/\bem\s+(kgf|tf|kn)\b/);
+        if (k === 'unidade' && valor) {
           const u = normal(valor);
           if (!(u in KGF)) c.problemas.push({ linha: n, msg: `Unidade "${valor}" não reconhecida (use kgf, tf ou kN).` });
-          else c.unidade = u === 'kn' ? 'kN' : u;
+          else if (!unidade) definirUnidade(u);
+        } else if (achada) {
+          if (!unidade) definirUnidade(achada[1]);
+        } else if (k.startsWith('unidade')) {
+          c.problemas.push({ linha: n, msg: `Unidade "${celulas.join(' ').trim()}" não reconhecida (use kgf, tf ou kN).` });
         } else if (k === 'sistema') {
           c.sistema = normal(valor).startsWith('ret') ? 'ret' : 'ort';
         } else if (k === 'fornecedor') {

@@ -194,7 +194,10 @@
           `<tr${h.tipo_carga ? '' : ' class="pendente"'}><td>${esc(tn)}</td><td>${esc(h.hipotese)}</td><td>${esc(h.descricao)}</td><td>${lado === 'compressao' ? 'Compressão' : 'Tração'}</td>
            <td><select data-conf="${esc(tn)}|${lado}|${j}">${[['', '⚠ escolher'], ['vento', 'Vento (1,3)'], ['construcao', 'Construção (1,0)']].map(([v, t]) => `<option value="${v}"${(h.tipo_carga || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
            <td class="tag">${esc(h.origem || 'não reconhecida')}</td><td class="num">${fmt(h.vertical_kgf, 0)}</td><td class="num">${fmt(h.transversal_kgf, 0)}</td><td class="num">${fmt(h.longitudinal_kgf, 0)}</td></tr>`)));
-        conf = `<section class="cartao destaque"><h2>Conferência da importação <small>unidade ${esc(c.unidade)} → kgf · ${c.sistema === 'ret' ? 'Retangulares' : 'Ortogonais'} · fornecedor ${esc(c.fornecedor || '—')}</small></h2>
+        const escolherUnidade = c.unidadeLida ? '' : `<div class="aviso-erro"><b>O arquivo não informa a unidade das cargas.</b>
+          <label class="campo inline"><span>Unidade</span><select data-acao-change="unidadeConf"><option value="">escolher…</option>
+          <option value="kgf">kgf</option><option value="tf">tf</option><option value="kN">kN</option></select></label></div>`;
+        conf = escolherUnidade + `<section class="cartao destaque"><h2>Conferência da importação <small>unidade ${c.unidadeLida ? esc(c.unidade) : '?'} → kgf ·${c.sistema === 'ret' ? 'Retangulares' : 'Ortogonais'} · fornecedor ${esc(c.fornecedor || '—')}</small></h2>
           ${c.problemas.length ? `<div class="aviso-erro"><b>Linhas com problema (não entram):</b><ul>${c.problemas.map(p => `<li>Linha ${p.linha}: ${esc(p.msg)}</li>`).join('')}</ul></div>` : ''}
           <table><thead><tr><th>Torre</th><th>Hipótese</th><th>Descrição</th><th>Tipo</th><th>Tipo de carga</th><th>Origem</th><th class="num">V (kgf)</th><th class="num">T (kgf)</th><th class="num">L (kgf)</th></tr></thead><tbody>${linhas.join('')}</tbody></table>
           <div class="acoes"><button class="principal" data-acao="confirmarImportacao">Confirmar</button> <button data-acao="cancelarImportacao">Cancelar</button></div></section>`;
@@ -300,12 +303,16 @@
     }
 
     // ---------------- render
-    function render() {
+    function renderMenu() {
       const ok = etapasConcluidas(app.estado, torre().id);
       $('nav.menu').innerHTML = `<div class="etapas">${ETAPAS.map(([k, t]) =>
         `<button data-etapa="${k}" class="${app.etapa === k ? 'ativo' : ''}">${t}${ok[k] ? ' <span class="ok">✓</span>' : ''}</button>`).join('')}</div>
         <div class="rodape"><button data-acao="salvar">↓ Salvar projeto</button><label class="botao">↑ Abrir projeto<input type="file" accept=".json" data-acao-arquivo="abrir" hidden></label>
         <div class="status">${esc(app.statusMotor)}</div></div>`;
+    }
+
+    function render() {
+      renderMenu();
       const telas = { torre: telaTorre, cargas: telaCargas, solos: telaSolos, resultados: telaResultados, desenho: telaDesenho, memoria: telaMemoria };
       const avisos = (app.erro ? `<div class="aviso-erro">${esc(app.erro)}</div>` : '') + (app.aviso ? `<div class="aviso">${esc(app.aviso)}</div>` : '');
       $('main').innerHTML = avisos + telas[app.etapa]();
@@ -313,53 +320,72 @@
       if (fr && app.preview) fr.srcdoc = app.preview.html;
     }
 
+    // atualizações em segundo plano (status do motor, progresso, alternativas): só redesenham a tela de Resultados,
+    // para não recarregar a pré-visualização da memória nem tirar o cursor de um campo
+    function renderFundo() {
+      if (app.etapa === 'resultados') render(); else renderMenu();
+    }
+
     // ---------------- ações
     async function garantirMotor() {
       if (!app.motor) throw new Error('O motor de cálculo não está disponível neste navegador.');
-      await app.motorPronto;
+      await (app.motor.pronto ? app.motor.pronto() : app.motorPronto);
     }
 
+    const resumoAdotada = rs => ({ geometria: rs.adotada.geometria, verificacao: { atende: true, governa: rs.adotada.verificacao.governa,
+                                   volume_concreto_m3: rs.adotada.verificacao.volume_concreto_m3 } });
+
     async function calcular() {
-      app.erro = null; app.rodando = true; app.progresso = {}; render();
+      // a torre e a tipificação ficam fixas durante o cálculo, mesmo que o usuário troque de tela ou de torre
+      const tId = torre().id, tpId = tipif().id, F = fundTip();
+      const naTela = () => app.torreId === tId && app.tipId === tpId;
+      app.erro = null; app.aviso = null; app.rodando = true; app.progresso = {}; render();
       try {
         await garantirMotor();
-        const F = fundTip();
         const tipos = [...new Set(Object.values(F).map(i => i.tipo))];
         for (const tipo of tipos) {
-          const dim = F2().entrada.montar(app.estado, torre().id, tipif().id, { modo: 'dimensionar', tipo });
+          const dim = F2().entrada.montar(app.estado, tId, tpId, { modo: 'dimensionar', tipo });
           const graves = dim.erros.filter(e => !/^Nenhum solo/.test(e));
           if (graves.length) throw new Error(graves.join(' '));
           if (!dim.erros.length) {
-            const r = await app.motor.chamar('dimensionar', [dim.entrada], { onProgresso: p => { app.progresso[p.solo] = p.fracao; render(); } });
+            for (const solo of dim.entrada.solos_dimensionar) {      // nada do cálculo anterior sobra
+              F[solo].adotada = null; F[solo].escolhaManual = false;
+              if (naTela()) delete app.resultados[solo];
+            }
+            const r = await app.motor.chamar('dimensionar', [dim.entrada],
+              { onProgresso: p => { if (naTela()) { app.progresso[p.solo] = p.fracao; renderFundo(); } } });
+            const meus = [];
             for (const [solo, rs] of Object.entries(r.solos)) {
-              app.resultados[solo] = rs;
-              F[solo].adotada = rs.adotada ? { geometria: rs.adotada.geometria, verificacao: { atende: true, governa: rs.adotada.verificacao.governa, volume_concreto_m3: rs.adotada.verificacao.volume_concreto_m3 } } : null;
-              F[solo].escolhaManual = false;
+              F[solo].adotada = rs.adotada ? resumoAdotada(rs) : null;
               (rs.alternativas || []).forEach(a => { a.calculando = true; });
+              meus.push([solo, rs]);
+              if (naTela()) app.resultados[solo] = rs;
             }
             if (Object.keys(r.erros || {}).length) app.aviso = Object.entries(r.erros).map(([s, e]) => `Solo ${s}: ${e}`).join(' · ');
-            render();
-            completarAlternativas(dim.entrada);
+            renderFundo();
+            completarAlternativas(dim.entrada, meus);
           }
-          const ver = F2().entrada.montar(app.estado, torre().id, tipif().id, { modo: 'verificar', tipo });
+          const ver = F2().entrada.montar(app.estado, tId, tpId, { modo: 'verificar', tipo });
           const soVerificar = Object.entries(F).filter(([, it]) => it.tipo === tipo && it.modo === 'verificar').map(([s]) => s);
           for (const solo of soVerificar) {
             // a geometria já completada por montar() (G mín/G máx e padrões); na sapata, as chaves do solo
             const geo = tipo === 'sap' ? F[solo].geometria : ver.entrada.geometrias[solo];
             const r = await app.motor.chamar('completar_alternativa', [ver.entrada, solo, geo]);
-            app.verificados[solo] = r.motivo ? { erro: textoMotivo({ codigo: r.motivo.codigo }, tipo) } : r;
+            if (naTela()) app.verificados[solo] = r.motivo ? { erro: FRASES[r.motivo.codigo] || r.motivo.mensagem || r.motivo.codigo } : r;
           }
         }
-        mudou();
+        clearTimeout(salvarTimer);
+        salvarTimer = setTimeout(() => F2().estado.salvarLocal(app.estado), 400);
       } catch (e) {
         app.erro = String(e.message || e);
       } finally {
-        app.rodando = false; app.progresso = {}; render();
+        app.rodando = false; app.progresso = {}; renderFundo();
       }
     }
 
-    async function completarAlternativas(entrada) {
-      for (const [solo, rs] of Object.entries(app.resultados)) {
+    // completa (armaduras e quantitativos) só as alternativas desta chamada, com a entrada do mesmo tipo
+    async function completarAlternativas(entrada, pares) {
+      for (const [solo, rs] of pares) {
         for (const alt of rs.alternativas || []) {
           if (!alt.calculando) continue;
           try {
@@ -367,7 +393,7 @@
             alt.verificacao = c.motivo ? Object.assign({}, alt.verificacao, { atende: false }) : c;
           } catch (e) { /* mantém a parte geotécnica */ }
           alt.calculando = false;
-          render();
+          renderFundo();
         }
       }
     }
@@ -386,6 +412,7 @@
       novoSolo() { tipif().solos.push({ nome: 'S' + (tipif().solos.length + 1), gamma_kgf_m3: 1700, phi_graus: 30, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.3, submerso: false }); mudou(); },
       baixarModelo() { baixar('modelo-cargas-araxa.xlsx', F2().importacao.modeloXlsx(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); },
       confirmarImportacao() {
+        if (!app.conferencia.unidadeLida) { app.erro = 'Informe a unidade das cargas (kgf, tf ou kN) antes de confirmar.'; return render(); }
         if (app.conferencia.naoClassificadas.length) {
           const falta = Object.values(app.conferencia.torres).flatMap(x => x.compressao.concat(x.tracao)).filter(h => !h.tipo_carga).length;
           if (falta) { app.erro = `Classifique o tipo de carga de ${falta} hipótese(s) antes de confirmar.`; return render(); }
@@ -433,6 +460,13 @@
       if (el.dataset.acaoChange === 'trocarTorre') { app.torreId = el.value; app.resultados = {}; app.verificados = {}; return render(); }
       if (el.dataset.acaoChange === 'trocarTip') { app.tipId = el.value; app.resultados = {}; app.verificados = {}; return render(); }
       if (el.dataset.acaoChange === 'avancado') { app.estado.avancado = el.checked; return mudou(); }
+      if (el.dataset.acaoChange === 'unidadeConf') {
+        if (!el.value) return;
+        app.conferencia = F2().importacao.interpretar(app.importacaoLinhas,
+          { codigosFornecedor: app.estado.codigosFornecedor || {}, fornecedor: torre().fornecedor, unidade: el.value });
+        app.erro = null;
+        return render();
+      }
       if (el.dataset.acaoArquivo) return lerArquivo(el);
       const caminho = el.dataset.path;
       if (!caminho || caminho.startsWith('_')) return;
@@ -453,8 +487,23 @@
         const it = getPath(app.estado, caminho.replace(/\.modo$/, ''));
         if (!it.geometria) it.geometria = it.adotada ? JSON.parse(JSON.stringify(it.adotada.geometria)) : {};
       }
+      if (/\.tipo$/.test(caminho)) {
+        const it = getPath(app.estado, caminho.replace(/\.tipo$/, ''));
+        if (it && it.tipo !== valor) { it.adotada = null; it.geometria = null; it.escolhaManual = false; }
+        if (it && valor === 'sap' && !it.sap) {
+          it.sap = { sigma_adm: 2, solo_cimento: 'Não', gamma_sc: 1800, gmin: it.afl.min, gmax: it.afl.max,
+                     barra_base_mm: 12.5, barra_fuste_mm: 16, barras_extra_base: 0 };   // padrões da v1 (solo III)
+        }
+      }
       setPath(app.estado, caminho, valor);
-      mudou();
+      const estrutural = /\.(modo|tipo|sistema|linhaId|tipo_carga|nome|submerso)$/.test(caminho) || caminho.startsWith('padrao.');
+      if (estrutural) return mudou();
+      // valor simples: só reformata o próprio campo e atualiza o menu (o cursor continua onde o usuário clicou)
+      if (!el.dataset.texto && !el.dataset.bool && valor !== null) el.value = fmt(valor, +el.dataset.casas);
+      el.classList.remove('invalido');
+      clearTimeout(salvarTimer);
+      salvarTimer = setTimeout(() => F2().estado.salvarLocal(app.estado), 400);
+      renderMenu();
     }
 
     async function lerArquivo(input) {
@@ -467,8 +516,9 @@
           app.resultados = {}; app.verificados = {}; app.aviso = avisos.join(' ') || null; app.erro = null;
           return mudou();
         }
-        const conteudo = /\.csv$/i.test(f.name) ? await f.text() : await f.arrayBuffer();
-        const c = F2().importacao.interpretar(F2().importacao.lerArquivo(f.name, conteudo),
+        // CSV vai como bytes: lerArquivo decide entre UTF-8 e Windows-1252 (CSV do Excel em português)
+        app.importacaoLinhas = F2().importacao.lerArquivo(f.name, await f.arrayBuffer());
+        const c = F2().importacao.interpretar(app.importacaoLinhas,
                                               { codigosFornecedor: app.estado.codigosFornecedor || {}, fornecedor: torre().fornecedor });
         app.conferencia = c; app.etapa = 'cargas'; app.erro = null; render();
       } catch (e) {
@@ -493,8 +543,9 @@
         if (ev.key.toLowerCase() === 'o') { ev.preventDefault(); const i = doc.querySelector('[data-acao-arquivo="abrir"]'); if (i) i.click(); }
       });
       if (typeof win.Worker === 'function' && F2().motor) {
-        app.motor = F2().motor.criar({ onStatus: m => { app.statusMotor = m; render(); } });
-        app.motorPronto = app.motor.iniciar().then(() => { app.statusMotor = 'Motor pronto'; render(); },
+        app.motor = F2().motor.criar({ onStatus: m => { app.statusMotor = m; renderFundo(); } });
+        app.motorPronto = app.motor.iniciar();
+        app.motorPronto.then(() => { app.statusMotor = 'Motor pronto'; renderFundo(); },
                                                   e => { app.statusMotor = 'Motor com erro: ' + (e.message || e); render(); });
       } else {
         app.statusMotor = 'Motor indisponível neste navegador';

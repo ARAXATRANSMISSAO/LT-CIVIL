@@ -55,3 +55,41 @@ test('fonte do worker é JavaScript válido', () => {
   assert.doesNotThrow(() => new Function(motor.fonteWorker()));
   assert.match(motor.fonteWorker(), /pyodide\/v0\.26\.4\/full\/pyodide\.js/);
 });
+
+test('timeout derruba todas as chamadas pendentes e reinicia uma vez só', async () => {
+  const motor = require('../app/motor.js');
+  let criados = 0;
+  class W {
+    constructor() { this.n = ++criados; }
+    postMessage(m) {
+      setTimeout(() => {
+        if (m.tipo === 'iniciar') return this.onmessage({ data: { tipo: 'pronto' } });
+        if (this.n > 1) this.onmessage({ data: { tipo: 'ok', id: m.id, resultado: 'ok' } });   // o worker novo responde
+      }, 0);
+    }
+    terminate() {}
+  }
+  const m = motor._criar({ criarWorker: () => new W(), timeoutMs: 60, embutidos: {} });
+  await m.iniciar();
+  const a = m.chamar('verificar', [1]), b = m.chamar('verificar', [2]);
+  await assert.rejects(a, /excedeu/); await assert.rejects(b, /excedeu/);
+  assert.equal(m.reinicios, 1);
+  assert.equal(await m.chamar('verificar', [3]), 'ok');
+  await new Promise(r => setTimeout(r, 120));
+  assert.equal(m.reinicios, 1, 'nenhum relógio antigo derruba o worker novo');
+});
+
+test('falha ao carregar o Python não trava a tela', async () => {
+  const motor = require('../app/motor.js');
+  class W { postMessage() { setTimeout(() => this.onerror({ message: 'importScripts falhou' }), 0); } terminate() {} }
+  const m = motor._criar({ criarWorker: () => new W(), timeoutMs: 1000, embutidos: {} });
+  await assert.rejects(m.iniciar(), /importScripts falhou/);
+  await assert.rejects(m.chamar('verificar', [{}]), /importScripts falhou/);
+});
+
+test('início que nunca termina estoura o tempo de início', async () => {
+  const motor = require('../app/motor.js');
+  class W { postMessage() {} terminate() {} }
+  const m = motor._criar({ criarWorker: () => new W(), timeoutMs: 1000, timeoutInicioMs: 50, embutidos: {} });
+  await assert.rejects(m.iniciar(), /não terminou de carregar/);
+});

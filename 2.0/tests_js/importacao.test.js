@@ -93,3 +93,31 @@ test('arquivo com dados mas sem cabeçalho vira problema', () => {
   assert.equal(c.problemas.length, 1);
   assert.match(c.problemas[0].msg, /Cabeçalho/);
 });
+
+test('unidade numa célula só ("Unidade: kN") e título "Cargas em tf"', () => {
+  const a = interpretar(lerArquivo('c.csv', 'Unidade: kN\nTorre;Hipótese;Tipo;Carga;V;T;L\nT1;H;Compressão;Vento;10;0;0\n'), {});
+  assert.equal(a.unidade, 'kN'); assert.equal(a.unidadeLida, true);
+  const b = interpretar(lerArquivo('c.csv', 'Cargas da torre em tf\nTorre;Hipótese;Tipo;Carga;V;T;L\nT1;H;Compressão;Vento;10;0;0\n'), {});
+  assert.equal(b.unidade, 'tf'); assert.equal(b.torres.T1.compressao[0].vertical_kgf, 10000);
+});
+
+test('sem unidade no arquivo: unidadeLida falso; unidade forçada reconverte', () => {
+  const l = lerArquivo('c.csv', 'Torre;Hipótese;Tipo;Carga;V;T;L\nT1;H;Compressão;Vento;10;0;0\n');
+  assert.equal(interpretar(l, {}).unidadeLida, false);
+  const c = interpretar(l, { unidade: 'tf' });
+  assert.equal(c.unidadeLida, true); assert.equal(c.torres.T1.compressao[0].vertical_kgf, 10000);
+});
+
+test('unidade desconhecida é problema de unidade', () => {
+  const c = interpretar(lerArquivo('c.csv', 'Unidade;tonf\nTorre;Hipótese;Tipo;Carga;V;T;L\nT1;H;Compressão;Vento;10;0;0\n'), {});
+  assert.equal(c.unidadeLida, false);
+  assert.ok(c.problemas.some(p => /Unidade/.test(p.msg)));
+});
+
+test('CSV do Excel em português (Windows-1252) é lido', () => {
+  const txt = 'Unidade;kgf\nTorre;Hipótese;Descrição;Tipo;V;T;L\nT1;A4;Construção;Compressão;100;1;1\n';
+  const bytes = Uint8Array.from([...txt].map(ch => ch.charCodeAt(0)));   // latin-1 ≈ windows-1252 para estes caracteres
+  const c = interpretar(lerArquivo('c.csv', bytes.buffer), {});
+  assert.deepEqual(c.problemas, []);
+  assert.equal(c.torres.T1.compressao[0].tipo_carga, 'construcao');
+});

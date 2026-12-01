@@ -142,3 +142,114 @@ test('importar CSV, conferir, dimensionar com o Python e mostrar em pt-BR', { ti
   assert.match(txt, /Modo verificar/);
   assert.ok(app.estado.fund[tId].tp1.S1.adotada, 'adotada gravada no projeto');
 });
+
+// ---------------------------------------------------------------- correções da revisão final
+async function esperarFim(app) {
+  for (let i = 0; i < 900 && (app.rodando || Object.values(app.resultados).some(r => (r.alternativas || []).some(a => a.calculando))); i++) {
+    await new Promise(r => setTimeout(r, 100));
+  }
+}
+
+function prepararCargas(app) {
+  const T = app.estado.torres[0];
+  T.cargas.ort.compressao = [{ hipotese: 'C1', descricao: '', tipo_carga: 'vento', vertical_kgf: 20500, transversal_kgf: 1800, longitudinal_kgf: 2740 }];
+  T.cargas.ort.tracao = [{ hipotese: 'T1', descricao: '', tipo_carga: 'vento', vertical_kgf: 16170, transversal_kgf: 2730, longitudinal_kgf: 960 }];
+}
+
+test('tipificação com tubulão e sapata: todas as alternativas completam', { timeout: 900000 }, async () => {
+  const { w, app, d } = await abrirPagina();
+  prepararCargas(app);
+  d.querySelector('nav.menu [data-etapa="solos"]').click();
+  d.querySelector('[data-acao="novoSolo"]').click();
+  d.querySelector('[data-acao="novoSolo"]').click();
+  const tId = app.estado.torres[0].id;
+  muda(w, d.querySelector(`select[data-path="fund.${tId}.tp1.S2.tipo"]`), 'sap');
+  assert.ok(app.estado.fund[tId].tp1.S2.sap && app.estado.fund[tId].tp1.S2.sap.sigma_adm > 0, 'sapata ganha parâmetros padrão');
+  d.querySelector('nav.menu [data-etapa="resultados"]').click();
+  d.querySelector('[data-acao="calcular"]').click();
+  await esperarFim(app);
+  assert.equal(app.erro, null, app.erro);
+  for (const [solo, r] of Object.entries(app.resultados)) {
+    assert.ok(r.adotada, solo);
+    for (const a of r.alternativas || []) assert.ok(a.verificacao.linha || a.verificacao.atende === false, `${solo}: alternativa ficou só na geotecnia`);
+  }
+});
+
+test('trocar de torre no meio do cálculo não mistura resultados', async () => {
+  const { app, d } = await abrirPagina();
+  prepararCargas(app);
+  const t1 = app.estado.torres[0].id;
+  d.querySelector('nav.menu [data-etapa="solos"]').click();
+  d.querySelector('[data-acao="novoSolo"]').click();
+  app.estado.torres.push(Object.assign(JSON.parse(JSON.stringify(app.estado.torres[0])), { id: 't2', nome: 'Outra' }));
+  let soltar;
+  const portao = new Promise(r => { soltar = r; });
+  const geo = { diametro_m: 1, comprimento_enterrado_m: 4, afloramento_min_m: 0.3, afloramento_max_m: 1.5 };
+  app.motor = { chamar: async f => { if (f !== 'dimensionar') return { atende: true, verificacoes: {}, governa: {}, linha: {} };
+    await portao; return { solos: { S1: { adotada: { geometria: geo, verificacao: { atende: true, governa: { verificacao: 'compressao', fs: 2 }, verificacoes: {}, volume_concreto_m3: 3 } }, alternativas: [], motivo: null } }, transpasse: null, erros: {} }; } };
+  app.motorPronto = Promise.resolve();
+  d.querySelector('nav.menu [data-etapa="resultados"]').click();
+  d.querySelector('[data-acao="calcular"]').click();
+  app.torreId = 't2'; app.resultados = {}; app.render();          // usuário trocou de torre
+  soltar();
+  await esperarFim(app);
+  assert.deepEqual(app.estado.fund[t1].tp1.S1.adotada.geometria, geo, 'resultado gravado na torre de origem');
+  assert.equal(app.resultados.S1, undefined, 'não aparece na torre atual');
+});
+
+test('resultado antigo some quando o novo cálculo não traz o solo', async () => {
+  const { app, d } = await abrirPagina();
+  prepararCargas(app);
+  d.querySelector('nav.menu [data-etapa="solos"]').click();
+  d.querySelector('[data-acao="novoSolo"]').click();
+  const tId = app.estado.torres[0].id;
+  app.estado.fund[tId].tp1.S1.adotada = { geometria: { diametro_m: 9 } };
+  app.resultados.S1 = { adotada: { geometria: { diametro_m: 9 }, verificacao: {} }, alternativas: [] };
+  app.motor = { chamar: async () => ({ solos: {}, transpasse: null, erros: { S1: 'ValueError: algo' } }) };
+  app.motorPronto = Promise.resolve();
+  d.querySelector('nav.menu [data-etapa="resultados"]').click();
+  d.querySelector('[data-acao="calcular"]').click();
+  await esperarFim(app);
+  assert.equal(app.estado.fund[tId].tp1.S1.adotada, null);
+  assert.equal(app.resultados.S1, undefined);
+});
+
+test('motor que não carrega: a tela mostra o erro e não fica em "Calculando…"', async () => {
+  const { app, d } = await abrirPagina();
+  prepararCargas(app);
+  d.querySelector('nav.menu [data-etapa="solos"]').click();
+  d.querySelector('[data-acao="novoSolo"]').click();
+  const falha = Promise.reject(new Error('Falha ao carregar o motor de cálculo: rede'));
+  falha.catch(() => {});
+  app.motor = { pronto: () => falha, chamar: () => falha };
+  app.motorPronto = falha;
+  d.querySelector('nav.menu [data-etapa="resultados"]').click();
+  d.querySelector('[data-acao="calcular"]').click();
+  await esperarFim(app);
+  assert.match(app.erro || '', /rede/);
+  assert.equal(app.rodando, false);
+});
+
+test('editar um campo não redesenha a tela (o cursor não se perde)', async () => {
+  const { w, d } = await abrirPagina();
+  const sel = 'input[data-path="torres.0.stub.altura_real_mm"]';
+  const el = d.querySelector(sel);
+  muda(w, el, '745,5');
+  assert.equal(d.querySelector(sel), el, 'o mesmo campo continua na tela');
+  assert.equal(el.value, '745,5');
+});
+
+test('arquivo sem unidade: a conferência pede a unidade antes de confirmar', async () => {
+  const { w, app, d } = await abrirPagina();
+  const imp = w.F2.importacao;
+  const linhas = imp.lerArquivo('c.csv', 'Torre;Hipótese;Descrição;Tipo;V;T;L\nTorre 1;E1;Vento;Compressão;20,5;1;1\n');
+  app.importacaoLinhas = linhas;
+  app.conferencia = imp.interpretar(linhas, {});
+  app.etapa = 'cargas'; app.render();
+  d.querySelector('[data-acao="confirmarImportacao"]').click();
+  assert.match(d.querySelector('main').textContent, /Informe a unidade/);
+  assert.equal(app.estado.torres[0].cargas.ort.compressao.length, 0);
+  muda(w, d.querySelector('select[data-acao-change="unidadeConf"]'), 'tf');
+  d.querySelector('[data-acao="confirmarImportacao"]').click();
+  assert.equal(app.estado.torres[0].cargas.ort.compressao[0].vertical_kgf, 20500);
+});
