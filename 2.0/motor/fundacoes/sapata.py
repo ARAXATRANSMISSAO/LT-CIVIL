@@ -768,6 +768,9 @@ def verificar_solo(ctx: ContextoSapata, solo: str, geometria_solo: dict, etapa: 
     """`geometria_solo`: chaves do solo v1 que mudam (A, a, La, Lb, Lf, gmin, gmax…); o resto vem da entrada."""
     s = dict(ctx.solos[solo]); s.update(geometria_solo)
     s["barras_extra_base"] = int(s["barras_extra_base"])
+    # o menor fuste da tabela de quantitativos (G mín) já define se cabem os trechos fixos de estribos;
+    # checar aqui evita o cálculo completo de uma geometria que vai falhar por fuste curto
+    quantidade_estribos(s["Lf"] + s["gmin"], 10, ctx.stub)
     g = geometria(ctx, s)
     linha = tabelas = quant = None
     if etapa == "completa":

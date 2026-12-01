@@ -176,3 +176,24 @@ def test_progresso_termina_em_1():
     fr = []
     b.dimensionar_solo("tubulao_sem_base", motor("tubulao_sem_base").preparar(e), "I", b.solo_entrada_de(e, "I"), grade(), fr.append)
     assert fr and fr[-1] == 1.0 and all(0 <= x <= 1 for x in fr)
+
+
+def test_sapata_fuste_curto_nao_repete_calculo():
+    """fuste_curto depende só de Lf: não adianta trocar `a`, e A maior na mesma profundidade só encurta o fuste."""
+    from fundacoes import sapata
+    e = caso("sapata_2")
+    chamadas = []
+    orig = sapata.verificar_solo
+
+    def contar(ctx, solo, g, etapa="completa"):
+        if etapa == "completa":
+            chamadas.append(g)
+        return orig(ctx, solo, g, etapa)
+
+    sapata.verificar_solo = contar
+    try:
+        r = dimensionar_entrada(e, "I")
+    finally:
+        sapata.verificar_solo = orig
+    assert r["adotada"] is not None
+    assert len(chamadas) <= 3, [(g["A"], g["a"], g["La"]) for g in chamadas]

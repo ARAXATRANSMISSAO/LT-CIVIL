@@ -17,6 +17,8 @@ GEOMETRIA_SAPATA = ("A", "a", "La", "Lb", "Lf")
 # falhas da sapata que se resolvem aumentando La (altura da base)
 FALHAS_DA_BASE = {"puncao", "rigidez"}
 CODIGOS_DA_BASE = {"fora_tabela_kc", "geometria_invalida"}
+# falhas que não mudam trocando `a` nem subindo La: a candidata é descartada de uma vez
+CODIGOS_SEM_SAIDA = {"fuste_curto", "metodo_nao_disponivel", "fora_tabela_contato"}
 
 
 def _motor(tipo):
@@ -91,6 +93,10 @@ def geometrias(tipo: str, solo_entrada: dict, grade: dict) -> Iterator[dict]:
                 yield dict(g, profundidade_tensao_admissivel=solo_entrada["profundidade_tensao_admissivel"])
 
 
+def _prof(g):
+    return round(g["La"] + g["Lb"] + g["Lf"], 4)
+
+
 def _chave_d(tipo, g):
     return g["A"] if tipo == "sapata" else g["diametro_m"]
 
@@ -115,6 +121,8 @@ def _completa_sapata(m, ctx, solo, solo_entrada, g0, grade):
             r, ex = _tentar(m, ctx, solo, g, "completa")
             ultimo = (g, r, ex)
             if r is not None and r["atende"]:
+                return ultimo
+            if ex is not None and ex.codigo in CODIGOS_SEM_SAIDA:
                 return ultimo
             base = (ex is not None and ex.codigo in CODIGOS_DA_BASE) or \
                    (r is not None and {k for k, v in r["verificacoes"].items() if not v["atende"]} <= FALHAS_DA_BASE)
@@ -146,11 +154,19 @@ def dimensionar_solo(tipo: str, ctx, solo: str, solo_entrada: dict, grade: dict,
     todas = list(geometrias(tipo, solo_entrada, grade))
     chaves = {_chave_d(tipo, g) for g in todas}
     adotada, alternativas, vistas = None, [], set()
+    sem_fuste = set()  # sapata: profundidades em que o fuste ficou curto (A maior só encurta o fuste)
     for i, g in enumerate(todas):
-        r, _ = _tentar(m, ctx, solo, g, "geotecnia")
+        if tipo == "sapata" and _prof(g) in sem_fuste:
+            r = None
+        else:
+            r, exg = _tentar(m, ctx, solo, g, "geotecnia")
+            if tipo == "sapata" and exg is not None and exg.codigo == "fuste_curto":
+                sem_fuste.add(_prof(g))
         if r is not None and r["atende"]:
             if adotada is None:
-                gc, rc, _ = _completa(tipo, m, ctx, solo, solo_entrada, g, grade)
+                gc, rc, exc = _completa(tipo, m, ctx, solo, solo_entrada, g, grade)
+                if exc is not None and exc.codigo == "fuste_curto":
+                    sem_fuste.add(_prof(g))
                 if rc is not None and rc["atende"]:
                     adotada = {"geometria": gc, "verificacao": rc}
                     vistas.add(_chave_d(tipo, gc))
