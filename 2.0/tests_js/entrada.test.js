@@ -94,3 +94,14 @@ test('verificar usa a adotada quando o solo foi dimensionado', () => {
   const { entrada } = montar(e, 't1', 'tp1', { modo: 'verificar', tipo: 'tsb' });
   assert.equal(entrada.geometrias.II.diametro_m, 1.2);
 });
+
+test('geometria digitada na tela recebe G mín/G máx do solo e os padrões do tubulão com base', () => {
+  const e = estadoDeCaso(caso('tubulao_com_base_1'));
+  const s = e.fund.t1.tp1.I;
+  s.geometria = { diametro_m: 1, diametro_base_m: 2.5, comprimento_enterrado_m: 5 };   // só o que a tela pede
+  s.afl = { min: 0.4, max: 1.6 };
+  const { entrada } = montar(e, 't1', 'tp1', { modo: 'verificar', tipo: 'tcb' });
+  assert.deepEqual(entrada.geometrias.I, { diametro_m: 1, diametro_base_m: 2.5, comprimento_enterrado_m: 5,
+    afloramento_min_m: 0.4, afloramento_max_m: 1.6, altura_rodape_m: 0.2, angulo_base_graus: 60, profundidade_tensao_admissivel: 'fuste' });
+  assert.deepEqual(entrada.afloramentos_cm.I.slice(0, 2), [40, 50]);
+});

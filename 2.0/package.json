@@ -1,5 +1,10 @@
 {
   "private": true,
-  "scripts": {"test": "node --test tests_js"},
-  "devDependencies": {"pyodide": "0.26.4"}
+  "scripts": {
+    "test": "node --test tests_js"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1",
+    "pyodide": "0.26.4"
+  }
 }

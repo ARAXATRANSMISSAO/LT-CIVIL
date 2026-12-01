@@ -63,6 +63,7 @@ class Carga:
     transversal_kgf: float
     longitudinal_kgf: float
     tipo_carga: str = "vento"  # vento | construcao (usado na compressão da sapata; informativo no tubulão)
+    descricao: str = ""  # texto da hipótese (memória da torre); não entra no cálculo
 
     @property
     def horizontal_kgf(self) -> float:

@@ -91,7 +91,12 @@
         const it = F[s.nome];
         const g = geometriaDoSolo(it, modo);
         if (g) {
-          geometrias[s.nome] = clonar(g);
+          // a tela guarda G mín/G máx no solo (it.afl); no tubulão com base completa rodapé, ângulo e critério do padrão
+          geometrias[s.nome] = Object.assign(
+            tipo === 'tcb' ? { altura_rodape_m: P.tubulao_com_base.altura_rodape_m, angulo_base_graus: P.tubulao_com_base.angulo_base_graus,
+                               profundidade_tensao_admissivel: 'fuste' } : {},
+            clonar(g), it.afl ? { afloramento_min_m: it.afl.min, afloramento_max_m: it.afl.max } : {});
+          for (const k of Object.keys(geometrias[s.nome])) if (geometrias[s.nome][k] === null) delete geometrias[s.nome][k];
         } else {
           geometrias[s.nome] = { afloramento_min_m: it.afl.min, afloramento_max_m: it.afl.max };
           if (tipo === 'tcb') Object.assign(geometrias[s.nome], {

@@ -1,0 +1,513 @@
+// Tela da 2.0 (layout C1): funções puras (testadas) e a aplicação (DOM, eventos, navegação).
+(function (raiz) {
+  'use strict';
+
+  const F2 = () => raiz.F2 || {};
+  const fmt = (v, d) => F2().formato.fmt(v, d);
+  const num = t => F2().formato.num(t);
+  const esc = s => String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const ETAPAS = [['torre', 'Torre'], ['cargas', 'Cargas'], ['solos', 'Solos'], ['resultados', 'Resultados'], ['desenho', 'Desenho'], ['memoria', 'Memória de cálculo']];
+  const TIPOS = { tsb: 'Tubulão sem base', tcb: 'Tubulão com base', sap: 'Sapata' };
+  const VERIF = { compressao: 'Compressão', tombamento: 'Tombamento', arrancamento: 'Arrancamento', deslizamento: 'Deslizamento',
+                  puncao: 'Punção', rigidez: 'Rigidez', n1: 'N1', n2: 'N2', vsw: 'Vsw', base: 'Base' };
+  const ARTIGO = { compressao: 'a compressão', tombamento: 'o tombamento', arrancamento: 'o arrancamento', deslizamento: 'o deslizamento',
+                   puncao: 'a punção', rigidez: 'a rigidez', n1: 'a armadura N1', n2: 'o estribo N2', vsw: 'o estribo (Vsw)', base: 'a armadura da base' };
+  const FRASES = {
+    esbeltez_90: 'Fuste esbelto demais (λ > 90) para o método disponível.',
+    as_maior_8: 'Armadura do fuste acima de 8 % da seção.',
+    estribo_nao_atende: 'Nenhuma combinação de estribos atende ao cisalhamento.',
+    fora_abaco: 'Esforços fora do ábaco de dimensionamento do fuste.',
+    metodo_nao_disponivel: 'Caso fora do modelo implementado (solo coesivo, D ≥ Dc ou L < 1,5 Db).',
+    fora_tabela_contato: 'Excentricidade fora da tabela de contato da sapata.',
+    fora_tabela_kc: 'Seção da base fora da tabela kc/ks.',
+    geometria_invalida: 'Geometria inválida para este solo.',
+    fuste_curto: 'Fuste curto demais para os trechos fixos de estribos.',
+  };
+
+  const prof = g => g.La + g.Lb + g.Lf;
+
+  // ------------------------------------------------------------------ funções puras
+
+  function textoGeometria(g, tipo) {
+    if (!g) return '—';
+    if (tipo === 'sap') return `A ${fmt(g.A, 2)} · a ${fmt(g.a, 2)} · La ${fmt(g.La, 2)} · prof. ${fmt(prof(g), 2)}`;
+    if (tipo === 'tcb') return `D ${fmt(g.diametro_m, 2)} · Db ${fmt(g.diametro_base_m, 2)} · L ${fmt(g.comprimento_enterrado_m, 2)}`;
+    return `D ${fmt(g.diametro_m, 2)} · L ${fmt(g.comprimento_enterrado_m, 2)}`;
+  }
+
+  function textoMotivo(m, tipo) {
+    if (!m) return '';
+    if (m.codigo !== 'nao_atende') return 'Nenhuma opção da grade atende: ' + (FRASES[m.codigo] || m.codigo);
+    const g = m.geometria || {};
+    const limite = tipo === 'sap' ? `profundidade = ${fmt(prof(g), 2)} m` : `L = ${fmt(g.comprimento_enterrado_m, 2)} m`;
+    const geo = tipo === 'sap' ? `A ${fmt(g.A, 2)} e profundidade ${fmt(prof(g), 2)}`
+      : tipo === 'tcb' ? `D ${fmt(g.diametro_m, 2)}, Db ${fmt(g.diametro_base_m, 2)} e L ${fmt(g.comprimento_enterrado_m, 2)}`
+        : `D ${fmt(g.diametro_m, 2)} e L ${fmt(g.comprimento_enterrado_m, 2)}`;
+    let t = `Até ${limite} ${ARTIGO[m.verificacao] || m.verificacao} governa (FS ${fmt(m.fs, 2)} com ${geo}).`;
+    if (m.sugestao === 'tubulao_com_base') t += ' Considere tubulão com base.';
+    return t;
+  }
+
+  function linhaDe(op, rotulo, tipo) {
+    const v = op.verificacao || {};
+    const q = v.quantitativos && v.quantitativos.linhas;
+    const aco = q && q.length ? Math.max(...q.map(l => l.peso_total_kgf || l.aco_total_kg || 0)) : null;
+    const gov = v.governa || {};
+    return { rotulo, geometria: textoGeometria(op.geometria, tipo), concreto: fmt(v.volume_concreto_m3, 2),
+             aco: aco === null ? '—' : fmt(aco, 0), fsMin: fmt(gov.fs, 2), governa: VERIF[gov.verificacao] || '—',
+             situacao: op.calculando ? 'calculando…' : (v.atende ? 'atende' : 'não atende') };
+  }
+
+  function linhasResultado(r, tipo) {
+    if (!r || !r.adotada) return [];
+    return [linhaDe(r.adotada, 'Adotada', tipo)].concat((r.alternativas || []).map(a => linhaDe(a, '', tipo)));
+  }
+
+  function etapasConcluidas(estado, torreId) {
+    const T = estado.torres.find(t => t.id === torreId) || estado.torres[0];
+    const C = T.cargas[T.sistema || 'ort'];
+    const hs = C.compressao.concat(C.tracao);
+    const F = estado.fund[T.id] || {};
+    const itens = T.tips.flatMap(tp => {
+      const tip = estado.tipificacoes.find(x => x.id === tp);
+      return tip ? tip.solos.map(s => (F[tp] || {})[s.nome]) : [];
+    });
+    return {
+      torre: !!(T.nome && T.stub && T.stub.altura_vertical_mm > 0),
+      cargas: C.compressao.length > 0 && hs.every(h => h.tipo_carga),
+      solos: itens.length > 0 && itens.every(Boolean),
+      resultados: itens.length > 0 && itens.every(it => it && (it.adotada || (it.modo === 'verificar' && it.geometria))),
+    };
+  }
+
+  // ------------------------------------------------------------------ aplicação
+
+  function campoNum(rotulo, caminho, valor, { casas = 2, travado = false, alterado = false, dica = '' } = {}) {
+    return `<label class="campo${alterado ? ' alterado' : ''}"><span>${esc(rotulo)}</span>` +
+      `<input type="text" inputmode="decimal" data-path="${esc(caminho)}" data-casas="${casas}" value="${esc(valor === null || valor === undefined ? '' : fmt(valor, casas))}"${travado ? ' disabled' : ''}${dica ? ` title="${esc(dica)}"` : ''}></label>`;
+  }
+
+  function campoTxt(rotulo, caminho, valor) {
+    return `<label class="campo"><span>${esc(rotulo)}</span><input type="text" data-path="${esc(caminho)}" data-texto="1" value="${esc(valor)}"></label>`;
+  }
+
+  function seletor(caminho, valor, opcoes, extra = '') {
+    return `<select data-path="${esc(caminho)}" data-texto="1" ${extra}>` +
+      opcoes.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(valor) ? ' selected' : ''}>${esc(t)}</option>`).join('') + '</select>';
+  }
+
+  function criarApp(doc, win) {
+    const app = {
+      estado: null, torreId: null, tipId: null, etapa: 'torre', conferencia: null, motor: null, statusMotor: 'Motor parado',
+      rodando: false, progresso: {}, resultados: {}, verificados: {}, erro: null, aviso: null, preview: null,
+    };
+    const $ = s => doc.querySelector(s);
+    let salvarTimer = null;
+
+    const torre = () => app.estado.torres.find(t => t.id === app.torreId) || app.estado.torres[0];
+    const tipif = () => app.estado.tipificacoes.find(t => t.id === app.tipId) || app.estado.tipificacoes[0];
+    const fundTip = () => {
+      const f = app.estado.fund[torre().id] || (app.estado.fund[torre().id] = {});
+      return f[tipif().id] || (f[tipif().id] = {});
+    };
+    const padraoOriginal = () => F2().estado.padraoAraxa();
+
+    function setPath(obj, caminho, valor) {
+      const p = caminho.split('.');
+      let o = obj;
+      for (const k of p.slice(0, -1)) o = o[k] === undefined || o[k] === null ? (o[k] = {}) : o[k];
+      o[p[p.length - 1]] = valor;
+    }
+    const getPath = (obj, caminho) => caminho.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+
+    function mudou() {
+      clearTimeout(salvarTimer);
+      salvarTimer = setTimeout(() => F2().estado.salvarLocal(app.estado), 400);
+      render();
+    }
+
+    function baixar(nome, dados, tipo) {
+      const blob = dados instanceof Blob ? dados : new Blob([dados], { type: tipo || 'application/octet-stream' });
+      const a = doc.createElement('a');
+      a.href = win.URL.createObjectURL(blob);
+      a.download = nome;
+      doc.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => win.URL.revokeObjectURL(a.href), 4000);
+    }
+
+    // ---------------- telas
+    function telaTorre() {
+      const T = torre(), i = app.estado.torres.indexOf(T), s = T.stub, b = `torres.${i}`;
+      const linhas = app.estado.linhas.map(l => [l.id, l.nome]);
+      return `<div class="cab"><h1>Torre</h1><p>Linha, estrutura, stub e geometria da torre.</p></div>
+      <section class="cartao"><h2>Identificação</h2><div class="grade">
+        <label class="campo"><span>Torre</span>${seletor('_torre', T.id, app.estado.torres.map(t => [t.id, t.nome]), 'data-acao-change="trocarTorre"')}</label>
+        ${campoTxt('Nome da torre', b + '.nome', T.nome)}
+        <label class="campo"><span>Linha</span>${seletor(b + '.linhaId', T.linhaId, linhas)}</label>
+        ${campoTxt('Nome da linha', `linhas.${app.estado.linhas.findIndex(l => l.id === T.linhaId)}.nome`, (app.estado.linhas.find(l => l.id === T.linhaId) || {}).nome)}
+        ${campoTxt('Fornecedor da torre', b + '.fornecedor', T.fornecedor)}
+      </div><div class="acoes"><button data-acao="novaTorre">+ Torre</button> <button data-acao="duplicarTorre">Duplicar</button> <button data-acao="excluirTorre" class="perigo">Excluir</button></div></section>
+      <section class="cartao"><h2>Stub</h2><div class="grade">
+        ${campoTxt('Código do stub', b + '.stub.codigo', s.codigo)}
+        ${campoNum('Altura real (mm)', b + '.stub.altura_real_mm', s.altura_real_mm, { casas: 1 })}
+        ${campoNum('Altura vertical (mm)', b + '.stub.altura_vertical_mm', s.altura_vertical_mm, { casas: 1 })}
+        ${campoNum('Altura enterrada (mm)', b + '.stub.altura_enterrada_mm', s.altura_enterrada_mm, { casas: 1 })}
+        ${campoNum('Espessura (mm)', b + '.stub.espessura_mm', s.espessura_mm, { casas: 1 })}
+        ${campoNum('Nível do concreto (mm)', b + '.stub.nivel_concreto_mm', s.nivel_concreto_mm, { casas: 1 })}
+        ${campoNum('sec β real', b + '.stub.secante_beta_real', s.secante_beta_real, { casas: 6 })}
+        ${campoNum('sec α transversal', b + '.stub.secante_alfa_transversal', s.secante_alfa_transversal, { casas: 6 })}
+        ${campoNum('sec α longitudinal', b + '.stub.secante_alfa_longitudinal', s.secante_alfa_longitudinal, { casas: 6 })}
+        ${campoNum('E real (mm, opcional)', b + '.stub.e_real_mm', s.e_real_mm, { casas: 1 })}
+        ${campoNum('E transversal (mm, opcional)', b + '.stub.e_trans_mm', s.e_trans_mm, { casas: 1 })}
+        ${campoNum('E longitudinal (mm, opcional)', b + '.stub.e_long_mm', s.e_long_mm, { casas: 1 })}
+        ${campoNum('e2 · excen. horizontal (mm)', b + '.stub.e_horiz_mm', s.e_horiz_mm, { casas: 1 })}
+        ${campoNum('Acréscimo de nivelamento N1 — com base (m)', b + '.nivelamento_n1_m', T.nivelamento_n1_m || 0, { casas: 2 })}
+      </div></section>
+      <section class="cartao"><h2>Geometria da torre (desenho)</h2><div class="grade">
+        ${campoNum('Largura da aba (mm)', b + '.geom.largura_aba_mm', T.geom.largura_aba_mm, { casas: 0 })}
+        ${campoNum('Base transversal (m)', b + '.geom.base_transversal_m', T.geom.base_transversal_m)}
+        ${campoNum('Base longitudinal (m)', b + '.geom.base_longitudinal_m', T.geom.base_longitudinal_m)}
+        ${campoNum('Deflexão (°)', b + '.geom.deflexao_graus', T.geom.deflexao_graus, { casas: 1 })}
+      </div></section>`;
+    }
+
+    function linhaHip(h, lado, j, sis, i) {
+      const b = `torres.${i}.cargas.${sis}.${lado}.${j}`;
+      const semTipo = !h.tipo_carga;
+      return `<tr${semTipo ? ' class="pendente"' : ''}><td>${campoTxt('', b + '.hipotese', h.hipotese)}</td><td>${campoTxt('', b + '.descricao', h.descricao)}</td>
+        <td>${seletor(b + '.tipo_carga', h.tipo_carga || '', [['', '⚠ escolher'], ['vento', 'Vento (1,3)'], ['construcao', 'Construção (1,0)']])}</td>
+        <td>${campoNum('', b + '.vertical_kgf', h.vertical_kgf, { casas: 0 })}</td><td>${campoNum('', b + '.transversal_kgf', h.transversal_kgf, { casas: 0 })}</td>
+        <td>${campoNum('', b + '.longitudinal_kgf', h.longitudinal_kgf, { casas: 0 })}</td>
+        <td><button data-acao="removerHip" data-lado="${lado}" data-j="${j}" class="discreto">remover</button></td></tr>`;
+    }
+
+    function telaCargas() {
+      const T = torre(), i = app.estado.torres.indexOf(T), sis = T.sistema || 'ort', C = T.cargas[sis];
+      const imp = `<div class="acoes"><button data-acao="baixarModelo">Baixar modelo (.xlsx)</button>
+        <label class="botao principal">Importar .xlsx / .csv<input type="file" accept=".xlsx,.xls,.csv" data-acao-arquivo="importar" hidden></label>
+        <label class="campo inline"><span>Sistema</span>${seletor(`torres.${i}.sistema`, sis, [['ort', 'Ortogonais'], ['ret', 'Retangulares']])}</label></div>`;
+      let conf = '';
+      if (app.conferencia) {
+        const c = app.conferencia;
+        const linhas = Object.entries(c.torres).flatMap(([tn, x]) => ['compressao', 'tracao'].flatMap(lado => x[lado].map((h, j) =>
+          `<tr${h.tipo_carga ? '' : ' class="pendente"'}><td>${esc(tn)}</td><td>${esc(h.hipotese)}</td><td>${esc(h.descricao)}</td><td>${lado === 'compressao' ? 'Compressão' : 'Tração'}</td>
+           <td><select data-conf="${esc(tn)}|${lado}|${j}">${[['', '⚠ escolher'], ['vento', 'Vento (1,3)'], ['construcao', 'Construção (1,0)']].map(([v, t]) => `<option value="${v}"${(h.tipo_carga || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
+           <td class="tag">${esc(h.origem || 'não reconhecida')}</td><td class="num">${fmt(h.vertical_kgf, 0)}</td><td class="num">${fmt(h.transversal_kgf, 0)}</td><td class="num">${fmt(h.longitudinal_kgf, 0)}</td></tr>`)));
+        conf = `<section class="cartao destaque"><h2>Conferência da importação <small>unidade ${esc(c.unidade)} → kgf · ${c.sistema === 'ret' ? 'Retangulares' : 'Ortogonais'} · fornecedor ${esc(c.fornecedor || '—')}</small></h2>
+          ${c.problemas.length ? `<div class="aviso-erro"><b>Linhas com problema (não entram):</b><ul>${c.problemas.map(p => `<li>Linha ${p.linha}: ${esc(p.msg)}</li>`).join('')}</ul></div>` : ''}
+          <table><thead><tr><th>Torre</th><th>Hipótese</th><th>Descrição</th><th>Tipo</th><th>Tipo de carga</th><th>Origem</th><th class="num">V (kgf)</th><th class="num">T (kgf)</th><th class="num">L (kgf)</th></tr></thead><tbody>${linhas.join('')}</tbody></table>
+          <div class="acoes"><button class="principal" data-acao="confirmarImportacao">Confirmar</button> <button data-acao="cancelarImportacao">Cancelar</button></div></section>`;
+      }
+      const tabela = lado => `<h3>${lado === 'compressao' ? 'Compressão' : 'Tração'}</h3><table class="edit"><thead><tr><th>Hipótese</th><th>Descrição</th><th>Tipo de carga</th><th class="num">V (kgf)</th><th class="num">T (kgf)</th><th class="num">L (kgf)</th><th></th></tr></thead>
+        <tbody>${C[lado].map((h, j) => linhaHip(h, lado, j, sis, i)).join('')}</tbody></table><button data-acao="novaHip" data-lado="${lado}">+ Hipótese</button>`;
+      return `<div class="cab"><h1>Cargas</h1><p>Hipóteses da torre ${esc(T.nome)}. O tipo de carga define o fator da tensão de borda na compressão da sapata (vento 1,3; construção 1,0).</p></div>
+        <section class="cartao">${imp}</section>${conf}<section class="cartao">${tabela('compressao')}${tabela('tracao')}</section>`;
+    }
+
+    function criterios() {
+      const P = app.estado.padrao, alt = app.estado.alteracoes || {}, trav = !app.estado.avancado;
+      const c = (rot, grupo, k, casas) => campoNum(rot, `padrao.${grupo}.${k}`, P[grupo][k],
+        { casas, travado: trav, alterado: !!alt[`${grupo}.${k}`], dica: alt[`${grupo}.${k}`] ? 'padrão: ' + fmt(alt[`${grupo}.${k}`].padrao, casas) : '' });
+      return `<section class="cartao"><h2>Critérios (Padrão ARAXA)
+        <label class="chave"><input type="checkbox" data-acao-change="avancado"${app.estado.avancado ? ' checked' : ''}> Modo avançado</label></h2>
+        <div class="grade">${c('fck (MPa)', 'materiais', 'fck_mpa', 0)}${c('fyk (MPa)', 'materiais', 'fyk_mpa', 0)}${c('γc tubulão', 'materiais', 'gamma_concreto_tubulao', 2)}
+        ${c('γc demais', 'materiais', 'gamma_concreto_demais', 2)}${c('γs', 'materiais', 'gamma_aco', 2)}${c('Cobrimento (cm)', 'materiais', 'cobrimento_cm', 1)}
+        ${c('γf geotécnico', 'materiais', 'coef_geotecnico', 2)}${c('γf estrutural', 'materiais', 'coef_estrutural', 2)}
+        ${c('L máximo do tubulão (m)', 'grade', 'L_max', 2)}${c('A máximo da sapata (m)', 'grade', 'A_max', 2)}${c('Profundidade máxima da sapata (m)', 'grade', 'prof_max', 2)}</div>
+        ${Object.keys(alt).length ? `<p class="nota">Valores fora do Padrão ARAXA ficam marcados e saem na memória de cálculo.</p>` : ''}</section>`;
+    }
+
+    function telaSolos() {
+      const tip = tipif(), F = fundTip(), it = app.estado.tipificacoes.indexOf(tip), tId = torre().id;
+      const linhas = tip.solos.map((s, j) => {
+        const item = F[s.nome] || (F[s.nome] = { tipo: 'tsb', modo: 'dimensionar', geometria: null, adotada: null, escolhaManual: false, sap: null, afl: { min: 0.3, max: 1.5 } });
+        const b = `fund.${tId}.${tip.id}.${s.nome}`, sb = `tipificacoes.${it}.solos.${j}`;
+        let geo = '';
+        if (item.modo === 'verificar') {
+          const g = item.geometria || {};
+          const gb = b + '.geometria';
+          geo = item.tipo === 'sap'
+            ? ['A', 'a', 'La', 'Lb', 'Lf'].map(k => campoNum(k + ' (m)', `${gb}.${k}`, g[k])).join('')
+            : campoNum('D (m)', gb + '.diametro_m', g.diametro_m) + campoNum('L (m)', gb + '.comprimento_enterrado_m', g.comprimento_enterrado_m) +
+              (item.tipo === 'tcb' ? campoNum('Db (m)', gb + '.diametro_base_m', g.diametro_base_m) + campoNum('Rodapé (m)', gb + '.altura_rodape_m', g.altura_rodape_m) +
+                campoNum('Ângulo (°)', gb + '.angulo_base_graus', g.angulo_base_graus, { casas: 0 }) : '');
+        }
+        const sap = item.tipo === 'sap' ? (() => { const p = item.sap || {}; return campoNum('σadm (kgf/cm²)', b + '.sap.sigma_adm', p.sigma_adm) +
+          `<label class="campo"><span>Solo-cimento</span>${seletor(b + '.sap.solo_cimento', p.solo_cimento || 'Não', [['Não', 'Não'], ['Sim', 'Sim']])}</label>` +
+          campoNum('γ solo-cimento', b + '.sap.gamma_sc', p.gamma_sc, { casas: 0 }) + campoNum('Ø base (mm)', b + '.sap.barra_base_mm', p.barra_base_mm, { casas: 1 }) +
+          campoNum('Ø fuste (mm)', b + '.sap.barra_fuste_mm', p.barra_fuste_mm, { casas: 1 }) + campoNum('Barras extras na base', b + '.sap.barras_extra_base', p.barras_extra_base, { casas: 0 }); })() : '';
+        return `<div class="solo"><h3>Solo ${esc(s.nome)}</h3><div class="grade">
+          ${campoTxt('Nome', sb + '.nome', s.nome)}${campoNum('γ (kgf/m³)', sb + '.gamma_kgf_m3', s.gamma_kgf_m3, { casas: 0 })}${campoNum('φ (°)', sb + '.phi_graus', s.phi_graus, { casas: 1 })}
+          ${campoNum('c (kgf/m²)', sb + '.coesao_kgf_m2', s.coesao_kgf_m2, { casas: 0 })}${campoNum('Aderência (kgf/cm²)', sb + '.aderencia_kgf_cm2', s.aderencia_kgf_cm2)}
+          <label class="campo"><span>Submerso</span>${seletor(sb + '.submerso', s.submerso ? 'sim' : 'nao', [['nao', 'Não'], ['sim', 'Sim']], 'data-bool="1"')}</label>
+          <label class="campo"><span>Fundação</span>${seletor(b + '.tipo', item.tipo, Object.entries(TIPOS))}</label>
+          <label class="campo"><span>Modo</span>${seletor(b + '.modo', item.modo, [['dimensionar', 'Dimensionar'], ['verificar', 'Verificar geometria']])}</label>
+          ${campoNum('G mín (m)', b + '.afl.min', item.afl.min)}${campoNum('G máx (m)', b + '.afl.max', item.afl.max)}${geo}${sap}</div></div>`;
+      }).join('');
+      return `<div class="cab"><h1>Solos</h1><p>Parâmetros de cada solo e o tipo de fundação escolhido pelo engenheiro.</p></div>
+        <section class="cartao"><div class="acoes"><label class="campo inline"><span>Tipificação</span>${seletor('_tip', tip.id, app.estado.tipificacoes.map(t => [t.id, t.nome]), 'data-acao-change="trocarTip"')}</label>
+        <button data-acao="novoSolo">+ Solo</button></div>${linhas || '<p class="nota">Nenhum solo nesta tipificação.</p>'}</section>${criterios()}`;
+    }
+
+    function tabelaSolo(nome, tipo, r) {
+      const linhas = linhasResultado(r, tipo);
+      if (!linhas.length) return `<div class="aviso-erro"><b>Solo ${esc(nome)} não atende.</b> ${esc(textoMotivo(r.motivo, tipo))}</div>`;
+      const verifs = r.adotada.verificacao.verificacoes || {};
+      const gov = Object.entries(verifs).filter(([, v]) => v.hipotese).map(([k, v]) => `${VERIF[k]} <b>${esc(v.hipotese)}</b>`).join(' · ');
+      const opcoes = [r.adotada].concat(r.alternativas || []);
+      return `<table class="resultado"><thead><tr><th></th><th>Geometria</th><th class="num">Concreto (m³)</th><th class="num">Aço (kg)</th><th class="num">FS mín.</th><th>Governa</th><th>Situação</th><th></th></tr></thead><tbody>
+        ${linhas.map((l, j) => `<tr${j === 0 ? ' class="adotada"' : ''}><td>${l.rotulo}</td><td>${esc(l.geometria)}</td><td class="num">${l.concreto}</td><td class="num">${l.aco}</td><td class="num">${l.fsMin}</td><td>${l.governa}</td><td>${l.situacao}</td>
+          <td>${j > 0 && !opcoes[j].calculando && opcoes[j].verificacao.linha && opcoes[j].verificacao.atende ?`<button data-acao="adotar" data-solo="${esc(nome)}" data-j="${j}">Adotar</button>` : ''}</td></tr>`).join('')}
+        </tbody></table>${gov ? `<p class="gov">Hipóteses que governam: ${gov}</p>` : ''}`;
+    }
+
+    function telaResultados() {
+      const F = fundTip(), tip = tipif();
+      const blocos = tip.solos.map(s => {
+        const item = F[s.nome];
+        if (!item) return '';
+        const cab = `<h2>Torre ${esc(torre().nome)} · Solo ${esc(s.nome)} · ${TIPOS[item.tipo]}${item.escolhaManual ? ' <small>(adotada manualmente)</small>' : ''}</h2>`;
+        if (item.modo === 'verificar') {
+          const v = app.verificados[s.nome];
+          return `<section class="cartao">${cab}<p class="nota">Modo verificar: geometria digitada ${esc(textoGeometria(item.geometria, item.tipo))}.</p>
+            ${v ? (v.erro ? `<div class="aviso-erro">${esc(v.erro)}</div>` : `<p>${v.atende ? 'Atende' : '<b class="vermelho">Não atende</b>'} — FS mín. ${fmt(v.governa.fs, 2)} (${VERIF[v.governa.verificacao] || '—'}).</p>`) : ''}
+            <button data-acao="redimensionar" data-solo="${esc(s.nome)}">Redimensionar</button></section>`;
+        }
+        const r = app.resultados[s.nome];
+        const prog = app.progresso[s.nome];
+        return `<section class="cartao">${cab}${r ? tabelaSolo(s.nome, item.tipo, r)
+          : (prog !== undefined ? `<div class="progresso"><div style="width:${Math.round(prog * 100)}%"></div></div>` : (item.adotada ? `<p>Adotada: ${esc(textoGeometria(item.adotada.geometria, item.tipo))}</p>` : '<p class="nota">Ainda não dimensionado.</p>'))}</section>`;
+      }).join('');
+      return `<div class="cab"><h1>Resultados</h1><p>Opções que atendem, ordenadas por profundidade. A adotada é a de menor profundidade.</p></div>
+        <section class="cartao"><div class="acoes"><button class="principal" data-acao="calcular"${app.rodando ? ' disabled' : ''}>${app.rodando ? 'Calculando…' : 'Dimensionar e verificar'}</button></div></section>${blocos}`;
+    }
+
+    function telaDesenho() {
+      return `<div class="cab"><h1>Desenho</h1><p>Prancha A1 em DXF por solo, como na versão 1.</p></div>
+        <section class="cartao"><div class="acoes">${Object.entries(TIPOS).map(([k, t]) => `<button data-acao="dxf" data-tipo="${k}">DXF — ${t}</button>`).join(' ')}</div>
+        <p class="nota">O DXF usa a geometria adotada (ou digitada) de cada solo. Na primeira vez o programa baixa a biblioteca de desenho.</p></section>`;
+    }
+
+    function telaMemoria() {
+      const d = app.estado.doc;
+      return `<div class="cab"><h1>Memória de cálculo</h1><p>Documento no padrão ARAXA, com a seção “Critérios da 2.0”.</p></div>
+        <section class="cartao"><h2>Documento</h2><div class="grade">${['numDoc', 'rev', 'titulo', 'subtitulo', 'status', 'data', 'execucao', 'verificacao', 'aprovacao']
+          .map(k => campoTxt(k, 'doc.' + k, d[k])).join('')}</div></section>
+        <section class="cartao"><div class="acoes">${Object.entries(TIPOS).map(([k, t]) => `<button data-acao="previa" data-tipo="${k}">Pré-visualizar — ${t}</button>`).join(' ')}</div>
+        <div class="acoes"><button data-acao="imprimir"${app.preview ? '' : ' disabled'}>Imprimir / PDF</button> <button data-acao="word"${app.preview ? '' : ' disabled'}>Word</button> <button data-acao="excel"${app.preview ? '' : ' disabled'}>Excel (.xlsx)</button></div>
+        ${app.preview ? '<iframe class="previa" title="Memória de cálculo"></iframe>' : ''}</section>`;
+    }
+
+    // ---------------- render
+    function render() {
+      const ok = etapasConcluidas(app.estado, torre().id);
+      $('nav.menu').innerHTML = `<div class="etapas">${ETAPAS.map(([k, t]) =>
+        `<button data-etapa="${k}" class="${app.etapa === k ? 'ativo' : ''}">${t}${ok[k] ? ' <span class="ok">✓</span>' : ''}</button>`).join('')}</div>
+        <div class="rodape"><button data-acao="salvar">↓ Salvar projeto</button><label class="botao">↑ Abrir projeto<input type="file" accept=".json" data-acao-arquivo="abrir" hidden></label>
+        <div class="status">${esc(app.statusMotor)}</div></div>`;
+      const telas = { torre: telaTorre, cargas: telaCargas, solos: telaSolos, resultados: telaResultados, desenho: telaDesenho, memoria: telaMemoria };
+      const avisos = (app.erro ? `<div class="aviso-erro">${esc(app.erro)}</div>` : '') + (app.aviso ? `<div class="aviso">${esc(app.aviso)}</div>` : '');
+      $('main').innerHTML = avisos + telas[app.etapa]();
+      const fr = $('iframe.previa');
+      if (fr && app.preview) fr.srcdoc = app.preview.html;
+    }
+
+    // ---------------- ações
+    async function garantirMotor() {
+      if (!app.motor) throw new Error('O motor de cálculo não está disponível neste navegador.');
+      await app.motorPronto;
+    }
+
+    async function calcular() {
+      app.erro = null; app.rodando = true; app.progresso = {}; render();
+      try {
+        await garantirMotor();
+        const F = fundTip();
+        const tipos = [...new Set(Object.values(F).map(i => i.tipo))];
+        for (const tipo of tipos) {
+          const dim = F2().entrada.montar(app.estado, torre().id, tipif().id, { modo: 'dimensionar', tipo });
+          const graves = dim.erros.filter(e => !/^Nenhum solo/.test(e));
+          if (graves.length) throw new Error(graves.join(' '));
+          if (!dim.erros.length) {
+            const r = await app.motor.chamar('dimensionar', [dim.entrada], { onProgresso: p => { app.progresso[p.solo] = p.fracao; render(); } });
+            for (const [solo, rs] of Object.entries(r.solos)) {
+              app.resultados[solo] = rs;
+              F[solo].adotada = rs.adotada ? { geometria: rs.adotada.geometria, verificacao: { atende: true, governa: rs.adotada.verificacao.governa, volume_concreto_m3: rs.adotada.verificacao.volume_concreto_m3 } } : null;
+              F[solo].escolhaManual = false;
+              (rs.alternativas || []).forEach(a => { a.calculando = true; });
+            }
+            if (Object.keys(r.erros || {}).length) app.aviso = Object.entries(r.erros).map(([s, e]) => `Solo ${s}: ${e}`).join(' · ');
+            render();
+            completarAlternativas(dim.entrada);
+          }
+          const ver = F2().entrada.montar(app.estado, torre().id, tipif().id, { modo: 'verificar', tipo });
+          const soVerificar = Object.entries(F).filter(([, it]) => it.tipo === tipo && it.modo === 'verificar').map(([s]) => s);
+          for (const solo of soVerificar) {
+            // a geometria já completada por montar() (G mín/G máx e padrões); na sapata, as chaves do solo
+            const geo = tipo === 'sap' ? F[solo].geometria : ver.entrada.geometrias[solo];
+            const r = await app.motor.chamar('completar_alternativa', [ver.entrada, solo, geo]);
+            app.verificados[solo] = r.motivo ? { erro: textoMotivo({ codigo: r.motivo.codigo }, tipo) } : r;
+          }
+        }
+        mudou();
+      } catch (e) {
+        app.erro = String(e.message || e);
+      } finally {
+        app.rodando = false; app.progresso = {}; render();
+      }
+    }
+
+    async function completarAlternativas(entrada) {
+      for (const [solo, rs] of Object.entries(app.resultados)) {
+        for (const alt of rs.alternativas || []) {
+          if (!alt.calculando) continue;
+          try {
+            const c = await app.motor.chamar('completar_alternativa', [entrada, solo, alt.geometria]);
+            alt.verificacao = c.motivo ? Object.assign({}, alt.verificacao, { atende: false }) : c;
+          } catch (e) { /* mantém a parte geotécnica */ }
+          alt.calculando = false;
+          render();
+        }
+      }
+    }
+
+    async function gerarRun(tipo) {
+      await garantirMotor();
+      return F2().saidas.run(app.estado, torre().id, tipif().id, tipo, app.motor);
+    }
+
+    const acoes = {
+      novaTorre() { const id = 't' + Date.now(); app.estado.torres.push(F2().estado.torreVazia(id, 'Torre ' + (app.estado.torres.length + 1))); app.torreId = id; mudou(); },
+      duplicarTorre() { const c = JSON.parse(JSON.stringify(torre())); c.id = 't' + Date.now(); c.nome += ' (cópia)'; app.estado.torres.push(c); app.estado.fund[c.id] = JSON.parse(JSON.stringify(app.estado.fund[torre().id] || {})); app.torreId = c.id; mudou(); },
+      excluirTorre() { if (app.estado.torres.length < 2 || !win.confirm('Excluir a torre ' + torre().nome + '?')) return; app.estado.torres = app.estado.torres.filter(t => t !== torre()); app.torreId = app.estado.torres[0].id; mudou(); },
+      novaHip(b) { const T = torre(); T.cargas[T.sistema || 'ort'][b.dataset.lado].push({ hipotese: '', descricao: '', tipo_carga: null, vertical_kgf: 0, transversal_kgf: 0, longitudinal_kgf: 0 }); mudou(); },
+      removerHip(b) { const T = torre(); T.cargas[T.sistema || 'ort'][b.dataset.lado].splice(+b.dataset.j, 1); mudou(); },
+      novoSolo() { tipif().solos.push({ nome: 'S' + (tipif().solos.length + 1), gamma_kgf_m3: 1700, phi_graus: 30, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.3, submerso: false }); mudou(); },
+      baixarModelo() { baixar('modelo-cargas-araxa.xlsx', F2().importacao.modeloXlsx(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); },
+      confirmarImportacao() {
+        if (app.conferencia.naoClassificadas.length) {
+          const falta = Object.values(app.conferencia.torres).flatMap(x => x.compressao.concat(x.tracao)).filter(h => !h.tipo_carga).length;
+          if (falta) { app.erro = `Classifique o tipo de carga de ${falta} hipótese(s) antes de confirmar.`; return render(); }
+        }
+        app.estado = F2().importacao.aplicar(app.estado, app.conferencia); app.conferencia = null; app.erro = null; mudou();
+      },
+      cancelarImportacao() { app.conferencia = null; render(); },
+      calcular,
+      redimensionar(b) { fundTip()[b.dataset.solo].modo = 'dimensionar'; mudou(); },
+      adotar(b) {
+        const rs = app.resultados[b.dataset.solo], j = +b.dataset.j, op = [rs.adotada].concat(rs.alternativas)[j];
+        rs.alternativas = [rs.adotada].concat(rs.alternativas).filter((_, k) => k !== j);
+        rs.adotada = op;
+        const it = fundTip()[b.dataset.solo];
+        it.adotada = { geometria: op.geometria, verificacao: { atende: true, governa: op.verificacao.governa, volume_concreto_m3: op.verificacao.volume_concreto_m3 } };
+        it.escolhaManual = true; mudou();
+      },
+      async dxf(b) {
+        try { const r = await gerarRun(b.dataset.tipo); const txt = await F2().saidas.dxf(r, app.estado.doc, torre().geom, app.motor);
+              baixar(`Desenho_${b.dataset.tipo}_${torre().nome}.dxf`, txt, 'application/dxf;charset=utf-8'); }
+        catch (e) { app.erro = 'DXF: ' + (e.message || e); render(); }
+      },
+      async previa(b) {
+        try { const r = await gerarRun(b.dataset.tipo); app.preview = { run: r, html: F2().saidas.memoriaHtml(r, app.estado.doc) }; app.erro = null; }
+        catch (e) { app.erro = 'Memória: ' + (e.message || e); }
+        render();
+      },
+      imprimir() { const fr = $('iframe.previa'); if (fr) fr.contentWindow.print(); },
+      async word() {
+        try { baixar(`Memoria_${app.preview.run.ft}_${torre().nome}.docx`, await F2().saidas.memoriaDocx(app.preview.run, app.estado.doc)); }
+        catch (e) { app.erro = 'Word: ' + (e.message || e); render(); }
+      },
+      excel() { baixar(`Resumo_${app.preview.run.ft}_${torre().nome}.xlsx`, F2().saidas.xlsx(app.preview.run), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); },
+      salvar() { baixar(`projeto-fundacoes_${torre().nome}_${new Date().toISOString().slice(0, 10)}.json`, F2().estado.serializar(app.estado), 'application/json'); },
+    };
+
+    function aoMudar(ev) {
+      const el = ev.target;
+      if (el.dataset.conf !== undefined) {
+        const [tn, lado, j] = el.dataset.conf.split('|');
+        const h = app.conferencia.torres[tn][lado][+j];
+        h.tipo_carga = el.value || null; h.origem = el.value ? 'escolhida na conferência' : null;
+        return render();
+      }
+      if (el.dataset.acaoChange === 'trocarTorre') { app.torreId = el.value; app.resultados = {}; app.verificados = {}; return render(); }
+      if (el.dataset.acaoChange === 'trocarTip') { app.tipId = el.value; app.resultados = {}; app.verificados = {}; return render(); }
+      if (el.dataset.acaoChange === 'avancado') { app.estado.avancado = el.checked; return mudou(); }
+      if (el.dataset.acaoArquivo) return lerArquivo(el);
+      const caminho = el.dataset.path;
+      if (!caminho || caminho.startsWith('_')) return;
+      let valor;
+      if (el.dataset.bool) valor = el.value === 'sim';
+      else if (el.dataset.texto) valor = el.value === '' && /tipo_carga$/.test(caminho) ? null : el.value;
+      else {
+        valor = el.value.trim() === '' ? null : num(el.value);
+        if (Number.isNaN(valor)) { el.classList.add('invalido'); app.erro = `Número inválido: "${el.value}"`; return render(); }
+      }
+      app.erro = null;
+      if (caminho.startsWith('padrao.')) {
+        const rel = caminho.slice(7), orig = getPath(padraoOriginal(), rel);
+        app.estado.alteracoes = app.estado.alteracoes || {};
+        if (valor === orig) delete app.estado.alteracoes[rel]; else app.estado.alteracoes[rel] = { padrao: orig, valor };
+      }
+      if (/\.modo$/.test(caminho) && valor === 'verificar') {
+        const it = getPath(app.estado, caminho.replace(/\.modo$/, ''));
+        if (!it.geometria) it.geometria = it.adotada ? JSON.parse(JSON.stringify(it.adotada.geometria)) : {};
+      }
+      setPath(app.estado, caminho, valor);
+      mudou();
+    }
+
+    async function lerArquivo(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      try {
+        if (input.dataset.acaoArquivo === 'abrir') {
+          const { estado, avisos } = F2().estado.abrir(await f.text());
+          app.estado = estado; app.torreId = estado.torres[0].id; app.tipId = estado.tipificacoes[0].id;
+          app.resultados = {}; app.verificados = {}; app.aviso = avisos.join(' ') || null; app.erro = null;
+          return mudou();
+        }
+        const conteudo = /\.csv$/i.test(f.name) ? await f.text() : await f.arrayBuffer();
+        const c = F2().importacao.interpretar(F2().importacao.lerArquivo(f.name, conteudo),
+                                              { codigosFornecedor: app.estado.codigosFornecedor || {}, fornecedor: torre().fornecedor });
+        app.conferencia = c; app.etapa = 'cargas'; app.erro = null; render();
+      } catch (e) {
+        app.erro = String(e.message || e); render();
+      }
+    }
+
+    app.iniciar = function () {
+      app.estado = F2().estado.carregarLocal() || F2().estado.padrao();
+      app.torreId = app.estado.torres[0].id;
+      app.tipId = app.estado.tipificacoes[0].id;
+      doc.addEventListener('click', ev => {
+        const et = ev.target.closest('[data-etapa]');
+        if (et) { app.etapa = et.dataset.etapa; return render(); }
+        const b = ev.target.closest('[data-acao]');
+        if (b && acoes[b.dataset.acao]) acoes[b.dataset.acao](b);
+      });
+      doc.addEventListener('change', aoMudar);
+      doc.addEventListener('keydown', ev => {
+        if (!(ev.ctrlKey || ev.metaKey)) return;
+        if (ev.key.toLowerCase() === 's') { ev.preventDefault(); acoes.salvar(); }
+        if (ev.key.toLowerCase() === 'o') { ev.preventDefault(); const i = doc.querySelector('[data-acao-arquivo="abrir"]'); if (i) i.click(); }
+      });
+      if (typeof win.Worker === 'function' && F2().motor) {
+        app.motor = F2().motor.criar({ onStatus: m => { app.statusMotor = m; render(); } });
+        app.motorPronto = app.motor.iniciar().then(() => { app.statusMotor = 'Motor pronto'; render(); },
+                                                  e => { app.statusMotor = 'Motor com erro: ' + (e.message || e); render(); });
+      } else {
+        app.statusMotor = 'Motor indisponível neste navegador';
+      }
+      render();
+    };
+
+    app.render = render;
+    return app;
+  }
+
+  const api = { textoMotivo, textoGeometria, linhasResultado, etapasConcluidas, criarApp, ETAPAS };
+  raiz.F2 = raiz.F2 || {};
+  raiz.F2.tela = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

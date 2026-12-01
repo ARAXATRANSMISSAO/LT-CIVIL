@@ -75,3 +75,14 @@ def test_tipo_de_carga_sem_informar_e_vento_e_tubulao_aceita_o_campo():
     for c in t["cargas_compressao"] + t["cargas_tracao"]:
         c["tipo_carga"] = "construcao"
     assert not api.verificar(t)["erros"]
+
+
+def test_hipotese_com_descricao_e_aceita_nos_tres_motores():
+    """A tela envia a descrição de cada hipótese (copiada da memória da torre); os motores ignoram no cálculo."""
+    from fundacoes import api
+    for nome in ("tubulao_sem_base_1", "tubulao_com_base_1", "sapata_1"):
+        e = caso(nome)
+        for c in e["cargas_compressao"] + e["cargas_tracao"]:
+            c["descricao"] = "Vento máximo"
+        r = api.verificar(e)
+        assert not r["erros"], (nome, r["erros"])
