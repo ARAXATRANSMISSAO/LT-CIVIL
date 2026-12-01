@@ -1,0 +1,250 @@
+{
+ "app": "fundacoes",
+ "versao": 1,
+ "salvoEm": "2026-11-27T10:00:00Z",
+ "estado": {
+  "tela": "fundacoes",
+  "torres": [
+   {
+    "id": "t1",
+    "nome": "SINT1",
+    "tipo": "T",
+    "linhaId": "l1",
+    "tips": [
+     "tp1"
+    ],
+    "stub": {
+     "codigo": "SINT",
+     "altura_real_mm": 740,
+     "altura_vertical_mm": 736.4,
+     "altura_enterrada_mm": 200,
+     "espessura_mm": 10.2,
+     "nivel_concreto_mm": 0,
+     "secante_beta_real": 1.0088,
+     "secante_alfa_transversal": 1.0038,
+     "secante_alfa_longitudinal": 1.005
+    },
+    "geom": {
+     "largura_aba_mm": 150,
+     "base_transversal_m": 6,
+     "base_longitudinal_m": 6,
+     "deflexao_graus": 0
+    },
+    "cargas": {
+     "ort": {
+      "compressao": [
+       {
+        "hipotese": "1",
+        "vertical_kgf": 20500,
+        "transversal_kgf": 1800,
+        "longitudinal_kgf": 2740
+       },
+       {
+        "hipotese": "2",
+        "vertical_kgf": 20480,
+        "transversal_kgf": 3160,
+        "longitudinal_kgf": 1380
+       }
+      ],
+      "tracao": [
+       {
+        "hipotese": "1",
+        "vertical_kgf": 16170,
+        "transversal_kgf": 2730,
+        "longitudinal_kgf": 960
+       },
+       {
+        "hipotese": "2T",
+        "vertical_kgf": 13620,
+        "transversal_kgf": 3210,
+        "longitudinal_kgf": 230
+       }
+      ]
+     },
+     "ret": {
+      "compressao": [],
+      "tracao": []
+     }
+    }
+   },
+   {
+    "id": "t2",
+    "nome": "SINT2",
+    "tipo": "T",
+    "linhaId": "l1",
+    "tips": [
+     "tp1"
+    ],
+    "stub": {
+     "codigo": "SINT",
+     "altura_real_mm": 740,
+     "altura_vertical_mm": 736.4,
+     "altura_enterrada_mm": 200,
+     "espessura_mm": 10.2,
+     "nivel_concreto_mm": 0,
+     "secante_beta_real": 1.0088,
+     "secante_alfa_transversal": 1.0038,
+     "secante_alfa_longitudinal": 1.005
+    },
+    "geom": {
+     "largura_aba_mm": 150,
+     "base_transversal_m": 6,
+     "base_longitudinal_m": 6,
+     "deflexao_graus": 0
+    },
+    "cargas": {
+     "ort": {
+      "compressao": [
+       {
+        "hipotese": "1",
+        "vertical_kgf": 20500,
+        "transversal_kgf": 1800,
+        "longitudinal_kgf": 2740
+       },
+       {
+        "hipotese": "2",
+        "vertical_kgf": 20480,
+        "transversal_kgf": 3160,
+        "longitudinal_kgf": 1380
+       }
+      ],
+      "tracao": [
+       {
+        "hipotese": "1",
+        "vertical_kgf": 16170,
+        "transversal_kgf": 2730,
+        "longitudinal_kgf": 960
+       },
+       {
+        "hipotese": "2T",
+        "vertical_kgf": 13620,
+        "transversal_kgf": 3210,
+        "longitudinal_kgf": 230
+       }
+      ]
+     },
+     "ret": {
+      "compressao": [],
+      "tracao": []
+     }
+    }
+   }
+  ],
+  "torreId": "t1",
+  "linhas": [
+   {
+    "id": "l1",
+    "nome": "LT EXEMPLO"
+   }
+  ],
+  "tipSel": "tp1",
+  "tipFund": {},
+  "fundTipo": "tsb",
+  "mat": {
+   "fck_mpa": 30,
+   "fyk_mpa": 500,
+   "peso_especifico_concreto_kgf_m3": 2500,
+   "peso_especifico_aco_kgf_m3": 7850,
+   "cobrimento_cm": 5,
+   "gamma_concreto_tubulao": 2.2,
+   "gamma_concreto_demais": 1.4,
+   "gamma_aco": 1.15,
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1
+  },
+  "tipificacoes": [
+   {
+    "id": "tp1",
+    "nome": "Tipificação 1",
+    "solos": [
+     {
+      "nome": "I",
+      "gamma_kgf_m3": 1700,
+      "phi_graus": 30,
+      "coesao_kgf_m2": 0,
+      "aderencia_kgf_cm2": 0.3,
+      "submerso": false
+     },
+     {
+      "nome": "II",
+      "gamma_kgf_m3": 1500,
+      "phi_graus": 31,
+      "coesao_kgf_m2": 0,
+      "aderencia_kgf_cm2": 0.25,
+      "submerso": false
+     },
+     {
+      "nome": "III",
+      "gamma_kgf_m3": 1300,
+      "phi_graus": 26,
+      "coesao_kgf_m2": 0,
+      "aderencia_kgf_cm2": 0.2,
+      "submerso": false
+     }
+    ]
+   }
+  ],
+  "fund": {
+   "t1": {
+    "arm": {
+     "longs": "10, 12.5, 16, 20, 25",
+     "estr": "6.3, 8",
+     "espacamento_longitudinal_min_cm": 7,
+     "espacamento_longitudinal_ideal_min_cm": 10,
+     "espacamento_longitudinal_ideal_max_cm": 12,
+     "espacamento_longitudinal_max_cm": 15
+    },
+    "geo": {},
+    "geoT": {
+     "tp1": {
+      "I": {
+       "diametro_m": 0.7,
+       "comprimento_enterrado_m": 7.3,
+       "afloramento_min_m": 0.3,
+       "afloramento_max_m": 1.5
+      },
+      "II": {
+       "diametro_m": 0.8,
+       "comprimento_enterrado_m": 5,
+       "afloramento_min_m": 0.3,
+       "afloramento_max_m": 1.5
+      },
+      "III": {
+       "diametro_m": 1.0,
+       "comprimento_enterrado_m": 6,
+       "afloramento_min_m": 0.3,
+       "afloramento_max_m": 1.5
+      }
+     }
+    },
+    "sistema": "ort"
+   }
+  },
+  "doc": {
+   "numDoc": "",
+   "numEmp": "",
+   "unidade": "",
+   "local": "",
+   "codInst": "",
+   "tag": "",
+   "titulo": "FUNDAÇÕES — TORRE {torre}",
+   "subtitulo": "{fundacao}",
+   "numForn": "",
+   "rev": "0",
+   "revDesc": "EMISSÃO INICIAL",
+   "status": "PARA COMENTÁRIOS",
+   "data": "",
+   "projeto": "EXECUTIVO",
+   "execucao": "",
+   "verificacao": "",
+   "aprovacao": "",
+   "ref11": ""
+  },
+  "runs": [],
+  "runAtivo": null,
+  "aba": "resumo",
+  "soloVis": null,
+  "cmpSel": [],
+  "n1Bit": {}
+ }
+}
