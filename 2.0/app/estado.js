@@ -18,7 +18,7 @@
       stub: { codigo: '', altura_real_mm: 740, altura_vertical_mm: 736.4, altura_enterrada_mm: 200, espessura_mm: 10.2,
               nivel_concreto_mm: 0, secante_beta_real: 1, secante_alfa_transversal: 1, secante_alfa_longitudinal: 1 },
       geom: { largura_aba_mm: 150, base_transversal_m: 6, base_longitudinal_m: 6, deflexao_graus: 0 },
-      cargas: { ort: { compressao: [], tracao: [] }, ret: { compressao: [], tracao: [] }, obl: { compressao: [], tracao: [] } },
+      cargas: { ort: { compressao: [], tracao: [] }, ret: { compressao: [], tracao: [] } },
     };
   }
 
@@ -151,7 +151,7 @@
         linhaId: t.linhaId, tips: clonar(t.tips), sistema: F.sistema || 'ort',
         stub: Object.assign(torreVazia().stub, clonar(t.stub || {})), geom: Object.assign(torreVazia().geom, clonar(t.geom || {})),
       });
-      for (const sis of ['ort', 'ret', 'obl']) {
+      for (const sis of ['ort', 'ret']) {
         const C = (t.cargas && t.cargas[sis]) || { compressao: [], tracao: [] };
         nova.cargas[sis] = { compressao: (C.compressao || []).map(hip), tracao: (C.tracao || []).map(hip) };
       }

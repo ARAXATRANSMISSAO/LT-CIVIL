@@ -105,14 +105,3 @@ test('geometria digitada na tela recebe G mín/G máx do solo e os padrões do t
     afloramento_min_m: 0.4, afloramento_max_m: 1.6, altura_rodape_m: 0.2, angulo_base_graus: 60, profundidade_tensao_admissivel: 'fuste' });
   assert.deepEqual(entrada.afloramentos_cm.I.slice(0, 2), [40, 50]);
 });
-
-test('cargas oblíquas vão ao motor e aparecem como sistema Oblíquas', () => {
-  const e = estadoDeCaso(caso('tubulao_sem_base_1'));
-  const T = e.torres[0];
-  T.cargas.obl = { compressao: [Object.assign({}, T.cargas.ort.compressao[0], { hipotese: 'OB1' })], tracao: [] };
-  T.sistema = 'obl';
-  const { entrada, erros } = montar(e, 't1', 'tp1', { modo: 'verificar', tipo: 'tsb' });
-  assert.deepEqual(erros, []);
-  assert.equal(entrada.sistema_cargas, 'Oblíquas');
-  assert.deepEqual(entrada.cargas_compressao.map(h => h.hipotese), ['OB1']);
-});

@@ -26,8 +26,6 @@
   };
 
   const prof = g => g.La + g.Lb + g.Lf;
-  // cargas do sistema escolhido (Ortogonais, Retangulares ou Oblíquas); cria a lista se o projeto ainda não tiver
-  const cargasDe = T => { const s = T.sistema || 'ort'; return T.cargas[s] || (T.cargas[s] = { compressao: [], tracao: [] }); };
 
   // ------------------------------------------------------------------ funções puras
 
@@ -68,7 +66,7 @@
 
   function etapasConcluidas(estado, torreId) {
     const T = estado.torres.find(t => t.id === torreId) || estado.torres[0];
-    const C = cargasDe(T);
+    const C = T.cargas[T.sistema || 'ort'];
     const hs = C.compressao.concat(C.tracao);
     const F = estado.fund[T.id] || {};
     const itens = T.tips.flatMap(tp => {
@@ -149,7 +147,7 @@
         const torres = app.estado.torres.filter(t => t.linhaId === l.id);
         const linhasTab = torres.map(t => {
           const ok = etapasConcluidas(app.estado, t.id);
-          const C = cargasDe(t);
+          const C = t.cargas[t.sistema || 'ort'];
           const nSolos = t.tips.reduce((n, tp) => n + ((app.estado.tipificacoes.find(x => x.id === tp) || { solos: [] }).solos.length), 0);
           return `<tr${t.id === torre().id ? ' class="adotada"' : ''}><td><button class="link" data-acao="abrirTorre" data-torre="${esc(t.id)}">${esc(t.nome)}</button></td>
             <td class="num">${C.compressao.length} / ${C.tracao.length}</td><td class="num">${nSolos}</td>
@@ -210,10 +208,10 @@
     }
 
     function telaCargas() {
-      const T = torre(), i = app.estado.torres.indexOf(T), sis = T.sistema || 'ort', C = cargasDe(T);
+      const T = torre(), i = app.estado.torres.indexOf(T), sis = T.sistema || 'ort', C = T.cargas[sis];
       const imp = `<div class="acoes"><button data-acao="baixarModelo">Baixar modelo (.xlsx)</button>
         <label class="botao principal">Importar .xlsx / .csv<input type="file" accept=".xlsx,.xls,.csv" data-acao-arquivo="importar" hidden></label>
-        <label class="campo inline"><span>Sistema</span>${seletor(`torres.${i}.sistema`, sis, [['ort', 'Ortogonais'], ['ret', 'Retangulares'], ['obl', 'Oblíquas']])}</label></div>`;
+        <label class="campo inline"><span>Sistema</span>${seletor(`torres.${i}.sistema`, sis, [['ort', 'Ortogonais'], ['ret', 'Retangulares']])}</label></div>`;
       let conf = '';
       if (app.conferencia) {
         const c = app.conferencia;
@@ -445,8 +443,8 @@
       novaTorre() { const id = novoId('t'); app.estado.torres.push(F2().estado.torreVazia(id, 'Torre ' + (app.estado.torres.length + 1))); app.torreId = id; mudou(); },
       duplicarTorre() { const c = JSON.parse(JSON.stringify(torre())); c.id = 't' + Date.now(); c.nome += ' (cópia)'; app.estado.torres.push(c); app.estado.fund[c.id] = JSON.parse(JSON.stringify(app.estado.fund[torre().id] || {})); app.torreId = c.id; mudou(); },
       excluirTorre() { if (app.estado.torres.length < 2 || !win.confirm('Excluir a torre ' + torre().nome + '?')) return; app.estado.torres = app.estado.torres.filter(t => t !== torre()); app.torreId = app.estado.torres[0].id; mudou(); },
-      novaHip(b) { const T = torre(); cargasDe(T)[b.dataset.lado].push({ hipotese: '', descricao: '', tipo_carga: null, vertical_kgf: 0, transversal_kgf: 0, longitudinal_kgf: 0 }); mudou(); },
-      removerHip(b) { const T = torre(); cargasDe(T)[b.dataset.lado].splice(+b.dataset.j, 1); mudou(); },
+      novaHip(b) { const T = torre(); T.cargas[T.sistema || 'ort'][b.dataset.lado].push({ hipotese: '', descricao: '', tipo_carga: null, vertical_kgf: 0, transversal_kgf: 0, longitudinal_kgf: 0 }); mudou(); },
+      removerHip(b) { const T = torre(); T.cargas[T.sistema || 'ort'][b.dataset.lado].splice(+b.dataset.j, 1); mudou(); },
       novoSolo() { tipif().solos.push({ nome: 'S' + (tipif().solos.length + 1), gamma_kgf_m3: 1700, phi_graus: 30, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.3, submerso: false }); mudou(); },
       baixarModelo() { baixar('modelo-cargas-araxa.xlsx', F2().importacao.modeloXlsx(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); },
       confirmarImportacao() {

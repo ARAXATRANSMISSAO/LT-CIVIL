@@ -274,15 +274,3 @@ test('aba Linhas e torres: lista tudo, cria e seleciona', async () => {
   assert.equal(app.torreId, app.estado.torres[0].id);
   assert.equal(app.etapa, 'torre');
 });
-
-test('cargas: menu de sistema tem Ortogonais, Retangulares e Oblíquas', async () => {
-  const { w, app, d } = await abrirPagina();
-  d.querySelector('nav.menu [data-etapa="cargas"]').click();
-  const sel = d.querySelector('select[data-path="torres.0.sistema"]');
-  assert.deepEqual([...sel.options].map(o => o.textContent), ['Ortogonais', 'Retangulares', 'Oblíquas']);
-  muda(w, sel, 'obl');
-  assert.equal(app.estado.torres[0].sistema, 'obl');
-  d.querySelector('[data-acao="novaHip"][data-lado="compressao"]').click();
-  assert.equal(app.estado.torres[0].cargas.obl.compressao.length, 1);
-  assert.equal(d.querySelector('main .aviso-erro'), null);
-});
