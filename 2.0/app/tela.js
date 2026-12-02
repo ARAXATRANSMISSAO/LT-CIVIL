@@ -7,7 +7,7 @@
   const num = t => F2().formato.num(t);
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  const ETAPAS = [['linhas', 'Linhas e torres'], ['torre', 'Torre'], ['cargas', 'Cargas'], ['solos', 'Solos'], ['resultados', 'Resultados'], ['desenho', 'Desenho'], ['memoria', 'Memória de cálculo']];
+  const ETAPAS = [['linhas', 'Linhas e torres'], ['torre', 'Torre'], ['cargas', 'Cargas'], ['solos', 'Solos'], ['dimensionamento', 'Dimensionamento'], ['desenho', 'Desenho'], ['memoria', 'Memória de cálculo']];
   const TIPOS = { tsb: 'Tubulão sem base', tcb: 'Tubulão com base', sap: 'Sapata' };
   const VERIF = { compressao: 'Compressão', tombamento: 'Tombamento', arrancamento: 'Arrancamento', deslizamento: 'Deslizamento',
                   puncao: 'Punção', rigidez: 'Rigidez', n1: 'N1', n2: 'N2', vsw: 'Vsw', base: 'Base' };
@@ -64,16 +64,22 @@
     const C = T.cargas[T.sistema || 'ort'];
     const hs = C.compressao.concat(C.tracao);
     const F = estado.fund[T.id] || {};
-    const itens = T.tips.flatMap(tp => {
+    const solos = T.tips.flatMap(tp => {
       const tip = estado.tipificacoes.find(x => x.id === tp);
-      return tip ? tip.solos.map(s => (F[tp] || {})[s.nome]) : [];
+      return tip ? tip.solos.map(s => ({ s, it: (F[tp] || {})[s.nome] })) : [];
     });
+    const numero = x => typeof x === 'number' && Number.isFinite(x);
+    const pronto = it => {
+      if (!it || !it.adotado || !it.tipos || !it.tipos[it.adotado]) return false;
+      const t = it.tipos[it.adotado];
+      return !!(t.adotada || (t.modo === 'verificar' && t.geometria));
+    };
     return {
       linhas: estado.torres.length > 0,
       torre: !!(T.nome && T.stub && T.stub.altura_vertical_mm > 0),
       cargas: C.compressao.length > 0 && hs.every(h => h.tipo_carga),
-      solos: itens.length > 0 && itens.every(Boolean),
-      resultados: itens.length > 0 && itens.every(it => it && (it.adotada || (it.modo === 'verificar' && it.geometria))),
+      solos: solos.length > 0 && solos.every(({ s }) => s.nome && numero(s.gamma_kgf_m3) && numero(s.phi_graus)),
+      dimensionamento: solos.length > 0 && solos.every(({ it }) => pronto(it)),
     };
   }
 
@@ -109,6 +115,8 @@
       const f = app.estado.fund[torre().id] || (app.estado.fund[torre().id] = {});
       return f[tipif().id] || (f[tipif().id] = {});
     };
+    // item do solo (estado v3), criado com os padrões quando ainda não existe
+    const itemDe = (F, nome) => F[nome] || (F[nome] = F2().estado.itemSolo());
     const padraoOriginal = () => F2().estado.padraoAraxa();
 
     function setPath(obj, caminho, valor) {
@@ -146,7 +154,7 @@
           const nSolos = t.tips.reduce((n, tp) => n + ((app.estado.tipificacoes.find(x => x.id === tp) || { solos: [] }).solos.length), 0);
           return `<tr${t.id === torre().id ? ' class="adotada"' : ''}><td><button class="link" data-acao="abrirTorre" data-torre="${esc(t.id)}">${esc(t.nome)}</button></td>
             <td class="num">${C.compressao.length} / ${C.tracao.length}</td><td class="num">${nSolos}</td>
-            <td>${marca(ok.cargas, 'cargas')} ${marca(ok.solos, 'solos')} ${marca(ok.resultados, 'resultados')}</td></tr>`;
+            <td>${marca(ok.cargas, 'cargas')} ${marca(ok.solos, 'solos')} ${marca(ok.dimensionamento, 'dimensionamento')}</td></tr>`;
         }).join('');
         return `<section class="cartao"><h2>${esc(l.nome)} <small>${torres.length} torre(s)</small></h2>
           ${torres.length ? `<table><thead><tr><th>Torre</th><th class="num">Hipóteses (C / T)</th><th class="num">Solos</th><th>Situação</th></tr></thead><tbody>${linhasTab}</tbody></table>`
@@ -262,31 +270,20 @@
     function telaSolos() {
       const tip = tipif(), F = fundTip(), it = app.estado.tipificacoes.indexOf(tip), tId = torre().id;
       const linhas = tip.solos.map((s, j) => {
-        const item = F[s.nome] || (F[s.nome] = { tipo: 'tsb', modo: 'dimensionar', geometria: null, adotada: null, escolhaManual: false, sap: null, afl: { min: 0.3, max: 1.5 } });
+        const item = itemDe(F, s.nome), p = item.sap;
         const b = `fund.${tId}.${tip.id}.${s.nome}`, sb = `tipificacoes.${it}.solos.${j}`;
-        let geo = '';
-        if (item.modo === 'verificar') {
-          const g = item.geometria || {};
-          const gb = b + '.geometria';
-          geo = item.tipo === 'sap'
-            ? ['A', 'a', 'La', 'Lb', 'Lf'].map(k => campoNum(k + ' (m)', `${gb}.${k}`, g[k])).join('')
-            : campoNum('D (m)', gb + '.diametro_m', g.diametro_m) + campoNum('L (m)', gb + '.comprimento_enterrado_m', g.comprimento_enterrado_m) +
-              (item.tipo === 'tcb' ? campoNum('Db (m)', gb + '.diametro_base_m', g.diametro_base_m) + campoNum('Rodapé (m)', gb + '.altura_rodape_m', g.altura_rodape_m) +
-                campoNum('Ângulo (°)', gb + '.angulo_base_graus', g.angulo_base_graus, { casas: 0 }) : '');
-        }
-        const sap = item.tipo === 'sap' ? (() => { const p = item.sap || {}; return campoNum('σadm (kgf/cm²)', b + '.sap.sigma_adm', p.sigma_adm) +
+        const sap = campoNum('σadm (kgf/cm²)', b + '.sap.sigma_adm', p.sigma_adm) +
           `<label class="campo"><span>Solo-cimento</span>${seletor(b + '.sap.solo_cimento', p.solo_cimento || 'Não', [['Não', 'Não'], ['Sim', 'Sim']])}</label>` +
           campoNum('γ solo-cimento', b + '.sap.gamma_sc', p.gamma_sc, { casas: 0 }) + campoNum('Ø base (mm)', b + '.sap.barra_base_mm', p.barra_base_mm, { casas: 1 }) +
-          campoNum('Ø fuste (mm)', b + '.sap.barra_fuste_mm', p.barra_fuste_mm, { casas: 1 }) + campoNum('Barras extras na base', b + '.sap.barras_extra_base', p.barras_extra_base, { casas: 0 }); })() : '';
+          campoNum('Ø fuste (mm)', b + '.sap.barra_fuste_mm', p.barra_fuste_mm, { casas: 1 }) + campoNum('Barras extras na base', b + '.sap.barras_extra_base', p.barras_extra_base, { casas: 0 });
         return `<div class="solo"><h3>Solo ${esc(s.nome)}</h3><div class="grade">
           ${campoTxt('Nome', sb + '.nome', s.nome)}${campoNum('γ (kgf/m³)', sb + '.gamma_kgf_m3', s.gamma_kgf_m3, { casas: 0 })}${campoNum('φ (°)', sb + '.phi_graus', s.phi_graus, { casas: 1 })}
           ${campoNum('c (kgf/m²)', sb + '.coesao_kgf_m2', s.coesao_kgf_m2, { casas: 0 })}${campoNum('Aderência (kgf/cm²)', sb + '.aderencia_kgf_cm2', s.aderencia_kgf_cm2)}
           <label class="campo"><span>Submerso</span>${seletor(sb + '.submerso', s.submerso ? 'sim' : 'nao', [['nao', 'Não'], ['sim', 'Sim']], 'data-bool="1"')}</label>
-          <label class="campo"><span>Fundação</span>${seletor(b + '.tipo', item.tipo, Object.entries(TIPOS))}</label>
-          <label class="campo"><span>Modo</span>${seletor(b + '.modo', item.modo, [['dimensionar', 'Dimensionar'], ['verificar', 'Verificar geometria']])}</label>
-          ${campoNum('G mín (m)', b + '.afl.min', item.afl.min)}${campoNum('G máx (m)', b + '.afl.max', item.afl.max)}${geo}${sap}</div></div>`;
+          ${campoNum('G mín (m)', b + '.afl.min', item.afl.min)}${campoNum('G máx (m)', b + '.afl.max', item.afl.max)}</div>
+          <h4>Parâmetros da sapata</h4><div class="grade">${sap}</div></div>`;
       }).join('');
-      return `<div class="cab"><h1>Solos</h1><p>Parâmetros de cada solo e o tipo de fundação escolhido pelo engenheiro.</p></div>
+      return `<div class="cab"><h1>Solos</h1><p>Parâmetros de cada solo. Os três tipos de fundação são calculados na aba Dimensionamento.</p></div>
         <section class="cartao"><div class="acoes"><label class="campo inline"><span>Tipificação</span>${seletor('_tip', tip.id, app.estado.tipificacoes.map(t => [t.id, t.nome]), 'data-acao-change="trocarTip"')}</label>
         <button data-acao="novoSolo">+ Solo</button></div>${linhas || '<p class="nota">Nenhum solo nesta tipificação.</p>'}</section>${criterios()}`;
     }
@@ -299,29 +296,41 @@
       const opcoes = [r.adotada].concat(r.alternativas || []);
       return `<table class="resultado"><thead><tr><th></th><th>Geometria</th><th class="num">Concreto (m³)</th><th class="num">Aço (kg)</th><th class="num">FS mín.</th><th>Governa</th><th>Situação</th><th></th></tr></thead><tbody>
         ${linhas.map((l, j) => `<tr${j === 0 ? ' class="adotada"' : ''}><td>${l.rotulo}</td><td>${esc(l.geometria)}</td><td class="num">${l.concreto}</td><td class="num">${l.aco}</td><td class="num">${l.fsMin}</td><td>${l.governa}</td><td>${l.situacao}</td>
-          <td>${j > 0 && !opcoes[j].calculando && opcoes[j].verificacao.linha && opcoes[j].verificacao.atende ?`<button data-acao="adotar" data-solo="${esc(nome)}" data-j="${j}">Adotar</button>` : ''}</td></tr>`).join('')}
+          <td>${j > 0 && !opcoes[j].calculando && opcoes[j].verificacao.linha && opcoes[j].verificacao.atende ?`<button data-acao="adotar" data-solo="${esc(nome)}" data-tipo="${tipo}" data-j="${j}">Adotar</button>` : ''}</td></tr>`).join('')}
         </tbody></table>${gov ? `<p class="gov">Hipóteses que governam: ${gov}</p>` : ''}`;
     }
 
-    function telaResultados() {
+    const comResumo = (v, tipo) => (v ? Object.assign({}, v, { linha_resumo: v.linha_resumo || F2().tipos.linhaResumoDe(v.linha, tipo) }) : v);
+
+    // o que a comparação mostra para um tipo num solo: resultado desta sessão, ou o que ficou gravado no projeto
+    function celulaTipo(solo, tipo, item) {
+      const it = item.tipos[tipo];
+      const ver = (app.verificados[tipo] || {})[solo];
+      if (ver && ver.erro) return { erro: ver.erro };
+      if (it.modo === 'verificar') {
+        if (ver) return { verificacao: comResumo(ver, tipo), geometria: it.geometria };
+        return { geometria: it.geometria };
+      }
+      const rs = (app.resultados[tipo] || {})[solo];
+      if (rs && !rs.adotada) return { motivo: textoMotivo(rs.motivo, tipo) };
+      if (rs) return { verificacao: comResumo(rs.adotada.verificacao, tipo), geometria: rs.adotada.geometria };
+      const prog = app.progresso[tipo + '|' + solo];
+      if (prog !== undefined) return { calculando: true, progresso: prog };
+      if (it.adotada) return { verificacao: it.adotada.verificacao, geometria: it.adotada.geometria };
+      return {};
+    }
+
+    function telaDimensionamento() {
       const F = fundTip(), tip = tipif();
       const blocos = tip.solos.map(s => {
-        const item = F[s.nome];
-        if (!item) return '';
-        const cab = `<h2>Torre ${esc(torre().nome)} · Solo ${esc(s.nome)} · ${TIPOS[item.tipo]}${item.escolhaManual ? ' <small>(adotada manualmente)</small>' : ''}</h2>`;
-        if (item.modo === 'verificar') {
-          const v = app.verificados[s.nome];
-          return `<section class="cartao">${cab}<p class="nota">Modo verificar: geometria digitada ${esc(textoGeometria(item.geometria, item.tipo))}.</p>
-            ${v ? (v.erro ? `<div class="aviso-erro">${esc(v.erro)}</div>` : `<p>${v.atende ? 'Atende' : '<b class="vermelho">Não atende</b>'} — FS mín. ${fmt(v.governa.fs, 2)} (${VERIF[v.governa.verificacao] || '—'}).</p>`) : ''}
-            <button data-acao="redimensionar" data-solo="${esc(s.nome)}">Redimensionar</button></section>`;
-        }
-        const r = app.resultados[s.nome];
-        const prog = app.progresso[s.nome];
-        return `<section class="cartao">${cab}${r ? tabelaSolo(s.nome, item.tipo, r)
-          : (prog !== undefined ? `<div class="progresso"><div style="width:${Math.round(prog * 100)}%"></div></div>` : (item.adotada ? `<p>Adotada: ${esc(textoGeometria(item.adotada.geometria, item.tipo))}</p>` : '<p class="nota">Ainda não dimensionado.</p>'))}</section>`;
+        const item = itemDe(F, s.nome);
+        const porTipo = {};
+        for (const t of F2().tipos.LISTA) porTipo[t.id] = celulaTipo(s.nome, t.id, item);
+        return `<section class="cartao"><h2>Torre ${esc(torre().nome)} · Solo ${esc(s.nome)}</h2>
+          ${F2().dimensionamento.tabelaComparativa(s.nome, porTipo, item.adotado)}</section>`;
       }).join('');
-      return `<div class="cab"><h1>Resultados</h1><p>Opções que atendem, ordenadas por profundidade. A adotada é a de menor profundidade.</p></div>
-        <section class="cartao"><div class="acoes"><button class="principal" data-acao="calcular"${app.rodando ? ' disabled' : ''}>${app.rodando ? 'Calculando…' : 'Dimensionar e verificar'}</button></div></section>${blocos}`;
+      return `<div class="cab"><h1>Dimensionamento</h1><p>Os três tipos de fundação calculados para cada solo. Compare e adote um por solo.</p></div>
+        <section class="cartao"><div class="acoes"><button class="principal" data-acao="calcular"${app.rodando ? ' disabled' : ''}>${app.rodando ? 'Calculando…' : 'Dimensionar e verificar'}</button></div></section>${blocos || '<section class="cartao"><p class="nota">Nenhum solo nesta tipificação.</p></section>'}`;
     }
 
     function telaDesenho() {
@@ -351,17 +360,17 @@
 
     function render() {
       renderMenu();
-      const telas = { linhas: telaLinhas, torre: telaTorre, cargas: telaCargas, solos: telaSolos, resultados: telaResultados, desenho: telaDesenho, memoria: telaMemoria };
+      const telas = { linhas: telaLinhas, torre: telaTorre, cargas: telaCargas, solos: telaSolos, dimensionamento: telaDimensionamento, desenho: telaDesenho, memoria: telaMemoria };
       const avisos = (app.erro ? `<div class="aviso-erro">${esc(app.erro)}</div>` : '') + (app.aviso ? `<div class="aviso">${esc(app.aviso)}</div>` : '');
       $('main').innerHTML = avisos + telas[app.etapa]();
       const fr = $('iframe.previa');
       if (fr && app.preview) fr.srcdoc = app.preview.html;
     }
 
-    // atualizações em segundo plano (status do motor, progresso, alternativas): só redesenham a tela de Resultados,
+    // atualizações em segundo plano (status do motor, progresso, alternativas): só redesenham a tela de Dimensionamento,
     // para não recarregar a pré-visualização da memória nem tirar o cursor de um campo
     function renderFundo() {
-      if (app.etapa === 'resultados') render(); else renderMenu();
+      if (app.etapa === 'dimensionamento') render(); else renderMenu();
     }
 
     // ---------------- ações
@@ -370,46 +379,58 @@
       await (app.motor.pronto ? app.motor.pronto() : app.motorPronto);
     }
 
-    const resumoAdotada = rs => ({ geometria: rs.adotada.geometria, verificacao: { atende: true, governa: rs.adotada.verificacao.governa,
-                                   volume_concreto_m3: rs.adotada.verificacao.volume_concreto_m3 } });
+    // o que fica gravado no projeto de uma opção da busca: verificações e quantitativos, sem as tabelas
+    const adotadaDe = (op, tipo) => {
+      const v = op.verificacao || {};
+      return { geometria: op.geometria, verificacao: { atende: !!v.atende, governa: v.governa || null, verificacoes: v.verificacoes || {},
+        volume_concreto_m3: v.volume_concreto_m3, profundidade_m: v.profundidade_m, quantitativos: v.quantitativos || null,
+        linha_resumo: v.linha_resumo || F2().tipos.linhaResumoDe(v.linha, tipo) } };
+    };
 
     async function calcular() {
       // a torre e a tipificação ficam fixas durante o cálculo, mesmo que o usuário troque de tela ou de torre
-      const tId = torre().id, tpId = tipif().id, F = fundTip();
+      const tId = torre().id, tpId = tipif().id, F = fundTip(), nomesTip = tipif().solos.map(s => s.nome);
+      for (const n of nomesTip) itemDe(F, n);
       const naTela = () => app.torreId === tId && app.tipId === tpId;
+      const daTela = (grupo, tipo) => app[grupo][tipo] || (app[grupo][tipo] = {});
       app.erro = null; app.aviso = null; app.rodando = true; app.progresso = {}; render();
       try {
         await garantirMotor();
-        const tipos = [...new Set(Object.values(F).map(i => i.tipo))];
-        for (const tipo of tipos) {
+        for (const { id: tipo } of F2().tipos.LISTA) {
           const dim = F2().entrada.montar(app.estado, tId, tpId, { modo: 'dimensionar', tipo });
           const graves = dim.erros.filter(e => !/^Nenhum solo/.test(e));
           if (graves.length) throw new Error(graves.join(' '));
           if (!dim.erros.length) {
             for (const solo of dim.entrada.solos_dimensionar) {      // nada do cálculo anterior sobra
-              F[solo].adotada = null; F[solo].escolhaManual = false;
-              if (naTela()) delete app.resultados[solo];
+              F[solo].tipos[tipo].adotada = null; F[solo].tipos[tipo].escolhaManual = false;
+              if (naTela()) { delete daTela('resultados', tipo)[solo]; delete daTela('verificados', tipo)[solo]; app.progresso[tipo + '|' + solo] = 0; }
             }
+            renderFundo();
             const r = await app.motor.chamar('dimensionar', [dim.entrada],
-              { onProgresso: p => { if (naTela()) { app.progresso[p.solo] = p.fracao; renderFundo(); } } });
+              { onProgresso: p => { if (naTela()) { app.progresso[tipo + '|' + p.solo] = p.fracao; renderFundo(); } } });
             const meus = [];
             for (const [solo, rs] of Object.entries(r.solos)) {
-              F[solo].adotada = rs.adotada ? resumoAdotada(rs) : null;
+              F[solo].tipos[tipo].adotada = rs.adotada ? adotadaDe(rs.adotada, tipo) : null;
               (rs.alternativas || []).forEach(a => { a.calculando = true; });
               meus.push([solo, rs]);
-              if (naTela()) app.resultados[solo] = rs;
+              if (naTela()) daTela('resultados', tipo)[solo] = rs;
             }
-            if (Object.keys(r.erros || {}).length) app.aviso = Object.entries(r.erros).map(([s, e]) => `Solo ${s}: ${e}`).join(' · ');
+            for (const [solo, e] of Object.entries(r.erros || {})) if (naTela()) daTela('verificados', tipo)[solo] = { erro: e };
+            for (const solo of dim.entrada.solos_dimensionar) delete app.progresso[tipo + '|' + solo];
             renderFundo();
             completarAlternativas(dim.entrada, meus);
           }
-          const ver = F2().entrada.montar(app.estado, tId, tpId, { modo: 'verificar', tipo });
-          const soVerificar = Object.entries(F).filter(([, it]) => it.tipo === tipo && it.modo === 'verificar').map(([s]) => s);
+          const soVerificar = Object.entries(F).filter(([s, it]) => nomesTip.includes(s) && it.tipos[tipo].modo === 'verificar' && it.tipos[tipo].geometria).map(([s]) => s);
+          if (!soVerificar.length) continue;
+          const ver = F2().entrada.montar(app.estado, tId, tpId, { modo: 'verificar', tipo, solos: soVerificar });
           for (const solo of soVerificar) {
             // a geometria já completada por montar() (G mín/G máx e padrões); na sapata, as chaves do solo
-            const geo = tipo === 'sap' ? F[solo].geometria : ver.entrada.geometrias[solo];
-            const r = await app.motor.chamar('completar_alternativa', [ver.entrada, solo, geo]);
-            if (naTela()) app.verificados[solo] = r.motivo ? { erro: FRASES[r.motivo.codigo] || r.motivo.mensagem || r.motivo.codigo } : r;
+            const geo = tipo === 'sap' ? F[solo].tipos.sap.geometria : ver.entrada.geometrias[solo];
+            let r;
+            try { r = await app.motor.chamar('completar_alternativa', [ver.entrada, solo, geo]); }
+            catch (e) { r = { motivo: { mensagem: String(e.message || e) } }; }
+            if (naTela()) daTela('verificados', tipo)[solo] = r.motivo ? { erro: FRASES[r.motivo.codigo] || r.motivo.mensagem || r.motivo.codigo } : r;
+            renderFundo();
           }
         }
         clearTimeout(salvarTimer);
@@ -468,13 +489,15 @@
       },
       cancelarImportacao() { app.conferencia = null; app.tipoArquivo = ''; render(); },
       calcular,
-      redimensionar(b) { fundTip()[b.dataset.solo].modo = 'dimensionar'; mudou(); },
+      // o engenheiro adota o tipo de fundação do solo (o programa não escolhe)
+      adotarTipo(b) { itemDe(fundTip(), b.dataset.solo).adotado = b.dataset.tipo; mudou(); },
+      // adota uma alternativa da busca dentro de um tipo (não muda o tipo adotado do solo)
       adotar(b) {
-        const rs = app.resultados[b.dataset.solo], j = +b.dataset.j, op = [rs.adotada].concat(rs.alternativas)[j];
+        const tipo = b.dataset.tipo, rs = app.resultados[tipo][b.dataset.solo], j = +b.dataset.j, op = [rs.adotada].concat(rs.alternativas)[j];
         rs.alternativas = [rs.adotada].concat(rs.alternativas).filter((_, k) => k !== j);
         rs.adotada = op;
-        const it = fundTip()[b.dataset.solo];
-        it.adotada = { geometria: op.geometria, verificacao: { atende: true, governa: op.verificacao.governa, volume_concreto_m3: op.verificacao.volume_concreto_m3 } };
+        const it = itemDe(fundTip(), b.dataset.solo).tipos[tipo];
+        it.adotada = adotadaDe(op, tipo);
         it.escolhaManual = true; mudou();
       },
       async dxf(b) {
@@ -527,14 +550,6 @@
       if (/\.modo$/.test(caminho) && valor === 'verificar') {
         const it = getPath(app.estado, caminho.replace(/\.modo$/, ''));
         if (!it.geometria) it.geometria = it.adotada ? JSON.parse(JSON.stringify(it.adotada.geometria)) : {};
-      }
-      if (/\.tipo$/.test(caminho)) {
-        const it = getPath(app.estado, caminho.replace(/\.tipo$/, ''));
-        if (it && it.tipo !== valor) { it.adotada = null; it.geometria = null; it.escolhaManual = false; }
-        if (it && valor === 'sap' && !it.sap) {
-          it.sap = { sigma_adm: 2, solo_cimento: 'Não', gamma_sc: 1800, gmin: it.afl.min, gmax: it.afl.max,
-                     barra_base_mm: 12.5, barra_fuste_mm: 16, barras_extra_base: 0 };   // padrões da v1 (solo III)
-        }
       }
       setPath(app.estado, caminho, valor);
       const estrutural = /\.(modo|tipo|sistema|linhaId|tipo_carga|nome|submerso)$/.test(caminho) || caminho.startsWith('padrao.');

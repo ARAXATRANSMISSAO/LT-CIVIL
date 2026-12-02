@@ -56,8 +56,8 @@ test('página carrega no navegador simulado: menu C1 sem logo e etapas', async (
   const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'file:///C:/fundacoes/2.0/index.html', pretendToBeVisual: true });
   const w = dom.window;
   const srcs = [...w.document.querySelectorAll('script[src]')].map(s => s.getAttribute('src'));
-  assert.deepEqual(srcs.slice(-13), ['app/embutidos.js', 'app/formato.js', 'app/stub.js', 'app/motor.js', 'app/estado.js', 'app/tipos.js', 'app/importacao.js',
-    'app/entrada.js', 'app/figuras.js', 'app/relatorio20.js', 'app/saidas.js', 'app/tela.js', 'app/iniciar.js']);
+  assert.deepEqual(srcs.slice(-14), ['app/embutidos.js', 'app/formato.js', 'app/stub.js', 'app/motor.js', 'app/estado.js', 'app/tipos.js', 'app/importacao.js',
+    'app/entrada.js', 'app/figuras.js', 'app/relatorio20.js', 'app/saidas.js', 'app/dimensionamento.js', 'app/tela.js', 'app/iniciar.js']);
   for (const src of srcs) {
     if (src.startsWith('../modelo/docx')) continue;    // biblioteca grande, só usada no Word
     w.eval(fs.readFileSync(path.join(raiz, src), 'utf8'));
@@ -66,7 +66,7 @@ test('página carrega no navegador simulado: menu C1 sem logo e etapas', async (
   const menu = w.document.querySelector('nav.menu');
   assert.ok(menu, 'menu lateral');
   const itens = [...menu.querySelectorAll('[data-etapa]')].map(b => b.textContent.replace('✓', '').trim());
-  assert.deepEqual(itens, ['Linhas e torres', 'Torre', 'Cargas', 'Solos', 'Resultados', 'Desenho', 'Memória de cálculo']);
+  assert.deepEqual(itens, ['Linhas e torres', 'Torre', 'Cargas', 'Solos', 'Dimensionamento', 'Desenho', 'Memória de cálculo']);
   assert.equal(menu.querySelector('img'), null);
   assert.doesNotMatch(menu.textContent, /Fundações 2\.0/);
   menu.querySelector('[data-etapa="cargas"]').click();
@@ -104,49 +104,42 @@ test('todas as etapas abrem sem erro', async () => {
   }
 });
 
-test('importar CSV, conferir, dimensionar com o Python e mostrar em pt-BR', { timeout: 600000 }, async () => {
+test('importar CSV, dimensionar os três tipos com o Python e adotar um', { timeout: 900000 }, async () => {
   const { w, app, d } = await abrirPagina();
   const imp = w.F2.importacao;
-  const csv = 'Unidade;kgf\nFornecedor;ACME\nTorre;Hipótese;Descrição;Tipo;V;T;L\n' +
-    'Torre 1;E4 2;Vento máximo;Compressão;20500;1800;2740\nTorre 1;A4 12.2;Montagem;Compressão;20480;3160;1380\n' +
-    'Torre 1;E6 2R;Vento transversal;Tração;16170;2730;960\nTorre 1;Z9;;Tração;13620;3210;230\n';
+  const csv = 'Unidade;kgf\nTorre;Hipótese;Tipo;V;T;L\n' +
+    'Torre 1;E4 2;Compressão;20500;1800;2740\nTorre 1;A4 12.2;Compressão;20480;3160;1380\n' +
+    'Torre 1;E6 2R;Tração;16170;2730;960\n';
   app.conferencia = imp.interpretar(imp.lerArquivo('c.csv', csv), {});
   app.etapa = 'cargas'; app.render();
+  muda(w, d.querySelector('select[data-acao-change="tipoArquivo"]'), 'vento');
   d.querySelector('[data-acao="confirmarImportacao"]').click();
-  assert.match(d.querySelector('main').textContent, /Classifique o tipo de carga de 1/);   // Z9 sem classificação
-  muda(w, d.querySelector('select[data-conf="Torre 1|tracao|1"]'), 'vento');
-  d.querySelector('[data-acao="confirmarImportacao"]').click();
-  assert.equal(app.estado.torres[0].cargas.ort.compressao[1].tipo_carga, 'construcao');
-  assert.equal(app.estado.codigosFornecedor.ACME['A4 12.2'], 'construcao');
+  assert.equal(app.estado.torres[0].cargas.ort.compressao.length, 2);
 
-  // solos: dois solos, tubulão sem base dimensionado; o segundo em modo verificar com geometria digitada
   d.querySelector('nav.menu [data-etapa="solos"]').click();
   d.querySelector('[data-acao="novoSolo"]').click();
-  d.querySelector('[data-acao="novoSolo"]').click();
   const tId = app.estado.torres[0].id;
-  const modoS2 = d.querySelector(`select[data-path="fund.${tId}.tp1.S2.modo"]`);
-  muda(w, modoS2, 'verificar');
-  muda(w, d.querySelector(`input[data-path="fund.${tId}.tp1.S2.geometria.diametro_m"]`), '0,8');
-  muda(w, d.querySelector(`input[data-path="fund.${tId}.tp1.S2.geometria.comprimento_enterrado_m"]`), '6');
-  assert.equal(app.estado.fund[tId].tp1.S2.geometria.diametro_m, 0.8);
-
-  d.querySelector('nav.menu [data-etapa="resultados"]').click();
+  d.querySelector('nav.menu [data-etapa="dimensionamento"]').click();
   d.querySelector('[data-acao="calcular"]').click();
-  for (let i = 0; i < 600 && (app.rodando || Object.values(app.resultados).some(r => (r.alternativas || []).some(a => a.calculando))); i++) {
-    await new Promise(r => setTimeout(r, 100));
-  }
+  await esperarFim(app);
   const txt = d.querySelector('main').textContent;
   assert.equal(app.erro, null, app.erro);
-  assert.match(txt, /Adotada/);
-  assert.match(txt, /D \d,\d{2} · L \d+,\d{2}/);
-  assert.match(txt, /Hipóteses que governam/);
-  assert.match(txt, /Modo verificar/);
-  assert.ok(app.estado.fund[tId].tp1.S1.adotada, 'adotada gravada no projeto');
+  for (const t of ['Tubulão sem base', 'Tubulão com base', 'Sapata', 'Tombamento', 'Arrancamento', 'Deslizamento']) assert.match(txt, new RegExp(t));
+  assert.match(txt, /\d,\d{2}/);
+  const S1 = app.estado.fund[tId].tp1.S1;
+  assert.equal(S1.adotado, null, 'o programa não escolhe o tipo');
+  assert.ok(S1.tipos.tsb.adotada && S1.tipos.tsb.adotada.verificacao.verificacoes.tombamento, 'tsb dimensionado e gravado com as verificações');
+  d.querySelector('[data-acao="adotarTipo"][data-solo="S1"][data-tipo="tsb"]').click();
+  assert.equal(app.estado.fund[tId].tp1.S1.adotado, 'tsb');
+  assert.match(d.querySelector('main').textContent, /Adotado/);
+  assert.equal(w.F2.tela.etapasConcluidas(app.estado, tId).dimensionamento, true);
 });
 
 // ---------------------------------------------------------------- correções da revisão final
+const calculandoAlgo = app => Object.values(app.resultados).some(porSolo =>
+  Object.values(porSolo || {}).some(r => (r.alternativas || []).some(a => a.calculando)));
 async function esperarFim(app) {
-  for (let i = 0; i < 900 && (app.rodando || Object.values(app.resultados).some(r => (r.alternativas || []).some(a => a.calculando))); i++) {
+  for (let i = 0; i < 3000 && (app.rodando || calculandoAlgo(app)); i++) {
     await new Promise(r => setTimeout(r, 100));
   }
 }
@@ -157,23 +150,24 @@ function prepararCargas(app) {
   T.cargas.ort.tracao = [{ hipotese: 'T1', descricao: '', tipo_carga: 'vento', vertical_kgf: 16170, transversal_kgf: 2730, longitudinal_kgf: 960 }];
 }
 
-test('tipificação com tubulão e sapata: todas as alternativas completam', { timeout: 900000 }, async () => {
-  const { w, app, d } = await abrirPagina();
+test('dois solos, três tipos: todas as alternativas completam', { timeout: 900000 }, async () => {
+  const { app, d } = await abrirPagina();
   prepararCargas(app);
   d.querySelector('nav.menu [data-etapa="solos"]').click();
   d.querySelector('[data-acao="novoSolo"]').click();
   d.querySelector('[data-acao="novoSolo"]').click();
   const tId = app.estado.torres[0].id;
-  muda(w, d.querySelector(`select[data-path="fund.${tId}.tp1.S2.tipo"]`), 'sap');
-  assert.ok(app.estado.fund[tId].tp1.S2.sap && app.estado.fund[tId].tp1.S2.sap.sigma_adm > 0, 'sapata ganha parâmetros padrão');
-  d.querySelector('nav.menu [data-etapa="resultados"]').click();
+  assert.ok(app.estado.fund[tId].tp1.S2.sap.sigma_adm > 0, 'solo novo já tem os parâmetros da sapata');
+  d.querySelector('nav.menu [data-etapa="dimensionamento"]').click();
   d.querySelector('[data-acao="calcular"]').click();
   await esperarFim(app);
   assert.equal(app.erro, null, app.erro);
-  for (const [solo, r] of Object.entries(app.resultados)) {
-    assert.ok(r.adotada, solo);
-    for (const a of r.alternativas || []) assert.ok(a.verificacao.linha || a.verificacao.atende === false, `${solo}: alternativa ficou só na geotecnia`);
+  for (const tipo of ['tsb', 'tcb', 'sap']) {
+    for (const [solo, r] of Object.entries(app.resultados[tipo] || {})) {
+      for (const a of r.alternativas || []) assert.ok(a.verificacao.linha || a.verificacao.atende === false, `${tipo} ${solo}: alternativa ficou só na geotecnia`);
+    }
   }
+  assert.ok(Object.keys(app.resultados.tsb).length && Object.keys(app.resultados.sap).length);
 });
 
 test('trocar de torre no meio do cálculo não mistura resultados', async () => {
@@ -189,13 +183,13 @@ test('trocar de torre no meio do cálculo não mistura resultados', async () => 
   app.motor = { chamar: async f => { if (f !== 'dimensionar') return { atende: true, verificacoes: {}, governa: {}, linha: {} };
     await portao; return { solos: { S1: { adotada: { geometria: geo, verificacao: { atende: true, governa: { verificacao: 'compressao', fs: 2 }, verificacoes: {}, volume_concreto_m3: 3 } }, alternativas: [], motivo: null } }, transpasse: null, erros: {} }; } };
   app.motorPronto = Promise.resolve();
-  d.querySelector('nav.menu [data-etapa="resultados"]').click();
+  d.querySelector('nav.menu [data-etapa="dimensionamento"]').click();
   d.querySelector('[data-acao="calcular"]').click();
   app.torreId = 't2'; app.resultados = {}; app.render();          // usuário trocou de torre
   soltar();
   await esperarFim(app);
-  assert.deepEqual(app.estado.fund[t1].tp1.S1.adotada.geometria, geo, 'resultado gravado na torre de origem');
-  assert.equal(app.resultados.S1, undefined, 'não aparece na torre atual');
+  assert.deepEqual(JSON.parse(JSON.stringify(app.estado.fund[t1].tp1.S1.tipos.tsb.adotada.geometria)), geo, 'resultado gravado na torre de origem');
+  assert.equal((app.resultados.tsb || {}).S1, undefined, 'não aparece na torre atual');
 });
 
 test('resultado antigo some quando o novo cálculo não traz o solo', async () => {
@@ -204,15 +198,16 @@ test('resultado antigo some quando o novo cálculo não traz o solo', async () =
   d.querySelector('nav.menu [data-etapa="solos"]').click();
   d.querySelector('[data-acao="novoSolo"]').click();
   const tId = app.estado.torres[0].id;
-  app.estado.fund[tId].tp1.S1.adotada = { geometria: { diametro_m: 9 } };
-  app.resultados.S1 = { adotada: { geometria: { diametro_m: 9 }, verificacao: {} }, alternativas: [] };
+  app.estado.fund[tId].tp1.S1.tipos.tsb.adotada = { geometria: { diametro_m: 9 } };
+  app.resultados.tsb = { S1: { adotada: { geometria: { diametro_m: 9 }, verificacao: {} }, alternativas: [] } };
   app.motor = { chamar: async () => ({ solos: {}, transpasse: null, erros: { S1: 'ValueError: algo' } }) };
   app.motorPronto = Promise.resolve();
-  d.querySelector('nav.menu [data-etapa="resultados"]').click();
+  d.querySelector('nav.menu [data-etapa="dimensionamento"]').click();
   d.querySelector('[data-acao="calcular"]').click();
   await esperarFim(app);
-  assert.equal(app.estado.fund[tId].tp1.S1.adotada, null);
-  assert.equal(app.resultados.S1, undefined);
+  assert.equal(app.estado.fund[tId].tp1.S1.tipos.tsb.adotada, null);
+  assert.equal(app.resultados.tsb.S1, undefined);
+  assert.match(d.querySelector('main').textContent, /erro — ValueError: algo/);   // o erro aparece na coluna do tipo
 });
 
 test('motor que não carrega: a tela mostra o erro e não fica em "Calculando…"', async () => {
@@ -224,7 +219,7 @@ test('motor que não carrega: a tela mostra o erro e não fica em "Calculando…
   falha.catch(() => {});
   app.motor = { pronto: () => falha, chamar: () => falha };
   app.motorPronto = falha;
-  d.querySelector('nav.menu [data-etapa="resultados"]').click();
+  d.querySelector('nav.menu [data-etapa="dimensionamento"]').click();
   d.querySelector('[data-acao="calcular"]').click();
   await esperarFim(app);
   assert.match(app.erro || '', /rede/);
@@ -320,4 +315,37 @@ test('aba Torre: mudar a secante refaz só o quadro do E', async () => {
   muda(w, d.querySelector('input[data-path="torres.0.stub.secante_beta_real"]'), '1,0088');
   assert.ok(campo.isConnected, 'os campos não foram redesenhados');
   assert.match(d.querySelector('#quadro-stub').textContent, /97,91/);
+});
+
+test('Solos não tem mais escolha de fundação nem modo', async () => {
+  const { app, d } = await abrirPagina();
+  app.estado.tipificacoes[0].solos = [{ nome: 'I', gamma_kgf_m3: 1700, phi_graus: 30, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.3, submerso: false }];
+  app.etapa = 'solos'; app.render();
+  assert.equal(d.querySelector('select[data-path$=".tipo"]'), null);
+  assert.equal(d.querySelector('select[data-path$=".modo"]'), null);
+  assert.ok(d.querySelector('input[data-path$=".sap.sigma_adm"]'));
+  assert.ok(d.querySelector('input[data-path$=".afl.min"]'));
+});
+
+test('um tipo que dá erro num solo não esconde os outros', async () => {
+  const { app, d } = await abrirPagina();
+  prepararCargas(app);
+  app.estado.tipificacoes[0].solos = [{ nome: 'I', gamma_kgf_m3: 1700, phi_graus: 30, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.3, submerso: false }];
+  const geo = { diametro_m: 1, comprimento_enterrado_m: 4, afloramento_min_m: 0.3, afloramento_max_m: 1.5 };
+  const v = { atende: true, governa: { verificacao: 'tombamento', fs: 1.2 }, volume_concreto_m3: 3, profundidade_m: 4,
+              verificacoes: { tombamento: { fs: 1.2, hipotese: 'C1', atende: true } } };
+  app.motor = { chamar: async (f, args) => {
+    if (f !== 'dimensionar') return v;
+    if (args[0].tipo === 'sapata') return { solos: {}, transpasse: null, erros: { I: 'NaoAtende: fora da tabela' } };
+    return { solos: { I: { adotada: { geometria: geo, verificacao: v }, alternativas: [], motivo: null } }, transpasse: null, erros: {} };
+  } };
+  app.motorPronto = Promise.resolve();
+  app.etapa = 'dimensionamento'; app.render();
+  d.querySelector('[data-acao="calcular"]').click();
+  await esperarFim(app);
+  const txt = d.querySelector('main').textContent;
+  assert.match(txt, /erro — NaoAtende: fora da tabela/);
+  assert.ok(d.querySelector('[data-acao="adotarTipo"][data-tipo="tsb"]'));
+  assert.ok(d.querySelector('[data-acao="adotarTipo"][data-tipo="tcb"]'));
+  assert.equal(d.querySelector('[data-acao="adotarTipo"][data-tipo="sap"]'), null);
 });

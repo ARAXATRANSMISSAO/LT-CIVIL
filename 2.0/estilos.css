@@ -61,3 +61,13 @@ button.link { border: 0; background: none; padding: 0; color: var(--turquesa-tex
 .ok-sim { color: var(--turquesa-texto); font-size: 12px; margin-right: 8px; }
 .ok-nao { color: var(--texto-2); font-size: 12px; margin-right: 8px; }
 .cartao h2 .campo input { font-weight: 600; }
+
+/* aba Dimensionamento: comparação dos tipos de fundação */
+table.comparacao td, table.comparacao th { vertical-align: top; }
+table.comparacao td:first-child { white-space: nowrap; color: var(--texto-2); }
+table.comparacao td.num, table.comparacao td.falha { text-align: right; }
+table.comparacao td small { display: block; color: var(--texto-2); font-size: 11px; }
+table.comparacao .falha { color: var(--vermelho); font-weight: 600; }
+table.comparacao .adotado { background: #eef8f6; }
+table.comparacao th.adotado { box-shadow: inset 0 -3px 0 var(--turquesa); }
+.solo h4 { margin: 12px 0 4px; font-size: 13px; color: var(--texto-2); }
