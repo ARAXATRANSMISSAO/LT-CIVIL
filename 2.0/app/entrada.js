@@ -5,6 +5,7 @@
   const TIPO = { tsb: 'tubulao_sem_base', tcb: 'tubulao_com_base', sap: 'sapata' };
   const FUND = { tsb: 'T', tcb: 'TB', sap: 'S' };
   const clonar = o => JSON.parse(JSON.stringify(o));
+  const estadoMod = () => (raiz.F2 && raiz.F2.estado) || require('./estado.js');
 
   function afloramentosCm(min, max) {
     const mn = Math.round(min * 100), mx = Math.round(max * 100), l = [];
@@ -15,6 +16,7 @@
     return l;
   }
 
+  // `item` é o ItemTipo (estado v3: F[solo].tipos[tipo])
   function geometriaDoSolo(item, modo) {
     if (modo === 'dimensionar') return null;
     if (item.modo === 'verificar') return item.geometria;
@@ -22,19 +24,22 @@
   }
 
   /**
-   * montar(estado, torreId, tipId, {modo: 'verificar'|'dimensionar', tipo: 'tsb'|'tcb'|'sap', solos?: string[]})
+   * montar(estado, torreId, tipId, {modo: 'verificar'|'dimensionar', tipo: 'tsb'|'tcb'|'sap', solos?: string[], apenasAdotados?: boolean})
    * → {entrada, erros, avisos}
    * - verificar: geometria digitada (modo verificar) ou a adotada (modo dimensionar); solo sem nenhuma fica de fora (aviso).
    * - dimensionar: só os afloramentos; a geometria vem da busca (grade do Padrão ARAXA do projeto).
    */
-  function montar(estado, torreId, tipId, { modo, tipo, solos: filtro } = {}) {
+  function montar(estado, torreId, tipId, { modo, tipo, solos: filtro, apenasAdotados = false } = {}) {
     const erros = [], avisos = [];
     const T = estado.torres.find(t => t.id === torreId);
     const tip = estado.tipificacoes.find(t => t.id === tipId);
     if (!T) return { entrada: null, erros: ['torre não encontrada'], avisos };
     if (!tip) return { entrada: null, erros: ['tipificação não encontrada'], avisos };
     const P = estado.padrao, M = P.materiais;
-    const F = (estado.fund[torreId] || {})[tipId] || {};
+    const F0 = (estado.fund[torreId] || {})[tipId] || {};
+    const F = {};      // solo sem item no estado usa os padrões (itemSolo)
+    for (const s of tip.solos) F[s.nome] = F0[s.nome] || estadoMod().itemSolo();
+    const doTipo = nome => F[nome].tipos[tipo];
     const sis = T.sistema || 'ort';
     const C = (T.cargas && T.cargas[sis]) || { compressao: [], tracao: [] };
 
@@ -47,9 +52,10 @@
     const ordem = {};
     tip.solos.forEach((s, i) => { ordem[s.nome] = i; });
     const escolhidos = tip.solos.filter(s => {
-      const it = F[s.nome];
-      if (!it || it.tipo !== tipo) return false;
+      const it = doTipo(s.nome);
+      if (!it) return false;
       if (filtro && !filtro.includes(s.nome)) return false;
+      if (apenasAdotados && F[s.nome].adotado !== tipo) return false;
       if (modo === 'dimensionar') return it.modo === 'dimensionar';
       if (!geometriaDoSolo(it, modo)) { avisos.push(`Solo ${s.nome}: sem geometria digitada nem adotada.`); return false; }
       return true;
@@ -75,12 +81,12 @@
                      cob_cm: M.cobrimento_cm },
         coef_geo: M.coef_geotecnico, coef_estr: M.coef_estrutural, geometrias: {},
         solos: escolhidos.map(s => {
-          const it = F[s.nome], sp = it.sap || {};
+          const sp = F[s.nome].sap || {};
           const o = { nome: s.nome, gamma: s.gamma_kgf_m3, phi: s.phi_graus, coesao: s.coesao_kgf_m2,
                       solo_cimento: sp.solo_cimento === 'Sim' ? 'Sim' : 'Não', sigma_adm: sp.sigma_adm, gamma_sc: sp.gamma_sc,
                       gmin: sp.gmin, gmax: sp.gmax, barra_base_mm: sp.barra_base_mm, barra_fuste_mm: sp.barra_fuste_mm,
                       barras_extra_base: sp.barras_extra_base };
-          const g = geometriaDoSolo(it, modo);
+          const g = geometriaDoSolo(doTipo(s.nome), modo);
           if (g) for (const k of ['A', 'a', 'La', 'Lb', 'Lf']) o[k] = g[k];
           return o;
         }),
@@ -88,17 +94,17 @@
     } else {
       const geometrias = {}, afl = {};
       for (const s of escolhidos) {
-        const it = F[s.nome];
+        const it = doTipo(s.nome), aflSolo = F[s.nome].afl;
         const g = geometriaDoSolo(it, modo);
         if (g) {
           // a tela guarda G mín/G máx no solo (it.afl); no tubulão com base completa rodapé, ângulo e critério do padrão
           geometrias[s.nome] = Object.assign(
             tipo === 'tcb' ? { altura_rodape_m: P.tubulao_com_base.altura_rodape_m, angulo_base_graus: P.tubulao_com_base.angulo_base_graus,
                                profundidade_tensao_admissivel: 'fuste' } : {},
-            clonar(g), it.afl ? { afloramento_min_m: it.afl.min, afloramento_max_m: it.afl.max } : {});
+            clonar(g), aflSolo ? { afloramento_min_m: aflSolo.min, afloramento_max_m: aflSolo.max } : {});
           for (const k of Object.keys(geometrias[s.nome])) if (geometrias[s.nome][k] === null) delete geometrias[s.nome][k];
         } else {
-          geometrias[s.nome] = { afloramento_min_m: it.afl.min, afloramento_max_m: it.afl.max };
+          geometrias[s.nome] = { afloramento_min_m: aflSolo.min, afloramento_max_m: aflSolo.max };
           if (tipo === 'tcb') Object.assign(geometrias[s.nome], {
             profundidade_tensao_admissivel: (it.geometria && it.geometria.profundidade_tensao_admissivel) || 'fuste',
             altura_rodape_m: P.tubulao_com_base.altura_rodape_m, angulo_base_graus: P.tubulao_com_base.angulo_base_graus });

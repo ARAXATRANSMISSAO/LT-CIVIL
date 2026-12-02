@@ -29,14 +29,14 @@ function estadoDeCaso(c) {
   for (const s of c.solos) {
     let item;
     if (ft === 'sap') {
-      item = { tipo: 'sap', modo: 'verificar', geometria: { A: s.A, a: s.a, La: s.La, Lb: s.Lb, Lf: s.Lf }, adotada: null,
-               escolhaManual: false, afl: { min: s.gmin, max: s.gmax },
+      item = Object.assign(estadoMod.itemSolo({ min: s.gmin, max: s.gmax }), { adotado: 'sap',
                sap: { sigma_adm: s.sigma_adm, solo_cimento: s.solo_cimento, gamma_sc: s.gamma_sc, gmin: s.gmin, gmax: s.gmax,
-                      barra_base_mm: s.barra_base_mm, barra_fuste_mm: s.barra_fuste_mm, barras_extra_base: s.barras_extra_base } };
+                      barra_base_mm: s.barra_base_mm, barra_fuste_mm: s.barra_fuste_mm, barras_extra_base: s.barras_extra_base } });
+      item.tipos.sap = { modo: 'verificar', geometria: { A: s.A, a: s.a, La: s.La, Lb: s.Lb, Lf: s.Lf }, adotada: null, escolhaManual: false };
     } else {
       const g = c.geometrias[s.nome];
-      item = { tipo: ft, modo: 'verificar', geometria: JSON.parse(JSON.stringify(g)), adotada: null, escolhaManual: false,
-               sap: null, afl: { min: g.afloramento_min_m, max: g.afloramento_max_m } };
+      item = Object.assign(estadoMod.itemSolo({ min: g.afloramento_min_m, max: g.afloramento_max_m }), { adotado: ft });
+      item.tipos[ft] = { modo: 'verificar', geometria: JSON.parse(JSON.stringify(g)), adotada: null, escolhaManual: false };
     }
     e.fund[t.id].tp1[s.nome] = item;
   }
@@ -62,7 +62,7 @@ for (const nome of ['tubulao_sem_base_1', 'tubulao_com_base_1', 'sapata_1']) {
 test('modo dimensionar não envia D nem L e manda a grade do padrão', () => {
   const c = caso('tubulao_sem_base_1');
   const e = estadoDeCaso(c);
-  for (const s of Object.values(e.fund.t1.tp1)) s.modo = 'dimensionar';
+  for (const s of Object.values(e.fund.t1.tp1)) s.tipos.tsb.modo = 'dimensionar';
   const { entrada } = montar(e, 't1', 'tp1', { modo: 'dimensionar', tipo: 'tsb' });
   assert.deepEqual(entrada.geometrias.I, { afloramento_min_m: 0.3, afloramento_max_m: 1.5 });
   assert.deepEqual(entrada.grade, e.padrao.grade);
@@ -88,7 +88,7 @@ test('sem tração monta sem erro; sem compressão é erro', () => {
 
 test('verificar usa a adotada quando o solo foi dimensionado', () => {
   const e = estadoDeCaso(caso('tubulao_sem_base_1'));
-  const s = e.fund.t1.tp1.II;
+  const s = e.fund.t1.tp1.II.tipos.tsb;
   s.modo = 'dimensionar';
   s.adotada = { geometria: { diametro_m: 1.2, comprimento_enterrado_m: 4.5, afloramento_min_m: 0.3, afloramento_max_m: 1.5 } };
   const { entrada } = montar(e, 't1', 'tp1', { modo: 'verificar', tipo: 'tsb' });
@@ -97,11 +97,37 @@ test('verificar usa a adotada quando o solo foi dimensionado', () => {
 
 test('geometria digitada na tela recebe G mín/G máx do solo e os padrões do tubulão com base', () => {
   const e = estadoDeCaso(caso('tubulao_com_base_1'));
-  const s = e.fund.t1.tp1.I;
+  const s = e.fund.t1.tp1.I.tipos.tcb;
   s.geometria = { diametro_m: 1, diametro_base_m: 2.5, comprimento_enterrado_m: 5 };   // só o que a tela pede
-  s.afl = { min: 0.4, max: 1.6 };
+  e.fund.t1.tp1.I.afl = { min: 0.4, max: 1.6 };
   const { entrada } = montar(e, 't1', 'tp1', { modo: 'verificar', tipo: 'tcb' });
   assert.deepEqual(entrada.geometrias.I, { diametro_m: 1, diametro_base_m: 2.5, comprimento_enterrado_m: 5,
     afloramento_min_m: 0.4, afloramento_max_m: 1.6, altura_rodape_m: 0.2, angulo_base_graus: 60, profundidade_tensao_admissivel: 'fuste' });
   assert.deepEqual(entrada.afloramentos_cm.I.slice(0, 2), [40, 50]);
+});
+
+test('os três tipos montam para o mesmo solo (sem escolha de fundação no solo)', () => {
+  const e = estadoDeCaso(caso('tubulao_sem_base_1'));
+  for (const tipo of ['tsb', 'tcb', 'sap']) {
+    const { entrada, erros } = montar(e, 't1', 'tp1', { modo: 'dimensionar', tipo });
+    if (tipo === 'tsb') { assert.match(erros[0], /Nenhum solo/); continue; }   // tsb está em verificar
+    assert.deepEqual(erros, [], tipo);
+    assert.deepEqual(entrada.solos_dimensionar, ['I', 'II', 'III'], tipo);
+  }
+});
+
+test('solo novo sem item no estado: sapata monta com os padrões da v1', () => {
+  const e = estadoDeCaso(caso('tubulao_sem_base_1'));
+  delete e.fund.t1.tp1.III;
+  const { entrada } = montar(e, 't1', 'tp1', { modo: 'dimensionar', tipo: 'sap' });
+  const s = entrada.solos.find(x => x.nome === 'III');
+  assert.deepEqual([s.sigma_adm, s.solo_cimento, s.gamma_sc, s.gmin, s.gmax, s.barra_base_mm, s.barra_fuste_mm, s.barras_extra_base],
+                   [2, 'Não', 1800, 0.3, 1.5, 12.5, 16, 0]);
+});
+
+test('apenasAdotados restringe aos solos com aquele tipo adotado', () => {
+  const e = estadoDeCaso(caso('tubulao_sem_base_1'));
+  e.fund.t1.tp1.II.adotado = 'tcb';
+  const { entrada } = montar(e, 't1', 'tp1', { modo: 'verificar', tipo: 'tsb', apenasAdotados: true });
+  assert.deepEqual(entrada.solos.map(s => s.nome), ['I', 'III']);
 });
