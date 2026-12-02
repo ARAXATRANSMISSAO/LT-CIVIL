@@ -7,6 +7,7 @@ const { embutidos } = require('./pyodide_util.js');
 
 globalThis.F2_EMBUTIDOS = embutidos();
 require('../app/formato.js');
+require('../app/tipos.js');
 const estadoMod = require('../app/estado.js');
 const tela = require('../app/tela.js');
 
@@ -55,8 +56,8 @@ test('página carrega no navegador simulado: menu C1 sem logo e etapas', async (
   const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'file:///C:/fundacoes/2.0/index.html', pretendToBeVisual: true });
   const w = dom.window;
   const srcs = [...w.document.querySelectorAll('script[src]')].map(s => s.getAttribute('src'));
-  assert.deepEqual(srcs.slice(-11), ['app/embutidos.js', 'app/formato.js', 'app/motor.js', 'app/estado.js', 'app/importacao.js',
-    'app/entrada.js', 'app/figuras.js', 'app/relatorio20.js', 'app/saidas.js', 'app/tela.js', 'app/iniciar.js'].slice(-11));
+  assert.deepEqual(srcs.slice(-12), ['app/embutidos.js', 'app/formato.js', 'app/motor.js', 'app/estado.js', 'app/tipos.js', 'app/importacao.js',
+    'app/entrada.js', 'app/figuras.js', 'app/relatorio20.js', 'app/saidas.js', 'app/tela.js', 'app/iniciar.js']);
   for (const src of srcs) {
     if (src.startsWith('../modelo/docx')) continue;    // biblioteca grande, só usada no Word
     w.eval(fs.readFileSync(path.join(raiz, src), 'utf8'));

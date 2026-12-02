@@ -29,12 +29,7 @@
 
   // ------------------------------------------------------------------ funções puras
 
-  function textoGeometria(g, tipo) {
-    if (!g) return '—';
-    if (tipo === 'sap') return `A ${fmt(g.A, 2)} · a ${fmt(g.a, 2)} · La ${fmt(g.La, 2)} · prof. ${fmt(prof(g), 2)}`;
-    if (tipo === 'tcb') return `D ${fmt(g.diametro_m, 2)} · Db ${fmt(g.diametro_base_m, 2)} · L ${fmt(g.comprimento_enterrado_m, 2)}`;
-    return `D ${fmt(g.diametro_m, 2)} · L ${fmt(g.comprimento_enterrado_m, 2)}`;
-  }
+  const textoGeometria = (g, tipo) => F2().tipos.textoGeometria(g, tipo);
 
   function textoMotivo(m, tipo) {
     if (!m) return '';
