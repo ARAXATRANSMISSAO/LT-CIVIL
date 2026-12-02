@@ -256,3 +256,35 @@ Cada etapa deixa o programa utilizável.
 - Formato interno do projeto salvo, desde que a 2.0 abra os projetos da versão 1.
 - Detalhes de layout das telas além da de resultados, seguindo o estilo C1.
 - Como a tarefa do SINAPI localiza os arquivos da Caixa e quais códigos de composição correspondem a cada item.
+
+## 11. Revisão de 02/12/2026: comparação dos tipos de fundação
+
+Definida pela engenheira depois de usar a primeira versão da tela.
+
+**Mudança de premissa.** O programa passa a calcular **os três tipos** (tubulão sem base, tubulão com base e sapata) **para cada solo**. O engenheiro compara os resultados e **adota um**. Essa decisão substitui o "O programa não escolhe o tipo de fundação" da seção 3: o programa continua sem escolher, mas agora calcula todos. O campo "Fundação" sai da aba Solos.
+
+**Extensibilidade.** Cada tipo de fundação é uma peça registrada no programa: um motor Python na API, mais uma entrada na lista de tipos da tela. Bloco ancorado e viga L entram no futuro como novas colunas, sem reescrever a tela.
+
+**Aba Dimensionamento** (substitui "Resultados"). Para cada solo:
+- **Tabela comparativa dos tipos**, uma coluna por tipo:
+  - geometria adotada;
+  - FS de **cada** verificação: compressão, tombamento, arrancamento, deslizamento, punção, N1, N2…;
+  - a verificação que governa;
+  - valores principais: profundidade, concreto (m³), aço (kg) e escavação (m³);
+  - armadura: N1 (quantidade × Ø), N2 (Ø e espaçamento) e a base da sapata;
+  - situação ("atende" ou "não atende", com o motivo);
+  - botão "Adotar". A adotada é a que vai para a memória, o DXF e o Excel.
+- **Detalhe do tipo selecionado:**
+  - modo **Programado** (busca automática, com a lista de alternativas) ou **Digitado** (geometria informada, como na versão 1), escolhido por tipo;
+  - **desenhos na tela**: corte em escala com stub, níveis, solo e cotas, e planta com as barras N1 e o estribo N2 (as mesmas figuras da memória, portadas da versão 1);
+  - **cálculo executado**: as tabelas de cada verificação, com os valores intermediários e a hipótese que governa (como a aba "Tabelas" da versão 1).
+
+**Aba Torre.** Mostra E real, E transversal, E longitudinal, a inclinação e o e1 calculados pelo programa (E = H·√(sec² − 1)). Os campos E continuam opcionais. A equação do Excel ainda será conferida com a engenheira.
+
+**Aba Cargas.**
+- Na importação, o engenheiro escolhe se o arquivo é de **vento (1,3)** ou **sem vento / construção (1,0)**, e todas as hipóteses do arquivo recebem esse tipo.
+- A coluna **Descrição** sai do modelo e da conferência.
+- Importar outro arquivo **soma** hipóteses às existentes; as de mesmo nome são atualizadas.
+- A classificação por descrição e por código de fornecedor (seção 6.5, item 4) deixa de ser necessária.
+
+**Desempenho.** São três buscas por tipificação, uma por tipo. A meta continua sendo cerca de 10 s por torre no navegador.
