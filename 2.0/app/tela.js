@@ -370,18 +370,26 @@
         <section class="cartao"><div class="acoes"><button class="principal" data-acao="calcular"${app.rodando ? ' disabled' : ''}>${app.rodando ? 'Calculando…' : 'Dimensionar e verificar'}</button></div></section>${blocos || '<section class="cartao"><p class="nota">Nenhum solo nesta tipificação.</p></section>'}`;
     }
 
+    // botões por tipo adotado (memória/DXF saem com o tipo que o engenheiro adotou em cada solo)
+    function botoesAdotados(acao, prefixo) {
+      const lista = F2().saidas.tiposAdotados(app.estado, torre().id, tipif().id);
+      if (!lista.length) return '<p class="nota">Adote um tipo de fundação na aba Dimensionamento.</p>';
+      return `<div class="acoes">${lista.map(({ tipo, solos }) =>
+        `<button data-acao="${acao}" data-tipo="${tipo}">${prefixo}${esc(TIPOS[tipo])} — solo${solos.length > 1 ? 's' : ''} ${esc(solos.join(', '))}</button>`).join(' ')}</div>`;
+    }
+
     function telaDesenho() {
-      return `<div class="cab"><h1>Desenho</h1><p>Prancha A1 em DXF por solo, como na versão 1.</p></div>
-        <section class="cartao"><div class="acoes">${Object.entries(TIPOS).map(([k, t]) => `<button data-acao="dxf" data-tipo="${k}">DXF — ${t}</button>`).join(' ')}</div>
+      return `<div class="cab"><h1>Desenho</h1><p>Prancha A1 em DXF por solo, como na versão 1, com o tipo adotado de cada solo.</p></div>
+        <section class="cartao">${botoesAdotados('dxf', 'DXF — ')}
         <p class="nota">O DXF usa a geometria adotada (ou digitada) de cada solo. Na primeira vez o programa baixa a biblioteca de desenho.</p></section>`;
     }
 
     function telaMemoria() {
       const d = app.estado.doc;
-      return `<div class="cab"><h1>Memória de cálculo</h1><p>Documento no padrão ARAXA, com a seção “Critérios da 2.0”.</p></div>
+      return `<div class="cab"><h1>Memória de cálculo</h1><p>Documento no padrão ARAXA, com a seção “Critérios da 2.0”. Sai com o tipo adotado de cada solo.</p></div>
         <section class="cartao"><h2>Documento</h2><div class="grade">${['numDoc', 'rev', 'titulo', 'subtitulo', 'status', 'data', 'execucao', 'verificacao', 'aprovacao']
           .map(k => campoTxt(k, 'doc.' + k, d[k])).join('')}</div></section>
-        <section class="cartao"><div class="acoes">${Object.entries(TIPOS).map(([k, t]) => `<button data-acao="previa" data-tipo="${k}">Pré-visualizar — ${t}</button>`).join(' ')}</div>
+        <section class="cartao">${botoesAdotados('previa', 'Pré-visualizar — ')}
         <div class="acoes"><button data-acao="imprimir"${app.preview ? '' : ' disabled'}>Imprimir / PDF</button> <button data-acao="word"${app.preview ? '' : ' disabled'}>Word</button> <button data-acao="excel"${app.preview ? '' : ' disabled'}>Excel (.xlsx)</button></div>
         ${app.preview ? '<iframe class="previa" title="Memória de cálculo"></iframe>' : ''}</section>`;
     }

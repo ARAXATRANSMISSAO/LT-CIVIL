@@ -10,6 +10,7 @@ globalThis.F2_EMBUTIDOS = embutidos();
 globalThis.XLSX = require('../vendor/xlsx.full.min.js');
 require('../app/formato.js');
 require('../app/estado.js');
+require('../app/tipos.js');
 require('../app/entrada.js');
 require('../app/figuras.js');
 new Function(fs.readFileSync(path.join(__dirname, '..', 'app', 'relatorio20.js'), 'utf8'))();
@@ -54,6 +55,26 @@ test('run usa a geometria adotada e registra as marcas', async () => {
   assert.equal(r.extras20.tiposCarga.length, 4);
 });
 
+test('run só leva os solos com o tipo adotado', async () => {
+  const c = caso('tubulao_sem_base_1');
+  const e = estadoMinimo(c);
+  e.fund.t1.tp1.II.adotado = 'sap';
+  let recebida = null;
+  const motor = { chamar: async (f, args) => { recebida = args[0]; return golden('tubulao_sem_base_1'); } };
+  const r = await saidas.run(e, 't1', 'tp1', 'tsb', motor);
+  assert.deepEqual(recebida.solos.map(s => s.nome), ['I', 'III']);
+  assert.deepEqual(r.extras20.escolhas.map(x => x.solo), ['I', 'III']);
+});
+
+test('tiposAdotados lista só os tipos com solo adotado, na ordem do registro', () => {
+  const e = F2.estado.padrao();
+  e.tipificacoes[0].solos = [{ nome: 'I' }, { nome: 'II' }, { nome: 'III' }];
+  e.fund.t1 = { tp1: { I: Object.assign(F2.estado.itemSolo(), { adotado: 'sap' }), II: F2.estado.itemSolo(),
+                       III: Object.assign(F2.estado.itemSolo(), { adotado: 'tsb' }) } };
+  assert.deepEqual(saidas.tiposAdotados(e, 't1', 'tp1'), [{ tipo: 'tsb', solos: ['III'] }, { tipo: 'sap', solos: ['I'] }]);
+  assert.deepEqual(saidas.tiposAdotados(F2.estado.padrao(), 't1', 'tp1'), []);
+});
+
 test('xlsx com células numéricas', () => {
   const buf = saidas.xlsx(runDe('tubulao_sem_base_1'));
   const wb = XLSX.read(buf, { type: 'array' });
@@ -73,9 +94,10 @@ function estadoMinimo(c) {
   e.fund.t1 = { tp1: {} };
   for (const s of c.solos) {
     const g = c.geometrias[s.nome];
-    e.fund.t1.tp1[s.nome] = { tipo: 'tsb', modo: 'dimensionar', geometria: null, escolhaManual: s.nome === 'I',
-                              adotada: { geometria: Object.assign({}, g, s.nome === 'I' ? { diametro_m: 1.2 } : {}) },
-                              sap: null, afl: { min: g.afloramento_min_m, max: g.afloramento_max_m } };
+    const it = Object.assign(F2.estado.itemSolo({ min: g.afloramento_min_m, max: g.afloramento_max_m }), { adotado: 'tsb' });
+    it.tipos.tsb = { modo: 'dimensionar', geometria: null, escolhaManual: s.nome === 'I',
+                     adotada: { geometria: Object.assign({}, g, s.nome === 'I' ? { diametro_m: 1.2 } : {}) } };
+    e.fund.t1.tp1[s.nome] = it;
   }
   return e;
 }

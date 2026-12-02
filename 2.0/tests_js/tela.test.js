@@ -396,3 +396,25 @@ test('detalhe: programado lista as alternativas e o adotar da alternativa não t
   assert.equal(it.tipos.tsb.escolhaManual, true);
   assert.equal(it.adotado, null);
 });
+
+test('Memória e Desenho sem nenhum solo adotado mostram o aviso', async () => {
+  const { app, d } = await abrirPagina();
+  for (const etapa of ['memoria', 'desenho']) {
+    app.etapa = etapa; app.render();
+    assert.match(d.querySelector('main').textContent, /Adote um tipo de fundação na aba Dimensionamento/, etapa);
+    assert.equal(d.querySelector('[data-acao="previa"]'), null, etapa);
+    assert.equal(d.querySelector('[data-acao="dxf"]'), null, etapa);
+  }
+});
+
+test('Memória mostra um botão por tipo adotado, com os solos', async () => {
+  const { w, app, d } = await abrirPagina();
+  app.estado.tipificacoes[0].solos = [{ nome: 'I' }, { nome: 'II' }];
+  const tId = app.estado.torres[0].id;
+  app.estado.fund[tId] = { tp1: { I: Object.assign(w.F2.estado.itemSolo(), { adotado: 'sap' }), II: Object.assign(w.F2.estado.itemSolo(), { adotado: 'sap' }) } };
+  app.etapa = 'memoria'; app.render();
+  const b = [...d.querySelectorAll('[data-acao="previa"]')];
+  assert.equal(b.length, 1);
+  assert.equal(b[0].dataset.tipo, 'sap');
+  assert.match(b[0].textContent, /Sapata — solos I, II/);
+});

@@ -5,22 +5,36 @@
   const F2 = () => raiz.F2 || {};
   const NOME = { tsb: 'Tubulão sem base', tcb: 'Tubulão com base', sap: 'Sapata' };
 
-  /** Verifica (API `verificar`) a geometria adotada ou digitada de cada solo do `tipo` e devolve o run da memória. */
+  /** Verifica (API `verificar`) a geometria adotada ou digitada dos solos que adotaram o `tipo` e devolve o run da memória.
+   *  `opcoes.solos` (detalhe da aba Dimensionamento) verifica só aqueles solos, adotados ou não. */
   async function run(estado, torreId, tipId, tipo, motor, opcoes = {}) {
-    const { entrada, erros } = F2().entrada.montar(estado, torreId, tipId, Object.assign({ modo: 'verificar', tipo }, opcoes));
+    const filtro = opcoes.solos ? { solos: opcoes.solos } : { apenasAdotados: true };
+    const { entrada, erros } = F2().entrada.montar(estado, torreId, tipId, Object.assign({ modo: 'verificar', tipo }, filtro));
     if (erros.length) throw new Error(erros.join(' '));
     const res = await motor.chamar('verificar', [entrada]);
     const T = estado.torres.find(t => t.id === torreId);
     const tip = estado.tipificacoes.find(t => t.id === tipId);
     const F = (estado.fund[torreId] || {})[tipId] || {};
-    const escolhas = Object.entries(F).filter(([, it]) => it.tipo === tipo)
-      .map(([solo, it]) => ({ solo, origem: it.modo === 'verificar' ? 'digitada' : (it.escolhaManual ? 'manual' : 'automatico') }));
+    const noRun = entrada.solos.map(s => s.nome);
+    const escolhas = noRun.filter(solo => F[solo] && F[solo].tipos).map(solo => {
+      const it = F[solo].tipos[tipo];
+      return { solo, origem: it.modo === 'verificar' ? 'digitada' : (it.escolhaManual ? 'manual' : 'automatico') };
+    });
     const tiposCarga = entrada.cargas_compressao.concat(entrada.cargas_tracao)
       .map(h => ({ hipotese: h.hipotese, tipo_carga: h.tipo_carga }));
     return {
       ft: tipo, tipo: NOME[tipo], torreNome: T.nome, entrada, res, tipNome: tip.nome, sistema: entrada.sistema_cargas,
       linhaNome: entrada.linha, extras20: { alteracoes: estado.alteracoes || {}, escolhas, tiposCarga },
     };
+  }
+
+  /** Tipos com pelo menos um solo adotado, na ordem do registro: [{tipo, solos}] (botões de Memória e Desenho). */
+  function tiposAdotados(estado, torreId, tipId) {
+    const tip = estado.tipificacoes.find(t => t.id === tipId);
+    const F = (estado.fund[torreId] || {})[tipId] || {};
+    if (!tip) return [];
+    return F2().tipos.LISTA.map(t => ({ tipo: t.id, solos: tip.solos.map(s => s.nome).filter(n => F[n] && F[n].adotado === t.id) }))
+      .filter(x => x.solos.length);
   }
 
   /** Run de um solo só (painel de detalhe da aba Dimensionamento): mesma verificação da memória. */
@@ -77,7 +91,7 @@
     return X.write(wb, { type: 'array', bookType: 'xlsx' });
   }
 
-  const api = { NOME, run, runSolo, memoriaHtml, memoriaDocx, dxf, xlsx };
+  const api = { NOME, run, runSolo, tiposAdotados, memoriaHtml, memoriaDocx, dxf, xlsx };
   raiz.F2 = raiz.F2 || {};
   raiz.F2.saidas = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
