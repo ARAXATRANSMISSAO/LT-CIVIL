@@ -71,3 +71,7 @@ table.comparacao .falha { color: var(--vermelho); font-weight: 600; }
 table.comparacao .adotado { background: #eef8f6; }
 table.comparacao th.adotado { box-shadow: inset 0 -3px 0 var(--turquesa); }
 .solo h4 { margin: 12px 0 4px; font-size: 13px; color: var(--texto-2); }
+.detalhe h2 button { float: right; font-size: 12px; }
+.figuras { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.figuras svg { max-width: 100%; height: auto; flex: 1 1 320px; background: #fff; border: 1px solid var(--linha); }
+table.calculo td.falha { color: var(--vermelho); font-weight: 600; text-align: right; }

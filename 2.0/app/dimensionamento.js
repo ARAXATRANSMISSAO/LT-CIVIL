@@ -62,7 +62,49 @@
       <p class="nota">FS calculados com as cargas majoradas por γf (geotécnico e estrutural): o mínimo exigido é 1,00. Em vermelho, o que não atende.</p>`;
   }
 
-  const api = { tabelaComparativa };
+  function campo(rotulo, caminho, valor, casas) {
+    const v = valor === null || valor === undefined ? '' : F2().formato.fmt(valor, casas);
+    return `<label class="campo"><span>${esc(rotulo)}</span><input type="text" inputmode="decimal" data-path="${esc(caminho)}" data-casas="${casas}" value="${esc(v)}"></label>`;
+  }
+
+  /** Geometria digitada completa (todos os campos do tipo com número)? */
+  function digitadaCompleta(itemTipo, tipo) {
+    const g = itemTipo.geometria || {};
+    return T().porId(tipo).camposDigitados.every(([k]) => typeof g[k] === 'number' && Number.isFinite(g[k]));
+  }
+
+  /**
+   * painelDetalhe({solo, tipo, itemTipo, caminho, alternativasHtml, detalhe}) → html
+   * detalhe = {run, figuras} | {erro} | {carregando: true} | null
+   */
+  function painelDetalhe({ solo, tipo, itemTipo, caminho, alternativasHtml, detalhe }) {
+    const t = T().porId(tipo), base = `${caminho}.tipos.${tipo}`;
+    const modo = itemTipo.modo === 'verificar' ? 'verificar' : 'dimensionar';
+    const opcoes = [['dimensionar', 'Programado'], ['verificar', 'Digitado']]
+      .map(([v, r]) => `<option value="${v}"${v === modo ? ' selected' : ''}>${r}</option>`).join('');
+    let entrada;
+    if (modo === 'verificar') {
+      const g = itemTipo.geometria || {};
+      entrada = `<div class="grade">${t.camposDigitados.map(([k, rot, casas]) => campo(rot, `${base}.geometria.${k}`, g[k], casas)).join('')}</div>
+        <div class="acoes"><button class="principal" data-acao="verificarDigitado" data-solo="${esc(solo)}" data-tipo="${tipo}">Verificar</button></div>`;
+    } else {
+      entrada = alternativasHtml || '<p class="nota">Clique em “Dimensionar e verificar” para a busca automática.</p>';
+    }
+    let calculo;
+    if (!detalhe) calculo = '<p class="nota">Dimensione ou digite a geometria para ver o cálculo.</p>';
+    else if (detalhe.carregando) calculo = '<p class="nota">carregando o cálculo…</p>';
+    else if (detalhe.erro) calculo = `<div class="aviso-erro">${esc(detalhe.erro)}</div>`;
+    else {
+      const f = detalhe.figuras || {};
+      calculo = `<h3>Desenhos</h3><div class="figuras">${f.corte || ''}${f.planta || ''}</div>
+        <h3>Cálculo executado</h3>${F2().tabelas.html(detalhe.run.res, tipo, solo)}`;
+    }
+    return `<section class="cartao detalhe"><h2>Solo ${esc(solo)} · ${esc(t.nome)} <button class="discreto" data-acao="fecharDetalhe">fechar</button></h2>
+      <div class="acoes"><label class="campo inline"><span>Modo</span><select data-path="${esc(base)}.modo" data-texto="1">${opcoes}</select></label></div>
+      ${entrada}${calculo}</section>`;
+  }
+
+  const api = { tabelaComparativa, painelDetalhe, digitadaCompleta };
   raiz.F2 = raiz.F2 || {};
   raiz.F2.dimensionamento = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

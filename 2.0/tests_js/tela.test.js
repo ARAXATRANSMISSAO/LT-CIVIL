@@ -56,8 +56,8 @@ test('página carrega no navegador simulado: menu C1 sem logo e etapas', async (
   const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'file:///C:/fundacoes/2.0/index.html', pretendToBeVisual: true });
   const w = dom.window;
   const srcs = [...w.document.querySelectorAll('script[src]')].map(s => s.getAttribute('src'));
-  assert.deepEqual(srcs.slice(-14), ['app/embutidos.js', 'app/formato.js', 'app/stub.js', 'app/motor.js', 'app/estado.js', 'app/tipos.js', 'app/importacao.js',
-    'app/entrada.js', 'app/figuras.js', 'app/relatorio20.js', 'app/saidas.js', 'app/dimensionamento.js', 'app/tela.js', 'app/iniciar.js']);
+  assert.deepEqual(srcs.slice(-15), ['app/embutidos.js', 'app/formato.js', 'app/stub.js', 'app/motor.js', 'app/estado.js', 'app/tipos.js', 'app/importacao.js',
+    'app/entrada.js', 'app/figuras.js', 'app/relatorio20.js', 'app/saidas.js', 'app/tabelas.js', 'app/dimensionamento.js', 'app/tela.js', 'app/iniciar.js']);
   for (const src of srcs) {
     if (src.startsWith('../modelo/docx')) continue;    // biblioteca grande, só usada no Word
     w.eval(fs.readFileSync(path.join(raiz, src), 'utf8'));
@@ -348,4 +348,51 @@ test('um tipo que dá erro num solo não esconde os outros', async () => {
   assert.ok(d.querySelector('[data-acao="adotarTipo"][data-tipo="tsb"]'));
   assert.ok(d.querySelector('[data-acao="adotarTipo"][data-tipo="tcb"]'));
   assert.equal(d.querySelector('[data-acao="adotarTipo"][data-tipo="sap"]'), null);
+});
+
+test('detalhe: digitado mostra desenho e cálculo executado na tela', { timeout: 600000 }, async () => {
+  const { w, app, d } = await abrirPagina();
+  prepararCargas(app);
+  app.estado.tipificacoes[0].solos = [{ nome: 'I', gamma_kgf_m3: 1700, phi_graus: 30, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.3, submerso: false }];
+  const tId = app.estado.torres[0].id;
+  app.estado.fund[tId] = { tp1: { I: w.F2.estado.itemSolo() } };
+  app.etapa = 'dimensionamento'; app.render();
+  d.querySelector('[data-acao="detalhe"][data-solo="I"][data-tipo="tsb"]').click();
+  assert.match(d.querySelector('main').textContent, /Dimensione ou digite a geometria/);
+  muda(w, d.querySelector(`select[data-path="fund.${tId}.tp1.I.tipos.tsb.modo"]`), 'verificar');
+  muda(w, d.querySelector(`input[data-path="fund.${tId}.tp1.I.tipos.tsb.geometria.diametro_m"]`), '1');
+  muda(w, d.querySelector(`input[data-path="fund.${tId}.tp1.I.tipos.tsb.geometria.comprimento_enterrado_m"]`), '5');
+  d.querySelector('[data-acao="verificarDigitado"][data-solo="I"][data-tipo="tsb"]').click();
+  for (let i = 0; i < 1200 && !d.querySelector('.figuras svg'); i++) await new Promise(r => setTimeout(r, 100));
+  const txt = d.querySelector('main').textContent;
+  assert.equal(app.erro, null, app.erro);
+  assert.ok(d.querySelector('.figuras svg'), 'corte/planta na tela');
+  assert.match(txt, /Verificação ao tombamento/);
+  assert.match(txt, /D = 1,00 m/);
+  assert.match(d.querySelector('table.comparacao').textContent, /D 1,00 · L 5,00/);   // a comparação usa a verificação do digitado
+});
+
+test('detalhe: programado lista as alternativas e o adotar da alternativa não troca o tipo do solo', async () => {
+  const { app, d } = await abrirPagina();
+  prepararCargas(app);
+  app.estado.tipificacoes[0].solos = [{ nome: 'I', gamma_kgf_m3: 1700, phi_graus: 30, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.3, submerso: false }];
+  const geo = l => ({ diametro_m: 1, comprimento_enterrado_m: l, afloramento_min_m: 0.3, afloramento_max_m: 1.5 });
+  const v = { atende: true, governa: { verificacao: 'tombamento', fs: 1.2 }, volume_concreto_m3: 3, profundidade_m: 4, linha: {},
+              verificacoes: { tombamento: { fs: 1.2, hipotese: 'C1', atende: true } } };
+  app.motor = { chamar: async (f, args) => {
+    if (f === 'dimensionar') return { solos: { I: { adotada: { geometria: geo(4), verificacao: v }, alternativas: [{ geometria: geo(4.5), verificacao: v }], motivo: null } }, transpasse: null, erros: {} };
+    if (f === 'verificar') return { solos: ['I'], resultados: {}, erros: { I: 'sem desenho no teste' } };
+    return v;
+  } };
+  app.motorPronto = Promise.resolve();
+  app.etapa = 'dimensionamento'; app.render();
+  d.querySelector('[data-acao="calcular"]').click();
+  await esperarFim(app);
+  d.querySelector('[data-acao="detalhe"][data-solo="I"][data-tipo="tsb"]').click();
+  assert.match(d.querySelector('main').textContent, /Programado/);
+  d.querySelector('[data-acao="adotar"][data-solo="I"][data-tipo="tsb"]').click();
+  const it = app.estado.fund[app.estado.torres[0].id].tp1.I;
+  assert.equal(it.tipos.tsb.adotada.geometria.comprimento_enterrado_m, 4.5);
+  assert.equal(it.tipos.tsb.escolhaManual, true);
+  assert.equal(it.adotado, null);
 });

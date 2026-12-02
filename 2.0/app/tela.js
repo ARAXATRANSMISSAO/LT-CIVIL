@@ -103,6 +103,7 @@
     const app = {
       estado: null, torreId: null, tipId: null, etapa: 'linhas', conferencia: null, motor: null, statusMotor: 'Motor parado',
       rodando: false, progresso: {}, resultados: {}, verificados: {}, erro: null, aviso: null, preview: null,
+      detalhe: null, detalheRun: {},
     };
     const $ = s => doc.querySelector(s);
     let salvarTimer = null;
@@ -320,6 +321,42 @@
       return {};
     }
 
+    const chaveDet = (tipo, solo) => tipo + '|' + solo;
+    // geometria que o detalhe verifica: a digitada completa (Digitado) ou a adotada da busca (Programado)
+    const temGeometria = (it, tipo) => (it.modo === 'verificar' ? F2().dimensionamento.digitadaCompleta(it, tipo) : !!it.adotada);
+
+    function painel(solo, item) {
+      const det = app.detalhe;
+      if (!det || det.solo !== solo) return '';
+      const it = item.tipos[det.tipo];
+      const rs = (app.resultados[det.tipo] || {})[solo];
+      return F2().dimensionamento.painelDetalhe({
+        solo, tipo: det.tipo, itemTipo: it, caminho: `fund.${torre().id}.${tipif().id}.${solo}`,
+        alternativasHtml: rs ? tabelaSolo(solo, det.tipo, rs) : '',
+        detalhe: temGeometria(it, det.tipo) ? (app.detalheRun[chaveDet(det.tipo, solo)] || null) : null,
+      });
+    }
+
+    // carrega (uma vez por geometria) a verificação completa do solo para desenhos e tabelas do detalhe
+    async function carregarDetalhe() {
+      const det = app.detalhe;
+      if (!det) return;
+      const it = itemDe(fundTip(), det.solo).tipos[det.tipo], k = chaveDet(det.tipo, det.solo);
+      if (!temGeometria(it, det.tipo) || app.detalheRun[k]) return;
+      const tId = torre().id, tpId = tipif().id;
+      app.detalheRun[k] = { carregando: true };
+      try {
+        await garantirMotor();
+        const r = await F2().saidas.runSolo(app.estado, tId, tpId, det.tipo, det.solo, app.motor);
+        const erro = (r.res.erros || {})[det.solo];
+        app.detalheRun[k] = erro || !r.res.resultados[det.solo] ? { erro: erro || 'Sem resultado para este solo.' }
+          : { run: r, figuras: F2().figuras.doRun(r)[det.solo] || {} };
+      } catch (e) {
+        app.detalheRun[k] = { erro: String(e.message || e) };
+      }
+      if (app.torreId === tId && app.tipId === tpId) renderFundo();
+    }
+
     function telaDimensionamento() {
       const F = fundTip(), tip = tipif();
       const blocos = tip.solos.map(s => {
@@ -327,7 +364,7 @@
         const porTipo = {};
         for (const t of F2().tipos.LISTA) porTipo[t.id] = celulaTipo(s.nome, t.id, item);
         return `<section class="cartao"><h2>Torre ${esc(torre().nome)} · Solo ${esc(s.nome)}</h2>
-          ${F2().dimensionamento.tabelaComparativa(s.nome, porTipo, item.adotado)}</section>`;
+          ${F2().dimensionamento.tabelaComparativa(s.nome, porTipo, item.adotado)}</section>${painel(s.nome, item)}`;
       }).join('');
       return `<div class="cab"><h1>Dimensionamento</h1><p>Os três tipos de fundação calculados para cada solo. Compare e adote um por solo.</p></div>
         <section class="cartao"><div class="acoes"><button class="principal" data-acao="calcular"${app.rodando ? ' disabled' : ''}>${app.rodando ? 'Calculando…' : 'Dimensionar e verificar'}</button></div></section>${blocos || '<section class="cartao"><p class="nota">Nenhum solo nesta tipificação.</p></section>'}`;
@@ -365,6 +402,7 @@
       $('main').innerHTML = avisos + telas[app.etapa]();
       const fr = $('iframe.previa');
       if (fr && app.preview) fr.srcdoc = app.preview.html;
+      if (app.etapa === 'dimensionamento' && app.detalhe) carregarDetalhe();
     }
 
     // atualizações em segundo plano (status do motor, progresso, alternativas): só redesenham a tela de Dimensionamento,
@@ -387,13 +425,26 @@
         linha_resumo: v.linha_resumo || F2().tipos.linhaResumoDe(v.linha, tipo) } };
     };
 
+    // verifica a geometria digitada de um solo (comparação do tipo): saída de completar_alternativa ou {erro}
+    async function verificarSolo(tId, tpId, tipo, solo) {
+      const ver = F2().entrada.montar(app.estado, tId, tpId, { modo: 'verificar', tipo, solos: [solo] });
+      if (ver.erros.length) return { erro: ver.erros.join(' ') };
+      // a geometria já completada por montar() (G mín/G máx e padrões); na sapata, as chaves do solo
+      const F = app.estado.fund[tId][tpId];
+      const geo = tipo === 'sap' ? F[solo].tipos.sap.geometria : ver.entrada.geometrias[solo];
+      try {
+        const r = await app.motor.chamar('completar_alternativa', [ver.entrada, solo, geo]);
+        return r.motivo ? { erro: FRASES[r.motivo.codigo] || r.motivo.mensagem || r.motivo.codigo } : r;
+      } catch (e) { return { erro: String(e.message || e) }; }
+    }
+
     async function calcular() {
       // a torre e a tipificação ficam fixas durante o cálculo, mesmo que o usuário troque de tela ou de torre
       const tId = torre().id, tpId = tipif().id, F = fundTip(), nomesTip = tipif().solos.map(s => s.nome);
       for (const n of nomesTip) itemDe(F, n);
       const naTela = () => app.torreId === tId && app.tipId === tpId;
       const daTela = (grupo, tipo) => app[grupo][tipo] || (app[grupo][tipo] = {});
-      app.erro = null; app.aviso = null; app.rodando = true; app.progresso = {}; render();
+      app.erro = null; app.aviso = null; app.rodando = true; app.progresso = {}; app.detalheRun = {}; render();
       try {
         await garantirMotor();
         for (const { id: tipo } of F2().tipos.LISTA) {
@@ -421,15 +472,9 @@
             completarAlternativas(dim.entrada, meus);
           }
           const soVerificar = Object.entries(F).filter(([s, it]) => nomesTip.includes(s) && it.tipos[tipo].modo === 'verificar' && it.tipos[tipo].geometria).map(([s]) => s);
-          if (!soVerificar.length) continue;
-          const ver = F2().entrada.montar(app.estado, tId, tpId, { modo: 'verificar', tipo, solos: soVerificar });
           for (const solo of soVerificar) {
-            // a geometria já completada por montar() (G mín/G máx e padrões); na sapata, as chaves do solo
-            const geo = tipo === 'sap' ? F[solo].tipos.sap.geometria : ver.entrada.geometrias[solo];
-            let r;
-            try { r = await app.motor.chamar('completar_alternativa', [ver.entrada, solo, geo]); }
-            catch (e) { r = { motivo: { mensagem: String(e.message || e) } }; }
-            if (naTela()) daTela('verificados', tipo)[solo] = r.motivo ? { erro: FRASES[r.motivo.codigo] || r.motivo.mensagem || r.motivo.codigo } : r;
+            const r = await verificarSolo(tId, tpId, tipo, solo);
+            if (naTela()) daTela('verificados', tipo)[solo] = r;
             renderFundo();
           }
         }
@@ -470,10 +515,10 @@
         t.linhaId = b.dataset.linha;
         t.tips = [app.estado.tipificacoes[0].id];
         app.estado.torres.push(t);
-        app.torreId = id; app.resultados = {}; app.verificados = {};
+        app.torreId = id; limparSessao();
         mudou();
       },
-      abrirTorre(b) { app.torreId = b.dataset.torre; app.resultados = {}; app.verificados = {}; app.etapa = 'torre'; render(); },
+      abrirTorre(b) { app.torreId = b.dataset.torre; limparSessao(); app.etapa = 'torre'; render(); },
       novaTorre() { const id = novoId('t'); app.estado.torres.push(F2().estado.torreVazia(id, 'Torre ' + (app.estado.torres.length + 1))); app.torreId = id; mudou(); },
       duplicarTorre() { const c = JSON.parse(JSON.stringify(torre())); c.id = 't' + Date.now(); c.nome += ' (cópia)'; app.estado.torres.push(c); app.estado.fund[c.id] = JSON.parse(JSON.stringify(app.estado.fund[torre().id] || {})); app.torreId = c.id; mudou(); },
       excluirTorre() { if (app.estado.torres.length < 2 || !win.confirm('Excluir a torre ' + torre().nome + '?')) return; app.estado.torres = app.estado.torres.filter(t => t !== torre()); app.torreId = app.estado.torres[0].id; mudou(); },
@@ -489,6 +534,18 @@
       },
       cancelarImportacao() { app.conferencia = null; app.tipoArquivo = ''; render(); },
       calcular,
+      detalhe(b) { app.detalhe = { solo: b.dataset.solo, tipo: b.dataset.tipo }; render(); },
+      fecharDetalhe() { app.detalhe = null; render(); },
+      async verificarDigitado(b) {
+        const tipo = b.dataset.tipo, solo = b.dataset.solo, tId = torre().id, tpId = tipif().id;
+        const it = itemDe(fundTip(), solo).tipos[tipo];
+        if (!F2().dimensionamento.digitadaCompleta(it, tipo)) { app.erro = 'Preencha todos os campos da geometria digitada.'; return render(); }
+        app.erro = null;
+        delete app.detalheRun[chaveDet(tipo, solo)];
+        try { await garantirMotor(); } catch (e) { app.erro = String(e.message || e); return render(); }
+        const r = await verificarSolo(tId, tpId, tipo, solo);
+        if (app.torreId === tId && app.tipId === tpId) { (app.verificados[tipo] || (app.verificados[tipo] = {}))[solo] = r; render(); }
+      },
       // o engenheiro adota o tipo de fundação do solo (o programa não escolhe)
       adotarTipo(b) { itemDe(fundTip(), b.dataset.solo).adotado = b.dataset.tipo; mudou(); },
       // adota uma alternativa da busca dentro de um tipo (não muda o tipo adotado do solo)
@@ -498,7 +555,9 @@
         rs.adotada = op;
         const it = itemDe(fundTip(), b.dataset.solo).tipos[tipo];
         it.adotada = adotadaDe(op, tipo);
-        it.escolhaManual = true; mudou();
+        it.escolhaManual = true;
+        delete app.detalheRun[chaveDet(tipo, b.dataset.solo)];
+        mudou();
       },
       async dxf(b) {
         try { const r = await gerarRun(b.dataset.tipo); const txt = await F2().saidas.dxf(r, app.estado.doc, torre().geom, app.motor);
@@ -519,11 +578,13 @@
       salvar() { baixar(`projeto-fundacoes_${torre().nome}_${new Date().toISOString().slice(0, 10)}.json`, F2().estado.serializar(app.estado), 'application/json'); },
     };
 
+    function limparSessao() { app.resultados = {}; app.verificados = {}; app.detalhe = null; app.detalheRun = {}; }
+
     function aoMudar(ev) {
       const el = ev.target;
       if (el.dataset.acaoChange === 'tipoArquivo') { app.tipoArquivo = el.value; app.erro = null; return render(); }
-      if (el.dataset.acaoChange === 'trocarTorre') { app.torreId = el.value; app.resultados = {}; app.verificados = {}; return render(); }
-      if (el.dataset.acaoChange === 'trocarTip') { app.tipId = el.value; app.resultados = {}; app.verificados = {}; return render(); }
+      if (el.dataset.acaoChange === 'trocarTorre') { app.torreId = el.value; limparSessao(); return render(); }
+      if (el.dataset.acaoChange === 'trocarTip') { app.tipId = el.value; limparSessao(); return render(); }
       if (el.dataset.acaoChange === 'avancado') { app.estado.avancado = el.checked; return mudou(); }
       if (el.dataset.acaoChange === 'unidadeConf') {
         if (!el.value) return;
@@ -551,6 +612,11 @@
         const it = getPath(app.estado, caminho.replace(/\.modo$/, ''));
         if (!it.geometria) it.geometria = it.adotada ? JSON.parse(JSON.stringify(it.adotada.geometria)) : {};
       }
+      const doTipo = caminho.match(/^fund\.[^.]+\.[^.]+\.([^.]+)\.tipos\.([^.]+)\./);
+      if (doTipo) {
+        delete app.detalheRun[chaveDet(doTipo[2], doTipo[1])];
+        if (app.verificados[doTipo[2]]) delete app.verificados[doTipo[2]][doTipo[1]];
+      }
       setPath(app.estado, caminho, valor);
       const estrutural = /\.(modo|tipo|sistema|linhaId|tipo_carga|nome|submerso)$/.test(caminho) || caminho.startsWith('padrao.');
       if (estrutural) return mudou();
@@ -572,7 +638,7 @@
         if (input.dataset.acaoArquivo === 'abrir') {
           const { estado, avisos } = F2().estado.abrir(await f.text());
           app.estado = estado; app.torreId = estado.torres[0].id; app.tipId = estado.tipificacoes[0].id;
-          app.resultados = {}; app.verificados = {}; app.aviso = avisos.join(' ') || null; app.erro = null;
+          limparSessao(); app.aviso = avisos.join(' ') || null; app.erro = null;
           return mudou();
         }
         // CSV vai como bytes: lerArquivo decide entre UTF-8 e Windows-1252 (CSV do Excel em português)

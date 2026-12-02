@@ -6,8 +6,8 @@
   const NOME = { tsb: 'Tubulão sem base', tcb: 'Tubulão com base', sap: 'Sapata' };
 
   /** Verifica (API `verificar`) a geometria adotada ou digitada de cada solo do `tipo` e devolve o run da memória. */
-  async function run(estado, torreId, tipId, tipo, motor) {
-    const { entrada, erros } = F2().entrada.montar(estado, torreId, tipId, { modo: 'verificar', tipo });
+  async function run(estado, torreId, tipId, tipo, motor, opcoes = {}) {
+    const { entrada, erros } = F2().entrada.montar(estado, torreId, tipId, Object.assign({ modo: 'verificar', tipo }, opcoes));
     if (erros.length) throw new Error(erros.join(' '));
     const res = await motor.chamar('verificar', [entrada]);
     const T = estado.torres.find(t => t.id === torreId);
@@ -21,6 +21,11 @@
       ft: tipo, tipo: NOME[tipo], torreNome: T.nome, entrada, res, tipNome: tip.nome, sistema: entrada.sistema_cargas,
       linhaNome: entrada.linha, extras20: { alteracoes: estado.alteracoes || {}, escolhas, tiposCarga },
     };
+  }
+
+  /** Run de um solo só (painel de detalhe da aba Dimensionamento): mesma verificação da memória. */
+  function runSolo(estado, torreId, tipId, tipo, solo, motor) {
+    return run(estado, torreId, tipId, tipo, motor, { solos: [solo] });
   }
 
   function logos() {
@@ -72,7 +77,7 @@
     return X.write(wb, { type: 'array', bookType: 'xlsx' });
   }
 
-  const api = { NOME, run, memoriaHtml, memoriaDocx, dxf, xlsx };
+  const api = { NOME, run, runSolo, memoriaHtml, memoriaDocx, dxf, xlsx };
   raiz.F2 = raiz.F2 || {};
   raiz.F2.saidas = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
