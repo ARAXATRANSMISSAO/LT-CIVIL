@@ -282,7 +282,7 @@ Definida pela engenheira depois de usar a primeira versão da tela.
   - **desenhos na tela**: corte em escala com stub, níveis, solo e cotas, e planta com as barras N1 e o estribo N2 (as mesmas figuras da memória, portadas da versão 1);
   - **cálculo executado**: as tabelas de cada verificação, com os valores intermediários e a hipótese que governa (como a aba "Tabelas" da versão 1).
 
-**Aba Torre.** Mostra E real, E transversal, E longitudinal, a inclinação e o e1 calculados pelo programa (E = H·√(sec² − 1)). Os campos E continuam opcionais. A equação do Excel ainda será conferida com a engenheira.
+**Aba Torre.** Mostra E real, E transversal, E longitudinal, a inclinação e o e1 calculados pelo programa: E = H·√(sec² − 1), sendo H a altura vertical do stub e sec a secante da direção (β real, α transversal, α longitudinal). Equação confirmada pela engenheira (é a do Excel e a que o motor já usa em `calcular_stub`). Os campos E continuam opcionais: quando digitados, prevalecem sobre o calculado, e a tela mostra os dois.
 
 **Aba Cargas.**
 - Na importação, o engenheiro escolhe se o arquivo é de **vento (1,3)** ou **sem vento / construção (1,0)**, e todas as hipóteses do arquivo recebem esse tipo.
