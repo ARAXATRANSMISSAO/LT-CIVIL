@@ -22,9 +22,43 @@
     };
   }
 
+  const TIPOS_ID = ['tsb', 'tcb', 'sap'];
+  const itemTipo = () => ({ modo: 'dimensionar', geometria: null, adotada: null, escolhaManual: false });
+
+  /** Item de um solo (versão 3): os três tipos de fundação são calculados; `adotado` é a escolha do engenheiro. */
+  function itemSolo(afl) {
+    const a = afl ? { min: afl.min, max: afl.max } : { min: 0.3, max: 1.5 };
+    const tipos = {};
+    for (const k of TIPOS_ID) tipos[k] = itemTipo();
+    return { adotado: null, afl: a, tipos,
+             sap: { sigma_adm: 2, solo_cimento: 'Não', gamma_sc: 1800, gmin: a.min, gmax: a.max,       // padrões da v1 (solo III)
+                    barra_base_mm: 12.5, barra_fuste_mm: 16, barras_extra_base: 0 } };
+  }
+
+  /** Estado versão 2 (um `tipo` por solo) → versão 3. Itens que já têm `tipos` ficam como estão. */
+  function migrarV2(estado) {
+    for (const porTip of Object.values(estado.fund || {})) {
+      for (const solos of Object.values(porTip || {})) {
+        for (const [nome, it] of Object.entries(solos || {})) {
+          if (!it || it.tipos) continue;
+          const novo = itemSolo(it.afl);
+          if (it.tipo && novo.tipos[it.tipo]) {
+            novo.tipos[it.tipo] = { modo: it.modo || 'dimensionar', geometria: it.geometria || null, adotada: it.adotada || null,
+                                    escolhaManual: !!it.escolhaManual };
+            novo.adotado = it.tipo;
+          }
+          if (it.sap) novo.sap = Object.assign(novo.sap, it.sap);
+          solos[nome] = novo;
+        }
+      }
+    }
+    estado.versao = 3;
+    return estado;
+  }
+
   function padrao() {
     return {
-      versao: 2,
+      versao: 3,
       linhas: [{ id: 'l1', nome: 'LT 1' }],
       torres: [torreVazia('t1', 'Torre 1')],
       tipificacoes: [{ id: 'tp1', nome: 'Tipificação 1', solos: [] }],
@@ -40,7 +74,7 @@
   }
 
   function serializar(estado) {
-    return JSON.stringify({ app: 'fundacoes', versao: 2, salvoEm: new Date().toISOString(), estado });
+    return JSON.stringify({ app: 'fundacoes', versao: 3, salvoEm: new Date().toISOString(), estado });
   }
 
   // ---------------------------------------------------------------- conversão v1 → v2
@@ -162,8 +196,10 @@
         e.fund[t.id][tipId] = {};
         for (const so of tip.solos) {
           const g = geometriaV1(F, tipo, tipId, so.nome);
-          const item = { tipo, modo: g ? 'verificar' : 'dimensionar', geometria: null, adotada: null, escolhaManual: false,
-                         sap: null, afl: { min: 0.3, max: 1.5 } };
+          const item = itemSolo();
+          const it = item.tipos[tipo];
+          item.adotado = tipo;
+          it.modo = g ? 'verificar' : 'dimensionar';
           if (tipo === 'sap') {
             const d = V1_SAP[so.nome] || V1_SAP.III;
             const p = Object.assign({ sigma_adm: d.sigma_adm, solo_cimento: d.solo_cimento, gamma_sc: 1800, gmin: 0.3, gmax: d.gmax,
@@ -171,10 +207,11 @@
             item.sap = { sigma_adm: p.sigma_adm, solo_cimento: p.solo_cimento, gamma_sc: p.gamma_sc, gmin: p.gmin, gmax: p.gmax,
                          barra_base_mm: p.barra_base_mm, barra_fuste_mm: p.barra_fuste_mm, barras_extra_base: p.barras_extra_base };
             item.afl = { min: p.gmin, max: p.gmax };
-            if (g) item.geometria = { A: p.A, a: p.a, La: p.La, Lb: p.Lb, Lf: p.Lf };
+            if (g) it.geometria = { A: p.A, a: p.a, La: p.La, Lb: p.Lb, Lf: p.Lf };
           } else if (g) {
             item.afl = { min: g.afloramento_min_m, max: g.afloramento_max_m };
-            item.geometria = g;
+            item.sap.gmin = item.afl.min; item.sap.gmax = item.afl.max;
+            it.geometria = g;
           }
           e.fund[t.id][tipId][so.nome] = item;
         }
@@ -191,10 +228,10 @@
   function abrir(texto) {
     let j;
     try { j = JSON.parse(texto); } catch (err) { throw new Error('Arquivo não é um projeto de fundações (JSON inválido).'); }
-    if (j && j.app === 'fundacoes' && j.versao === 2 && j.estado) return { estado: j.estado, avisos: [] };
+    if (j && j.app === 'fundacoes' && (j.versao === 2 || j.versao === 3) && j.estado) return { estado: migrarV2(j.estado), avisos: [] };
     const v1 = j && j.app === 'fundacoes' && j.estado ? j.estado : j;
     if (!v1 || !Array.isArray(v1.torres) || !v1.torres.length) throw new Error('Arquivo não é um projeto de fundações.');
-    if (v1.versao === 2) return { estado: v1, avisos: [] };
+    if (v1.versao === 2 || v1.versao === 3) return { estado: migrarV2(v1), avisos: [] };
     return deV1(v1);
   }
 
@@ -205,11 +242,11 @@
   function carregarLocal() {
     try {
       const t = raiz.localStorage.getItem(CHAVE_LOCAL);
-      return t ? JSON.parse(t) : null;
+      return t ? migrarV2(JSON.parse(t)) : null;
     } catch (e) { return null; }
   }
 
-  const api = { CHAVE_LOCAL, padrao, padraoAraxa, torreVazia, serializar, abrir, deV1, salvarLocal, carregarLocal };
+  const api = { CHAVE_LOCAL, padrao, padraoAraxa, torreVazia, itemSolo, migrarV2, serializar, abrir, deV1, salvarLocal, carregarLocal };
   raiz.F2 = raiz.F2 || {};
   raiz.F2.estado = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

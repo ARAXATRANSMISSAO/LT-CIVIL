@@ -5,23 +5,24 @@ const path = require('node:path');
 const { embutidos } = require('./pyodide_util.js');
 
 globalThis.F2_EMBUTIDOS = embutidos();
-const { padrao, serializar, abrir } = require('../app/estado.js');
+const estadoMod = require('../app/estado.js');
+const { padrao, serializar, abrir } = estadoMod;
 
 const lerFixture = n => fs.readFileSync(path.join(__dirname, 'fixtures', n), 'utf8');
 
 test('projeto v1 abre em modo verificar com a geometria digitada', () => {
   const { estado } = abrir(lerFixture('projeto_v1.json'));
-  const s = estado.fund.t1.tp1.I;
-  assert.equal(s.tipo, 'tsb');
+  const it = estado.fund.t1.tp1.I, s = it.tipos.tsb;
+  assert.equal(it.adotado, 'tsb');
   assert.equal(s.modo, 'verificar');
   assert.equal(s.geometria.diametro_m, 0.7);
   assert.equal(s.geometria.comprimento_enterrado_m, 7.3);
-  assert.deepEqual(s.afl, { min: 0.3, max: 1.5 });
+  assert.deepEqual(it.afl, { min: 0.3, max: 1.5 });
 });
 
 test('torre sem geometria na v1 entra em modo dimensionar', () => {
   const { estado } = abrir(lerFixture('projeto_v1.json'));
-  const s = estado.fund.t2.tp1.I;
+  const s = estado.fund.t2.tp1.I.tipos.tsb;
   assert.equal(s.modo, 'dimensionar');
   assert.equal(s.geometria, null);
 });
@@ -51,10 +52,55 @@ test('estado v1 sem envelope e migrações antigas da v1', () => {
   assert.deepEqual(estado.torres[0].tips, ['tp1']);
 });
 
-test('ida e volta v2', () => {
+test('ida e volta v3', () => {
   const e = padrao();
+  e.tipificacoes[0].solos = [{ nome: 'I' }];
+  e.fund.t1 = { tp1: { I: estadoMod.itemSolo() } };
   assert.deepEqual(abrir(serializar(e)).estado, e);
-  assert.equal(JSON.parse(serializar(e)).versao, 2);
+  assert.equal(JSON.parse(serializar(e)).versao, 3);
+  assert.equal(e.versao, 3);
+});
+
+test('itemSolo traz os três tipos em modo dimensionar e padrões da sapata', () => {
+  const it = estadoMod.itemSolo();
+  assert.equal(it.adotado, null);
+  assert.deepEqual(Object.keys(it.tipos), ['tsb', 'tcb', 'sap']);
+  for (const k of ['tsb', 'tcb', 'sap']) assert.deepEqual(it.tipos[k], { modo: 'dimensionar', geometria: null, adotada: null, escolhaManual: false });
+  assert.deepEqual(it.sap, { sigma_adm: 2, solo_cimento: 'Não', gamma_sc: 1800, gmin: 0.3, gmax: 1.5, barra_base_mm: 12.5, barra_fuste_mm: 16, barras_extra_base: 0 });
+  assert.deepEqual(it.afl, { min: 0.3, max: 1.5 });
+});
+
+test('projeto v2 (um tipo por solo) migra para v3 sem perder geometria nem adotada', () => {
+  const e = padrao(); e.versao = 2;
+  e.tipificacoes[0].solos = [{ nome: 'I' }, { nome: 'II' }];
+  e.fund.t1 = { tp1: {
+    I: { tipo: 'tcb', modo: 'verificar', geometria: { diametro_m: 1, diametro_base_m: 2.5, comprimento_enterrado_m: 5 }, adotada: null, escolhaManual: false, sap: null, afl: { min: 0.4, max: 1.6 } },
+    II: { tipo: 'sap', modo: 'dimensionar', geometria: null, adotada: { geometria: { A: 3 } }, escolhaManual: true,
+          sap: { sigma_adm: 3, solo_cimento: 'Sim', gamma_sc: 1800, gmin: 0.3, gmax: 1.8, barra_base_mm: 12.5, barra_fuste_mm: 16, barras_extra_base: 1 }, afl: { min: 0.3, max: 1.8 } } } };
+  const { estado } = abrir(JSON.stringify({ app: 'fundacoes', versao: 2, estado: e }));
+  assert.equal(estado.versao, 3);
+  const I = estado.fund.t1.tp1.I, II = estado.fund.t1.tp1.II;
+  assert.equal(I.adotado, 'tcb');
+  assert.deepEqual(I.tipos.tcb.geometria, { diametro_m: 1, diametro_base_m: 2.5, comprimento_enterrado_m: 5 });
+  assert.equal(I.tipos.tcb.modo, 'verificar');
+  assert.equal(I.tipos.tsb.modo, 'dimensionar');
+  assert.deepEqual(I.afl, { min: 0.4, max: 1.6 });
+  assert.equal(I.sap.sigma_adm, 2);
+  assert.equal(II.adotado, 'sap'); assert.equal(II.tipos.sap.escolhaManual, true);
+  assert.deepEqual(II.tipos.sap.adotada, { geometria: { A: 3 } });
+  assert.equal(II.sap.sigma_adm, 3);
+  assert.equal('tipo' in I, false);
+});
+
+test('localStorage com estado v2 também migra', () => {
+  const e = padrao(); e.versao = 2;
+  e.fund.t1 = { tp1: { I: { tipo: 'tsb', modo: 'dimensionar', geometria: null, adotada: null, escolhaManual: false, sap: null, afl: { min: 0.3, max: 1.5 } } } };
+  const mem = {}; globalThis.localStorage = { getItem: k => mem[k] || null, setItem: (k, v) => { mem[k] = v; } };
+  try {
+    estadoMod.salvarLocal(e);
+    const c = estadoMod.carregarLocal();
+    assert.equal(c.versao, 3); assert.equal(c.fund.t1.tp1.I.adotado, 'tsb');
+  } finally { delete globalThis.localStorage; }
 });
 
 test('arquivo que não é projeto é recusado', () => {
@@ -71,9 +117,9 @@ test('projeto v1 real (valores salvos como texto) vira números', () => {
   v.tipificacoes[0].solos[0].phi_graus = '30';
   v.mat.fck_mpa = '25';
   const { estado } = abrir(JSON.stringify(j));
-  const s = estado.fund.t1.tp1.I;
+  const it = estado.fund.t1.tp1.I, s = it.tipos.tsb;
   assert.equal(s.geometria.diametro_m, 0.7); assert.equal(s.geometria.comprimento_enterrado_m, 7.3);
-  assert.deepEqual(s.afl, { min: 0.3, max: 1.5 });
+  assert.deepEqual(it.afl, { min: 0.3, max: 1.5 });
   assert.equal(estado.torres[0].cargas.ort.compressao[0].vertical_kgf, 20500);
   assert.equal(estado.torres[0].stub.altura_vertical_mm, 736.4);
   assert.equal(estado.torres[0].stub.e_real_mm, null);
