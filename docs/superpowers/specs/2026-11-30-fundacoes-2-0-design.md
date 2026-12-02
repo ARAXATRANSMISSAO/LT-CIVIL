@@ -268,7 +268,10 @@ Definida pela engenheira depois de usar a primeira versão da tela.
 **Aba Dimensionamento** (substitui "Resultados"). Para cada solo:
 - **Tabela comparativa dos tipos**, uma coluna por tipo:
   - geometria adotada;
-  - FS de **cada** verificação: compressão, tombamento, arrancamento, deslizamento, punção, N1, N2…;
+  - FS de **cada tipo de esforço**, uma linha por esforço, com o FS obtido, o FS mínimo exigido e a hipótese que governa:
+    - tubulões: compressão, tombamento, arrancamento, fuste (N1), cisalhamento (N2 / Vsw > Vd);
+    - sapata: compressão (FS e empírico), tombamento, arrancamento, deslizamento, punção e rigidez;
+    - quando um tipo não tem aquele esforço, a célula mostra "—"; FS abaixo do mínimo aparece em vermelho;
   - a verificação que governa;
   - valores principais: profundidade, concreto (m³), aço (kg) e escavação (m³);
   - armadura: N1 (quantidade × Ø), N2 (Ø e espaçamento) e a base da sapata;
