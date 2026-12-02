@@ -67,7 +67,19 @@
     return { N1_txt: linha.N1_txt, N2_txt: linha.N2_txt, base_txt: linha.base_txt, escavacao_m3: linha.escavacao_m3 };
   }
 
-  const api = { LISTA, ESFORCOS, FS_MINIMO, porId, textoGeometria, celulaEsforco, resumo, linhaResumoDe };
+  /** Geometria digitada completa (todos os campos do tipo com número)? */
+  function digitadaCompleta(itemTipo, tipo) {
+    const g = (itemTipo && itemTipo.geometria) || {};
+    return porId(tipo).camposDigitados.every(([k]) => typeof g[k] === 'number' && Number.isFinite(g[k]));
+  }
+
+  /** O tipo tem geometria para verificar: a digitada completa (Digitado) ou a adotada da busca (Programado). */
+  function temGeometria(itemTipo, tipo) {
+    if (!itemTipo) return false;
+    return itemTipo.modo === 'verificar' ? digitadaCompleta(itemTipo, tipo) : !!itemTipo.adotada;
+  }
+
+  const api = { LISTA, ESFORCOS, FS_MINIMO, porId, textoGeometria, celulaEsforco, resumo, linhaResumoDe, digitadaCompleta, temGeometria };
   raiz.F2 = raiz.F2 || {};
   raiz.F2.tipos = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

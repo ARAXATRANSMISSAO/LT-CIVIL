@@ -84,7 +84,7 @@
           const sp = F[s.nome].sap || {};
           const o = { nome: s.nome, gamma: s.gamma_kgf_m3, phi: s.phi_graus, coesao: s.coesao_kgf_m2,
                       solo_cimento: sp.solo_cimento === 'Sim' ? 'Sim' : 'Não', sigma_adm: sp.sigma_adm, gamma_sc: sp.gamma_sc,
-                      gmin: sp.gmin, gmax: sp.gmax, barra_base_mm: sp.barra_base_mm, barra_fuste_mm: sp.barra_fuste_mm,
+                      gmin: F[s.nome].afl.min, gmax: F[s.nome].afl.max, barra_base_mm: sp.barra_base_mm, barra_fuste_mm: sp.barra_fuste_mm,
                       barras_extra_base: sp.barras_extra_base };
           const g = geometriaDoSolo(doTipo(s.nome), modo);
           if (g) for (const k of ['A', 'a', 'La', 'Lb', 'Lf']) o[k] = g[k];

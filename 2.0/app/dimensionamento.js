@@ -67,11 +67,7 @@
     return `<label class="campo"><span>${esc(rotulo)}</span><input type="text" inputmode="decimal" data-path="${esc(caminho)}" data-casas="${casas}" value="${esc(v)}"></label>`;
   }
 
-  /** Geometria digitada completa (todos os campos do tipo com número)? */
-  function digitadaCompleta(itemTipo, tipo) {
-    const g = itemTipo.geometria || {};
-    return T().porId(tipo).camposDigitados.every(([k]) => typeof g[k] === 'number' && Number.isFinite(g[k]));
-  }
+  const digitadaCompleta = (itemTipo, tipo) => T().digitadaCompleta(itemTipo, tipo);
 
   /**
    * painelDetalhe({solo, tipo, itemTipo, caminho, alternativasHtml, detalhe}) → html

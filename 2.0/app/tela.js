@@ -69,11 +69,7 @@
       return tip ? tip.solos.map(s => ({ s, it: (F[tp] || {})[s.nome] })) : [];
     });
     const numero = x => typeof x === 'number' && Number.isFinite(x);
-    const pronto = it => {
-      if (!it || !it.adotado || !it.tipos || !it.tipos[it.adotado]) return false;
-      const t = it.tipos[it.adotado];
-      return !!(t.adotada || (t.modo === 'verificar' && t.geometria));
-    };
+    const pronto = it => !!(it && it.adotado && it.tipos && F2().tipos.temGeometria(it.tipos[it.adotado], it.adotado));
     return {
       linhas: estado.torres.length > 0,
       torre: !!(T.nome && T.stub && T.stub.altura_vertical_mm > 0),
@@ -321,9 +317,9 @@
       return {};
     }
 
-    const chaveDet = (tipo, solo) => tipo + '|' + solo;
-    // geometria que o detalhe verifica: a digitada completa (Digitado) ou a adotada da busca (Programado)
-    const temGeometria = (it, tipo) => (it.modo === 'verificar' ? F2().dimensionamento.digitadaCompleta(it, tipo) : !!it.adotada);
+    // a chave leva torre e tipificação: o detalhe de uma torre nunca aparece em outra
+    const chaveDet = (tipo, solo) => [torre().id, tipif().id, tipo, solo].join('|');
+    const temGeometria = (it, tipo) => F2().tipos.temGeometria(it, tipo);
 
     function painel(solo, item) {
       const det = app.detalhe;
@@ -344,16 +340,21 @@
       const it = itemDe(fundTip(), det.solo).tipos[det.tipo], k = chaveDet(det.tipo, det.solo);
       if (!temGeometria(it, det.tipo) || app.detalheRun[k]) return;
       const tId = torre().id, tpId = tipif().id;
-      app.detalheRun[k] = { carregando: true };
+      const marca = { carregando: true };
+      app.detalheRun[k] = marca;
+      let fim;
       try {
         await garantirMotor();
         const r = await F2().saidas.runSolo(app.estado, tId, tpId, det.tipo, det.solo, app.motor);
         const erro = (r.res.erros || {})[det.solo];
-        app.detalheRun[k] = erro || !r.res.resultados[det.solo] ? { erro: erro || 'Sem resultado para este solo.' }
+        fim = erro || !r.res.resultados[det.solo] ? { erro: erro || 'Sem resultado para este solo.' }
           : { run: r, figuras: F2().figuras.doRun(r)[det.solo] || {} };
       } catch (e) {
-        app.detalheRun[k] = { erro: String(e.message || e) };
+        fim = { erro: String(e.message || e) };
       }
+      // uma edição ou um novo cálculo no meio do caminho já trocou a entrada: esta resposta ficou velha
+      if (app.detalheRun[k] !== marca) return;
+      app.detalheRun[k] = fim;
       if (app.torreId === tId && app.tipId === tpId) renderFundo();
     }
 
@@ -373,8 +374,11 @@
     // botões por tipo adotado (memória/DXF saem com o tipo que o engenheiro adotou em cada solo)
     function botoesAdotados(acao, prefixo) {
       const lista = F2().saidas.tiposAdotados(app.estado, torre().id, tipif().id);
-      if (!lista.length) return '<p class="nota">Adote um tipo de fundação na aba Dimensionamento.</p>';
-      return `<div class="acoes">${lista.map(({ tipo, solos }) =>
+      const faltam = F2().saidas.adotadosSemGeometria(app.estado, torre().id, tipif().id);
+      const aviso = faltam.length ? `<div class="aviso-erro">${faltam.map(({ solo, tipo }) =>
+        `Solo ${esc(solo)}: ${esc(TIPOS[tipo])} adotado, mas sem geometria válida — recalcule na aba Dimensionamento ou adote outro tipo.`).join('<br>')}</div>` : '';
+      if (!lista.length) return aviso + '<p class="nota">Adote um tipo de fundação na aba Dimensionamento.</p>';
+      return aviso + `<div class="acoes">${lista.map(({ tipo, solos }) =>
         `<button data-acao="${acao}" data-tipo="${tipo}">${prefixo}${esc(TIPOS[tipo])} — solo${solos.length > 1 ? 's' : ''} ${esc(solos.join(', '))}</button>`).join(' ')}</div>`;
     }
 
@@ -453,6 +457,7 @@
       const naTela = () => app.torreId === tId && app.tipId === tpId;
       const daTela = (grupo, tipo) => app[grupo][tipo] || (app[grupo][tipo] = {});
       app.erro = null; app.aviso = null; app.rodando = true; app.progresso = {}; app.detalheRun = {}; render();
+      const completar = [];
       try {
         await garantirMotor();
         for (const { id: tipo } of F2().tipos.LISTA) {
@@ -477,7 +482,7 @@
             for (const [solo, e] of Object.entries(r.erros || {})) if (naTela()) daTela('verificados', tipo)[solo] = { erro: e };
             for (const solo of dim.entrada.solos_dimensionar) delete app.progresso[tipo + '|' + solo];
             renderFundo();
-            completarAlternativas(dim.entrada, meus);
+            completar.push([dim.entrada, meus]);
           }
           const soVerificar = Object.entries(F).filter(([s, it]) => nomesTip.includes(s) && it.tipos[tipo].modo === 'verificar' && it.tipos[tipo].geometria).map(([s]) => s);
           for (const solo of soVerificar) {
@@ -493,6 +498,8 @@
       } finally {
         app.rodando = false; app.progresso = {}; renderFundo();
       }
+      // depois de todas as buscas, uma chamada por vez: nenhuma fica na fila atrás de uma busca longa
+      (async () => { for (const [entrada, pares] of completar) await completarAlternativas(entrada, pares); })();
     }
 
     // completa (armaduras e quantitativos) só as alternativas desta chamada, com a entrada do mesmo tipo
@@ -573,7 +580,8 @@
         catch (e) { app.erro = 'DXF: ' + (e.message || e); render(); }
       },
       async previa(b) {
-        try { const r = await gerarRun(b.dataset.tipo); app.preview = { run: r, html: F2().saidas.memoriaHtml(r, app.estado.doc) }; app.erro = null; }
+        try { const r = await gerarRun(b.dataset.tipo); app.preview = { run: r, html: F2().saidas.memoriaHtml(r, app.estado.doc) }; app.erro = null;
+              app.aviso = (r.avisos || []).join(' ') || null; }
         catch (e) { app.erro = 'Memória: ' + (e.message || e); }
         render();
       },
@@ -625,6 +633,8 @@
         delete app.detalheRun[chaveDet(doTipo[2], doTipo[1])];
         if (app.verificados[doTipo[2]]) delete app.verificados[doTipo[2]][doTipo[1]];
       }
+      // solo, cargas, stub ou critérios mudaram: o cálculo executado do detalhe precisa ser refeito
+      if (!doTipo && /^(fund\.|tipificacoes\.|torres\.|padrao\.)/.test(caminho)) app.detalheRun = {};
       setPath(app.estado, caminho, valor);
       const estrutural = /\.(modo|tipo|sistema|linhaId|tipo_carga|nome|submerso)$/.test(caminho) || caminho.startsWith('padrao.');
       if (estrutural) return mudou();

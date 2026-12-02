@@ -411,10 +411,73 @@ test('Memória mostra um botão por tipo adotado, com os solos', async () => {
   const { w, app, d } = await abrirPagina();
   app.estado.tipificacoes[0].solos = [{ nome: 'I' }, { nome: 'II' }];
   const tId = app.estado.torres[0].id;
-  app.estado.fund[tId] = { tp1: { I: Object.assign(w.F2.estado.itemSolo(), { adotado: 'sap' }), II: Object.assign(w.F2.estado.itemSolo(), { adotado: 'sap' }) } };
+  const com = () => { const it = Object.assign(w.F2.estado.itemSolo(), { adotado: 'sap' }); it.tipos.sap.adotada = { geometria: {} }; return it; };
+  app.estado.fund[tId] = { tp1: { I: com(), II: com() } };
   app.etapa = 'memoria'; app.render();
   const b = [...d.querySelectorAll('[data-acao="previa"]')];
   assert.equal(b.length, 1);
   assert.equal(b[0].dataset.tipo, 'sap');
   assert.match(b[0].textContent, /Sapata — solos I, II/);
+});
+
+test('Memória avisa o solo adotado sem geometria', async () => {
+  const { w, app, d } = await abrirPagina();
+  app.estado.tipificacoes[0].solos = [{ nome: 'I' }];
+  app.estado.fund[app.estado.torres[0].id] = { tp1: { I: Object.assign(w.F2.estado.itemSolo(), { adotado: 'tsb' }) } };
+  app.etapa = 'memoria'; app.render();
+  assert.match(d.querySelector('main').textContent, /Solo I: Tubulão sem base adotado, mas sem geometria/);
+  assert.equal(d.querySelector('[data-acao="previa"]'), null);
+  assert.equal(w.F2.tela.etapasConcluidas(app.estado, app.estado.torres[0].id).dimensionamento, false);
+});
+
+test('detalhe: resultado antigo que chega depois de uma edição não fica na tela', async () => {
+  const { w, app, d } = await abrirPagina();
+  prepararCargas(app);
+  app.estado.tipificacoes[0].solos = [{ nome: 'I', gamma_kgf_m3: 1700, phi_graus: 30, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.3, submerso: false }];
+  const tId = app.estado.torres[0].id;
+  const it = w.F2.estado.itemSolo();
+  it.tipos.tsb = { modo: 'verificar', geometria: { diametro_m: 1, comprimento_enterrado_m: 5 }, adotada: null, escolhaManual: false };
+  app.estado.fund[tId] = { tp1: { I: it } };
+  const portoes = [];
+  app.motor = { chamar: async (f, args) => {
+    if (f !== 'verificar') return { atende: true, verificacoes: {}, governa: {} };
+    const D = args[0].geometrias.I.diametro_m;
+    await new Promise(r => portoes.push(r));
+    return { solos: ['I'], resultados: {}, erros: { I: 'calculado com D=' + D } };
+  } };
+  app.motorPronto = Promise.resolve();
+  app.etapa = 'dimensionamento'; app.render();
+  d.querySelector('[data-acao="detalhe"][data-solo="I"][data-tipo="tsb"]').click();
+  await new Promise(r => setTimeout(r, 20));
+  muda(w, d.querySelector(`input[data-path="fund.${tId}.tp1.I.tipos.tsb.geometria.diametro_m"]`), '1,2');
+  app.render();
+  await new Promise(r => setTimeout(r, 20));
+  assert.equal(portoes.length, 2, "duas cargas do detalhe: antes e depois da edição");
+  while (portoes.length) { portoes.pop()(); await new Promise(r => setTimeout(r, 20)); }   // a antiga chega por último
+  const txt = d.querySelector('main').textContent;
+  assert.match(txt, /calculado com D=1\.2/);
+  assert.doesNotMatch(txt, /calculado com D=1\b(?!\.)/);
+});
+
+test('alternativas só completam depois das buscas dos três tipos (sem fila atrás de uma busca longa)', async () => {
+  const { app, d } = await abrirPagina();
+  prepararCargas(app);
+  app.estado.tipificacoes[0].solos = [{ nome: 'I', gamma_kgf_m3: 1700, phi_graus: 30, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.3, submerso: false }];
+  const geo = { diametro_m: 1, comprimento_enterrado_m: 4, afloramento_min_m: 0.3, afloramento_max_m: 1.5 };
+  const v = { atende: true, governa: { verificacao: 'tombamento', fs: 1.2 }, volume_concreto_m3: 3, profundidade_m: 4, linha: {}, verificacoes: {} };
+  const ordem = [];
+  app.motor = { chamar: async (f, args) => {
+    ordem.push(f === 'dimensionar' ? 'dim:' + args[0].tipo : f);
+    if (f === 'dimensionar') { await new Promise(r => setTimeout(r, 10));
+      return { solos: { I: { adotada: { geometria: geo, verificacao: v }, alternativas: [{ geometria: geo, verificacao: v }], motivo: null } }, transpasse: null, erros: {} }; }
+    return v;
+  } };
+  app.motorPronto = Promise.resolve();
+  app.etapa = 'dimensionamento'; app.render();
+  d.querySelector('[data-acao="calcular"]').click();
+  await esperarFim(app);
+  const ultimaBusca = ordem.lastIndexOf('dim:sapata');
+  assert.ok(ultimaBusca >= 0);
+  assert.equal(ordem.slice(0, ultimaBusca).filter(x => x === 'completar_alternativa').length, 0, ordem.join(' '));
+  assert.equal(ordem.filter(x => x === 'completar_alternativa').length, 3);
 });

@@ -131,3 +131,13 @@ test('apenasAdotados restringe aos solos com aquele tipo adotado', () => {
   const { entrada } = montar(e, 't1', 'tp1', { modo: 'verificar', tipo: 'tsb', apenasAdotados: true });
   assert.deepEqual(entrada.solos.map(s => s.nome), ['I', 'III']);
 });
+
+test('sapata usa o G mín/G máx digitado na aba Solos (o mesmo dos tubulões)', () => {
+  const e = estadoDeCaso(caso('tubulao_sem_base_1'));
+  const it = e.fund.t1.tp1.I;
+  it.afl = { min: 0.4, max: 1.8 };
+  it.sap.gmin = 0.3; it.sap.gmax = 1.5;          // valor antigo, copiado na criação do item
+  const { entrada } = montar(e, 't1', 'tp1', { modo: 'dimensionar', tipo: 'sap' });
+  const s = entrada.solos.find(x => x.nome === 'I');
+  assert.deepEqual([s.gmin, s.gmax], [0.4, 1.8]);
+});

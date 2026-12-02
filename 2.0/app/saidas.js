@@ -9,7 +9,7 @@
    *  `opcoes.solos` (detalhe da aba Dimensionamento) verifica só aqueles solos, adotados ou não. */
   async function run(estado, torreId, tipId, tipo, motor, opcoes = {}) {
     const filtro = opcoes.solos ? { solos: opcoes.solos } : { apenasAdotados: true };
-    const { entrada, erros } = F2().entrada.montar(estado, torreId, tipId, Object.assign({ modo: 'verificar', tipo }, filtro));
+    const { entrada, erros, avisos } = F2().entrada.montar(estado, torreId, tipId, Object.assign({ modo: 'verificar', tipo }, filtro));
     if (erros.length) throw new Error(erros.join(' '));
     const res = await motor.chamar('verificar', [entrada]);
     const T = estado.torres.find(t => t.id === torreId);
@@ -23,7 +23,7 @@
     const tiposCarga = entrada.cargas_compressao.concat(entrada.cargas_tracao)
       .map(h => ({ hipotese: h.hipotese, tipo_carga: h.tipo_carga }));
     return {
-      ft: tipo, tipo: NOME[tipo], torreNome: T.nome, entrada, res, tipNome: tip.nome, sistema: entrada.sistema_cargas,
+      ft: tipo, tipo: NOME[tipo], torreNome: T.nome, entrada, res, avisos, tipNome: tip.nome, sistema: entrada.sistema_cargas,
       linhaNome: entrada.linha, extras20: { alteracoes: estado.alteracoes || {}, escolhas, tiposCarga },
     };
   }
@@ -33,8 +33,18 @@
     const tip = estado.tipificacoes.find(t => t.id === tipId);
     const F = (estado.fund[torreId] || {})[tipId] || {};
     if (!tip) return [];
-    return F2().tipos.LISTA.map(t => ({ tipo: t.id, solos: tip.solos.map(s => s.nome).filter(n => F[n] && F[n].adotado === t.id) }))
+    const pronto = (n, t) => F[n] && F[n].adotado === t && F[n].tipos && F2().tipos.temGeometria(F[n].tipos[t], t);
+    return F2().tipos.LISTA.map(t => ({ tipo: t.id, solos: tip.solos.map(s => s.nome).filter(n => pronto(n, t.id)) }))
       .filter(x => x.solos.length);
+  }
+
+  /** Solos com tipo adotado mas sem geometria (a busca não achou opção, ou o digitado está incompleto): [{solo, tipo}]. */
+  function adotadosSemGeometria(estado, torreId, tipId) {
+    const tip = estado.tipificacoes.find(t => t.id === tipId);
+    const F = (estado.fund[torreId] || {})[tipId] || {};
+    if (!tip) return [];
+    return tip.solos.map(s => s.nome).filter(n => F[n] && F[n].adotado && !F2().tipos.temGeometria(F[n].tipos && F[n].tipos[F[n].adotado], F[n].adotado))
+      .map(n => ({ solo: n, tipo: F[n].adotado }));
   }
 
   /** Run de um solo só (painel de detalhe da aba Dimensionamento): mesma verificação da memória. */
@@ -91,7 +101,7 @@
     return X.write(wb, { type: 'array', bookType: 'xlsx' });
   }
 
-  const api = { NOME, run, runSolo, tiposAdotados, memoriaHtml, memoriaDocx, dxf, xlsx };
+  const api = { NOME, run, runSolo, tiposAdotados, adotadosSemGeometria, memoriaHtml, memoriaDocx, dxf, xlsx };
   raiz.F2 = raiz.F2 || {};
   raiz.F2.saidas = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

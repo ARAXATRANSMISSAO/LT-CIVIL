@@ -69,8 +69,8 @@ test('run só leva os solos com o tipo adotado', async () => {
 test('tiposAdotados lista só os tipos com solo adotado, na ordem do registro', () => {
   const e = F2.estado.padrao();
   e.tipificacoes[0].solos = [{ nome: 'I' }, { nome: 'II' }, { nome: 'III' }];
-  e.fund.t1 = { tp1: { I: Object.assign(F2.estado.itemSolo(), { adotado: 'sap' }), II: F2.estado.itemSolo(),
-                       III: Object.assign(F2.estado.itemSolo(), { adotado: 'tsb' }) } };
+  const com = tipo => { const it = Object.assign(F2.estado.itemSolo(), { adotado: tipo }); it.tipos[tipo].adotada = { geometria: {} }; return it; };
+  e.fund.t1 = { tp1: { I: com('sap'), II: F2.estado.itemSolo(), III: com('tsb') } };
   assert.deepEqual(saidas.tiposAdotados(e, 't1', 'tp1'), [{ tipo: 'tsb', solos: ['III'] }, { tipo: 'sap', solos: ['I'] }]);
   assert.deepEqual(saidas.tiposAdotados(F2.estado.padrao(), 't1', 'tp1'), []);
 });
@@ -101,3 +101,16 @@ function estadoMinimo(c) {
   }
   return e;
 }
+
+test('tipo adotado sem geometria não conta como pronto para a memória', () => {
+  const e = F2.estado.padrao();
+  e.tipificacoes[0].solos = [{ nome: 'I' }, { nome: 'II' }];
+  const I = Object.assign(F2.estado.itemSolo(), { adotado: 'tsb' });
+  I.tipos.tsb.adotada = { geometria: { diametro_m: 1, comprimento_enterrado_m: 4 } };
+  const II = Object.assign(F2.estado.itemSolo(), { adotado: 'tsb' });       // busca não achou opção
+  e.fund.t1 = { tp1: { I, II } };
+  assert.deepEqual(saidas.tiposAdotados(e, 't1', 'tp1'), [{ tipo: 'tsb', solos: ['I'] }]);
+  assert.deepEqual(saidas.adotadosSemGeometria(e, 't1', 'tp1'), [{ solo: 'II', tipo: 'tsb' }]);
+  II.tipos.tsb.modo = 'verificar'; II.tipos.tsb.geometria = { diametro_m: 1 };   // digitado incompleto
+  assert.deepEqual(saidas.adotadosSemGeometria(e, 't1', 'tp1'), [{ solo: 'II', tipo: 'tsb' }]);
+});
