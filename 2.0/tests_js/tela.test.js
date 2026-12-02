@@ -56,7 +56,7 @@ test('página carrega no navegador simulado: menu C1 sem logo e etapas', async (
   const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'file:///C:/fundacoes/2.0/index.html', pretendToBeVisual: true });
   const w = dom.window;
   const srcs = [...w.document.querySelectorAll('script[src]')].map(s => s.getAttribute('src'));
-  assert.deepEqual(srcs.slice(-12), ['app/embutidos.js', 'app/formato.js', 'app/motor.js', 'app/estado.js', 'app/tipos.js', 'app/importacao.js',
+  assert.deepEqual(srcs.slice(-13), ['app/embutidos.js', 'app/formato.js', 'app/stub.js', 'app/motor.js', 'app/estado.js', 'app/tipos.js', 'app/importacao.js',
     'app/entrada.js', 'app/figuras.js', 'app/relatorio20.js', 'app/saidas.js', 'app/tela.js', 'app/iniciar.js']);
   for (const src of srcs) {
     if (src.startsWith('../modelo/docx')) continue;    // biblioteca grande, só usada no Word
@@ -274,4 +274,30 @@ test('aba Linhas e torres: lista tudo, cria e seleciona', async () => {
   d.querySelector(`[data-acao="abrirTorre"][data-torre="${app.estado.torres[0].id}"]`).click();
   assert.equal(app.torreId, app.estado.torres[0].id);
   assert.equal(app.etapa, 'torre');
+});
+
+test('aba Torre mostra o E calculado em pt-BR', async () => {
+  const { app, d } = await abrirPagina();
+  Object.assign(app.estado.torres[0].stub, { altura_vertical_mm: 736.4, secante_beta_real: 1.0088 });
+  app.etapa = 'torre'; app.render();
+  const txt = d.querySelector('main').textContent;
+  assert.match(txt, /Calculado pelo programa/);
+  assert.match(txt, /E real[\s\S]*97,91/);
+  assert.match(txt, /Inclinação[\s\S]*13,295/);
+});
+
+test('aba Torre: E digitado aparece junto com o calculado', async () => {
+  const { app, d } = await abrirPagina();
+  Object.assign(app.estado.torres[0].stub, { altura_vertical_mm: 736.4, secante_beta_real: 1.0088, e_real_mm: 120 });
+  app.etapa = 'torre'; app.render();
+  assert.match(d.querySelector('main').textContent, /digitado 120,00 · calculado 97,91/);
+});
+
+test('aba Torre: mudar a secante refaz só o quadro do E', async () => {
+  const { w, app, d } = await abrirPagina();
+  app.etapa = 'torre'; app.render();
+  const campo = d.querySelector('input[data-path="torres.0.stub.altura_real_mm"]');
+  muda(w, d.querySelector('input[data-path="torres.0.stub.secante_beta_real"]'), '1,0088');
+  assert.ok(campo.isConnected, 'os campos não foram redesenhados');
+  assert.match(d.querySelector('#quadro-stub').textContent, /97,91/);
 });

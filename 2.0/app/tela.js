@@ -184,12 +184,27 @@
         ${campoNum('e2 · excen. horizontal (mm)', b + '.stub.e_horiz_mm', s.e_horiz_mm, { casas: 1 })}
         ${campoNum('Acréscimo de nivelamento N1 — com base (m)', b + '.nivelamento_n1_m', T.nivelamento_n1_m || 0, { casas: 2 })}
       </div></section>
+      ${quadroStub(s)}
       <section class="cartao"><h2>Geometria da torre (desenho)</h2><div class="grade">
         ${campoNum('Largura da aba (mm)', b + '.geom.largura_aba_mm', T.geom.largura_aba_mm, { casas: 0 })}
         ${campoNum('Base transversal (m)', b + '.geom.base_transversal_m', T.geom.base_transversal_m)}
         ${campoNum('Base longitudinal (m)', b + '.geom.base_longitudinal_m', T.geom.base_longitudinal_m)}
         ${campoNum('Deflexão (°)', b + '.geom.deflexao_graus', T.geom.deflexao_graus, { casas: 1 })}
       </div></section>`;
+    }
+
+    // E, inclinação e e1 calculados (mesma conta do motor); o E digitado prevalece e aparece ao lado do calculado
+    function quadroStub(s) {
+      const c = F2().stub.calcular(s);
+      if (c.erro) return `<section class="cartao" id="quadro-stub"><h2>Calculado pelo programa</h2><div class="aviso-erro">${esc(c.erro)}</div></section>`;
+      const linhaE = (rot, d, dig) => {
+        const v = typeof s[dig] === 'number' ? `digitado ${fmt(s[dig], 2)} · calculado ${fmt(c[`E_${d}_calc_mm`], 2)}` : fmt(c[`E_${d}_mm`], 2);
+        return `<tr><td>${rot}</td><td class="num">${v}</td><td>mm</td></tr>`;
+      };
+      return `<section class="cartao" id="quadro-stub"><h2>Calculado pelo programa <small>E = H·√(sec² − 1)</small></h2><table><tbody>
+        ${linhaE('E real', 'real', 'e_real_mm')}${linhaE('E transversal', 'trans', 'e_trans_mm')}${linhaE('E longitudinal', 'long', 'e_long_mm')}
+        <tr><td>Inclinação</td><td class="num">${fmt(c.inclinacao_pct, 3)}</td><td>%</td></tr>
+        <tr><td>e1 · excentricidade vertical</td><td class="num">${fmt(c.e1_mm, 3)}</td><td>mm</td></tr></tbody></table></section>`;
     }
 
     function linhaHip(h, lado, j, sis, i) {
@@ -532,6 +547,9 @@
       // valor simples: só reformata o próprio campo e atualiza o menu (o cursor continua onde o usuário clicou)
       if (!el.dataset.texto && !el.dataset.bool && valor !== null) el.value = fmt(valor, +el.dataset.casas);
       el.classList.remove('invalido');
+      // stub: só o quadro do E calculado é refeito (o cursor fica onde está)
+      const q = /\.stub\./.test(caminho) && $('#quadro-stub');
+      if (q) q.outerHTML = quadroStub(torre().stub);
       clearTimeout(salvarTimer);
       salvarTimer = setTimeout(() => F2().estado.salvarLocal(app.estado), 400);
       renderMenu();
