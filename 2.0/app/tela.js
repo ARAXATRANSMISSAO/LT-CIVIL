@@ -210,7 +210,7 @@
     function linhaHip(h, lado, j, sis, i) {
       const b = `torres.${i}.cargas.${sis}.${lado}.${j}`;
       const semTipo = !h.tipo_carga;
-      return `<tr${semTipo ? ' class="pendente"' : ''}><td>${campoTxt('', b + '.hipotese', h.hipotese)}</td><td>${campoTxt('', b + '.descricao', h.descricao)}</td>
+      return `<tr${semTipo ? ' class="pendente"' : ''}><td>${campoTxt('', b + '.hipotese', h.hipotese)}</td>
         <td>${seletor(b + '.tipo_carga', h.tipo_carga || '', [['', '⚠ escolher'], ['vento', 'Vento (1,3)'], ['construcao', 'Construção (1,0)']])}</td>
         <td>${campoNum('', b + '.vertical_kgf', h.vertical_kgf, { casas: 0 })}</td><td>${campoNum('', b + '.transversal_kgf', h.transversal_kgf, { casas: 0 })}</td>
         <td>${campoNum('', b + '.longitudinal_kgf', h.longitudinal_kgf, { casas: 0 })}</td>
@@ -225,19 +225,22 @@
       let conf = '';
       if (app.conferencia) {
         const c = app.conferencia;
-        const linhas = Object.entries(c.torres).flatMap(([tn, x]) => ['compressao', 'tracao'].flatMap(lado => x[lado].map((h, j) =>
-          `<tr${h.tipo_carga ? '' : ' class="pendente"'}><td>${esc(tn)}</td><td>${esc(h.hipotese)}</td><td>${esc(h.descricao)}</td><td>${lado === 'compressao' ? 'Compressão' : 'Tração'}</td>
-           <td><select data-conf="${esc(tn)}|${lado}|${j}">${[['', '⚠ escolher'], ['vento', 'Vento (1,3)'], ['construcao', 'Construção (1,0)']].map(([v, t]) => `<option value="${v}"${(h.tipo_carga || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
-           <td class="tag">${esc(h.origem || 'não reconhecida')}</td><td class="num">${fmt(h.vertical_kgf, 0)}</td><td class="num">${fmt(h.transversal_kgf, 0)}</td><td class="num">${fmt(h.longitudinal_kgf, 0)}</td></tr>`)));
+        const linhas = Object.entries(c.torres).flatMap(([tn, x]) => ['compressao', 'tracao'].flatMap(lado => x[lado].map(h =>
+          `<tr><td>${esc(tn)}</td><td>${esc(h.hipotese)}</td><td>${lado === 'compressao' ? 'Compressão' : 'Tração'}</td>
+           <td class="num">${fmt(h.vertical_kgf, 0)}</td><td class="num">${fmt(h.transversal_kgf, 0)}</td><td class="num">${fmt(h.longitudinal_kgf, 0)}</td></tr>`)));
+        const tipoArq = `<label class="campo inline"><span>Este arquivo é de</span><select data-acao-change="tipoArquivo">${
+          [['', 'escolher…'], ['vento', 'Vento (1,3)'], ['construcao', 'Sem vento / construção (1,0)']]
+            .map(([v, t]) => `<option value="${v}"${(app.tipoArquivo || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
         const escolherUnidade = c.unidadeLida ? '' : `<div class="aviso-erro"><b>O arquivo não informa a unidade das cargas.</b>
           <label class="campo inline"><span>Unidade</span><select data-acao-change="unidadeConf"><option value="">escolher…</option>
           <option value="kgf">kgf</option><option value="tf">tf</option><option value="kN">kN</option></select></label></div>`;
         conf = escolherUnidade + `<section class="cartao destaque"><h2>Conferência da importação <small>unidade ${c.unidadeLida ? esc(c.unidade) : '?'} → kgf ·${c.sistema === 'ret' ? 'Retangulares' : 'Ortogonais'} · fornecedor ${esc(c.fornecedor || '—')}</small></h2>
           ${c.problemas.length ? `<div class="aviso-erro"><b>Linhas com problema (não entram):</b><ul>${c.problemas.map(p => `<li>Linha ${p.linha}: ${esc(p.msg)}</li>`).join('')}</ul></div>` : ''}
-          <table><thead><tr><th>Torre</th><th>Hipótese</th><th>Descrição</th><th>Tipo</th><th>Tipo de carga</th><th>Origem</th><th class="num">V (kgf)</th><th class="num">T (kgf)</th><th class="num">L (kgf)</th></tr></thead><tbody>${linhas.join('')}</tbody></table>
+          <div class="acoes">${tipoArq}</div>
+          <table><thead><tr><th>Torre</th><th>Hipótese</th><th>Tipo</th><th class="num">V (kgf)</th><th class="num">T (kgf)</th><th class="num">L (kgf)</th></tr></thead><tbody>${linhas.join('')}</tbody></table>
           <div class="acoes"><button class="principal" data-acao="confirmarImportacao">Confirmar</button> <button data-acao="cancelarImportacao">Cancelar</button></div></section>`;
       }
-      const tabela = lado => `<h3>${lado === 'compressao' ? 'Compressão' : 'Tração'}</h3><table class="edit"><thead><tr><th>Hipótese</th><th>Descrição</th><th>Tipo de carga</th><th class="num">V (kgf)</th><th class="num">T (kgf)</th><th class="num">L (kgf)</th><th></th></tr></thead>
+      const tabela = lado => `<h3>${lado === 'compressao' ? 'Compressão' : 'Tração'}</h3><table class="edit"><thead><tr><th>Hipótese</th><th>Tipo de carga</th><th class="num">V (kgf)</th><th class="num">T (kgf)</th><th class="num">L (kgf)</th><th></th></tr></thead>
         <tbody>${C[lado].map((h, j) => linhaHip(h, lado, j, sis, i)).join('')}</tbody></table><button data-acao="novaHip" data-lado="${lado}">+ Hipótese</button>`;
       return `<div class="cab"><h1>Cargas</h1><p>Hipóteses da torre ${esc(T.nome)}. O tipo de carga define o fator da tensão de borda na compressão da sapata (vento 1,3; construção 1,0).</p></div>
         <section class="cartao">${imp}</section>${conf}<section class="cartao">${tabela('compressao')}${tabela('tracao')}</section>`;
@@ -453,19 +456,17 @@
       novaTorre() { const id = novoId('t'); app.estado.torres.push(F2().estado.torreVazia(id, 'Torre ' + (app.estado.torres.length + 1))); app.torreId = id; mudou(); },
       duplicarTorre() { const c = JSON.parse(JSON.stringify(torre())); c.id = 't' + Date.now(); c.nome += ' (cópia)'; app.estado.torres.push(c); app.estado.fund[c.id] = JSON.parse(JSON.stringify(app.estado.fund[torre().id] || {})); app.torreId = c.id; mudou(); },
       excluirTorre() { if (app.estado.torres.length < 2 || !win.confirm('Excluir a torre ' + torre().nome + '?')) return; app.estado.torres = app.estado.torres.filter(t => t !== torre()); app.torreId = app.estado.torres[0].id; mudou(); },
-      novaHip(b) { const T = torre(); T.cargas[T.sistema || 'ort'][b.dataset.lado].push({ hipotese: '', descricao: '', tipo_carga: null, vertical_kgf: 0, transversal_kgf: 0, longitudinal_kgf: 0 }); mudou(); },
+      novaHip(b) { const T = torre(); T.cargas[T.sistema || 'ort'][b.dataset.lado].push({ hipotese: '', tipo_carga: null, vertical_kgf: 0, transversal_kgf: 0, longitudinal_kgf: 0 }); mudou(); },
       removerHip(b) { const T = torre(); T.cargas[T.sistema || 'ort'][b.dataset.lado].splice(+b.dataset.j, 1); mudou(); },
       novoSolo() { tipif().solos.push({ nome: 'S' + (tipif().solos.length + 1), gamma_kgf_m3: 1700, phi_graus: 30, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.3, submerso: false }); mudou(); },
       baixarModelo() { baixar('modelo-cargas-araxa.xlsx', F2().importacao.modeloXlsx(), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); },
       confirmarImportacao() {
         if (!app.conferencia.unidadeLida) { app.erro = 'Informe a unidade das cargas (kgf, tf ou kN) antes de confirmar.'; return render(); }
-        if (app.conferencia.naoClassificadas.length) {
-          const falta = Object.values(app.conferencia.torres).flatMap(x => x.compressao.concat(x.tracao)).filter(h => !h.tipo_carga).length;
-          if (falta) { app.erro = `Classifique o tipo de carga de ${falta} hipótese(s) antes de confirmar.`; return render(); }
-        }
-        app.estado = F2().importacao.aplicar(app.estado, app.conferencia); app.conferencia = null; app.erro = null; mudou();
+        try { app.estado = F2().importacao.aplicar(app.estado, app.conferencia, app.tipoArquivo); }
+        catch (e) { app.erro = String(e.message || e); return render(); }
+        app.conferencia = null; app.tipoArquivo = ''; app.erro = null; mudou();
       },
-      cancelarImportacao() { app.conferencia = null; render(); },
+      cancelarImportacao() { app.conferencia = null; app.tipoArquivo = ''; render(); },
       calcular,
       redimensionar(b) { fundTip()[b.dataset.solo].modo = 'dimensionar'; mudou(); },
       adotar(b) {
@@ -497,19 +498,13 @@
 
     function aoMudar(ev) {
       const el = ev.target;
-      if (el.dataset.conf !== undefined) {
-        const [tn, lado, j] = el.dataset.conf.split('|');
-        const h = app.conferencia.torres[tn][lado][+j];
-        h.tipo_carga = el.value || null; h.origem = el.value ? 'escolhida na conferência' : null;
-        return render();
-      }
+      if (el.dataset.acaoChange === 'tipoArquivo') { app.tipoArquivo = el.value; app.erro = null; return render(); }
       if (el.dataset.acaoChange === 'trocarTorre') { app.torreId = el.value; app.resultados = {}; app.verificados = {}; return render(); }
       if (el.dataset.acaoChange === 'trocarTip') { app.tipId = el.value; app.resultados = {}; app.verificados = {}; return render(); }
       if (el.dataset.acaoChange === 'avancado') { app.estado.avancado = el.checked; return mudou(); }
       if (el.dataset.acaoChange === 'unidadeConf') {
         if (!el.value) return;
-        app.conferencia = F2().importacao.interpretar(app.importacaoLinhas,
-          { codigosFornecedor: app.estado.codigosFornecedor || {}, fornecedor: torre().fornecedor, unidade: el.value });
+        app.conferencia = F2().importacao.interpretar(app.importacaoLinhas, { fornecedor: torre().fornecedor, unidade: el.value });
         app.erro = null;
         return render();
       }
@@ -567,9 +562,8 @@
         }
         // CSV vai como bytes: lerArquivo decide entre UTF-8 e Windows-1252 (CSV do Excel em português)
         app.importacaoLinhas = F2().importacao.lerArquivo(f.name, await f.arrayBuffer());
-        const c = F2().importacao.interpretar(app.importacaoLinhas,
-                                              { codigosFornecedor: app.estado.codigosFornecedor || {}, fornecedor: torre().fornecedor });
-        app.conferencia = c; app.etapa = 'cargas'; app.erro = null; render();
+        app.conferencia = F2().importacao.interpretar(app.importacaoLinhas, { fornecedor: torre().fornecedor });
+        app.tipoArquivo = ''; app.etapa = 'cargas'; app.erro = null; render();
       } catch (e) {
         app.erro = String(e.message || e); render();
       }

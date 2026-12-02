@@ -1,21 +1,12 @@
-// Importação das hipóteses de carga (.xlsx ou .csv) com o tipo de carga de cada hipótese (vento × construção).
+// Importação das hipóteses de carga (.xlsx ou .csv). O tipo de carga (vento 1,3 × sem vento/construção 1,0) é escolhido por arquivo.
 (function (raiz) {
   'use strict';
 
   const formato = (raiz.F2 && raiz.F2.formato) || (typeof require === 'function' ? require('./formato.js') : null);
   const KGF = { kgf: 1, tf: 1000, kn: 101.971621 };
-  const ROTULOS = { torre: 'torre', hipotese: 'hipotese', descricao: 'descricao', tipo: 'tipo', carga: 'carga', v: 'v', t: 't', l: 'l' };
+  const ROTULOS = { torre: 'torre', hipotese: 'hipotese', tipo: 'tipo', v: 'v', t: 't', l: 'l' };   // outras colunas são ignoradas
 
   const normal = s => String(s === undefined || s === null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
-
-  // Tipo de carga pelas palavras do texto: vento → 1,3; construção, montagem ou manutenção → 1,0.
-  function classificar(texto) {
-    const t = normal(texto);
-    if (!t) return null;
-    if (/(constru|montag|manut)/.test(t)) return 'construcao';
-    if (/vento/.test(t)) return 'vento';
-    return null;
-  }
 
   function lerArquivo(nome, conteudo) {
     if (/\.xlsx?$/i.test(nome)) {
@@ -36,8 +27,8 @@
     return txt.split(/\r?\n/).map(l => l.split(sep).map(c => c.trim()));
   }
 
-  function interpretar(linhas, { codigosFornecedor = {}, fornecedor, unidade } = {}) {
-    const c = { unidade: 'kgf', unidadeLida: false, sistema: 'ort', fornecedor: fornecedor || '', torres: {}, problemas: [], naoClassificadas: [] };
+  function interpretar(linhas, { fornecedor, unidade } = {}) {
+    const c = { unidade: 'kgf', unidadeLida: false, sistema: 'ort', fornecedor: fornecedor || '', torres: {}, problemas: [] };
     const definirUnidade = u => { c.unidade = u === 'kn' ? 'kN' : u; c.unidadeLida = true; };
     if (unidade) definirUnidade(normal(unidade));   // escolhida na conferência: prevalece sobre o arquivo
     let cab = null, semCabecalho = 0;
@@ -89,25 +80,19 @@
         if (Number.isNaN(x)) return c.problemas.push({ linha: n, msg: `Hipótese ${hipotese}: valor de ${k.toUpperCase()} inválido ou vazio ("${bruto}").` });
         valores[campo] = x * fator;
       }
-      const descricao = String(pega('descricao')).trim();
-      let tipo_carga = classificar(pega('carga')), origem = tipo_carga ? 'coluna Carga' : null;
-      if (!tipo_carga) { tipo_carga = classificar(descricao); origem = tipo_carga ? 'descrição' : null; }
-      if (!tipo_carga) {
-        const conhecido = (codigosFornecedor[c.fornecedor] || {})[hipotese];
-        if (conhecido) { tipo_carga = conhecido; origem = 'código do fornecedor'; }
-      }
-      if (!tipo_carga) c.naoClassificadas.push({ torre, hipotese });
       const t = c.torres[torre] || (c.torres[torre] = { compressao: [], tracao: [] });
-      t[lado].push(Object.assign({ hipotese, descricao, tipo_carga, origem }, valores));
+      t[lado].push(Object.assign({ hipotese }, valores));
     });
     // modelo em branco (só metadados) não é problema; dados sem cabeçalho são
     if (!cab && semCabecalho) c.problemas.push({ linha: 0, msg: 'Cabeçalho não encontrado (precisa das colunas Hipótese e V).' });
     return c;
   }
 
-  function aplicar(estado, c) {
+  /** Grava as hipóteses do arquivo com o tipo escolhido para o arquivo inteiro. Soma às existentes:
+   *  mesma hipótese (nome) no mesmo lado é atualizada na mesma posição; as novas vão para o fim. */
+  function aplicar(estado, c, tipoCarga) {
+    if (tipoCarga !== 'vento' && tipoCarga !== 'construcao') throw new Error('Escolha se o arquivo é de vento ou sem vento.');
     const e = JSON.parse(JSON.stringify(estado));
-    e.codigosFornecedor = e.codigosFornecedor || {};
     for (const [nome, cargas] of Object.entries(c.torres)) {
       let t = e.torres.find(x => x.nome === nome);
       if (!t) {
@@ -116,15 +101,18 @@
                 : { id: 't' + (e.torres.length + 1), nome, cargas: { ort: { compressao: [], tracao: [] }, ret: { compressao: [], tracao: [] } } };
         e.torres.push(t);
       }
-      const limpa = h => ({ hipotese: h.hipotese, descricao: h.descricao, tipo_carga: h.tipo_carga,
-                            vertical_kgf: h.vertical_kgf, transversal_kgf: h.transversal_kgf, longitudinal_kgf: h.longitudinal_kgf });
-      t.cargas[c.sistema] = { compressao: cargas.compressao.map(limpa), tracao: cargas.tracao.map(limpa) };
-      t.sistema = c.sistema;
-      if (c.fornecedor) {
-        t.fornecedor = c.fornecedor;
-        const mapa = e.codigosFornecedor[c.fornecedor] || (e.codigosFornecedor[c.fornecedor] = {});
-        for (const h of cargas.compressao.concat(cargas.tracao)) if (h.tipo_carga) mapa[h.hipotese] = h.tipo_carga;
+      const atual = t.cargas[c.sistema] || (t.cargas[c.sistema] = { compressao: [], tracao: [] });
+      for (const lado of ['compressao', 'tracao']) {
+        const lista = atual[lado] || (atual[lado] = []);
+        for (const h of cargas[lado]) {
+          const nova = { hipotese: h.hipotese, tipo_carga: tipoCarga,
+                         vertical_kgf: h.vertical_kgf, transversal_kgf: h.transversal_kgf, longitudinal_kgf: h.longitudinal_kgf };
+          const k = lista.findIndex(x => String(x.hipotese).trim() === String(h.hipotese).trim());
+          if (k >= 0) lista[k] = nova; else lista.push(nova);
+        }
       }
+      t.sistema = c.sistema;
+      if (c.fornecedor) t.fornecedor = c.fornecedor;
     }
     return e;
   }
@@ -133,15 +121,15 @@
     const X = raiz.XLSX;
     const ws = X.utils.aoa_to_sheet([
       ['Unidade', 'kgf'], ['Sistema', 'Ortogonais'], ['Fornecedor', ''], [],
-      ['Torre', 'Hipótese', 'Descrição', 'Tipo', 'Carga', 'V', 'T', 'L'],
+      ['Torre', 'Hipótese', 'Tipo', 'V', 'T', 'L'],
     ]);
-    ws['!cols'] = [{ wch: 10 }, { wch: 12 }, { wch: 34 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
+    ws['!cols'] = [{ wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
     const wb = X.utils.book_new();
     X.utils.book_append_sheet(wb, ws, 'Cargas');
     return X.write(wb, { type: 'array', bookType: 'xlsx' });
   }
 
-  const api = { classificar, lerArquivo, interpretar, aplicar, modeloXlsx, KGF };
+  const api = { lerArquivo, interpretar, aplicar, modeloXlsx, KGF };
   raiz.F2 = raiz.F2 || {};
   raiz.F2.importacao = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

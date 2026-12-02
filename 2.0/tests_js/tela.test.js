@@ -252,8 +252,28 @@ test('arquivo sem unidade: a conferência pede a unidade antes de confirmar', as
   assert.match(d.querySelector('main').textContent, /Informe a unidade/);
   assert.equal(app.estado.torres[0].cargas.ort.compressao.length, 0);
   muda(w, d.querySelector('select[data-acao-change="unidadeConf"]'), 'tf');
+  muda(w, d.querySelector('select[data-acao-change="tipoArquivo"]'), 'vento');
   d.querySelector('[data-acao="confirmarImportacao"]').click();
   assert.equal(app.estado.torres[0].cargas.ort.compressao[0].vertical_kgf, 20500);
+});
+
+test('importação: escolher vento ou sem vento para o arquivo, sem coluna Descrição', async () => {
+  const { w, app, d } = await abrirPagina();
+  const imp = w.F2.importacao;
+  app.importacaoLinhas = imp.lerArquivo('c.csv', 'Unidade;kgf\nTorre;Hipótese;Tipo;V;T;L\nTorre 1;E1;Compressão;100;1;1\nTorre 1;T1;Tração;50;1;1\n');
+  app.conferencia = imp.interpretar(app.importacaoLinhas, {});
+  app.etapa = 'cargas'; app.render();
+  const main = () => d.querySelector('main');
+  assert.doesNotMatch(main().querySelector('.destaque').textContent, /Descrição|Origem/);
+  d.querySelector('[data-acao="confirmarImportacao"]').click();
+  assert.match(main().textContent, /vento ou sem vento/);
+  assert.equal(app.estado.torres[0].cargas.ort.compressao.length, 0);
+  muda(w, d.querySelector('select[data-acao-change="tipoArquivo"]'), 'construcao');
+  d.querySelector('[data-acao="confirmarImportacao"]').click();
+  const C = app.estado.torres[0].cargas.ort;
+  assert.equal(C.compressao.concat(C.tracao).map(h => h.tipo_carga).join(), 'construcao,construcao');
+  assert.doesNotMatch(main().textContent, /Descrição/);          // tabela de hipóteses sem a coluna
+  assert.equal(app.tipoArquivo, '');
 });
 
 test('aba Linhas e torres: lista tudo, cria e seleciona', async () => {

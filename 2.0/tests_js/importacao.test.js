@@ -1,7 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 globalThis.XLSX = require('../vendor/xlsx.full.min.js');
-const { lerArquivo, interpretar, aplicar, modeloXlsx, classificar } = require('../app/importacao.js');
+const imp = require('../app/importacao.js');
+const { lerArquivo, interpretar, aplicar, modeloXlsx } = imp;
 
 const CSV = '﻿Unidade;tf\nFornecedor;ACME\nSistema;Ortogonais\n\n' +
   'Hipótese;Torre;V;T;L;Tipo;Descrição\n' +
@@ -16,10 +17,9 @@ test('csv com BOM, colunas fora de ordem e linha vazia', () => {
   const h = c.torres.M5SL.compressao;
   assert.equal(h.length, 2);
   assert.equal(h[0].vertical_kgf, 44172); assert.equal(h[0].transversal_kgf, 2675); assert.equal(h[0].longitudinal_kgf, 710);
-  assert.equal(h[0].tipo_carga, 'vento'); assert.equal(h[0].origem, 'descrição');
-  assert.equal(h[1].tipo_carga, 'construcao');
+  assert.ok(!('tipo_carga' in h[0]) && !('descricao' in h[0]) && !('origem' in h[0]));
   assert.equal(c.torres.M5SL.tracao[0].vertical_kgf, 31429);
-  assert.deepEqual(c.problemas, []); assert.deepEqual(c.naoClassificadas, []);
+  assert.deepEqual(c.problemas, []);
 });
 
 test('converte tf e kN para kgf', () => {
@@ -30,47 +30,12 @@ test('converte tf e kN para kgf', () => {
   assert.equal(interpretar(linhas('kgf'), {}).torres.T1.compressao[0].vertical_kgf, 1);
 });
 
-test('código já conhecido do fornecedor classifica sem descrição', () => {
-  const l = lerArquivo('c.csv', 'Fornecedor;ACME\nTorre;Hipótese;Tipo;V;T;L\nM5SL;A4 12.2;Compressão;100;1;1\n');
-  const c = interpretar(l, { codigosFornecedor: { ACME: { 'A4 12.2': 'construcao' } } });
-  assert.equal(c.torres.M5SL.compressao[0].tipo_carga, 'construcao');
-  assert.equal(c.torres.M5SL.compressao[0].origem, 'código do fornecedor');
-});
-
-test('coluna Carga prevalece sobre a descrição', () => {
-  const l = lerArquivo('c.csv', 'Torre;Hipótese;Tipo;Carga;Descrição;V;T;L\nT1;X;Compressão;Construção;vento forte;100;1;1\n');
-  assert.equal(interpretar(l, {}).torres.T1.compressao[0].tipo_carga, 'construcao');
-});
-
-test('hipótese sem classificação vai para naoClassificadas e não assume vento', () => {
-  const l = lerArquivo('c.csv', 'Torre;Hipótese;Tipo;V;T;L\nT1;Z9;Compressão;100;1;1\n');
-  const c = interpretar(l, {});
-  assert.equal(c.torres.T1.compressao[0].tipo_carga, null);
-  assert.deepEqual(c.naoClassificadas, [{ torre: 'T1', hipotese: 'Z9' }]);
-});
-
 test('linha incompleta vira problema e não entra', () => {
   const l = lerArquivo('c.csv', 'Torre;Hipótese;Tipo;Carga;V;T;L\nT1;H1;Compressão;Vento;;1;1\nT1;H2;Lateral;Vento;5;1;1\nT1;H3;Tração;Vento;abc;1;1\n');
   const c = interpretar(l, {});
   assert.equal((c.torres.T1 || { compressao: [] }).compressao.length, 0);
   assert.equal(c.problemas.length, 3);
   assert.match(c.problemas[0].msg, /V/);
-});
-
-test('aplicar grava hipóteses e o mapa código → tipo do fornecedor', () => {
-  const estado = { torres: [{ id: 't1', nome: 'M5SL', fornecedor: '', sistema: 'ort', cargas: { ort: { compressao: [], tracao: [] }, ret: { compressao: [], tracao: [] } } }], codigosFornecedor: {} };
-  const c = interpretar(lerArquivo('c.csv', CSV), {});
-  const e = aplicar(estado, c);
-  assert.equal(e.torres[0].cargas.ort.compressao.length, 2);
-  assert.equal(e.torres[0].fornecedor, 'ACME');
-  assert.deepEqual(e.codigosFornecedor.ACME, { 'E4 2': 'vento', 'A4 12.2': 'construcao', 'E6 2R': 'vento' });
-});
-
-test('classificar por palavras', () => {
-  assert.equal(classificar('Vento a 45°'), 'vento');
-  assert.equal(classificar('CONSTRUÇÃO E MONTAGEM'), 'construcao');
-  assert.equal(classificar('manutenção'), 'construcao');
-  assert.equal(classificar('ruptura de cabo'), null);
 });
 
 test('xlsx do próprio modelo é lido de volta', () => {
@@ -119,5 +84,41 @@ test('CSV do Excel em português (Windows-1252) é lido', () => {
   const bytes = Uint8Array.from([...txt].map(ch => ch.charCodeAt(0)));   // latin-1 ≈ windows-1252 para estes caracteres
   const c = interpretar(lerArquivo('c.csv', bytes.buffer), {});
   assert.deepEqual(c.problemas, []);
-  assert.equal(c.torres.T1.compressao[0].tipo_carga, 'construcao');
+  assert.equal(c.torres.T1.compressao[0].vertical_kgf, 100);
+});
+
+test('aplicar marca o tipo do arquivo em todas as hipóteses e não grava descrição', () => {
+  const estado = { torres: [{ id: 't1', nome: 'M5SL', sistema: 'ort', fornecedor: '', cargas: { ort: { compressao: [], tracao: [] }, ret: { compressao: [], tracao: [] } } }] };
+  const e = aplicar(estado, interpretar(lerArquivo('c.csv', CSV), {}), 'construcao');
+  const hs = e.torres[0].cargas.ort.compressao.concat(e.torres[0].cargas.ort.tracao);
+  assert.equal(hs.length, 3);
+  assert.ok(hs.every(h => h.tipo_carga === 'construcao' && !('descricao' in h)));
+  assert.equal(e.torres[0].fornecedor, 'ACME');
+});
+
+test('segundo arquivo soma hipóteses e atualiza só nome + lado iguais', () => {
+  let e = { torres: [{ id: 't1', nome: 'T1', sistema: 'ort', cargas: { ort: { compressao: [], tracao: [] }, ret: { compressao: [], tracao: [] } } }] };
+  const ler = txt => interpretar(lerArquivo('c.csv', 'Unidade;kgf\nTorre;Hipótese;Tipo;V;T;L\n' + txt), {});
+  e = aplicar(e, ler('T1;H1;Compressão;100;1;1\nT1;H2;Compressão;200;1;1\n'), 'vento');
+  e = aplicar(e, ler('T1;H2;Compressão;250;1;1\nT1;H3;Compressão;300;1;1\nT1;H1;Tração;50;1;1\n'), 'construcao');
+  const c = e.torres[0].cargas.ort;
+  assert.deepEqual(c.compressao.map(h => [h.hipotese, h.vertical_kgf, h.tipo_carga]),
+    [['H1', 100, 'vento'], ['H2', 250, 'construcao'], ['H3', 300, 'construcao']]);
+  assert.deepEqual(c.tracao.map(h => [h.hipotese, h.vertical_kgf]), [['H1', 50]]);
+});
+
+test('aplicar sem tipo do arquivo é recusado', () => {
+  assert.throws(() => aplicar({ torres: [] }, interpretar(lerArquivo('c.csv', CSV), {}), ''), /vento ou sem vento/);
+});
+
+test('modelo sem Descrição', () => {
+  const X = globalThis.XLSX, wb = X.read(modeloXlsx(), { type: 'array' });
+  const aoa = X.utils.sheet_to_json(wb.Sheets.Cargas, { header: 1 });
+  assert.deepEqual(aoa.find(l => l[0] === 'Torre'), ['Torre', 'Hipótese', 'Tipo', 'V', 'T', 'L']);
+});
+
+test('colunas antigas (Descrição, Carga) são ignoradas sem problema', () => {
+  const c = interpretar(lerArquivo('c.csv', 'Torre;Hipótese;Tipo;Carga;Descrição;V;T;L\nT1;X;Compressão;Construção;vento forte;100;1;1\n'), {});
+  assert.deepEqual(c.problemas, []); assert.equal(c.torres.T1.compressao[0].vertical_kgf, 100);
+  assert.equal(imp.classificar, undefined);
 });
