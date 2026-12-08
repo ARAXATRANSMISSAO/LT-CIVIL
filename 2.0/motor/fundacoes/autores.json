@@ -26,8 +26,14 @@
         "situacao": "validar"
       },
       {
-        "id": "winkler",
-        "nome": "Winkler (Velloso e Lopes)",
+        "id": "winkler_arenoso",
+        "nome": "Winkler, solo arenoso (Velloso e Lopes)",
+        "situacao": "validar",
+        "informativo": true
+      },
+      {
+        "id": "winkler_argiloso",
+        "nome": "Winkler, solo argiloso (Velloso e Lopes)",
         "situacao": "validar",
         "informativo": true
       }
@@ -60,8 +66,14 @@
         "situacao": "validar"
       },
       {
-        "id": "winkler",
-        "nome": "Winkler (Velloso e Lopes)",
+        "id": "winkler_arenoso",
+        "nome": "Winkler, solo arenoso (Velloso e Lopes)",
+        "situacao": "validar",
+        "informativo": true
+      },
+      {
+        "id": "winkler_argiloso",
+        "nome": "Winkler, solo argiloso (Velloso e Lopes)",
         "situacao": "validar",
         "informativo": true
       }

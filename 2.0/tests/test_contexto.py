@@ -76,7 +76,7 @@ def test_geotecnia_bate_com_completa(casos):
                     assert ac["broms"] == ag["broms"], (nome, solo, k)
                     assert ac["broms_livro"]["Hu_curta_kgf"] == ag["broms_livro"]["Hu_curta_kgf"], (nome, solo, k)
                     assert ac["broms_livro"]["Hu_kgf"] <= ag["broms_livro"]["Hu_kgf"] + 1e-9, (nome, solo, k)
-                    assert "winkler" in ac and "winkler" not in ag
+                    assert "winkler_arenoso" in ac and "winkler_arenoso" not in ag
                     continue
                 assert r_c["verificacoes"][k] == v, (nome, solo, k)
             assert r_c["atende"] == all(v["atende"] for v in r_c["verificacoes"].values())

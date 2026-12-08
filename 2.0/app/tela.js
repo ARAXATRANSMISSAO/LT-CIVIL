@@ -293,18 +293,6 @@
       ['Solo-cimento', 'sap.solo_cimento', null], ['γ solo-cimento (kgf/m³)', 'sap.gamma_sc', 0], ['Ø base (mm)', 'sap.barra_base_mm', 1],
       ['Ø fuste (mm)', 'sap.barra_fuste_mm', 1], ['Barras extras na base', 'sap.barras_extra_base', 0]];
 
-    // tipo de solo e coeficiente de reação horizontal (molas do Winkler, cap. 15 de Velloso e Lopes)
-    function campoClasse(s, sb) {
-      const c = F2().tipos.classeDoSolo(s);
-      const tab = s.submerso ? c[4] : c[3];
-      const nome = c[2] === 'nh' ? 'nh' : 'kh';
-      const coef = typeof s.coef_reacao_mn_m3 === 'number' ? fmt(s.coef_reacao_mn_m3, 3) : '';
-      return `<label class="campo"><span>Tipo de solo (molas)</span>${seletor(sb + '.classe_solo', s.classe_solo || '',
-          [['', 'Automático (pela coesão)']].concat(F2().tipos.CLASSES_SOLO.map(x => [x[0], x[1]])))}</label>
-        <label class="campo"><span>${nome} (MN/m³, opcional)</span><input type="text" inputmode="decimal" data-path="${esc(sb)}.coef_reacao_mn_m3" data-casas="3"
-          value="${esc(coef)}" placeholder="tabela: ${fmt(tab, 2)} × 0,30/B" title="Vazio: valor da tabela do livro corrigido por 0,30/B. Digitado: usado como está."></label>`;
-    }
-
     function telaSolos() {
       const tip = tipif(), it = app.estado.tipificacoes.indexOf(tip);
       const estruturas = app.estado.torres.filter(t => t.tips.includes(tip.id));
@@ -323,8 +311,7 @@
         return `<div class="solo"><h3>Solo ${esc(s.nome)}</h3><div class="grade">
           ${campoTxt('Nome', sb + '.nome', s.nome)}${campoNum('γ (kgf/m³)', sb + '.gamma_kgf_m3', s.gamma_kgf_m3, { casas: 0 })}${campoNum('φ (°)', sb + '.phi_graus', s.phi_graus, { casas: 1 })}
           ${campoNum('c (kgf/m²)', sb + '.coesao_kgf_m2', s.coesao_kgf_m2, { casas: 0 })}${campoNum('Aderência (kgf/cm²)', sb + '.aderencia_kgf_cm2', s.aderencia_kgf_cm2)}
-          <label class="campo"><span>Submerso</span>${seletor(sb + '.submerso', s.submerso ? 'sim' : 'nao', [['nao', 'Não'], ['sim', 'Sim']], 'data-bool="1"')}</label>
-          ${campoClasse(s, sb)}</div>
+          <label class="campo"><span>Submerso</span>${seletor(sb + '.submerso', s.submerso ? 'sim' : 'nao', [['nao', 'Não'], ['sim', 'Sim']], 'data-bool="1"')}</label></div>
           ${porEstr}</div>`;
       }).join('');
       return `<div class="cab"><h1>Solos típicos</h1><p>Conjuntos de solos (por trecho ou região) e os parâmetros de cada solo típico. G mín, G máx e os parâmetros da sapata valem por estrutura.</p></div>
@@ -872,7 +859,7 @@
       // solo, cargas, stub ou critérios mudaram: o cálculo executado do detalhe precisa ser refeito
       if (!doTipo && /^(fund\.|tipificacoes\.|torres\.|padrao\.)/.test(caminho)) app.detalheRun = {};
       setPath(app.estado, caminho, valor);
-      const estrutural = /\.(modo|tipo|sistema|linhaId|tipo_carga|nome|submerso|tipoEstrutura|estruturaId|tipId|solo|afl_m|classe_solo)$/.test(caminho) || caminho.startsWith('padrao.');
+      const estrutural = /\.(modo|tipo|sistema|linhaId|tipo_carga|nome|submerso|tipoEstrutura|estruturaId|tipId|solo|afl_m)$/.test(caminho) || caminho.startsWith('padrao.');
       if (estrutural) return mudou();
       // valor simples: só reformata o próprio campo e atualiza o menu (o cursor continua onde o usuário clicou)
       if (!el.dataset.texto && !el.dataset.bool && valor !== null) el.value = fmt(valor, +el.dataset.casas);

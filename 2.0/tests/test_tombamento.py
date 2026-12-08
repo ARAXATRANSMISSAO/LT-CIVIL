@@ -85,24 +85,30 @@ def test_broms_longa_governa_com_mu_pequeno_e_misto_usa_o_menor():
     assert m["Hu_kgf"] == pytest.approx(min(m["Hu_areia_kgf"], m["Hu_argila_kgf"]))
 
 
-# ------------------------------------------------------------------ Winkler (molas do livro)
+# ------------------------------------------------------------------ Winkler (molas do livro), arenoso e argiloso
+def test_classe_pelos_parametros():
+    # arenoso: compacidade por φ; argiloso: consistência por qu = 2c (faixas da Tab. 6.1)
+    assert tb().classe_por_natureza(solo(phi_graus=28), "arenoso") == "areia_fofa"
+    assert tb().classe_por_natureza(solo(phi_graus=32), "arenoso") == "areia_media"
+    assert tb().classe_por_natureza(solo(phi_graus=36), "arenoso") == "areia_compacta"
+    assert tb().classe_por_natureza(solo(coesao_kgf_m2=3000), "argiloso") == "argila_mole"         # qu = 0,6 kgf/cm²
+    assert tb().classe_por_natureza(solo(coesao_kgf_m2=7500), "argiloso") == "argila_rija"         # qu = 1,5
+    assert tb().classe_por_natureza(solo(coesao_kgf_m2=15000), "argiloso") == "argila_muito_rija"  # qu = 3,0
+    assert tb().classe_por_natureza(solo(coesao_kgf_m2=25000), "argiloso") == "argila_dura"        # qu = 5,0
+
+
 def test_molas_areia_tab_15_2_com_correcao_b_sobre_B():
-    K = dict(tb().molas(solo(classe_solo="areia_media"), B=1.0, L=3.0))
+    K = dict(tb().molas("areia_media", submerso=False, B=1.0, L=3.0))
     nh = 7.1e6 / 9.80665 * 0.30 / 1.0          # kgf/m³
     assert K[0.0] == 0 and K[1.0] == pytest.approx(nh * 1.0 * 1.0) and K[3.0] == pytest.approx(nh * 3.0 * 0.5)
-    Ks = dict(tb().molas(solo(classe_solo="areia_media", submerso=True), B=1.0, L=3.0))
+    Ks = dict(tb().molas("areia_media", submerso=True, B=1.0, L=3.0))
     assert Ks[1.0] == pytest.approx(4.4e6 / 9.80665 * 0.30)
 
 
 def test_molas_argila_rija_tab_6_1_constante():
-    K = dict(tb().molas(solo(classe_solo="argila_rija", coesao_kgf_m2=5000, phi_graus=0), B=1.2, L=2.0))
+    K = dict(tb().molas("argila_rija", submerso=False, B=1.2, L=2.0))
     kh = 2.4e6 * 0.30 / 1.2                    # kgf/m³ (2,4 kgf/cm³ corrigido por b/B)
     assert K[1.0] == pytest.approx(kh * 1.2 * 1.0) and K[0.0] == pytest.approx(kh * 1.2 * 0.5)
-
-
-def test_coeficiente_digitado_prevalece():
-    K = dict(tb().molas(solo(classe_solo="areia_fofa", coef_reacao_mn_m3=10.0), B=0.3, L=2.0))
-    assert K[1.0] == pytest.approx(10.0e6 / 9.80665 * 1.0)
 
 
 def test_winkler_equilibrio_e_resultados():
@@ -111,12 +117,13 @@ def test_winkler_equilibrio_e_resultados():
     e = caso("tubulao_sem_base_1")
     mat = Materiais(**e["materiais"]); cargas = [Carga(**c) for c in e["cargas_compressao"]]
     g = Geometria(diametro_m=1.0, comprimento_enterrado_m=5.0, afloramento_min_m=0.3, afloramento_max_m=1.8)
-    r = tb().winkler(solo(classe_solo="areia_media"), g, mat, cargas)
-    assert r["informativo"] is True and r["fs"] is None and r["atende"] is True
-    assert r["y_topo_mm"] > 0 and r["M_max_kgfm"] > 0
-    assert abs(r["erro_forca_kgf"]) < 1e-6 * r["H_kgf"]
-    assert 0 <= r["z_M_max_m"] <= 5.0
-    assert len(r["perfil"]) > 10 and {"z_m", "y_mm", "M_kgfm"} <= set(r["perfil"][0])
+    for nat in ("arenoso", "argiloso"):
+        r = tb().winkler(solo(coesao_kgf_m2=8000), g, mat, cargas, nat)
+        assert r["informativo"] is True and r["fs"] is None and r["atende"] is True and r["natureza"] == nat
+        assert r["y_topo_mm"] > 0 and r["M_max_kgfm"] > 0
+        assert abs(r["erro_forca_kgf"]) < 1e-6 * r["H_kgf"]
+        assert 0 <= r["z_M_max_m"] <= 5.0
+        assert len(r["perfil"]) > 10 and {"z_m", "y_mm", "M_kgfm"} <= set(r["perfil"][0])
 
 
 # ------------------------------------------------------------------ autores no motor
@@ -124,17 +131,17 @@ def test_tombamento_tem_os_tres_autores_e_winkler_nao_governa():
     from fundacoes import api
     r = api.dimensionar(caso("tubulao_sem_base_1"))
     v = next(d for d in r["solos"].values() if d["adotada"])["adotada"]["verificacao"]["verificacoes"]["tombamento"]
-    assert set(v["autores"]) == {"broms", "broms_livro", "winkler"}
+    assert set(v["autores"]) == {"broms", "broms_livro", "winkler_arenoso", "winkler_argiloso"}
     assert v["autor"] in ("broms", "broms_livro")
-    assert v["autores"]["winkler"]["informativo"] is True
+    assert v["autores"]["winkler_arenoso"]["informativo"] is True and v["autores"]["winkler_argiloso"]["informativo"] is True
 
 
 def test_escolher_winkler_e_erro():
     from fundacoes import autores
     v = {"tombamento": {"fs": 1.3, "hipotese": "H", "atende": True}}
     with pytest.raises(ValueError, match="informativo"):
-        autores.aplicar("tubulao_sem_base", v, {"tombamento": "winkler"},
-                        extras={"tombamento": {"winkler": {"fs": None, "atende": True, "informativo": True}}})
+        autores.aplicar("tubulao_sem_base", v, {"tombamento": "winkler_arenoso"},
+                        extras={"tombamento": {"winkler_arenoso": {"fs": None, "atende": True, "informativo": True}}})
 
 
 def test_golden_inalterado_pelo_novo_solo():
@@ -149,7 +156,7 @@ def test_api_verificar_autores_traz_cap15_por_solo():
     r = api.verificar_autores(e)
     s0 = e["solos"][0]["nome"]
     t = r["solos"][s0]["tombamento"]
-    assert set(t["autores"]) == {"broms", "broms_livro", "winkler"}
+    assert set(t["autores"]) == {"broms", "broms_livro", "winkler_arenoso", "winkler_argiloso"}
     assert t["autores"]["broms_livro"]["caso"] in ("curta", "longa")
-    assert "perfil" not in t["autores"]["winkler"]          # o perfil completo não vai para a memória
+    assert "perfil" not in t["autores"]["winkler_arenoso"]          # o perfil completo não vai para a memória
     import json; json.dumps(r, allow_nan=False)

@@ -118,11 +118,8 @@
                      peso_especifico_concreto_kgf_m3: M.peso_especifico_concreto_kgf_m3,
                      peso_especifico_aco_kgf_m3: M.peso_especifico_aco_kgf_m3, cobrimento_cm: M.cobrimento_cm,
                      coef_geotecnico: M.coef_geotecnico, coef_estrutural: M.coef_estrutural },
-        solos: escolhidos.map(s => Object.assign({ ordem: ordem[s.nome], nome: s.nome, gamma_kgf_m3: s.gamma_kgf_m3, phi_graus: s.phi_graus,
-                                      coesao_kgf_m2: s.coesao_kgf_m2, aderencia_kgf_cm2: s.aderencia_kgf_cm2, submerso: !!s.submerso },
-          // molas do Winkler (cap. 15): só quando informados; sem eles o motor usa a tabela do livro pela coesão
-          s.classe_solo ? { classe_solo: s.classe_solo } : {},
-          typeof s.coef_reacao_mn_m3 === 'number' ? { coef_reacao_mn_m3: s.coef_reacao_mn_m3 } : {})),
+        solos: escolhidos.map(s => ({ ordem: ordem[s.nome], nome: s.nome, gamma_kgf_m3: s.gamma_kgf_m3, phi_graus: s.phi_graus,
+                                      coesao_kgf_m2: s.coesao_kgf_m2, aderencia_kgf_cm2: s.aderencia_kgf_cm2, submerso: !!s.submerso })),
         geometrias, armaduras: clonar(P.armaduras), afloramentos_cm: afl,
         excentricidade_horizontal_mm: stub.e_horiz_mm != null ? stub.e_horiz_mm : 0,
         acrescimo_nivelamento_n1_m: tipo === 'tcb' ? (T.nivelamento_n1_m || 0) : 0,

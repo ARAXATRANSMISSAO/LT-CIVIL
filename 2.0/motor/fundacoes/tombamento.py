@@ -6,7 +6,8 @@ transversais).
   fórmulas do livro (Su = c); γ' quando submerso; topo livre; e = G máx; tubulão com base usa o D do fuste.
   Solo com c e φ: calcula areia e argila e fica com o menor (decisão do projetista, a favor da segurança).
 - Winkler (item 15.2.1): fuste como viga elástica sobre molas a cada metro (rigidez pelas Tabs. 15.1, 15.2 e 6.1,
-  corrigida por b/B, b = 0,30 m). Informativo: devolve deslocamento e momento, sem critério de "atende".
+  corrigida por b/B, b = 0,30 m). Informativo: devolve deslocamento e momento, sem critério de "atende". Calculado com o
+  solo como arenoso e como argiloso, porque o mesmo solo típico pode ser de um ou de outro ao longo da linha.
 
 Unidades: kgf, m.
 """
@@ -31,12 +32,17 @@ CLASSES = {
 }
 
 
-def classe_do_solo(solo) -> str:
-    """Classe informada; sem ela, argila rija se houver coesão e areia medianamente compacta caso contrário."""
-    c = getattr(solo, "classe_solo", "") or ""
-    if c in CLASSES:
-        return c
-    return "argila_rija" if solo.coesao_kgf_m2 > 0 else "areia_media"
+NATUREZAS = ("arenoso", "argiloso")
+
+
+def classe_por_natureza(solo, natureza) -> str:
+    """O mesmo solo típico pode ser arenoso ou argiloso ao longo da linha: a classe sai dos parâmetros.
+    Arenoso: compacidade por φ (< 30° fofa, < 35° média, senão compacta; correlação usual, decisão do projetista).
+    Argiloso: consistência por qu = 2c, nas faixas da Tab. 6.1 (qu < 1 kgf/cm² mole; 1–2 rija; 2–4 muito rija; > 4 dura)."""
+    if natureza == "arenoso":
+        return "areia_fofa" if solo.phi_graus < 30 else "areia_media" if solo.phi_graus < 35 else "areia_compacta"
+    qu = 2 * solo.coesao_kgf_m2 / 1e4
+    return "argila_mole" if qu < 1 else "argila_rija" if qu < 2 else "argila_muito_rija" if qu < 4 else "argila_dura"
 
 
 def gamma_efetivo(solo) -> float:
@@ -125,14 +131,11 @@ def broms_livro(solo, geometria, materiais, fatores, todas_cargas, Mu=None) -> d
 
 
 # ------------------------------------------------------------------ Winkler (15.2.1)
-def molas(solo, B, L):
+def molas(classe, submerso, B, L):
     """Molas a cada metro abaixo do terreno (z = 0, 1, 2, …, L), com área de influência pela regra dos trapézios.
     Devolve [(z, K)] com K em kgf/m."""
-    tipo, acima, abaixo = CLASSES[classe_do_solo(solo)]
-    coef = getattr(solo, "coef_reacao_mn_m3", None)
-    if coef is None:
-        coef = (abaixo if solo.submerso else acima) * B_REF / B
-    coef *= MN_M3
+    tipo, acima, abaixo = CLASSES[classe]
+    coef = (abaixo if submerso else acima) * B_REF / B * MN_M3
     zs = [float(z) for z in range(0, int(math.floor(L + 1e-9)) + 1)]
     if L - zs[-1] > 1e-9:
         zs.append(float(L))
@@ -177,13 +180,15 @@ def _resolver_viga(comp, EI, nos_mola, H, n_el=60):
     return z, u, M, reac
 
 
-def winkler(solo, geometria, materiais, todas_cargas) -> dict:
-    """Deslocamento e momento do fuste (informativo). O fuste começa no topo do concreto (G máx acima do terreno)."""
+def winkler(solo, geometria, materiais, todas_cargas, natureza) -> dict:
+    """Deslocamento e momento do fuste (informativo), com o solo tratado como `natureza` (arenoso ou argiloso).
+    O fuste começa no topo do concreto (G máx acima do terreno)."""
     B, L, e = geometria.diametro_m, geometria.comprimento_enterrado_m, geometria.afloramento_max_m
     H, hip = _h_projeto(materiais, todas_cargas)
     E = 5600.0 * math.sqrt(materiais.fck_mpa) * 1e6 / G          # Eci (NBR 6118), kgf/m²
     EI = E * math.pi * B ** 4 / 64
-    nos = [(e + z, k) for z, k in molas(solo, B, L) if k > 0]
+    classe = classe_por_natureza(solo, natureza)
+    nos = [(e + z, k) for z, k in molas(classe, solo.submerso, B, L) if k > 0]
     z, u, M, reac = _resolver_viga(e + L, EI, nos, H)
     y = u[0::2]
     im = int(np.argmax(np.abs(M)))
@@ -191,7 +196,7 @@ def winkler(solo, geometria, materiais, todas_cargas) -> dict:
     erro = H + sum(reac.values())
     perfil = [{"z_m": float(z[i] - e), "y_mm": float(1000 * y[i]), "M_kgfm": float(M[i])} for i in range(len(z))]
     return {"fs": None, "hipotese": hip, "atende": True, "informativo": True, "H_kgf": H, "EI_kgfm2": EI,
-            "classe_solo": classe_do_solo(solo), "y_topo_mm": float(1000 * y[0]), "rotacao_topo_rad": float(u[1]),
+            "natureza": natureza, "classe_solo": classe, "y_topo_mm": float(1000 * y[0]), "rotacao_topo_rad": float(u[1]),
             "y_terreno_mm": float(1000 * np.interp(e, z, y)),
             "M_max_kgfm": float(abs(M[im])), "z_M_max_m": float(z[im] - e),
             "R_max_kgf": float(abs(reac.get(jr, 0.0))), "z_R_max_m": float(z[jr] - e), "erro_forca_kgf": float(erro),

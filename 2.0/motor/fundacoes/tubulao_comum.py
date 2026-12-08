@@ -55,8 +55,6 @@ class Solo:
     coesao_kgf_m2: float
     aderencia_kgf_cm2: float
     submerso: bool = False
-    classe_solo: str = ""                      # tombamento (Winkler): areia_fofa, argila_rija… (vazio: pela coesão)
-    coef_reacao_mn_m3: float | None = None     # nh ou kh digitado (MN/m³); vazio: tabela do livro
 
 
 @dataclass(frozen=True)
@@ -622,7 +620,8 @@ def extras_tombamento(s, g, mat, fatores, todas_cargas, linha, etapa):
     mu = linha.get("MRd_n1_kgfm") if etapa == "completa" else None
     ex = {"broms_livro": tombamento.broms_livro(s, g, mat, fatores, todas_cargas, Mu=mu)}
     if etapa == "completa":
-        ex["winkler"] = tombamento.winkler(s, g, mat, todas_cargas)
+        for nat in tombamento.NATUREZAS:
+            ex["winkler_" + nat] = tombamento.winkler(s, g, mat, todas_cargas, nat)
     return {"tombamento": ex}
 
 

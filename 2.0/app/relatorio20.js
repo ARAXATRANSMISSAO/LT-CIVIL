@@ -412,8 +412,12 @@
         const n = (v, c) => (v === null || v === undefined ? '—' : F(v, c));
         B.push(TAB('Broms (Velloso e Lopes)', ['Solo', 'Caso', 'Hu (kgf)', 'H (kgf)', 'FS'],
           tb.map(([s, o]) => { const b = o.broms_livro || {}; return [E(s), b.caso ? 'estaca ' + E(b.caso) : '—', n(b.Hu_kgf, 0), n(b.H_kgf, 0), n(b.fs, 2)]; }), { left: true }));
-        B.push(TAB('Winkler (Velloso e Lopes) — informativo', ['Solo', 'y topo (mm)', 'Rotação topo (rad)', 'Mmáx (kgf·m)', 'z de Mmáx (m)'],
-          tb.map(([s, o]) => { const w = o.winkler || {}; return [E(s), n(w.y_topo_mm, 2), n(w.rotacao_topo_rad, 5), n(w.M_max_kgfm, 0), n(w.z_M_max_m, 2)]; }), { left: true }));
+        const CLS = { areia_fofa: 'areia fofa', areia_media: 'areia medianamente compacta', areia_compacta: 'areia compacta', argila_mole: 'argila mole',
+                      argila_rija: 'argila rija', argila_muito_rija: 'argila muito rija', argila_dura: 'argila dura' };
+        const linhasW = tb.flatMap(([s, o]) => [['arenoso', o.winkler_arenoso], ['argiloso', o.winkler_argiloso]].filter(x => x[1]).map(([nat, w]) =>
+          [E(s), nat + ' (' + E(CLS[w.classe_solo] || w.classe_solo || '') + ')', n(w.y_topo_mm, 2), n(w.rotacao_topo_rad, 5), n(w.M_max_kgfm, 0), n(w.z_M_max_m, 2)]));
+        B.push(TAB('Winkler (Velloso e Lopes) — informativo', ['Solo', 'Considerado', 'y topo (mm)', 'Rotação topo (rad)', 'Mmáx (kgf·m)', 'z de Mmáx (m)'], linhasW, { left: true }));
+        B.push(P('O mesmo solo típico pode ser arenoso ou argiloso ao longo da linha: o Winkler é mostrado nas duas hipóteses. Arenoso: compacidade por φ (< 30° fofa, < 35° média, senão compacta). Argiloso: consistência por qu = 2c (Tab. 6.1).'));
       }
       if (run.ft === 'sap') {
         B.push(H2('Tipo de carga e acréscimo da tensão de borda'));

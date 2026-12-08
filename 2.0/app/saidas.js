@@ -41,7 +41,9 @@
                        motivo: crit === 'escolha' ? (((it && it.autoresMotivo) || {})[esf] || null) : null });
       }
       const t = calc.tombamento && calc.tombamento.autores;
-      if (t && (t.broms_livro || t.winkler)) tombamento[solo] = { broms_livro: t.broms_livro || null, winkler: t.winkler || null };
+      if (t && (t.broms_livro || t.winkler_arenoso)) {
+        tombamento[solo] = { broms_livro: t.broms_livro || null, winkler_arenoso: t.winkler_arenoso || null, winkler_argiloso: t.winkler_argiloso || null };
+      }
     }
     const tiposCarga = entrada.cargas_compressao.concat(entrada.cargas_tracao)
       .map(h => ({ hipotese: h.hipotese, tipo_carga: h.tipo_carga }));

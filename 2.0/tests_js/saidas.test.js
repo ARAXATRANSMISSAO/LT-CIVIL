@@ -141,14 +141,17 @@ test('memória: autor que valeu de verdade e o tombamento pelo cap. 15 (Broms do
   const e = estadoMinimo(c);
   const tomb = { fs: 1.2, hipotese: 'E4', atende: true, autor: 'broms_livro', criterio: 'conservador', autores: {
     broms: { fs: 1.35, atende: true }, broms_livro: { fs: 1.2, atende: true, caso: 'longa', Hu_kgf: 12000, H_kgf: 10000 },
-    winkler: { fs: null, atende: true, informativo: true, y_topo_mm: 4.2, M_max_kgfm: 8500, z_M_max_m: 1.5 } } };
+    winkler_arenoso: { fs: null, atende: true, informativo: true, classe_solo: 'areia_media', y_topo_mm: 4.2, M_max_kgfm: 8500, z_M_max_m: 1.5 },
+    winkler_argiloso: { fs: null, atende: true, informativo: true, classe_solo: 'argila_rija', y_topo_mm: 2.1, M_max_kgfm: 7000, z_M_max_m: 1.0 } } };
   const motor = { chamar: async f => (f === 'verificar_autores' ? { solos: { I: { tombamento: tomb } }, erros: {} } : golden('tubulao_sem_base_1')) };
   const r = await saidas.run(e, 't1', 'tp1', 'tsb', motor);
   const t = r.extras20.autores.find(a => a.solo === 'I' && a.esforco === 'tombamento');
   assert.equal(t.autor, 'Broms (Velloso e Lopes)');
-  assert.deepEqual(r.extras20.tombamento.I.winkler.y_topo_mm, 4.2);
+  assert.equal(r.extras20.tombamento.I.winkler_arenoso.y_topo_mm, 4.2);
+  assert.equal(r.extras20.tombamento.I.winkler_argiloso.y_topo_mm, 2.1);
   const html = saidas.memoriaHtml(r, e.doc);
   assert.match(html, /Tombamento pelo cap\. 15/);
-  assert.match(html, /4,20/);
+  assert.match(html, /arenoso \(areia medianamente compacta\)[\s\S]*4,20/);
+  assert.match(html, /argiloso \(argila rija\)[\s\S]*2,10/);
   assert.match(html, /estaca longa/);
 });

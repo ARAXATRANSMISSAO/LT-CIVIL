@@ -13,8 +13,8 @@ def test_registro_tem_os_metodos_de_hoje():
     assert [a["id"] for a in r["tubulao_sem_base"]["compressao"]] == ["terzaghi"]
     assert r["sapata"]["deslizamento"][0]["nome"] == "Sapata (método da planilha)"
     # os métodos das planilhas são validados; os do cap. 15 (Velloso e Lopes) entram como "validar"
-    assert all(a["situacao"] == "validado" for t in r.values() for esf, l in t.items() for a in l if not a["id"].endswith(("_livro",)) and a["id"] != "winkler")
-    assert {a["id"]: a["situacao"] for a in r["tubulao_sem_base"]["tombamento"]} == {"broms": "validado", "broms_livro": "validar", "winkler": "validar"}
+    assert all(a["situacao"] == "validado" for t in r.values() for esf, l in t.items() for a in l if not a["id"].endswith("_livro") and not a["id"].startswith("winkler"))
+    assert {a["id"]: a["situacao"] for a in r["tubulao_sem_base"]["tombamento"]} == {"broms": "validado", "broms_livro": "validar", "winkler_arenoso": "validar", "winkler_argiloso": "validar"}
 
 
 def test_um_autor_mantem_valores_e_marca_conservador():
