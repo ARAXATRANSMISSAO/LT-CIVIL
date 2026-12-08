@@ -143,19 +143,21 @@
 
     // ---------------- telas
     function cartaoEmpreendimento() {
-      const T = torre(), i = app.estado.torres.indexOf(T), il = app.estado.linhas.findIndex(l => l.id === T.linhaId), d = app.estado.doc;
-      const L = app.estado.linhas[il] || {};
+      const L = linhaSerie(), il = app.estado.linhas.indexOf(L), d = app.estado.doc;
       return `<section class="cartao"><h2>Empreendimento</h2><div class="grade">
-        <label class="campo"><span>Empreendimento</span>${seletor(`torres.${i}.linhaId`, T.linhaId, app.estado.linhas.map(l => [l.id, l.nome]))}</label>
+        <label class="campo"><span>Empreendimento</span>${seletor('_linha', L.id, app.estado.linhas.map(l => [l.id, l.nome]), 'data-acao-change="trocarLinha"')}</label>
         ${il >= 0 ? campoTxt('Nome do empreendimento', `linhas.${il}.nome`, L.nome) : ''}
         ${['numDoc', 'rev', 'titulo', 'subtitulo', 'status', 'data', 'execucao', 'verificacao', 'aprovacao'].map(k => campoTxt(k, 'doc.' + k, d[k])).join('')}
         </div><div class="acoes"><button data-acao="novaLinha">+ Empreendimento</button></div></section>`;
     }
 
-    // estruturas da série do empreendimento da estrutura atual (clique para abrir)
+    // empreendimento mostrado na Série: o escolhido no seletor, ou o da estrutura atual
+    const linhaSerie = () => app.estado.linhas.find(l => l.id === app.linhaId) || app.estado.linhas.find(l => l.id === torre().linhaId) || app.estado.linhas[0];
+
+    // estruturas da série do empreendimento escolhido (clique para abrir)
     function cartaoEstruturas() {
       const marca = (ok, t) => `<span class="${ok ? 'ok-sim' : 'ok-nao'}">${ok ? '✓' : '·'} ${t}</span>`;
-      const l = app.estado.linhas.find(x => x.id === torre().linhaId) || app.estado.linhas[0];
+      const l = linhaSerie();
       const torres = app.estado.torres.filter(t => t.linhaId === l.id);
       const linhasTab = torres.map(t => {
         const ok = etapasConcluidas(app.estado, t.id);
@@ -184,6 +186,7 @@
         <label class="campo"><span>Estrutura</span>${seletor('_torre', T.id, app.estado.torres.map(t => [t.id, t.nome]), 'data-acao-change="trocarTorre"')}</label>
         ${campoTxt('Nome da estrutura', b + '.nome', T.nome)}
         <label class="campo"><span>Tipo de estrutura</span>${seletor(b + '.tipoEstrutura', T.tipoEstrutura || 'autoportante', [['autoportante', 'Autoportante'], ['estaiada', 'Estaiada']])}</label>
+        <label class="campo"><span>Empreendimento desta estrutura</span>${seletor(b + '.linhaId', T.linhaId, app.estado.linhas.map(l => [l.id, l.nome]))}</label>
         ${campoTxt('Fornecedor da estrutura', b + '.fornecedor', T.fornecedor)}
       </div><p class="nota">Conjuntos de solos desta estrutura: ${conjuntos}</p>
       ${T.tipoEstrutura === 'estaiada' ? '<div class="aviso">Estrutura estaiada: dimensionamento a implementar (mastro e estai).</div>' : ''}
@@ -421,6 +424,7 @@
     }
 
     function telaDimensionamento() {
+      ajustarConjunto();
       const F = fundTip(), tip = tipif(), T = torre();
       const seletores = `<label class="campo inline"><span>Estrutura</span>${seletor('_torre', T.id, app.estado.torres.map(t => [t.id, t.nome]), 'data-acao-change="trocarTorre"')}</label>
         <label class="campo inline"><span>Conjunto de solos</span>${seletor('_tip', tip.id, app.estado.tipificacoes.filter(t => T.tips.includes(t.id)).map(t => [t.id, t.nome]), 'data-acao-change="trocarTip"')}</label>`;
@@ -484,14 +488,24 @@
       const cAd = `<section class="cartao"><h2>Fundações adotadas <small>${esc(T.nome)} · ${esc(tip.nome)}</small></h2>${adotados.length
         ? `<table><thead><tr><th>Solo</th><th>Tipo</th><th>Geometria</th><th class="num">Concreto (m³)</th><th class="num">Aço (kg)</th><th class="num">Escavação (m³)</th><th></th></tr></thead><tbody>${linhasAd}</tbody></table>`
         : '<p class="nota">Adote um tipo de fundação na aba Dimensionamento.</p>'}</section>`;
-      let cEsq = '';
+      return `<div class="cab"><h1>Quantitativos e esquemas</h1><p>Fundações adotadas, esquemas, total da linha e documento.</p></div>${cAd}${cartaoEsquemas()}${cartaoTotalLinha()}${cartaoDocumento()}`;
+    }
+
+    // esquema do solo escolhido em "Ver esquema" (só do tipo adotado); sempre com id, para ser trocado sozinho
+    const esquemaVisivel = () => { const det = app.detalhe, F = fundTip(); return !!(det && F[det.solo] && F[det.solo].adotado === det.tipo); };
+    function cartaoEsquemas() {
+      let cEsq = '<section id="cartao-esquemas" hidden></section>';
       const det = app.detalhe;
-      if (det && F[det.solo] && F[det.solo].adotado === det.tipo) {
+      if (esquemaVisivel()) {
         const dr = app.detalheRun[chaveDet(det.tipo, det.solo)];
         const corpo = !dr || dr.carregando ? '<p class="nota">carregando o esquema…</p>' : dr.erro ? `<div class="aviso">${esc(dr.erro)}</div>`
           : `<div class="figuras">${(dr.figuras || {}).corte || ''}${(dr.figuras || {}).planta || ''}</div>`;
-        cEsq = `<section class="cartao"><h2>Esquemas <small>Solo ${esc(det.solo)} · ${esc(TIPOS[det.tipo])}: corte da fundação; planta, seção e armadura</small></h2>${corpo}</section>`;
+        cEsq = `<section class="cartao" id="cartao-esquemas"><h2>Esquemas <small>Solo ${esc(det.solo)} · ${esc(TIPOS[det.tipo])}: corte da fundação; planta, seção e armadura</small></h2>${corpo}</section>`;
       }
+      return cEsq;
+    }
+
+    function cartaoTotalLinha() {
       const L = linhaAtual();
       const tot = F2().tipificacao.totalLinha(app.estado, L.id, resultadoDe);
       const pend = tot.pendentes.length ? `<p class="nota">Pendentes (${tot.pendentes.length}): ${tot.pendentes.slice(0, 20).map(p => `${esc(p.torre)} pé ${p.pe}: ${esc(p.motivo)}`).join(' · ')}${tot.pendentes.length > 20 ? ' …' : ''}</p>` : '';
@@ -499,7 +513,7 @@
         ${(L.torresLinha || []).length ? `<table><tbody><tr><td>Concreto</td><td class="num">${fmt(tot.concreto, 2)}</td><td>m³</td></tr>
           <tr><td>Aço</td><td class="num">${fmt(tot.aco, 0)}</td><td>kg</td></tr><tr><td>Escavação</td><td class="num">${fmt(tot.escavacao, 2)}</td><td>m³</td></tr></tbody></table>${pend}`
           : '<p class="nota">Preencha as torres da linha na aba Tipificação.</p>'}</section>`;
-      return `<div class="cab"><h1>Quantitativos e esquemas</h1><p>Fundações adotadas, esquemas, total da linha e documento.</p></div>${cAd}${cEsq}${cTot}${cartaoDocumento()}`;
+      return cTot;
     }
 
     function telaTipificacao() {
@@ -551,13 +565,16 @@
       $('main').innerHTML = avisos + telas[app.etapa]();
       const fr = $('iframe.previa');
       if (fr && app.preview) fr.srcdoc = app.preview.html;
-      if ((app.etapa === 'dimensionamento' || app.etapa === 'quantitativos') && app.detalhe) carregarDetalhe();
+      if ((app.etapa === 'dimensionamento' || (app.etapa === 'quantitativos' && esquemaVisivel())) && app.detalhe) carregarDetalhe();
     }
 
     // atualizações em segundo plano (status do motor, progresso, alternativas): só redesenham a tela de Dimensionamento,
     // para não recarregar a pré-visualização da memória nem tirar o cursor de um campo
     function renderFundo() {
-      if (app.etapa === 'dimensionamento' || (app.etapa === 'quantitativos' && app.detalhe)) render(); else renderMenu();
+      if (app.etapa === 'dimensionamento') return render();
+      renderMenu();
+      const q = app.etapa === 'quantitativos' && $('#cartao-esquemas');
+      if (q) q.outerHTML = cartaoEsquemas();
     }
 
     // ---------------- ações
@@ -676,7 +693,7 @@
         app.torreId = id; limparSessao();
         mudou();
       },
-      abrirTorre(b) { app.torreId = b.dataset.torre; limparSessao(); app.etapa = 'serie'; render(); },
+      abrirTorre(b) { app.torreId = b.dataset.torre; app.linhaId = null; ajustarConjunto(); limparSessao(); app.etapa = 'serie'; render(); },
       novaTorre() { const id = novoId('t'); app.estado.torres.push(F2().estado.torreVazia(id, 'Torre ' + (app.estado.torres.length + 1))); app.torreId = id; mudou(); },
       duplicarTorre() { const c = JSON.parse(JSON.stringify(torre())); c.id = 't' + Date.now(); c.nome += ' (cópia)'; app.estado.torres.push(c); app.estado.fund[c.id] = JSON.parse(JSON.stringify(app.estado.fund[torre().id] || {})); app.torreId = c.id; mudou(); },
       excluirTorre() { if (app.estado.torres.length < 2 || !win.confirm('Excluir a torre ' + torre().nome + '?')) return; app.estado.torres = app.estado.torres.filter(t => t !== torre()); app.torreId = app.estado.torres[0].id; mudou(); },
@@ -773,12 +790,24 @@
       salvar() { baixar(`projeto-fundacoes_${torre().nome}_${new Date().toISOString().slice(0, 10)}.json`, F2().estado.serializar(app.estado), 'application/json'); },
     };
 
+    // o conjunto de solos selecionado precisa estar ligado à estrutura (senão a tela mostraria um e calcularia outro)
+    function ajustarConjunto() {
+      const T = torre();
+      if (!T.tips.includes(tipif().id)) app.tipId = T.tips[0];
+    }
+
     function limparSessao() { app.resultados = {}; app.verificados = {}; app.detalhe = null; app.detalheRun = {}; app.trocaAutor = null; }
 
     function aoMudar(ev) {
       const el = ev.target;
       if (el.dataset.acaoChange === 'tipoArquivo') { app.tipoArquivo = el.value; app.erro = null; return render(); }
-      if (el.dataset.acaoChange === 'trocarTorre') { app.torreId = el.value; limparSessao(); return render(); }
+      if (el.dataset.acaoChange === 'trocarTorre') { app.torreId = el.value; ajustarConjunto(); limparSessao(); return render(); }
+      if (el.dataset.acaoChange === 'trocarLinha') {
+        app.linhaId = el.value;
+        const primeira = app.estado.torres.find(t => t.linhaId === el.value);
+        if (primeira) { app.torreId = primeira.id; ajustarConjunto(); limparSessao(); }
+        return render();
+      }
       if (el.dataset.acaoChange === 'trocarTip') { app.tipId = el.value; limparSessao(); return render(); }
       if (el.dataset.acaoChange === 'trocarLinhaTip') { app.linhaTipId = el.value; app.problemasTip = null; return render(); }
       if (el.dataset.acaoChange === 'trocarAutor') {
@@ -790,7 +819,7 @@
         const T = torre(), id = el.dataset.tip;
         T.tips = el.checked ? T.tips.concat(T.tips.includes(id) ? [] : [id]) : T.tips.filter(x => x !== id);
         if (!T.tips.length) T.tips = [id];      // a estrutura fica com pelo menos um conjunto
-        limparSessao(); return mudou();
+        ajustarConjunto(); limparSessao(); return mudou();
       }
       if (el.dataset.acaoChange === 'unidadeConf') {
         if (!el.value) return;

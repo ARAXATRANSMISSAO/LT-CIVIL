@@ -97,6 +97,12 @@
       for (const p of PES) {
         const pe = (t.pes || {})[p];
         if (!pe || !pe.tipId || !pe.solo) { tot.pendentes.push({ torre: t.nome, pe: p, motivo: 'pé sem solo' }); continue; }
+        // só soma o que os avisos aceitam: estrutura autoportante, conjunto ligado e solo que ainda existe
+        const estr = estado.torres.find(x => x.id === t.estruturaId);
+        const tip = estado.tipificacoes.find(x => x.id === pe.tipId);
+        if (!estr || estr.tipoEstrutura === 'estaiada') { tot.pendentes.push({ torre: t.nome, pe: p, motivo: estr ? 'estrutura estaiada' : 'sem estrutura' }); continue; }
+        if (!tip || !(estr.tips || []).includes(tip.id)) { tot.pendentes.push({ torre: t.nome, pe: p, motivo: 'conjunto não ligado à estrutura' }); continue; }
+        if (!tip.solos.some(s => s.nome === pe.solo)) { tot.pendentes.push({ torre: t.nome, pe: p, motivo: 'solo inexistente no conjunto' }); continue; }
         const it = itemDe(estado, t.estruturaId, pe);
         if (!it || !it.adotado) { tot.pendentes.push({ torre: t.nome, pe: p, motivo: 'sem tipo adotado' }); continue; }
         const v = resultadoDe(t.estruturaId, pe.tipId, pe.solo, it.adotado);

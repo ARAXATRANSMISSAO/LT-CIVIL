@@ -78,3 +78,17 @@ test('totalLinha soma os pés com resultado e lista pendentes', () => {
   e.linhas[0].torresLinha[0].pes.C = pe('V', 1);           // solo excluído
   assert.equal(TP.totalLinha(e, 'l1', TP.resultadoSalvo(e)).pendentes.length, 2);
 });
+
+test('totalLinha: solo renomeado, conjunto desligado ou estaiada viram pendentes (sem somar dado velho)', () => {
+  const e = estado();
+  e.linhas[0].torresLinha = [torreLinha({ A: pe('I', 1), B: pe('I', 1), C: pe('I', 1), D: pe('I', 1) })];
+  e.tipificacoes[0].solos[0].nome = 'Ia';                 // fund.t1.tp1.I continua lá, com adotado
+  let t = TP.totalLinha(e, 'l1', TP.resultadoSalvo(e));
+  assert.equal(t.pes, 0); assert.equal(t.concreto, 0); assert.equal(t.pendentes.length, 4);
+  e.tipificacoes[0].solos[0].nome = 'I';
+  e.torres[0].tips = ['tp9'];
+  t = TP.totalLinha(e, 'l1', TP.resultadoSalvo(e));
+  assert.equal(t.pes, 0);
+  e.torres[0].tips = ['tp1']; e.torres[0].tipoEstrutura = 'estaiada';
+  assert.equal(TP.totalLinha(e, 'l1', TP.resultadoSalvo(e)).pes, 0);
+});

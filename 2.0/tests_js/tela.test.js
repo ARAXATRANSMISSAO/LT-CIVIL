@@ -644,3 +644,44 @@ test('Quantitativos mantém memória e DXF', async () => {
   assert.ok(d.querySelector('[data-acao="previa"]'));
   assert.ok(d.querySelector('[data-acao="dxf"]'));
 });
+
+// ---------------------------------------------------------------- correções da revisão final
+test('trocar de estrutura leva o conjunto de solos para um ligado a ela', async () => {
+  const { w, app, d } = await abrirPagina();
+  app.estado.tipificacoes.push({ id: 'tp2', nome: 'Conjunto 2', solos: [Object.assign({}, SOLO_I, { nome: 'Z9' })] });
+  app.estado.tipificacoes[0].solos = [SOLO_I];
+  const t2 = Object.assign(w.F2.estado.torreVazia('t2', 'Torre 2'), { tips: ['tp2'] });
+  app.estado.torres.push(t2);
+  app.etapa = 'dimensionamento'; app.render();
+  muda(w, d.querySelector('select[data-acao-change="trocarTorre"]'), 't2');
+  assert.equal(app.tipId, 'tp2');
+  assert.match(d.querySelector('main').textContent, /Solo Z9/);
+});
+
+test('Série: escolher outro empreendimento navega, sem mover a estrutura', async () => {
+  const { w, app, d } = await abrirPagina();
+  app.estado.linhas.push({ id: 'l2', nome: 'LT Dois', torresLinha: [] });
+  app.etapa = 'serie'; app.render();
+  muda(w, d.querySelector('select[data-acao-change="trocarLinha"]'), 'l2');
+  assert.equal(app.estado.torres[0].linhaId, 'l1');
+  assert.match(d.querySelector('main').textContent, /LT Dois/);
+  assert.match(d.querySelector('main').textContent, /Nenhuma estrutura neste empreendimento/);
+});
+
+test('Quantitativos: carregar o esquema não recarrega a prévia da memória', async () => {
+  const { w, app, d } = await abrirPagina();
+  prepararCargas(app);
+  estadoComAdotado(w, app);
+  let soltar;
+  app.motor = { chamar: async () => { await new Promise(r => { soltar = r; }); return { solos: ['I'], resultados: {}, erros: { I: 'sem desenho' } }; } };
+  app.preview = { run: { ft: 'tsb' }, html: '<p>memória</p>' };
+  app.etapa = 'quantitativos'; app.render();
+  d.querySelector('[data-acao="esquema"][data-solo="I"]').click();
+  const fr = d.querySelector('iframe.previa');
+  assert.ok(fr);
+  await new Promise(r => setTimeout(r, 20));
+  soltar();
+  await new Promise(r => setTimeout(r, 30));
+  assert.equal(d.querySelector('iframe.previa'), fr, 'a mesma prévia continua na tela');
+  assert.match(d.querySelector('#cartao-esquemas').textContent, /sem desenho/);
+});
