@@ -7,7 +7,9 @@
   const num = t => F2().formato.num(t);
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  const ETAPAS = [['linhas', 'Linhas e torres'], ['torre', 'Torre'], ['cargas', 'Cargas'], ['solos', 'Solos'], ['dimensionamento', 'Dimensionamento'], ['desenho', 'Desenho'], ['memoria', 'Memória de cálculo']];
+  // abas na ordem do fluxograma (revisão de 07/12/2026)
+  const ETAPAS = [['serie', 'Série de estruturas'], ['solos', 'Solos típicos'], ['materiais', 'Materiais'], ['dimensionamento', 'Dimensionamento'],
+                  ['tipificacao', 'Tipificação'], ['quantitativos', 'Quantitativos e esquemas']];
   const TIPOS = { tsb: 'Tubulão sem base', tcb: 'Tubulão com base', sap: 'Sapata' };
   const VERIF = { compressao: 'Compressão', tombamento: 'Tombamento', arrancamento: 'Arrancamento', deslizamento: 'Deslizamento',
                   puncao: 'Punção', rigidez: 'Rigidez', n1: 'N1', n2: 'N2', vsw: 'Vsw', base: 'Base' };
@@ -70,12 +72,12 @@
     });
     const numero = x => typeof x === 'number' && Number.isFinite(x);
     const pronto = it => !!(it && it.adotado && it.tipos && F2().tipos.temGeometria(it.tipos[it.adotado], it.adotado));
+    const L = (estado.linhas || []).find(l => l.id === T.linhaId);
     return {
-      linhas: estado.torres.length > 0,
-      torre: !!(T.nome && T.stub && T.stub.altura_vertical_mm > 0),
-      cargas: C.compressao.length > 0 && hs.every(h => h.tipo_carga),
+      serie: !!(T.nome && T.stub && T.stub.altura_vertical_mm > 0) && C.compressao.length > 0 && hs.every(h => h.tipo_carga),
       solos: solos.length > 0 && solos.every(({ s }) => s.nome && numero(s.gamma_kgf_m3) && numero(s.phi_graus)),
       dimensionamento: solos.length > 0 && solos.every(({ it }) => pronto(it)),
+      tipificacao: !!(L && (L.torresLinha || []).length && F2().tipificacao && !F2().tipificacao.avisos(estado, L.id).length),
     };
   }
 
@@ -97,7 +99,7 @@
 
   function criarApp(doc, win) {
     const app = {
-      estado: null, torreId: null, tipId: null, etapa: 'linhas', conferencia: null, motor: null, statusMotor: 'Motor parado',
+      estado: null, torreId: null, tipId: null, etapa: 'serie', conferencia: null, motor: null, statusMotor: 'Motor parado',
       rodando: false, progresso: {}, resultados: {}, verificados: {}, erro: null, aviso: null, preview: null,
       detalhe: null, detalheRun: {},
     };
@@ -140,39 +142,52 @@
     }
 
     // ---------------- telas
-    // visão geral: todas as linhas e as torres de cada uma, para não perder o rastro ao criar torres
-    function telaLinhas() {
-      const marca = (ok, t) => `<span class="${ok ? 'ok-sim' : 'ok-nao'}">${ok ? '✓' : '·'} ${t}</span>`;
-      const blocos = app.estado.linhas.map((l, i) => {
-        const torres = app.estado.torres.filter(t => t.linhaId === l.id);
-        const linhasTab = torres.map(t => {
-          const ok = etapasConcluidas(app.estado, t.id);
-          const C = t.cargas[t.sistema || 'ort'];
-          const nSolos = t.tips.reduce((n, tp) => n + ((app.estado.tipificacoes.find(x => x.id === tp) || { solos: [] }).solos.length), 0);
-          return `<tr${t.id === torre().id ? ' class="adotada"' : ''}><td><button class="link" data-acao="abrirTorre" data-torre="${esc(t.id)}">${esc(t.nome)}</button></td>
-            <td class="num">${C.compressao.length} / ${C.tracao.length}</td><td class="num">${nSolos}</td>
-            <td>${marca(ok.cargas, 'cargas')} ${marca(ok.solos, 'solos')} ${marca(ok.dimensionamento, 'dimensionamento')}</td></tr>`;
-        }).join('');
-        return `<section class="cartao"><h2>${esc(l.nome)} <small>${torres.length} torre(s)</small></h2>
-          ${torres.length ? `<table><thead><tr><th>Torre</th><th class="num">Hipóteses (C / T)</th><th class="num">Solos</th><th>Situação</th></tr></thead><tbody>${linhasTab}</tbody></table>`
-                          : '<p class="nota">Nenhuma torre nesta linha.</p>'}
-          <div class="acoes"><button data-acao="novaTorreNaLinha" data-linha="${esc(l.id)}">+ Torre nesta linha</button>${campoTxt('Renomear linha', `linhas.${i}.nome`, l.nome)}</div></section>`;
-      }).join('');
-      return `<div class="cab"><h1>Linhas e torres</h1><p>Todas as linhas do projeto e as torres de cada uma. Clique numa torre para abri-la.</p></div>
-        <section class="cartao"><div class="acoes"><button data-acao="novaLinha">+ Linha</button></div></section>${blocos}`;
+    function cartaoEmpreendimento() {
+      const T = torre(), i = app.estado.torres.indexOf(T), il = app.estado.linhas.findIndex(l => l.id === T.linhaId), d = app.estado.doc;
+      const L = app.estado.linhas[il] || {};
+      return `<section class="cartao"><h2>Empreendimento</h2><div class="grade">
+        <label class="campo"><span>Empreendimento</span>${seletor(`torres.${i}.linhaId`, T.linhaId, app.estado.linhas.map(l => [l.id, l.nome]))}</label>
+        ${il >= 0 ? campoTxt('Nome do empreendimento', `linhas.${il}.nome`, L.nome) : ''}
+        ${['numDoc', 'rev', 'titulo', 'subtitulo', 'status', 'data', 'execucao', 'verificacao', 'aprovacao'].map(k => campoTxt(k, 'doc.' + k, d[k])).join('')}
+        </div><div class="acoes"><button data-acao="novaLinha">+ Empreendimento</button></div></section>`;
     }
 
-    function telaTorre() {
+    // estruturas da série do empreendimento da estrutura atual (clique para abrir)
+    function cartaoEstruturas() {
+      const marca = (ok, t) => `<span class="${ok ? 'ok-sim' : 'ok-nao'}">${ok ? '✓' : '·'} ${t}</span>`;
+      const l = app.estado.linhas.find(x => x.id === torre().linhaId) || app.estado.linhas[0];
+      const torres = app.estado.torres.filter(t => t.linhaId === l.id);
+      const linhasTab = torres.map(t => {
+        const ok = etapasConcluidas(app.estado, t.id);
+        const C = t.cargas[t.sistema || 'ort'];
+        const nSolos = t.tips.reduce((n, tp) => n + ((app.estado.tipificacoes.find(x => x.id === tp) || { solos: [] }).solos.length), 0);
+        return `<tr${t.id === torre().id ? ' class="adotada"' : ''}><td><button class="link" data-acao="abrirTorre" data-torre="${esc(t.id)}">${esc(t.nome)}</button></td>
+          <td>${t.tipoEstrutura === 'estaiada' ? 'Estaiada' : 'Autoportante'}</td>
+          <td class="num">${C.compressao.length} / ${C.tracao.length}</td><td class="num">${nSolos}</td>
+          <td>${marca(ok.serie, 'estrutura e cargas')} ${marca(ok.solos, 'solos')} ${marca(ok.dimensionamento, 'dimensionamento')}</td></tr>`;
+      }).join('');
+      return `<section class="cartao"><h2>Série de estruturas <small>${esc(l.nome)} · ${torres.length} estrutura(s)</small></h2>
+        ${torres.length ? `<table><thead><tr><th>Estrutura</th><th>Tipo</th><th class="num">Hipóteses (C / T)</th><th class="num">Solos</th><th>Situação</th></tr></thead><tbody>${linhasTab}</tbody></table>`
+                        : '<p class="nota">Nenhuma estrutura neste empreendimento.</p>'}
+        <div class="acoes"><button data-acao="novaTorreNaLinha" data-linha="${esc(l.id)}">+ Estrutura neste empreendimento</button></div></section>`;
+    }
+
+    function telaSerie() {
+      return `<div class="cab"><h1>Série de estruturas</h1><p>Empreendimento, estruturas, stub e cargas de cada estrutura.</p></div>
+        ${cartaoEmpreendimento()}${cartaoEstruturas()}${corpoTorre()}${corpoCargas()}`;
+    }
+
+    function corpoTorre() {
       const T = torre(), i = app.estado.torres.indexOf(T), s = T.stub, b = `torres.${i}`;
-      const linhas = app.estado.linhas.map(l => [l.id, l.nome]);
-      return `<div class="cab"><h1>Torre</h1><p>Linha, estrutura, stub e geometria da torre.</p></div>
-      <section class="cartao"><h2>Identificação</h2><div class="grade">
-        <label class="campo"><span>Torre</span>${seletor('_torre', T.id, app.estado.torres.map(t => [t.id, t.nome]), 'data-acao-change="trocarTorre"')}</label>
-        ${campoTxt('Nome da torre', b + '.nome', T.nome)}
-        <label class="campo"><span>Linha</span>${seletor(b + '.linhaId', T.linhaId, linhas)}</label>
-        ${campoTxt('Nome da linha', `linhas.${app.estado.linhas.findIndex(l => l.id === T.linhaId)}.nome`, (app.estado.linhas.find(l => l.id === T.linhaId) || {}).nome)}
-        ${campoTxt('Fornecedor da torre', b + '.fornecedor', T.fornecedor)}
-      </div><div class="acoes"><button data-acao="novaTorre">+ Torre</button> <button data-acao="duplicarTorre">Duplicar</button> <button data-acao="excluirTorre" class="perigo">Excluir</button></div></section>
+      const conjuntos = app.estado.tipificacoes.map(tp => `<label class="chave"><input type="checkbox" data-acao-change="ligarConjunto" data-tip="${esc(tp.id)}"${T.tips.includes(tp.id) ? ' checked' : ''}> ${esc(tp.nome)}</label>`).join(' ');
+      return `<section class="cartao"><h2>Estrutura</h2><div class="grade">
+        <label class="campo"><span>Estrutura</span>${seletor('_torre', T.id, app.estado.torres.map(t => [t.id, t.nome]), 'data-acao-change="trocarTorre"')}</label>
+        ${campoTxt('Nome da estrutura', b + '.nome', T.nome)}
+        <label class="campo"><span>Tipo de estrutura</span>${seletor(b + '.tipoEstrutura', T.tipoEstrutura || 'autoportante', [['autoportante', 'Autoportante'], ['estaiada', 'Estaiada']])}</label>
+        ${campoTxt('Fornecedor da estrutura', b + '.fornecedor', T.fornecedor)}
+      </div><p class="nota">Conjuntos de solos desta estrutura: ${conjuntos}</p>
+      ${T.tipoEstrutura === 'estaiada' ? '<div class="aviso">Estrutura estaiada: dimensionamento a implementar (mastro e estai).</div>' : ''}
+      <div class="acoes"><button data-acao="novaTorre">+ Estrutura</button> <button data-acao="duplicarTorre">Duplicar</button> <button data-acao="excluirTorre" class="perigo">Excluir</button></div></section>
       <section class="cartao"><h2>Stub</h2><div class="grade">
         ${campoTxt('Código do stub', b + '.stub.codigo', s.codigo)}
         ${campoNum('Altura real (mm)', b + '.stub.altura_real_mm', s.altura_real_mm, { casas: 1 })}
@@ -222,7 +237,7 @@
         <td><button data-acao="removerHip" data-lado="${lado}" data-j="${j}" class="discreto">remover</button></td></tr>`;
     }
 
-    function telaCargas() {
+    function corpoCargas() {
       const T = torre(), i = app.estado.torres.indexOf(T), sis = T.sistema || 'ort', C = T.cargas[sis];
       const imp = `<div class="acoes"><button data-acao="baixarModelo">Baixar modelo (.xlsx)</button>
         <label class="botao principal">Importar .xlsx / .csv<input type="file" accept=".xlsx,.xls,.csv" data-acao-arquivo="importar" hidden></label>
@@ -247,15 +262,14 @@
       }
       const tabela = lado => `<h3>${lado === 'compressao' ? 'Compressão' : 'Tração'}</h3><table class="edit"><thead><tr><th>Hipótese</th><th>Tipo de carga</th><th class="num">V (kgf)</th><th class="num">T (kgf)</th><th class="num">L (kgf)</th><th></th></tr></thead>
         <tbody>${C[lado].map((h, j) => linhaHip(h, lado, j, sis, i)).join('')}</tbody></table><button data-acao="novaHip" data-lado="${lado}">+ Hipótese</button>`;
-      return `<div class="cab"><h1>Cargas</h1><p>Hipóteses da torre ${esc(T.nome)}. O tipo de carga define o fator da tensão de borda na compressão da sapata (vento 1,3; construção 1,0).</p></div>
-        <section class="cartao">${imp}</section>${conf}<section class="cartao">${tabela('compressao')}${tabela('tracao')}</section>`;
+      return `<section class="cartao"><h2>Cargas <small>${esc(T.nome)} · o tipo de carga define o fator da tensão de borda na compressão da sapata (vento 1,3; sem vento 1,0)</small></h2>${imp}</section>${conf}<section class="cartao">${tabela('compressao')}${tabela('tracao')}</section>`;
     }
 
     function criterios() {
       const P = app.estado.padrao, alt = app.estado.alteracoes || {}, trav = !app.estado.avancado;
       const c = (rot, grupo, k, casas) => campoNum(rot, `padrao.${grupo}.${k}`, P[grupo][k],
         { casas, travado: trav, alterado: !!alt[`${grupo}.${k}`], dica: alt[`${grupo}.${k}`] ? 'padrão: ' + fmt(alt[`${grupo}.${k}`].padrao, casas) : '' });
-      return `<section class="cartao"><h2>Critérios (Padrão ARAXA)
+      return `<section class="cartao"><h2>Materiais e critérios (Padrão ARAXA)
         <label class="chave"><input type="checkbox" data-acao-change="avancado"${app.estado.avancado ? ' checked' : ''}> Modo avançado</label></h2>
         <div class="grade">${c('fck (MPa)', 'materiais', 'fck_mpa', 0)}${c('fyk (MPa)', 'materiais', 'fyk_mpa', 0)}${c('γc tubulão', 'materiais', 'gamma_concreto_tubulao', 2)}
         ${c('γc demais', 'materiais', 'gamma_concreto_demais', 2)}${c('γs', 'materiais', 'gamma_aco', 2)}${c('Cobrimento (cm)', 'materiais', 'cobrimento_cm', 1)}
@@ -264,25 +278,43 @@
         ${Object.keys(alt).length ? `<p class="nota">Valores fora do Padrão ARAXA ficam marcados e saem na memória de cálculo.</p>` : ''}</section>`;
     }
 
+    function telaMateriais() {
+      const P = app.estado.padrao, alt = app.estado.alteracoes || {}, trav = !app.estado.avancado;
+      const lista = (rot, k) => `<label class="campo${alt['armaduras.' + k] ? ' alterado' : ''}"><span>${esc(rot)}</span><input type="text" data-path="padrao.armaduras.${k}" data-lista="1" value="${esc((P.armaduras[k] || []).map(x => fmt(x, x % 1 ? 1 : 0)).join('; '))}"${trav ? ' disabled' : ''}></label>`;
+      return `<div class="cab"><h1>Materiais</h1><p>Concreto, aço, coeficientes e bitolas do Padrão ARAXA. O modo avançado libera a edição; o que mudar sai destacado na memória.</p></div>
+        ${criterios()}<section class="cartao"><h2>Bitolas disponíveis</h2><div class="grade">${lista('Ø N1 · longitudinais (mm)', 'bitolas_longitudinais_disponiveis_mm')}${lista('Ø N2 · estribos (mm)', 'bitolas_estribos_disponiveis_mm')}</div></section>`;
+    }
+
+    // parâmetros que valem por estrutura e solo (G mín/G máx e sapata): uma coluna por estrutura ligada ao conjunto
+    const POR_ESTRUTURA = [['G mín (m)', 'afl.min', 2], ['G máx (m)', 'afl.max', 2], ['σadm (kgf/cm²)', 'sap.sigma_adm', 2],
+      ['Solo-cimento', 'sap.solo_cimento', null], ['γ solo-cimento (kgf/m³)', 'sap.gamma_sc', 0], ['Ø base (mm)', 'sap.barra_base_mm', 1],
+      ['Ø fuste (mm)', 'sap.barra_fuste_mm', 1], ['Barras extras na base', 'sap.barras_extra_base', 0]];
+
     function telaSolos() {
-      const tip = tipif(), F = fundTip(), it = app.estado.tipificacoes.indexOf(tip), tId = torre().id;
+      const tip = tipif(), it = app.estado.tipificacoes.indexOf(tip);
+      const estruturas = app.estado.torres.filter(t => t.tips.includes(tip.id));
       const linhas = tip.solos.map((s, j) => {
-        const item = itemDe(F, s.nome), p = item.sap;
-        const b = `fund.${tId}.${tip.id}.${s.nome}`, sb = `tipificacoes.${it}.solos.${j}`;
-        const sap = campoNum('σadm (kgf/cm²)', b + '.sap.sigma_adm', p.sigma_adm) +
-          `<label class="campo"><span>Solo-cimento</span>${seletor(b + '.sap.solo_cimento', p.solo_cimento || 'Não', [['Não', 'Não'], ['Sim', 'Sim']])}</label>` +
-          campoNum('γ solo-cimento', b + '.sap.gamma_sc', p.gamma_sc, { casas: 0 }) + campoNum('Ø base (mm)', b + '.sap.barra_base_mm', p.barra_base_mm, { casas: 1 }) +
-          campoNum('Ø fuste (mm)', b + '.sap.barra_fuste_mm', p.barra_fuste_mm, { casas: 1 }) + campoNum('Barras extras na base', b + '.sap.barras_extra_base', p.barras_extra_base, { casas: 0 });
+        const sb = `tipificacoes.${it}.solos.${j}`;
+        const itens = estruturas.map(t => {
+          const porTip = app.estado.fund[t.id] || (app.estado.fund[t.id] = {});
+          return itemDe(porTip[tip.id] || (porTip[tip.id] = {}), s.nome);
+        });
+        const corpo = POR_ESTRUTURA.map(([rot, k, casas]) => `<tr><td>${esc(rot)}</td>${estruturas.map((t, n) => {
+          const caminho = `fund.${t.id}.${tip.id}.${s.nome}.${k}`, v = getPath(itens[n], k);
+          return `<td>${casas === null ? seletor(caminho, v || 'Não', [['Não', 'Não'], ['Sim', 'Sim']]) : campoNum('', caminho, v, { casas })}</td>`;
+        }).join('')}</tr>`).join('');
+        const porEstr = estruturas.length ? `<h4>Por estrutura</h4><table class="edit por-estrutura"><thead><tr><th></th>${estruturas.map(t => `<th>${esc(t.nome)}</th>`).join('')}</tr></thead><tbody>${corpo}</tbody></table>`
+          : '<p class="nota">Nenhuma estrutura ligada a este conjunto (ligue na aba Série de estruturas).</p>';
         return `<div class="solo"><h3>Solo ${esc(s.nome)}</h3><div class="grade">
           ${campoTxt('Nome', sb + '.nome', s.nome)}${campoNum('γ (kgf/m³)', sb + '.gamma_kgf_m3', s.gamma_kgf_m3, { casas: 0 })}${campoNum('φ (°)', sb + '.phi_graus', s.phi_graus, { casas: 1 })}
           ${campoNum('c (kgf/m²)', sb + '.coesao_kgf_m2', s.coesao_kgf_m2, { casas: 0 })}${campoNum('Aderência (kgf/cm²)', sb + '.aderencia_kgf_cm2', s.aderencia_kgf_cm2)}
-          <label class="campo"><span>Submerso</span>${seletor(sb + '.submerso', s.submerso ? 'sim' : 'nao', [['nao', 'Não'], ['sim', 'Sim']], 'data-bool="1"')}</label>
-          ${campoNum('G mín (m)', b + '.afl.min', item.afl.min)}${campoNum('G máx (m)', b + '.afl.max', item.afl.max)}</div>
-          <h4>Parâmetros da sapata</h4><div class="grade">${sap}</div></div>`;
+          <label class="campo"><span>Submerso</span>${seletor(sb + '.submerso', s.submerso ? 'sim' : 'nao', [['nao', 'Não'], ['sim', 'Sim']], 'data-bool="1"')}</label></div>
+          ${porEstr}</div>`;
       }).join('');
-      return `<div class="cab"><h1>Solos</h1><p>Parâmetros de cada solo. Os três tipos de fundação são calculados na aba Dimensionamento.</p></div>
-        <section class="cartao"><div class="acoes"><label class="campo inline"><span>Tipificação</span>${seletor('_tip', tip.id, app.estado.tipificacoes.map(t => [t.id, t.nome]), 'data-acao-change="trocarTip"')}</label>
-        <button data-acao="novoSolo">+ Solo</button></div>${linhas || '<p class="nota">Nenhum solo nesta tipificação.</p>'}</section>${criterios()}`;
+      return `<div class="cab"><h1>Solos típicos</h1><p>Conjuntos de solos (por trecho ou região) e os parâmetros de cada solo típico. G mín, G máx e os parâmetros da sapata valem por estrutura.</p></div>
+        <section class="cartao"><div class="acoes"><label class="campo inline"><span>Conjunto de solos</span>${seletor('_tip', tip.id, app.estado.tipificacoes.map(t => [t.id, t.nome]), 'data-acao-change="trocarTip"')}</label>
+        ${campoTxt('Nome do conjunto', `tipificacoes.${it}.nome`, tip.nome)}
+        <button data-acao="novoConjunto">+ Conjunto</button> <button data-acao="novoSolo">+ Solo</button></div>${linhas || '<p class="nota">Nenhum solo neste conjunto.</p>'}</section>`;
     }
 
     function tabelaSolo(nome, tipo, r) {
@@ -382,20 +414,22 @@
         `<button data-acao="${acao}" data-tipo="${tipo}">${prefixo}${esc(TIPOS[tipo])} — solo${solos.length > 1 ? 's' : ''} ${esc(solos.join(', '))}</button>`).join(' ')}</div>`;
     }
 
-    function telaDesenho() {
-      return `<div class="cab"><h1>Desenho</h1><p>Prancha A1 em DXF por solo, como na versão 1, com o tipo adotado de cada solo.</p></div>
-        <section class="cartao">${botoesAdotados('dxf', 'DXF — ')}
+    // documento: memória (prévia, PDF, Word, Excel) e DXF, com o tipo adotado de cada solo
+    function cartaoDocumento() {
+      return `<section class="cartao"><h2>Documento <small>memória de cálculo no padrão ARAXA e prancha DXF, com o tipo adotado de cada solo</small></h2>
+        ${botoesAdotados('previa', 'Pré-visualizar — ')}
+        <div class="acoes"><button data-acao="imprimir"${app.preview ? '' : ' disabled'}>Imprimir / PDF</button> <button data-acao="word"${app.preview ? '' : ' disabled'}>Word</button> <button data-acao="excel"${app.preview ? '' : ' disabled'}>Excel (.xlsx)</button></div>
+        ${app.preview ? '<iframe class="previa" title="Memória de cálculo"></iframe>' : ''}
+        <h3>Desenho (DXF)</h3>${botoesAdotados('dxf', 'DXF — ')}
         <p class="nota">O DXF usa a geometria adotada (ou digitada) de cada solo. Na primeira vez o programa baixa a biblioteca de desenho.</p></section>`;
     }
 
-    function telaMemoria() {
-      const d = app.estado.doc;
-      return `<div class="cab"><h1>Memória de cálculo</h1><p>Documento no padrão ARAXA, com a seção “Critérios da 2.0”. Sai com o tipo adotado de cada solo.</p></div>
-        <section class="cartao"><h2>Documento</h2><div class="grade">${['numDoc', 'rev', 'titulo', 'subtitulo', 'status', 'data', 'execucao', 'verificacao', 'aprovacao']
-          .map(k => campoTxt(k, 'doc.' + k, d[k])).join('')}</div></section>
-        <section class="cartao">${botoesAdotados('previa', 'Pré-visualizar — ')}
-        <div class="acoes"><button data-acao="imprimir"${app.preview ? '' : ' disabled'}>Imprimir / PDF</button> <button data-acao="word"${app.preview ? '' : ' disabled'}>Word</button> <button data-acao="excel"${app.preview ? '' : ' disabled'}>Excel (.xlsx)</button></div>
-        ${app.preview ? '<iframe class="previa" title="Memória de cálculo"></iframe>' : ''}</section>`;
+    function telaQuantitativos() {
+      return `<div class="cab"><h1>Quantitativos e esquemas</h1><p>Fundações adotadas, esquemas, total da linha e documento.</p></div>${cartaoDocumento()}`;
+    }
+
+    function telaTipificacao() {
+      return `<div class="cab"><h1>Tipificação</h1><p>Torres da linha, pé a pé: conjunto de solos, solo típico e afloramento.</p></div>`;
     }
 
     // ---------------- render
@@ -409,7 +443,7 @@
 
     function render() {
       renderMenu();
-      const telas = { linhas: telaLinhas, torre: telaTorre, cargas: telaCargas, solos: telaSolos, dimensionamento: telaDimensionamento, desenho: telaDesenho, memoria: telaMemoria };
+      const telas = { serie: telaSerie, solos: telaSolos, materiais: telaMateriais, dimensionamento: telaDimensionamento, tipificacao: telaTipificacao, quantitativos: telaQuantitativos };
       const avisos = (app.erro ? `<div class="aviso-erro">${esc(app.erro)}</div>` : '') + (app.aviso ? `<div class="aviso">${esc(app.aviso)}</div>` : '');
       $('main').innerHTML = avisos + telas[app.etapa]();
       const fr = $('iframe.previa');
@@ -523,7 +557,13 @@
     }
 
     const acoes = {
-      novaLinha() { app.estado.linhas.push({ id: novoId('l'), nome: 'LT ' + (app.estado.linhas.length + 1) }); mudou(); },
+      novaLinha() { app.estado.linhas.push({ id: novoId('l'), nome: 'Empreendimento ' + (app.estado.linhas.length + 1), torresLinha: [] }); mudou(); },
+      novoConjunto() {
+        const id = novoId('tp');
+        app.estado.tipificacoes.push({ id, nome: 'Conjunto ' + (app.estado.tipificacoes.length + 1), solos: [] });
+        if (!torre().tips.includes(id)) torre().tips.push(id);
+        app.tipId = id; limparSessao(); mudou();
+      },
       novaTorreNaLinha(b) {
         const id = novoId('t');
         const t = F2().estado.torreVazia(id, 'Torre ' + (app.estado.torres.length + 1));
@@ -533,7 +573,7 @@
         app.torreId = id; limparSessao();
         mudou();
       },
-      abrirTorre(b) { app.torreId = b.dataset.torre; limparSessao(); app.etapa = 'torre'; render(); },
+      abrirTorre(b) { app.torreId = b.dataset.torre; limparSessao(); app.etapa = 'serie'; render(); },
       novaTorre() { const id = novoId('t'); app.estado.torres.push(F2().estado.torreVazia(id, 'Torre ' + (app.estado.torres.length + 1))); app.torreId = id; mudou(); },
       duplicarTorre() { const c = JSON.parse(JSON.stringify(torre())); c.id = 't' + Date.now(); c.nome += ' (cópia)'; app.estado.torres.push(c); app.estado.fund[c.id] = JSON.parse(JSON.stringify(app.estado.fund[torre().id] || {})); app.torreId = c.id; mudou(); },
       excluirTorre() { if (app.estado.torres.length < 2 || !win.confirm('Excluir a torre ' + torre().nome + '?')) return; app.estado.torres = app.estado.torres.filter(t => t !== torre()); app.torreId = app.estado.torres[0].id; mudou(); },
@@ -602,6 +642,12 @@
       if (el.dataset.acaoChange === 'trocarTorre') { app.torreId = el.value; limparSessao(); return render(); }
       if (el.dataset.acaoChange === 'trocarTip') { app.tipId = el.value; limparSessao(); return render(); }
       if (el.dataset.acaoChange === 'avancado') { app.estado.avancado = el.checked; return mudou(); }
+      if (el.dataset.acaoChange === 'ligarConjunto') {
+        const T = torre(), id = el.dataset.tip;
+        T.tips = el.checked ? T.tips.concat(T.tips.includes(id) ? [] : [id]) : T.tips.filter(x => x !== id);
+        if (!T.tips.length) T.tips = [id];      // a estrutura fica com pelo menos um conjunto
+        limparSessao(); return mudou();
+      }
       if (el.dataset.acaoChange === 'unidadeConf') {
         if (!el.value) return;
         app.conferencia = F2().importacao.interpretar(app.importacaoLinhas, { fornecedor: torre().fornecedor, unidade: el.value });
@@ -613,6 +659,10 @@
       if (!caminho || caminho.startsWith('_')) return;
       let valor;
       if (el.dataset.bool) valor = el.value === 'sim';
+      else if (el.dataset.lista) {
+        valor = el.value.split(/[;\s]+/).filter(Boolean).map(x => num(x));
+        if (!valor.length || valor.some(x => Number.isNaN(x))) { el.classList.add('invalido'); app.erro = `Lista inválida: "${el.value}"`; return render(); }
+      }
       else if (el.dataset.texto) valor = el.value === '' && /tipo_carga$/.test(caminho) ? null : el.value;
       else {
         valor = el.value.trim() === '' ? null : num(el.value);
@@ -622,7 +672,7 @@
       if (caminho.startsWith('padrao.')) {
         const rel = caminho.slice(7), orig = getPath(padraoOriginal(), rel);
         app.estado.alteracoes = app.estado.alteracoes || {};
-        if (valor === orig) delete app.estado.alteracoes[rel]; else app.estado.alteracoes[rel] = { padrao: orig, valor };
+        if (JSON.stringify(valor) === JSON.stringify(orig)) delete app.estado.alteracoes[rel]; else app.estado.alteracoes[rel] = { padrao: orig, valor };
       }
       if (/\.modo$/.test(caminho) && valor === 'verificar') {
         const it = getPath(app.estado, caminho.replace(/\.modo$/, ''));
@@ -636,7 +686,7 @@
       // solo, cargas, stub ou critérios mudaram: o cálculo executado do detalhe precisa ser refeito
       if (!doTipo && /^(fund\.|tipificacoes\.|torres\.|padrao\.)/.test(caminho)) app.detalheRun = {};
       setPath(app.estado, caminho, valor);
-      const estrutural = /\.(modo|tipo|sistema|linhaId|tipo_carga|nome|submerso)$/.test(caminho) || caminho.startsWith('padrao.');
+      const estrutural = /\.(modo|tipo|sistema|linhaId|tipo_carga|nome|submerso|tipoEstrutura)$/.test(caminho) || caminho.startsWith('padrao.');
       if (estrutural) return mudou();
       // valor simples: só reformata o próprio campo e atualiza o menu (o cursor continua onde o usuário clicou)
       if (!el.dataset.texto && !el.dataset.bool && valor !== null) el.value = fmt(valor, +el.dataset.casas);
@@ -662,7 +712,7 @@
         // CSV vai como bytes: lerArquivo decide entre UTF-8 e Windows-1252 (CSV do Excel em português)
         app.importacaoLinhas = F2().importacao.lerArquivo(f.name, await f.arrayBuffer());
         app.conferencia = F2().importacao.interpretar(app.importacaoLinhas, { fornecedor: torre().fornecedor });
-        app.tipoArquivo = ''; app.etapa = 'cargas'; app.erro = null; render();
+        app.tipoArquivo = ''; app.etapa = 'serie'; app.erro = null; render();
       } catch (e) {
         app.erro = String(e.message || e); render();
       }

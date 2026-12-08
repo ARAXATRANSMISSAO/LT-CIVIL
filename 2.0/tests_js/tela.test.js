@@ -41,13 +41,13 @@ test('linhasResultado formata FS e marca a adotada', () => {
   assert.equal(l[0].geometria, 'D 1,00 · L 4,50');
 });
 
-test('etapasConcluidas: cargas só com todas as hipóteses classificadas', () => {
+test('etapasConcluidas: série só com todas as hipóteses classificadas', () => {
   const e = estadoMod.padrao();
   const t = e.torres[0];
   t.cargas.ort.compressao = [{ hipotese: 'H1', descricao: '', tipo_carga: null, vertical_kgf: 1, transversal_kgf: 0, longitudinal_kgf: 0 }];
-  assert.equal(tela.etapasConcluidas(e, 't1').cargas, false);
+  assert.equal(tela.etapasConcluidas(e, 't1').serie, false);
   t.cargas.ort.compressao[0].tipo_carga = 'vento';
-  assert.equal(tela.etapasConcluidas(e, 't1').cargas, true);
+  assert.equal(tela.etapasConcluidas(e, 't1').serie, true);
 });
 
 test('página carrega no navegador simulado: menu C1 sem logo e etapas', async () => {
@@ -56,8 +56,8 @@ test('página carrega no navegador simulado: menu C1 sem logo e etapas', async (
   const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'file:///C:/fundacoes/2.0/index.html', pretendToBeVisual: true });
   const w = dom.window;
   const srcs = [...w.document.querySelectorAll('script[src]')].map(s => s.getAttribute('src'));
-  assert.deepEqual(srcs.slice(-15), ['app/embutidos.js', 'app/formato.js', 'app/stub.js', 'app/motor.js', 'app/estado.js', 'app/tipos.js', 'app/importacao.js',
-    'app/entrada.js', 'app/figuras.js', 'app/relatorio20.js', 'app/saidas.js', 'app/tabelas.js', 'app/dimensionamento.js', 'app/tela.js', 'app/iniciar.js']);
+  assert.deepEqual(srcs.slice(-16), ['app/embutidos.js', 'app/formato.js', 'app/stub.js', 'app/motor.js', 'app/estado.js', 'app/tipos.js', 'app/importacao.js',
+    'app/entrada.js', 'app/figuras.js', 'app/relatorio20.js', 'app/saidas.js', 'app/tabelas.js', 'app/dimensionamento.js', 'app/tipificacao.js', 'app/tela.js', 'app/iniciar.js']);
   for (const src of srcs) {
     if (src.startsWith('../modelo/docx')) continue;    // biblioteca grande, só usada no Word
     w.eval(fs.readFileSync(path.join(raiz, src), 'utf8'));
@@ -66,10 +66,10 @@ test('página carrega no navegador simulado: menu C1 sem logo e etapas', async (
   const menu = w.document.querySelector('nav.menu');
   assert.ok(menu, 'menu lateral');
   const itens = [...menu.querySelectorAll('[data-etapa]')].map(b => b.textContent.replace('✓', '').trim());
-  assert.deepEqual(itens, ['Linhas e torres', 'Torre', 'Cargas', 'Solos', 'Dimensionamento', 'Desenho', 'Memória de cálculo']);
+  assert.deepEqual(itens, ['Série de estruturas', 'Solos típicos', 'Materiais', 'Dimensionamento', 'Tipificação', 'Quantitativos e esquemas']);
   assert.equal(menu.querySelector('img'), null);
   assert.doesNotMatch(menu.textContent, /Fundações 2\.0/);
-  menu.querySelector('[data-etapa="cargas"]').click();
+  menu.querySelector('[data-etapa="serie"]').click();
   assert.match(w.document.querySelector('main').textContent, /Importar/);
   assert.match(w.document.querySelector('main').textContent, /Baixar modelo/);
 });
@@ -111,7 +111,7 @@ test('importar CSV, dimensionar os três tipos com o Python e adotar um', { time
     'Torre 1;E4 2;Compressão;20500;1800;2740\nTorre 1;A4 12.2;Compressão;20480;3160;1380\n' +
     'Torre 1;E6 2R;Tração;16170;2730;960\n';
   app.conferencia = imp.interpretar(imp.lerArquivo('c.csv', csv), {});
-  app.etapa = 'cargas'; app.render();
+  app.etapa = 'serie'; app.render();
   muda(w, d.querySelector('select[data-acao-change="tipoArquivo"]'), 'vento');
   d.querySelector('[data-acao="confirmarImportacao"]').click();
   assert.equal(app.estado.torres[0].cargas.ort.compressao.length, 2);
@@ -228,7 +228,7 @@ test('motor que não carrega: a tela mostra o erro e não fica em "Calculando…
 
 test('editar um campo não redesenha a tela (o cursor não se perde)', async () => {
   const { w, d } = await abrirPagina();
-  d.querySelector('nav.menu [data-etapa="torre"]').click();
+  d.querySelector('nav.menu [data-etapa="serie"]').click();
   const sel = 'input[data-path="torres.0.stub.altura_real_mm"]';
   const el = d.querySelector(sel);
   muda(w, el, '745,5');
@@ -242,7 +242,7 @@ test('arquivo sem unidade: a conferência pede a unidade antes de confirmar', as
   const linhas = imp.lerArquivo('c.csv', 'Torre;Hipótese;Descrição;Tipo;V;T;L\nTorre 1;E1;Vento;Compressão;20,5;1;1\n');
   app.importacaoLinhas = linhas;
   app.conferencia = imp.interpretar(linhas, {});
-  app.etapa = 'cargas'; app.render();
+  app.etapa = 'serie'; app.render();
   d.querySelector('[data-acao="confirmarImportacao"]').click();
   assert.match(d.querySelector('main').textContent, /Informe a unidade/);
   assert.equal(app.estado.torres[0].cargas.ort.compressao.length, 0);
@@ -257,7 +257,7 @@ test('importação: escolher vento ou sem vento para o arquivo, sem coluna Descr
   const imp = w.F2.importacao;
   app.importacaoLinhas = imp.lerArquivo('c.csv', 'Unidade;kgf\nTorre;Hipótese;Tipo;V;T;L\nTorre 1;E1;Compressão;100;1;1\nTorre 1;T1;Tração;50;1;1\n');
   app.conferencia = imp.interpretar(app.importacaoLinhas, {});
-  app.etapa = 'cargas'; app.render();
+  app.etapa = 'serie'; app.render();
   const main = () => d.querySelector('main');
   assert.doesNotMatch(main().querySelector('.destaque').textContent, /Descrição|Origem/);
   d.querySelector('[data-acao="confirmarImportacao"]').click();
@@ -271,46 +271,47 @@ test('importação: escolher vento ou sem vento para o arquivo, sem coluna Descr
   assert.equal(app.tipoArquivo, '');
 });
 
-test('aba Linhas e torres: lista tudo, cria e seleciona', async () => {
+test('aba Série: lista as estruturas do empreendimento, cria e seleciona', async () => {
   const { app, d } = await abrirPagina();
-  d.querySelector('nav.menu [data-etapa="linhas"]').click();
+  d.querySelector('nav.menu [data-etapa="serie"]').click();
   const main = () => d.querySelector('main');
   assert.match(main().textContent, /LT 1/);
   assert.match(main().textContent, /Torre 1/);
   d.querySelector('[data-acao="novaLinha"]').click();
   assert.equal(app.estado.linhas.length, 2);
   const l2 = app.estado.linhas[1].id;
+  app.estado.torres[0].linhaId = l2; app.render();        // a série mostra o empreendimento da estrutura atual
   d.querySelector(`[data-acao="novaTorreNaLinha"][data-linha="${l2}"]`).click();
   d.querySelector(`[data-acao="novaTorreNaLinha"][data-linha="${l2}"]`).click();
   const daL2 = app.estado.torres.filter(t => t.linhaId === l2);
-  assert.equal(daL2.length, 2);
-  assert.equal(app.etapa, 'linhas', 'continua na aba para ver todas');
-  for (const t of app.estado.torres) assert.match(main().textContent, new RegExp(t.nome));
+  assert.equal(daL2.length, 3);
+  assert.equal(app.etapa, 'serie', 'continua na aba para ver todas');
+  for (const t of daL2) assert.match(main().textContent, new RegExp(t.nome));
   d.querySelector(`[data-acao="abrirTorre"][data-torre="${app.estado.torres[0].id}"]`).click();
   assert.equal(app.torreId, app.estado.torres[0].id);
-  assert.equal(app.etapa, 'torre');
+  assert.equal(app.etapa, 'serie');
 });
 
-test('aba Torre mostra o E calculado em pt-BR', async () => {
+test('aba Série (estrutura) mostra o E calculado em pt-BR', async () => {
   const { app, d } = await abrirPagina();
   Object.assign(app.estado.torres[0].stub, { altura_vertical_mm: 736.4, secante_beta_real: 1.0088 });
-  app.etapa = 'torre'; app.render();
+  app.etapa = 'serie'; app.render();
   const txt = d.querySelector('main').textContent;
   assert.match(txt, /Calculado pelo programa/);
   assert.match(txt, /E real[\s\S]*97,91/);
   assert.match(txt, /Inclinação[\s\S]*13,295/);
 });
 
-test('aba Torre: E digitado aparece junto com o calculado', async () => {
+test('aba Série (estrutura): E digitado aparece junto com o calculado', async () => {
   const { app, d } = await abrirPagina();
   Object.assign(app.estado.torres[0].stub, { altura_vertical_mm: 736.4, secante_beta_real: 1.0088, e_real_mm: 120 });
-  app.etapa = 'torre'; app.render();
+  app.etapa = 'serie'; app.render();
   assert.match(d.querySelector('main').textContent, /digitado 120,00 · calculado 97,91/);
 });
 
-test('aba Torre: mudar a secante refaz só o quadro do E', async () => {
+test('aba Série (estrutura): mudar a secante refaz só o quadro do E', async () => {
   const { w, app, d } = await abrirPagina();
-  app.etapa = 'torre'; app.render();
+  app.etapa = 'serie'; app.render();
   const campo = d.querySelector('input[data-path="torres.0.stub.altura_real_mm"]');
   muda(w, d.querySelector('input[data-path="torres.0.stub.secante_beta_real"]'), '1,0088');
   assert.ok(campo.isConnected, 'os campos não foram redesenhados');
@@ -399,7 +400,7 @@ test('detalhe: programado lista as alternativas e o adotar da alternativa não t
 
 test('Memória e Desenho sem nenhum solo adotado mostram o aviso', async () => {
   const { app, d } = await abrirPagina();
-  for (const etapa of ['memoria', 'desenho']) {
+  for (const etapa of ['quantitativos']) {
     app.etapa = etapa; app.render();
     assert.match(d.querySelector('main').textContent, /Adote um tipo de fundação na aba Dimensionamento/, etapa);
     assert.equal(d.querySelector('[data-acao="previa"]'), null, etapa);
@@ -413,7 +414,7 @@ test('Memória mostra um botão por tipo adotado, com os solos', async () => {
   const tId = app.estado.torres[0].id;
   const com = () => { const it = Object.assign(w.F2.estado.itemSolo(), { adotado: 'sap' }); it.tipos.sap.adotada = { geometria: {} }; return it; };
   app.estado.fund[tId] = { tp1: { I: com(), II: com() } };
-  app.etapa = 'memoria'; app.render();
+  app.etapa = 'quantitativos'; app.render();
   const b = [...d.querySelectorAll('[data-acao="previa"]')];
   assert.equal(b.length, 1);
   assert.equal(b[0].dataset.tipo, 'sap');
@@ -424,7 +425,7 @@ test('Memória avisa o solo adotado sem geometria', async () => {
   const { w, app, d } = await abrirPagina();
   app.estado.tipificacoes[0].solos = [{ nome: 'I' }];
   app.estado.fund[app.estado.torres[0].id] = { tp1: { I: Object.assign(w.F2.estado.itemSolo(), { adotado: 'tsb' }) } };
-  app.etapa = 'memoria'; app.render();
+  app.etapa = 'quantitativos'; app.render();
   assert.match(d.querySelector('main').textContent, /Solo I: Tubulão sem base adotado, mas sem geometria/);
   assert.equal(d.querySelector('[data-acao="previa"]'), null);
   assert.equal(w.F2.tela.etapasConcluidas(app.estado, app.estado.torres[0].id).dimensionamento, false);
@@ -480,4 +481,43 @@ test('alternativas só completam depois das buscas dos três tipos (sem fila atr
   assert.ok(ultimaBusca >= 0);
   assert.equal(ordem.slice(0, ultimaBusca).filter(x => x === 'completar_alternativa').length, 0, ordem.join(' '));
   assert.equal(ordem.filter(x => x === 'completar_alternativa').length, 3);
+});
+
+// ---------------------------------------------------------------- abas do fluxograma (2026-12-08)
+test('menu tem as seis abas do fluxograma, na ordem', async () => {
+  const { d } = await abrirPagina();
+  const itens = [...d.querySelectorAll('nav.menu [data-etapa]')].map(b => b.textContent.replace('✓', '').trim());
+  assert.deepEqual(itens, ['Série de estruturas', 'Solos típicos', 'Materiais', 'Dimensionamento', 'Tipificação', 'Quantitativos e esquemas']);
+});
+
+test('Série mostra empreendimento, tipo de estrutura, stub e cargas', async () => {
+  const { app, d } = await abrirPagina();
+  app.etapa = 'serie'; app.render();
+  const main = d.querySelector('main');
+  assert.match(main.textContent, /Empreendimento/);
+  assert.ok(main.querySelector('select[data-path="torres.0.tipoEstrutura"]'));
+  assert.ok(main.querySelector('#quadro-stub'));
+  assert.match(main.textContent, /Importar/);
+  assert.ok(main.querySelector('input[data-path="doc.numDoc"]'), 'dados do documento ficam no empreendimento');
+});
+
+test('Solos típicos edita G mín por estrutura', async () => {
+  const { w, app, d } = await abrirPagina();
+  const t2 = w.F2.estado.torreVazia('t2', 'Torre 2');
+  app.estado.torres.push(t2);
+  app.estado.tipificacoes[0].solos = [{ nome: 'I', gamma_kgf_m3: 1700, phi_graus: 30, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.3, submerso: false }];
+  app.etapa = 'solos'; app.render();
+  const t1 = app.estado.torres[0].id;
+  assert.ok(d.querySelector(`input[data-path="fund.${t1}.tp1.I.afl.min"]`));
+  muda(w, d.querySelector('input[data-path="fund.t2.tp1.I.afl.min"]'), '0,5');
+  assert.equal(app.estado.fund.t2.tp1.I.afl.min, 0.5);
+  assert.notEqual(app.estado.fund[t1].tp1.I.afl.min, 0.5);
+});
+
+test('Materiais tem fck travado fora do modo avançado', async () => {
+  const { app, d } = await abrirPagina();
+  app.etapa = 'materiais'; app.render();
+  const fck = d.querySelector('input[data-path="padrao.materiais.fck_mpa"]');
+  assert.ok(fck && fck.disabled);
+  assert.ok(d.querySelector('input[data-path="padrao.armaduras.bitolas_longitudinais_disponiveis_mm"]'));
 });
