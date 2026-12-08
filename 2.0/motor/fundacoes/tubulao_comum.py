@@ -1,9 +1,10 @@
 """Código comum aos dois motores de tubulão (idêntico nos motores da versão 1)."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
 
 import numpy as np
 
+from . import autores
 from .erros import NaoAtende
 
 from .comum import (ES_KGF_CM2, EPS_SU, arred_excel, arred_cima_excel, arred_baixo_excel, parametros_concreto,
@@ -591,6 +592,7 @@ class ContextoTubulao:
     lancamento: str
     afloramentos_cm: object
     acrescimo_nivelamento_n1_m: float = 0.0
+    autores: dict = field(default_factory=dict)
 
 
 def preparar_tubulao(e, tipo_padrao):
@@ -608,7 +610,8 @@ def preparar_tubulao(e, tipo_padrao):
         cargas_tracao=[Carga(**c) for c in e["cargas_tracao"]],
         armaduras=Armaduras(**e["armaduras"]), metodo_n1=e.get("metodo_n1", "envoltoria"),
         lancamento=e.get("lancamento_mxmy", "eixo"), afloramentos_cm=e.get("afloramentos_cm", {}),
-        acrescimo_nivelamento_n1_m=float(e.get("acrescimo_nivelamento_n1_m", 0.0)))
+        acrescimo_nivelamento_n1_m=float(e.get("acrescimo_nivelamento_n1_m", 0.0)),
+        autores=dict(e.get("autores") or {}))
 
 
 def afloramentos_do_solo(ctx, nome, geometria):
@@ -652,7 +655,7 @@ def governa(verificacoes):
     return {"verificacao": k, "fs": grupo[k]["fs"], "hipotese": grupo[k]["hipotese"]}
 
 
-def resultado_tubulao(ctx, linha, etapa, volume_m3, profundidade_m, quantitativos):
+def resultado_tubulao(ctx, linha, etapa, volume_m3, profundidade_m, quantitativos, solo=None, tipo_motor=None):
     cc, ct = ctx.cargas_compressao, ctx.cargas_tracao
     v = {"compressao": _verif(_fs(linha["sigma_admissivel_kgf_cm2"], linha["sigma_solicitante_kgf_cm2"]) if linha["sigma_solicitante_kgf_cm2"] > 0 else None,
                               linha["compressao"] == "ATENDE", _hip_max(cc, lambda c: c.vertical_kgf)),
@@ -666,6 +669,8 @@ def resultado_tubulao(ctx, linha, etapa, volume_m3, profundidade_m, quantitativo
         v["n1"] = _verif(_fs(1.0, u) if u else None, True, linha.get("hipotese_verificacao_n1"))
         v["n2"] = _verif(linha.get("fs_cisalhamento"), linha.get("cisalhamento") == "ATENDE")
         v["vsw"] = _verif(_fs(linha.get("Vsw_kgf"), linha.get("Vd_kgf")), linha.get("criterio_Vsw_maior_Vd") == "ATENDE")
+    if tipo_motor:
+        autores.aplicar(tipo_motor, v, ctx.autores.get(solo))
     return {"atende": all(x["atende"] for x in v.values()), "verificacoes": v, "governa": governa(v),
             "volume_concreto_m3": volume_m3, "profundidade_m": profundidade_m,
             "linha": linha if etapa == "completa" else None,

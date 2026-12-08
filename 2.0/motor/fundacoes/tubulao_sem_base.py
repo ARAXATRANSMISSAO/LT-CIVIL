@@ -342,7 +342,8 @@ def verificar_solo(ctx: ContextoTubulao, solo: str, geometria: dict, etapa: str 
         linha.update(r2)
         linha["fatores"] = fatores
         quant = _quantitativos(ctx, g, linha, afloramentos_do_solo(ctx, solo, g))
-    return resultado_tubulao(ctx, linha, etapa, g.area_m2 * g.altura_max_m, g.comprimento_enterrado_m, quant)
+    return resultado_tubulao(ctx, linha, etapa, g.area_m2 * g.altura_max_m, g.comprimento_enterrado_m, quant,
+                             solo=solo, tipo_motor="tubulao_sem_base")
 
 
 # Modo "verificar geometria" (saída igual à da versão 1) e compatibilidade com rodar(entrada_json) da versão 1.

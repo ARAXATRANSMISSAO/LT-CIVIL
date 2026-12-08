@@ -7,11 +7,12 @@
 
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal, ROUND_HALF_UP, ROUND_CEILING
 import numpy as np
 import pandas as pd
 
+from . import autores
 from .erros import NaoAtende, nome_do_erro
 from .comum import _limpa
 
@@ -704,6 +705,7 @@ class ContextoSapata:
     lancamento: str
     nomes: list
     solos: dict
+    autores: dict = field(default_factory=dict)
 
 
 def preparar(entrada: dict) -> ContextoSapata:
@@ -713,7 +715,7 @@ def preparar(entrada: dict) -> ContextoSapata:
         materiais=e["materiais"], cargas_compressao=e["cargas_compressao"], cargas_tracao=e["cargas_tracao"],
         stub=calcular_stub(e["stub_sapata"]), metodo_n1=e.get("metodo_n1", "envoltoria"),
         lancamento=e.get("lancamento_mxmy", "eixo"), nomes=[s["nome"] for s in e["solos"]],
-        solos={s["nome"]: dict(s) for s in e["solos"]})
+        solos={s["nome"]: dict(s) for s in e["solos"]}, autores=dict(e.get("autores") or {}))
 
 
 def _verif(fs, atende, hipotese=None):
@@ -817,6 +819,7 @@ def verificar_solo(ctx: ContextoSapata, solo: str, geometria_solo: dict, etapa: 
         v["n1"] = _verif(1.0 / u if u else None, True, n1.get("hipotese_verificacao"))
         v["n2"] = _verif(n2["Vsw_kgf"] / n2["Vd_kgf"] if n2["Vd_kgf"] else None, True)
         v["base"] = _verif(None, True)
+    autores.aplicar("sapata", v, ctx.autores.get(solo))
     return {"atende": all(x["atende"] for x in v.values()), "verificacoes": v, "governa": _governa(v),
             "volume_concreto_m3": g["vmax"], "profundidade_m": g["L"],
             "linha": linha, "tabelas": tabelas, "quantitativos": quant}
