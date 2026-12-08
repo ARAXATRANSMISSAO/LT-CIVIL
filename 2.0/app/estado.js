@@ -14,7 +14,7 @@
 
   function torreVazia(id, nome) {
     return {
-      id, nome, linhaId: 'l1', tips: ['tp1'], sistema: 'ort', fornecedor: '',
+      id, nome, linhaId: 'l1', tips: ['tp1'], sistema: 'ort', fornecedor: '', tipoEstrutura: 'autoportante',
       stub: { codigo: '', altura_real_mm: 740, altura_vertical_mm: 736.4, altura_enterrada_mm: 200, espessura_mm: 10.2,
               nivel_concreto_mm: 0, secante_beta_real: 1, secante_alfa_transversal: 1, secante_alfa_longitudinal: 1 },
       geom: { largura_aba_mm: 150, base_transversal_m: 6, base_longitudinal_m: 6, deflexao_graus: 0 },
@@ -23,7 +23,10 @@
   }
 
   const TIPOS_ID = ['tsb', 'tcb', 'sap'];
-  const itemTipo = () => ({ modo: 'dimensionar', geometria: null, adotada: null, escolhaManual: false });
+  const itemTipo = () => ({ modo: 'dimensionar', geometria: null, adotada: null, escolhaManual: false, autores: {}, autoresMotivo: {} });
+  const PES = ['A', 'B', 'C', 'D'];
+  /** Pés de uma torre da linha (Tipificação), vazios. */
+  const pesVazios = () => Object.fromEntries(PES.map(p => [p, { tipId: null, solo: null, afl_m: null }]));
 
   /** Item de um solo (versão 3): os três tipos de fundação são calculados; `adotado` é a escolha do engenheiro. */
   function itemSolo(afl) {
@@ -44,7 +47,7 @@
           const novo = itemSolo(it.afl);
           if (it.tipo && novo.tipos[it.tipo]) {
             novo.tipos[it.tipo] = { modo: it.modo || 'dimensionar', geometria: it.geometria || null, adotada: it.adotada || null,
-                                    escolhaManual: !!it.escolhaManual };
+                                    escolhaManual: !!it.escolhaManual, autores: {}, autoresMotivo: {} };
             novo.adotado = it.tipo;
           }
           if (it.sap) novo.sap = Object.assign(novo.sap, it.sap);
@@ -56,12 +59,31 @@
     return estado;
   }
 
+  /** Estado v2 ou v3 → v4: tipo de estrutura, torres da linha (Tipificação) e autores escolhidos. Só completa o que falta. */
+  function migrar(estado) {
+    migrarV2(estado);
+    for (const t of estado.torres || []) if (!t.tipoEstrutura) t.tipoEstrutura = 'autoportante';
+    for (const l of estado.linhas || []) if (!Array.isArray(l.torresLinha)) l.torresLinha = [];
+    for (const porTip of Object.values(estado.fund || {})) {
+      for (const solos of Object.values(porTip || {})) {
+        for (const it of Object.values(solos || {})) {
+          for (const t of Object.values((it && it.tipos) || {})) {
+            if (!t.autores) t.autores = {};
+            if (!t.autoresMotivo) t.autoresMotivo = {};
+          }
+        }
+      }
+    }
+    estado.versao = 4;
+    return estado;
+  }
+
   function padrao() {
     return {
-      versao: 3,
-      linhas: [{ id: 'l1', nome: 'LT 1' }],
+      versao: 4,
+      linhas: [{ id: 'l1', nome: 'LT 1', torresLinha: [] }],
       torres: [torreVazia('t1', 'Torre 1')],
-      tipificacoes: [{ id: 'tp1', nome: 'Tipificação 1', solos: [] }],
+      tipificacoes: [{ id: 'tp1', nome: 'Conjunto 1', solos: [] }],
       fund: {},
       padrao: padraoAraxa(),
       alteracoes: {},
@@ -74,7 +96,7 @@
   }
 
   function serializar(estado) {
-    return JSON.stringify({ app: 'fundacoes', versao: 3, salvoEm: new Date().toISOString(), estado });
+    return JSON.stringify({ app: 'fundacoes', versao: 4, salvoEm: new Date().toISOString(), estado });
   }
 
   // ---------------------------------------------------------------- conversão v1 → v2
@@ -222,16 +244,16 @@
                                          + t.cargas.ret.compressao.length + t.cargas.ret.tracao.length, 0);
     if (nHip) avisos.push(`Projeto da versão 1: classifique o tipo de carga (vento ou construção) das ${nHip} hipóteses antes de calcular.`);
     if (Object.keys(e.alteracoes).length) avisos.push('Valores diferentes do Padrão ARAXA foram mantidos e ficam marcados.');
-    return { estado: e, avisos };
+    return { estado: migrar(e), avisos };
   }
 
   function abrir(texto) {
     let j;
     try { j = JSON.parse(texto); } catch (err) { throw new Error('Arquivo não é um projeto de fundações (JSON inválido).'); }
-    if (j && j.app === 'fundacoes' && (j.versao === 2 || j.versao === 3) && j.estado) return { estado: migrarV2(j.estado), avisos: [] };
+    if (j && j.app === 'fundacoes' && [2, 3, 4].includes(j.versao) && j.estado) return { estado: migrar(j.estado), avisos: [] };
     const v1 = j && j.app === 'fundacoes' && j.estado ? j.estado : j;
     if (!v1 || !Array.isArray(v1.torres) || !v1.torres.length) throw new Error('Arquivo não é um projeto de fundações.');
-    if (v1.versao === 2 || v1.versao === 3) return { estado: migrarV2(v1), avisos: [] };
+    if ([2, 3, 4].includes(v1.versao)) return { estado: migrar(v1), avisos: [] };
     return deV1(v1);
   }
 
@@ -242,11 +264,11 @@
   function carregarLocal() {
     try {
       const t = raiz.localStorage.getItem(CHAVE_LOCAL);
-      return t ? migrarV2(JSON.parse(t)) : null;
+      return t ? migrar(JSON.parse(t)) : null;
     } catch (e) { return null; }
   }
 
-  const api = { CHAVE_LOCAL, padrao, padraoAraxa, torreVazia, itemSolo, migrarV2, serializar, abrir, deV1, salvarLocal, carregarLocal };
+  const api = { CHAVE_LOCAL, padrao, padraoAraxa, torreVazia, itemSolo, pesVazios, migrar, migrarV2, serializar, abrir, deV1, salvarLocal, carregarLocal };
   raiz.F2 = raiz.F2 || {};
   raiz.F2.estado = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

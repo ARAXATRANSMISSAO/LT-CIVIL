@@ -57,15 +57,15 @@ test('ida e volta v3', () => {
   e.tipificacoes[0].solos = [{ nome: 'I' }];
   e.fund.t1 = { tp1: { I: estadoMod.itemSolo() } };
   assert.deepEqual(abrir(serializar(e)).estado, e);
-  assert.equal(JSON.parse(serializar(e)).versao, 3);
-  assert.equal(e.versao, 3);
+  assert.equal(JSON.parse(serializar(e)).versao, 4);
+  assert.equal(e.versao, 4);
 });
 
 test('itemSolo traz os três tipos em modo dimensionar e padrões da sapata', () => {
   const it = estadoMod.itemSolo();
   assert.equal(it.adotado, null);
   assert.deepEqual(Object.keys(it.tipos), ['tsb', 'tcb', 'sap']);
-  for (const k of ['tsb', 'tcb', 'sap']) assert.deepEqual(it.tipos[k], { modo: 'dimensionar', geometria: null, adotada: null, escolhaManual: false });
+  for (const k of ['tsb', 'tcb', 'sap']) assert.deepEqual(it.tipos[k], { modo: 'dimensionar', geometria: null, adotada: null, escolhaManual: false, autores: {}, autoresMotivo: {} });
   assert.deepEqual(it.sap, { sigma_adm: 2, solo_cimento: 'Não', gamma_sc: 1800, gmin: 0.3, gmax: 1.5, barra_base_mm: 12.5, barra_fuste_mm: 16, barras_extra_base: 0 });
   assert.deepEqual(it.afl, { min: 0.3, max: 1.5 });
 });
@@ -78,7 +78,7 @@ test('projeto v2 (um tipo por solo) migra para v3 sem perder geometria nem adota
     II: { tipo: 'sap', modo: 'dimensionar', geometria: null, adotada: { geometria: { A: 3 } }, escolhaManual: true,
           sap: { sigma_adm: 3, solo_cimento: 'Sim', gamma_sc: 1800, gmin: 0.3, gmax: 1.8, barra_base_mm: 12.5, barra_fuste_mm: 16, barras_extra_base: 1 }, afl: { min: 0.3, max: 1.8 } } } };
   const { estado } = abrir(JSON.stringify({ app: 'fundacoes', versao: 2, estado: e }));
-  assert.equal(estado.versao, 3);
+  assert.equal(estado.versao, 4);
   const I = estado.fund.t1.tp1.I, II = estado.fund.t1.tp1.II;
   assert.equal(I.adotado, 'tcb');
   assert.deepEqual(I.tipos.tcb.geometria, { diametro_m: 1, diametro_base_m: 2.5, comprimento_enterrado_m: 5 });
@@ -99,7 +99,7 @@ test('localStorage com estado v2 também migra', () => {
   try {
     estadoMod.salvarLocal(e);
     const c = estadoMod.carregarLocal();
-    assert.equal(c.versao, 3); assert.equal(c.fund.t1.tp1.I.adotado, 'tsb');
+    assert.equal(c.versao, 4); assert.equal(c.fund.t1.tp1.I.adotado, 'tsb');
   } finally { delete globalThis.localStorage; }
 });
 
@@ -125,4 +125,48 @@ test('projeto v1 real (valores salvos como texto) vira números', () => {
   assert.equal(estado.torres[0].stub.e_real_mm, null);
   assert.equal(estado.tipificacoes[0].solos[0].phi_graus, 30);
   assert.equal(estado.alteracoes['materiais.fck_mpa'], undefined, 'fck "25" é o padrão, não alteração');
+});
+
+test('padrão é versão 4 com estrutura autoportante e tipificação vazia', () => {
+  const e = padrao();
+  assert.equal(e.versao, 4);
+  assert.equal(e.torres[0].tipoEstrutura, 'autoportante');
+  assert.equal(e.linhas[0].torresLinha.length, 0);
+  assert.equal(e.tipificacoes[0].nome, 'Conjunto 1');
+  assert.equal(JSON.stringify(estadoMod.itemSolo().tipos.tsb.autores), '{}');
+  assert.equal(JSON.stringify(estadoMod.itemSolo().tipos.tsb.autoresMotivo), '{}');
+  assert.deepEqual(Object.keys(estadoMod.pesVazios()), ['A', 'B', 'C', 'D']);
+});
+
+test('projeto v3 abre como v4 sem perder adotado, geometria digitada nem alternativas', () => {
+  const e = padrao();
+  delete e.torres[0].tipoEstrutura; delete e.linhas[0].torresLinha; e.versao = 3;
+  const it = estadoMod.itemSolo();
+  for (const t of Object.values(it.tipos)) { delete t.autores; delete t.autoresMotivo; }
+  it.adotado = 'tcb';
+  it.tipos.tcb = { modo: 'verificar', geometria: { diametro_m: 1 }, adotada: { geometria: { diametro_m: 1.2 }, alternativas: [1] }, escolhaManual: true };
+  e.fund.t1 = { tp1: { I: it } };
+  const { estado } = abrir(JSON.stringify({ app: 'fundacoes', versao: 3, estado: e }));
+  const I = estado.fund.t1.tp1.I;
+  assert.equal(estado.versao, 4);
+  assert.equal(I.adotado, 'tcb');
+  assert.equal(I.tipos.tcb.geometria.diametro_m, 1);
+  assert.equal(I.tipos.tcb.adotada.geometria.diametro_m, 1.2);
+  assert.equal(I.tipos.tcb.adotada.alternativas.length, 1);
+  assert.equal(I.tipos.tcb.escolhaManual, true);
+  assert.equal(JSON.stringify(I.tipos.tcb.autores), '{}');
+  assert.equal(estado.torres[0].tipoEstrutura, 'autoportante');
+  assert.equal(estado.linhas[0].torresLinha.length, 0);
+});
+
+test('migrar não sobrescreve autores nem torresLinha existentes', () => {
+  const e = padrao();
+  const it = estadoMod.itemSolo();
+  it.tipos.tsb.autores = { tombamento: 'broms' }; it.tipos.tsb.autoresMotivo = { tombamento: 'x' };
+  e.fund.t1 = { tp1: { I: it } };
+  e.linhas[0].torresLinha = [{ id: 'a', nome: 'T01', estruturaId: 't1', altura_m: 30, pes: estadoMod.pesVazios() }];
+  estadoMod.migrar(estadoMod.migrar(e));
+  assert.equal(e.fund.t1.tp1.I.tipos.tsb.autores.tombamento, 'broms');
+  assert.equal(e.fund.t1.tp1.I.tipos.tsb.autoresMotivo.tombamento, 'x');
+  assert.equal(e.linhas[0].torresLinha[0].nome, 'T01');
 });
