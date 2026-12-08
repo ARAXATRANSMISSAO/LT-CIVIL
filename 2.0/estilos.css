@@ -79,3 +79,8 @@ table.calculo td.falha { color: var(--vermelho); font-weight: 600; text-align: r
 /* autores de cada esforço (sub-linhas da comparação) */
 table.comparacao tr.autor td { font-size: 0.85em; padding-left: 1.2em; color: #3d4146; }
 table.comparacao tr.autor td.vale { font-weight: 600; }
+
+/* Tipificação: tabela larga com rolagem horizontal */
+.rolagem { overflow-x: auto; }
+table.tipificacao input, table.tipificacao select { min-width: 4.5em; }
+textarea[data-campo="colarTipificacao"] { width: 100%; font-family: Consolas, monospace; }

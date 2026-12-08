@@ -589,3 +589,58 @@ test('trocar autor com motivo grava e pede recálculo', async () => {
   assert.equal(it.tipos.tsb.adotada, null);
   assert.match(d.querySelector('main').textContent, /Autor trocado: recalcule o solo I\./);
 });
+
+// ---------------------------------------------------------------- Tipificação e Quantitativos
+function estadoComAdotado(w, app, tipo = 'tsb') {
+  app.estado.tipificacoes[0].solos = [SOLO_I, Object.assign({}, SOLO_I, { nome: 'II' })];
+  const tId = app.estado.torres[0].id;
+  const I = Object.assign(w.F2.estado.itemSolo({ min: 0.3, max: 1.5 }), { adotado: tipo });
+  I.tipos[tipo].adotada = { geometria: tipo === 'sap' ? { A: 2, a: 0.8, La: 0.4, Lb: 0.2, Lf: 2 } : { diametro_m: 1, comprimento_enterrado_m: 4 },
+    verificacao: { atende: true, volume_concreto_m3: 3, profundidade_m: 4, quantitativos: { linhas: [{ peso_total_kgf: 200, escavacao_m3: 5 }] },
+                   linha_resumo: tipo === 'sap' ? { escavacao_m3: 5 } : null } };
+  app.estado.fund[tId] = { tp1: { I } };
+  return tId;
+}
+const linhaColada = (estr, solo) => ['T01', estr, '30', ...['A', 'B', 'C', 'D'].flatMap(() => ['Conjunto 1', solo, '1'])].join('\t');
+
+test('Tipificação: colar acrescenta torres e mostra problemas', async () => {
+  const { w, app, d } = await abrirPagina();
+  estadoComAdotado(w, app);
+  app.etapa = 'tipificacao'; app.render();
+  d.querySelector('textarea[data-campo="colarTipificacao"]').value = linhaColada('Torre 1', 'I') + '\n' + linhaColada('X', 'I');
+  d.querySelector('[data-acao="colarTipificacao"]').click();
+  assert.equal(app.estado.linhas[0].torresLinha.length, 2);
+  assert.match(d.querySelector('main').textContent, /estrutura "X"/);
+  assert.equal(d.querySelectorAll('table.tipificacao tbody tr').length, 2);
+});
+
+test('Tipificação mostra a fundação adotada de cada pé', async () => {
+  const { w, app, d } = await abrirPagina();
+  const tId = estadoComAdotado(w, app, 'sap');
+  app.estado.linhas[0].torresLinha = [{ id: 'x', nome: 'T01', estruturaId: tId, altura_m: 30,
+    pes: { A: { tipId: 'tp1', solo: 'I', afl_m: 1 }, B: { tipId: 'tp1', solo: 'I', afl_m: 1 }, C: { tipId: 'tp1', solo: 'I', afl_m: 1 }, D: { tipId: 'tp1', solo: 'I', afl_m: 1 } } }];
+  app.etapa = 'tipificacao'; app.render();
+  assert.match(d.querySelector('table.tipificacao').textContent, /Sapata/);
+});
+
+test('Quantitativos soma o total da linha', async () => {
+  const { w, app, d } = await abrirPagina();
+  const tId = estadoComAdotado(w, app);
+  const p = { tipId: 'tp1', solo: 'I', afl_m: 1 };
+  app.estado.linhas[0].torresLinha = [{ id: 'x', nome: 'T01', estruturaId: tId, altura_m: 30, pes: { A: p, B: p, C: p, D: p } }];
+  app.etapa = 'quantitativos'; app.render();
+  const total = [...d.querySelectorAll('section.cartao')].find(s => /Total da linha/.test(s.textContent));
+  assert.ok(total);
+  assert.match(total.textContent, /12,00/);
+  assert.match(total.textContent, /800/);
+  assert.doesNotMatch(total.textContent, /pendente/i);
+  assert.ok(d.querySelector('[data-acao="esquema"][data-solo="I"][data-tipo="tsb"]'));
+});
+
+test('Quantitativos mantém memória e DXF', async () => {
+  const { w, app, d } = await abrirPagina();
+  estadoComAdotado(w, app);
+  app.etapa = 'quantitativos'; app.render();
+  assert.ok(d.querySelector('[data-acao="previa"]'));
+  assert.ok(d.querySelector('[data-acao="dxf"]'));
+});
