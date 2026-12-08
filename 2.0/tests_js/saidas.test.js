@@ -114,3 +114,24 @@ test('tipo adotado sem geometria não conta como pronto para a memória', () => 
   II.tipos.tsb.modo = 'verificar'; II.tipos.tsb.geometria = { diametro_m: 1 };   // digitado incompleto
   assert.deepEqual(saidas.adotadosSemGeometria(e, 't1', 'tp1'), [{ solo: 'II', tipo: 'tsb' }]);
 });
+
+test('run lista os autores de cada esforço', async () => {
+  const c = caso('tubulao_sem_base_1');
+  const e = estadoMinimo(c);
+  const motor = { chamar: async () => golden('tubulao_sem_base_1') };
+  const r = await saidas.run(e, 't1', 'tp1', 'tsb', motor);
+  const doI = r.extras20.autores.filter(a => a.solo === 'I');
+  for (const n of ['Terzaghi', 'Biarez (Grenoble)', 'Broms']) assert.ok(doI.some(a => a.autor === n), n);
+  assert.ok(doI.every(a => a.criterio === 'conservador' && a.motivo === null));
+});
+
+test('run registra o autor escolhido e o motivo', async () => {
+  const c = caso('tubulao_sem_base_1');
+  const e = estadoMinimo(c);
+  e.fund.t1.tp1.I.tipos.tsb.autores = { tombamento: 'broms' };
+  e.fund.t1.tp1.I.tipos.tsb.autoresMotivo = { tombamento: 'x' };
+  const motor = { chamar: async () => golden('tubulao_sem_base_1') };
+  const r = await saidas.run(e, 't1', 'tp1', 'tsb', motor);
+  const t = r.extras20.autores.find(a => a.solo === 'I' && a.esforco === 'tombamento');
+  assert.deepEqual([t.autor, t.criterio, t.motivo], ['Broms', 'escolha', 'x']);
+});

@@ -20,11 +20,24 @@
       const it = F[solo].tipos[tipo];
       return { solo, origem: it.modo === 'verificar' ? 'digitada' : (it.escolhaManual ? 'manual' : 'automatico') };
     });
+    // autor de cada esforço geotécnico: o escolhido pelo engenheiro (com o motivo) ou o mais conservador
+    const autores = [];
+    for (const solo of noRun) {
+      const it = F[solo] && F[solo].tipos && F[solo].tipos[tipo];
+      for (const [esf] of F2().tipos.ESFORCOS) {
+        const lista = F2().tipos.autoresDe(tipo, esf);
+        if (!lista.length) continue;
+        const id = it && it.autores && it.autores[esf];
+        const a = (id && lista.find(x => x.id === id)) || lista[0];
+        autores.push({ solo, esforco: esf, autor: a.nome, criterio: id ? 'escolha' : 'conservador',
+                       motivo: id ? ((it.autoresMotivo || {})[esf] || null) : null });
+      }
+    }
     const tiposCarga = entrada.cargas_compressao.concat(entrada.cargas_tracao)
       .map(h => ({ hipotese: h.hipotese, tipo_carga: h.tipo_carga }));
     return {
       ft: tipo, tipo: NOME[tipo], torreNome: T.nome, entrada, res, avisos, tipNome: tip.nome, sistema: entrada.sistema_cargas,
-      linhaNome: entrada.linha, extras20: { alteracoes: estado.alteracoes || {}, escolhas, tiposCarga },
+      linhaNome: entrada.linha, extras20: { alteracoes: estado.alteracoes || {}, escolhas, tiposCarga, autores },
     };
   }
 

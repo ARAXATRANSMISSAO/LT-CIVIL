@@ -396,6 +396,15 @@
       const esc = X.escolhas || [];
       B.push(esc.length ? TAB('Origem da geometria', ['Solo', 'Origem'], esc.map(o => [E(o.solo), E(ORIG[o.origem] || o.origem)]), { left: true })
                         : P('Geometria informada no projeto.'));
+      const aut = X.autores || [];
+      if (aut.length) {
+        const NOME_ESF = { compressao: 'Compressão', tombamento: 'Tombamento', arrancamento: 'Arrancamento', deslizamento: 'Deslizamento' };
+        const CRIT = { conservador: 'mais conservador', escolha: 'escolha do engenheiro' };
+        B.push(H2('Autores dos métodos'));
+        B.push(P('Cada esforço geotécnico é verificado pelos métodos (autores) disponíveis; vale o mais conservador, salvo escolha do engenheiro, registrada com o motivo.'));
+        B.push(TAB('Autores dos métodos', ['Solo', 'Esforço', 'Autor', 'Critério'],
+          aut.map(a => [E(a.solo), E(NOME_ESF[a.esforco] || a.esforco), E(a.autor), E((CRIT[a.criterio] || a.criterio) + (a.motivo ? ' — ' + a.motivo : ''))]), { left: true }));
+      }
       if (run.ft === 'sap') {
         B.push(H2('Tipo de carga e acréscimo da tensão de borda'));
         B.push(P('Na verificação à compressão da sapata, a tensão admissível na borda recebe acréscimo de 30 % nas hipóteses de vento (fator 1,3) e nenhum acréscimo nas de construção ou montagem (fator 1,0).'));

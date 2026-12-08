@@ -48,6 +48,8 @@ test('do CSV à memória de cálculo da sapata', { timeout: 600000 }, async () =
   assert.match(html, /A4 12\.2[\s\S]{0,120}Construção[\s\S]{0,80}1,0/);
   assert.match(html, /E4 2[\s\S]{0,120}Vento[\s\S]{0,80}1,3/);
   assert.match(html, /Dimensionamento automático/);
+  assert.match(html, /Autores dos métodos/);
+  assert.match(html, /Biarez \(Grenoble\)/);
   const linhasComp = run.res.tabelas.I.compressao;
   const sadm = run.res.resultados.I.sigma_adm_calc;
   const construcao = linhasComp.find(l => l.hipotese === 'A4 12.2');

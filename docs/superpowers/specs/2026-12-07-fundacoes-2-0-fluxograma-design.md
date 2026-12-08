@@ -1,6 +1,6 @@
 # Fundações 2.0 reorganizada pelo fluxograma: documento de projeto
 
-Data: 07/12/2026 · Situação: rascunho para aprovação da engenheira responsável
+Data: 07/12/2026 · Situação: aprovado pela engenheira responsável em 08/12/2026
 
 Este documento complementa o [documento de projeto da 2.0](2026-11-30-fundacoes-2-0-design.md). Onde os dois divergem, vale este.
 
