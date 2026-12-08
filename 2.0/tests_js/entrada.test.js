@@ -141,3 +141,25 @@ test('sapata usa o G mín/G máx digitado na aba Solos (o mesmo dos tubulões)',
   const s = entrada.solos.find(x => x.nome === 'I');
   assert.deepEqual([s.gmin, s.gmax], [0.4, 1.8]);
 });
+
+test('autores escolhidos vão para a entrada do motor', () => {
+  const e = estadoDeCaso(caso('tubulao_sem_base_1'));
+  e.fund.t1.tp1.I.tipos.tsb.autores = { compressao: 'terzaghi' };
+  const { entrada } = montar(e, 't1', 'tp1', { modo: 'verificar', tipo: 'tsb' });
+  // os solos do caso são digitados (modo verificar)
+  assert.deepEqual(JSON.parse(JSON.stringify(entrada.autores)), { I: { compressao: 'terzaghi' } });
+});
+
+test('sem escolhas de autor não há campo autores na entrada', () => {
+  const e = estadoDeCaso(caso('tubulao_sem_base_1'));
+  const { entrada } = montar(e, 't1', 'tp1', { modo: 'dimensionar', tipo: 'tsb' });
+  assert.equal('autores' in entrada, false);
+});
+
+test('estrutura estaiada não monta entrada', () => {
+  const e = estadoDeCaso(caso('tubulao_sem_base_1'));
+  e.torres[0].tipoEstrutura = 'estaiada';
+  const { entrada, erros } = montar(e, 't1', 'tp1', { modo: 'dimensionar', tipo: 'tsb' });
+  assert.equal(entrada, null);
+  assert.ok(erros.includes('Estrutura estaiada: dimensionamento a implementar.'));
+});

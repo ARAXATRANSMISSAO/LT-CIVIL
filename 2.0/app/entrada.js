@@ -35,6 +35,7 @@
     const tip = estado.tipificacoes.find(t => t.id === tipId);
     if (!T) return { entrada: null, erros: ['torre não encontrada'], avisos };
     if (!tip) return { entrada: null, erros: ['tipificação não encontrada'], avisos };
+    if (T.tipoEstrutura === 'estaiada') return { entrada: null, erros: ['Estrutura estaiada: dimensionamento a implementar.'], avisos };
     const P = estado.padrao, M = P.materiais;
     const F0 = (estado.fund[torreId] || {})[tipId] || {};
     const F = {};      // solo sem item no estado usa os padrões (itemSolo)
@@ -124,6 +125,13 @@
         acrescimo_nivelamento_n1_m: tipo === 'tcb' ? (T.nivelamento_n1_m || 0) : 0,
       });
     }
+    // autores escolhidos pelo engenheiro, por solo e esforço (sem escolha vale o mais conservador, no motor)
+    const autores = {};
+    for (const s of escolhidos) {
+      const a = doTipo(s.nome).autores;
+      if (a && Object.keys(a).length) autores[s.nome] = clonar(a);
+    }
+    if (Object.keys(autores).length) entrada.autores = autores;
     if (modo === 'dimensionar') {
       entrada.grade = clonar(P.grade);
       entrada.solos_dimensionar = escolhidos.map(s => s.nome);
