@@ -521,3 +521,71 @@ test('Materiais tem fck travado fora do modo avançado', async () => {
   assert.ok(fck && fck.disabled);
   assert.ok(d.querySelector('input[data-path="padrao.armaduras.bitolas_longitudinais_disponiveis_mm"]'));
 });
+
+// ---------------------------------------------------------------- Dimensionamento: estaiada, resumo por solo e troca de autor
+const SOLO_I = { nome: 'I', gamma_kgf_m3: 1700, phi_graus: 30, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.3, submerso: false };
+const verDoisAutores = () => ({ atende: true, volume_concreto_m3: 3, profundidade_m: 4, governa: { verificacao: 'compressao', fs: 1.1, hipotese: 'H2' },
+  quantitativos: { linhas: [{ peso_total_kgf: 200, escavacao_m3: 5 }] },
+  verificacoes: { compressao: { fs: 1.1, hipotese: 'H2', atende: true, autor: 'aoki', criterio: 'conservador',
+    autores: { terzaghi: { fs: 1.4, hipotese: 'H1', atende: true }, aoki: { fs: 1.1, hipotese: 'H2', atende: true } } } } });
+
+test('estaiada mostra aviso e não chama o motor', async () => {
+  const { app, d } = await abrirPagina();
+  let chamadas = 0;
+  app.motor = { chamar: async () => { chamadas++; return {}; } };
+  app.estado.tipificacoes[0].solos = [SOLO_I];
+  app.estado.torres[0].tipoEstrutura = 'estaiada';
+  app.etapa = 'dimensionamento'; app.render();
+  assert.match(d.querySelector('main').textContent, /Estrutura estaiada: dimensionamento a implementar\./);
+  assert.equal(d.querySelector('[data-acao="calcular"]'), null);
+  assert.equal(chamadas, 0);
+});
+
+test('resumo por solo mostra tipo adotado e autor que governa', async () => {
+  const { w, app, d } = await abrirPagina();
+  app.estado.tipificacoes[0].solos = [SOLO_I];
+  const it = Object.assign(w.F2.estado.itemSolo(), { adotado: 'tsb' });
+  it.tipos.tsb.adotada = { geometria: { diametro_m: 1, comprimento_enterrado_m: 4 },
+    verificacao: { atende: true, governa: { verificacao: 'tombamento', fs: 1.2 }, verificacoes: { tombamento: { fs: 1.2, hipotese: 'E4', atende: true, autor: 'broms', criterio: 'conservador', autores: { broms: { fs: 1.2, atende: true } } } } } };
+  app.estado.fund[app.estado.torres[0].id] = { tp1: { I: it } };
+  app.etapa = 'dimensionamento'; app.render();
+  const tab = d.querySelector('table.resumo-solos');
+  assert.ok(tab);
+  assert.match(tab.textContent, /Tubulão sem base/);
+  assert.match(tab.textContent, /Tombamento[\s\S]*Broms/);
+});
+
+async function comDoisAutores() {
+  const ctx = await abrirPagina();
+  const { app } = ctx;
+  app.estado.tipificacoes[0].solos = [SOLO_I];
+  const tId = app.estado.torres[0].id;
+  const it = ctx.w.F2.estado.itemSolo();
+  it.tipos.tsb.adotada = { geometria: { diametro_m: 1, comprimento_enterrado_m: 4 }, verificacao: verDoisAutores() };
+  app.estado.fund[tId] = { tp1: { I: it } };
+  app.resultados = { tsb: { I: { adotada: { geometria: { diametro_m: 1, comprimento_enterrado_m: 4 }, verificacao: verDoisAutores() }, alternativas: [], motivo: null } } };
+  app.etapa = 'dimensionamento'; app.render();
+  return Object.assign(ctx, { it });
+}
+
+test('trocar autor sem motivo não aplica', async () => {
+  const { w, d, it } = await comDoisAutores();
+  muda(w, d.querySelector('select[data-acao-change="trocarAutor"][data-tipo="tsb"][data-esforco="compressao"]'), 'terzaghi');
+  const motivo = d.querySelector('input[data-campo="motivoAutor"]');
+  assert.ok(motivo);
+  motivo.value = '   ';
+  d.querySelector('[data-acao="confirmarAutor"]').click();
+  assert.equal(JSON.stringify(it.tipos.tsb.autores), '{}');
+  assert.ok(d.querySelector('input[data-campo="motivoAutor"]').classList.contains('invalido'));
+});
+
+test('trocar autor com motivo grava e pede recálculo', async () => {
+  const { w, d, it } = await comDoisAutores();
+  muda(w, d.querySelector('select[data-acao-change="trocarAutor"][data-tipo="tsb"][data-esforco="compressao"]'), 'terzaghi');
+  d.querySelector('input[data-campo="motivoAutor"]').value = 'ensaio local';
+  d.querySelector('[data-acao="confirmarAutor"]').click();
+  assert.equal(it.tipos.tsb.autores.compressao, 'terzaghi');
+  assert.equal(it.tipos.tsb.autoresMotivo.compressao, 'ensaio local');
+  assert.equal(it.tipos.tsb.adotada, null);
+  assert.match(d.querySelector('main').textContent, /Autor trocado: recalcule o solo I\./);
+});

@@ -390,17 +390,53 @@
       if (app.torreId === tId && app.tipId === tpId) renderFundo();
     }
 
-    function telaDimensionamento() {
+    // resumo por solo da estrutura atual: tipo adotado, geometria, o que governa (com o autor) e situação
+    function resumoSolos() {
       const F = fundTip(), tip = tipif();
+      const linhas = tip.solos.map(s => {
+        const item = itemDe(F, s.nome), tipo = item.adotado;
+        if (!tipo) return `<tr><td>${esc(s.nome)}</td><td>—</td><td>—</td><td>—</td><td>adote um tipo</td></tr>`;
+        const c = celulaTipo(s.nome, tipo, item), v = c.verificacao;
+        const gov = v && v.governa && v.governa.verificacao;
+        const vg = gov && v.verificacoes && v.verificacoes[gov];
+        const autor = vg && vg.autor ? ((F2().tipos.autoresDe(tipo, gov).find(a => a.id === vg.autor) || {}).nome || vg.autor) : '';
+        const nomeGov = gov ? (F2().tipos.ESFORCOS.find(e => e[0] === gov) || [gov, gov])[1] : '—';
+        const sit = c.erro ? 'erro' : c.motivo ? 'não atende' : v ? (v.atende ? 'atende' : 'não atende') : 'não calculado';
+        return `<tr><td>${esc(s.nome)}</td><td>${esc(TIPOS[tipo])}</td><td>${esc(c.geometria ? textoGeometria(c.geometria, tipo) : '—')}</td>
+          <td>${esc(nomeGov)}${autor ? ` · ${esc(autor)}` : ''}${vg && typeof vg.fs === 'number' ? ` (${fmt(vg.fs, 2)})` : ''}</td><td class="${sit === 'atende' ? '' : 'falha'}">${sit}</td></tr>`;
+      }).join('');
+      return `<section class="cartao"><h2>Resultado por solo <small>${esc(torre().nome)} · ${esc(tip.nome)}</small></h2>
+        <table class="resumo-solos"><thead><tr><th>Solo</th><th>Tipo adotado</th><th>Geometria</th><th>Governa</th><th>Situação</th></tr></thead><tbody>${linhas}</tbody></table></section>`;
+    }
+
+    // troca de autor pendente: pede o motivo antes de gravar
+    function caixaTrocaAutor(solo) {
+      const t = app.trocaAutor;
+      if (!t || t.solo !== solo) return '';
+      const nome = t.autor ? ((F2().tipos.autoresDe(t.tipo, t.esforco).find(a => a.id === t.autor) || {}).nome || t.autor) : 'mais conservador (automático)';
+      const esf = (F2().tipos.ESFORCOS.find(e => e[0] === t.esforco) || [t.esforco, t.esforco])[1];
+      return `<div class="aviso">Trocar o autor de ${esc(esf)} (${esc(TIPOS[t.tipo])}) para <b>${esc(nome)}</b>. Informe o motivo (sai na memória de cálculo):
+        <input type="text" data-campo="motivoAutor"${t.invalido ? ' class="invalido"' : ''} value="${esc(t.motivo || '')}">
+        <button class="principal" data-acao="confirmarAutor">Confirmar</button> <button data-acao="cancelarAutor">Cancelar</button></div>`;
+    }
+
+    function telaDimensionamento() {
+      const F = fundTip(), tip = tipif(), T = torre();
+      const seletores = `<label class="campo inline"><span>Estrutura</span>${seletor('_torre', T.id, app.estado.torres.map(t => [t.id, t.nome]), 'data-acao-change="trocarTorre"')}</label>
+        <label class="campo inline"><span>Conjunto de solos</span>${seletor('_tip', tip.id, app.estado.tipificacoes.filter(t => T.tips.includes(t.id)).map(t => [t.id, t.nome]), 'data-acao-change="trocarTip"')}</label>`;
+      const cab = `<div class="cab"><h1>Dimensionamento</h1><p>Estrutura → solo típico → tipo de fundação → geotécnico (autores lado a lado) → estrutural. Compare e adote um tipo por solo.</p></div>`;
+      if (T.tipoEstrutura === 'estaiada') {
+        return cab + `<section class="cartao"><div class="acoes">${seletores}</div><div class="aviso">Estrutura estaiada: dimensionamento a implementar.</div></section>`;
+      }
       const blocos = tip.solos.map(s => {
         const item = itemDe(F, s.nome);
         const porTipo = {};
         for (const t of F2().tipos.LISTA) porTipo[t.id] = celulaTipo(s.nome, t.id, item);
-        return `<section class="cartao"><h2>Torre ${esc(torre().nome)} · Solo ${esc(s.nome)}</h2>
-          ${F2().dimensionamento.tabelaComparativa(s.nome, porTipo, item.adotado)}</section>${painel(s.nome, item)}`;
+        return `<section class="cartao"><h2>${esc(T.nome)} · Solo ${esc(s.nome)}</h2>
+          ${F2().dimensionamento.tabelaComparativa(s.nome, porTipo, item.adotado)}${caixaTrocaAutor(s.nome)}</section>${painel(s.nome, item)}`;
       }).join('');
-      return `<div class="cab"><h1>Dimensionamento</h1><p>Os três tipos de fundação calculados para cada solo. Compare e adote um por solo.</p></div>
-        <section class="cartao"><div class="acoes"><button class="principal" data-acao="calcular"${app.rodando ? ' disabled' : ''}>${app.rodando ? 'Calculando…' : 'Dimensionar e verificar'}</button></div></section>${blocos || '<section class="cartao"><p class="nota">Nenhum solo nesta tipificação.</p></section>'}`;
+      return cab + `<section class="cartao"><div class="acoes">${seletores} <button class="principal" data-acao="calcular"${app.rodando ? ' disabled' : ''}>${app.rodando ? 'Calculando…' : 'Dimensionar e verificar'}</button></div></section>
+        ${tip.solos.length ? resumoSolos() : ''}${blocos || '<section class="cartao"><p class="nota">Nenhum solo neste conjunto.</p></section>'}`;
     }
 
     // botões por tipo adotado (memória/DXF saem com o tipo que o engenheiro adotou em cada solo)
@@ -591,6 +627,26 @@
       calcular,
       detalhe(b) { app.detalhe = { solo: b.dataset.solo, tipo: b.dataset.tipo }; render(); },
       fecharDetalhe() { app.detalhe = null; render(); },
+      confirmarAutor() {
+        const t = app.trocaAutor;
+        if (!t) return;
+        const campo = $('input[data-campo="motivoAutor"]');
+        const motivo = campo ? campo.value.trim() : '';
+        if (!motivo) { t.invalido = true; t.motivo = campo ? campo.value : ''; return render(); }
+        const it = itemDe(fundTip(), t.solo).tipos[t.tipo];
+        it.autores = it.autores || {}; it.autoresMotivo = it.autoresMotivo || {};
+        if (t.autor) { it.autores[t.esforco] = t.autor; it.autoresMotivo[t.esforco] = motivo; }
+        else { delete it.autores[t.esforco]; it.autoresMotivo[t.esforco] = motivo; }
+        // o resultado anterior foi calculado com outro autor: recalcular
+        it.adotada = null;
+        if (app.resultados[t.tipo]) delete app.resultados[t.tipo][t.solo];
+        if (app.verificados[t.tipo]) delete app.verificados[t.tipo][t.solo];
+        delete app.detalheRun[chaveDet(t.tipo, t.solo)];
+        app.trocaAutor = null;
+        app.aviso = `Autor trocado: recalcule o solo ${t.solo}.`;
+        mudou();
+      },
+      cancelarAutor() { app.trocaAutor = null; render(); },
       async verificarDigitado(b) {
         const tipo = b.dataset.tipo, solo = b.dataset.solo, tId = torre().id, tpId = tipif().id;
         const it = itemDe(fundTip(), solo).tipos[tipo];
@@ -634,13 +690,17 @@
       salvar() { baixar(`projeto-fundacoes_${torre().nome}_${new Date().toISOString().slice(0, 10)}.json`, F2().estado.serializar(app.estado), 'application/json'); },
     };
 
-    function limparSessao() { app.resultados = {}; app.verificados = {}; app.detalhe = null; app.detalheRun = {}; }
+    function limparSessao() { app.resultados = {}; app.verificados = {}; app.detalhe = null; app.detalheRun = {}; app.trocaAutor = null; }
 
     function aoMudar(ev) {
       const el = ev.target;
       if (el.dataset.acaoChange === 'tipoArquivo') { app.tipoArquivo = el.value; app.erro = null; return render(); }
       if (el.dataset.acaoChange === 'trocarTorre') { app.torreId = el.value; limparSessao(); return render(); }
       if (el.dataset.acaoChange === 'trocarTip') { app.tipId = el.value; limparSessao(); return render(); }
+      if (el.dataset.acaoChange === 'trocarAutor') {
+        app.trocaAutor = { solo: el.dataset.solo, tipo: el.dataset.tipo, esforco: el.dataset.esforco, autor: el.value, motivo: '' };
+        return render();
+      }
       if (el.dataset.acaoChange === 'avancado') { app.estado.avancado = el.checked; return mudou(); }
       if (el.dataset.acaoChange === 'ligarConjunto') {
         const T = torre(), id = el.dataset.tip;
