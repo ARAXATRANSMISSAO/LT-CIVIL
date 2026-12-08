@@ -65,7 +65,7 @@ test('página carrega no navegador simulado: menu C1 sem logo e etapas', async (
   await new Promise(r => setTimeout(r, 50));
   const menu = w.document.querySelector('nav.menu');
   assert.ok(menu, 'menu lateral');
-  const itens = [...menu.querySelectorAll('[data-etapa]')].map(b => b.textContent.replace('✓', '').trim());
+  const itens = [...menu.querySelectorAll('[data-etapa] .rot')].map(b => b.textContent.replace('✓', '').trim());
   assert.deepEqual(itens, ['Série de estruturas', 'Solos típicos', 'Materiais', 'Dimensionamento', 'Tipificação', 'Quantitativos e esquemas']);
   assert.equal(menu.querySelector('img'), null);
   assert.doesNotMatch(menu.textContent, /Fundações 2\.0/);
@@ -486,7 +486,7 @@ test('alternativas só completam depois das buscas dos três tipos (sem fila atr
 // ---------------------------------------------------------------- abas do fluxograma (2026-12-08)
 test('menu tem as seis abas do fluxograma, na ordem', async () => {
   const { d } = await abrirPagina();
-  const itens = [...d.querySelectorAll('nav.menu [data-etapa]')].map(b => b.textContent.replace('✓', '').trim());
+  const itens = [...d.querySelectorAll('nav.menu [data-etapa] .rot')].map(b => b.textContent.replace('✓', '').trim());
   assert.deepEqual(itens, ['Série de estruturas', 'Solos típicos', 'Materiais', 'Dimensionamento', 'Tipificação', 'Quantitativos e esquemas']);
 });
 
@@ -692,4 +692,17 @@ test('Solos típicos não classifica o solo como arenoso ou argiloso (varia ao l
   app.etapa = 'solos'; app.render();
   assert.equal(d.querySelector('[data-path$=".classe_solo"]'), null);
   assert.equal(d.querySelector('[data-path$=".coef_reacao_mn_m3"]'), null);
+});
+
+test('visual da primeira versão: marca no menu, contagens e tipos de fundação no Dimensionamento', async () => {
+  const { w, app, d } = await abrirPagina();
+  app.estado.tipificacoes[0].solos = [SOLO_I];
+  app.estado.fund[app.estado.torres[0].id] = { tp1: { I: Object.assign(w.F2.estado.itemSolo(), { adotado: 'sap' }) } };
+  app.etapa = 'dimensionamento'; app.render();
+  assert.match(d.querySelector('nav.menu .marca').textContent, /LT · FUNDAÇÕES/);
+  assert.equal(d.querySelector('nav.menu [data-etapa="solos"] .cont').textContent, '1');
+  const tipos = [...d.querySelectorAll('.tipos .tipo')];
+  assert.equal(tipos.length, 7);
+  assert.match(d.querySelector('.tipo.usado').textContent, /Sapata[\s\S]*adotado em I/);
+  assert.equal(d.querySelectorAll('.tipo.futuro').length, 4);
 });

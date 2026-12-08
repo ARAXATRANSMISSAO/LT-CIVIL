@@ -147,7 +147,8 @@
       return `<section class="cartao"><h2>Empreendimento</h2><div class="grade">
         <label class="campo"><span>Empreendimento</span>${seletor('_linha', L.id, app.estado.linhas.map(l => [l.id, l.nome]), 'data-acao-change="trocarLinha"')}</label>
         ${il >= 0 ? campoTxt('Nome do empreendimento', `linhas.${il}.nome`, L.nome) : ''}
-        ${['numDoc', 'rev', 'titulo', 'subtitulo', 'status', 'data', 'execucao', 'verificacao', 'aprovacao'].map(k => campoTxt(k, 'doc.' + k, d[k])).join('')}
+        ${[['numDoc', 'Nº do documento'], ['rev', 'Revisão'], ['titulo', 'Título'], ['subtitulo', 'Subtítulo'], ['status', 'Situação'], ['data', 'Data'],
+           ['execucao', 'Execução'], ['verificacao', 'Verificação'], ['aprovacao', 'Aprovação']].map(([k, r]) => campoTxt(r, 'doc.' + k, d[k])).join('')}
         </div><div class="acoes"><button data-acao="novaLinha">+ Empreendimento</button></div></section>`;
     }
 
@@ -439,7 +440,12 @@
         return `<section class="cartao"><h2>${esc(T.nome)} · Solo ${esc(s.nome)}</h2>
           ${F2().dimensionamento.tabelaComparativa(s.nome, porTipo, item.adotado)}${caixaTrocaAutor(s.nome)}</section>${painel(s.nome, item)}`;
       }).join('');
-      return cab + `<section class="cartao"><div class="acoes">${seletores} <button class="principal" data-acao="calcular"${app.rodando ? ' disabled' : ''}>${app.rodando ? 'Calculando…' : 'Dimensionar e verificar'}</button></div></section>
+      // tipos de fundação no topo: os do registro (preto = adotado em algum solo) e os futuros, tracejados
+      const usados = t => tip.solos.filter(s => (F[s.nome] || {}).adotado === t).map(s => s.nome);
+      const tiposHtml = `<div class="tipos">${F2().tipos.LISTA.map(t => { const u = usados(t.id);
+          return `<div class="tipo${u.length ? ' usado' : ''}"><b>${esc(t.nome)}</b><small>${u.length ? 'adotado em ' + esc(u.join(', ')) : 'motor/' + esc(t.motor) + '.py'}</small></div>`; }).join('')}
+        ${['Bloco ancorado em rocha', 'Viga L', 'Estaca raiz', 'Estaca helicoidal'].map(n => `<div class="tipo futuro"><b>${n}</b><small>a implementar</small></div>`).join('')}</div>`;
+      return cab + tiposHtml + `<section class="cartao"><div class="acoes">${seletores} <button class="principal" data-acao="calcular"${app.rodando ? ' disabled' : ''}>${app.rodando ? 'Calculando…' : 'Dimensionar e verificar'}</button></div></section>
         ${tip.solos.length ? resumoSolos() : ''}${blocos || '<section class="cartao"><p class="nota">Nenhum solo neste conjunto.</p></section>'}`;
     }
 
@@ -552,8 +558,12 @@
     // ---------------- render
     function renderMenu() {
       const ok = etapasConcluidas(app.estado, torre().id);
-      $('nav.menu').innerHTML = `<div class="etapas">${ETAPAS.map(([k, t]) =>
-        `<button data-etapa="${k}" class="${app.etapa === k ? 'ativo' : ''}">${t}${ok[k] ? ' <span class="ok">✓</span>' : ''}</button>`).join('')}</div>
+      // contagens à direita, como na primeira versão
+      const L = app.estado.linhas.find(l => l.id === torre().linhaId) || app.estado.linhas[0];
+      const cont = { serie: app.estado.torres.filter(t => t.linhaId === L.id).length, solos: tipif().solos.length,
+                     tipificacao: (L.torresLinha || []).length };
+      $('nav.menu').innerHTML = `<div><div class="marca"><small>LT · FUNDAÇÕES</small><b>Dimensionamento</b></div><div class="etapas">${ETAPAS.map(([k, t]) =>
+        `<button data-etapa="${k}" class="${app.etapa === k ? 'ativo' : ''}"><span class="rot">${t}${ok[k] ? '<span class="ok">✓</span>' : ''}</span><span class="cont">${cont[k] || ''}</span></button>`).join('')}</div></div>
         <div class="rodape"><button data-acao="salvar">↓ Salvar projeto</button><label class="botao">↑ Abrir projeto<input type="file" accept=".json" data-acao-arquivo="abrir" hidden></label>
         <div class="status">${esc(app.statusMotor)}</div></div>`;
     }
