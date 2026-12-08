@@ -20,24 +20,34 @@
       const it = F[solo].tipos[tipo];
       return { solo, origem: it.modo === 'verificar' ? 'digitada' : (it.escolhaManual ? 'manual' : 'automatico') };
     });
-    // autor de cada esforço geotécnico: o escolhido pelo engenheiro (com o motivo) ou o mais conservador
-    const autores = [];
+    // autores de cada esforço por solo, como o motor calculou (qual valeu e por quê); sem a resposta, o registro
+    let porSolo = {};
+    if (!opcoes.semAutores) try {
+      const va = await motor.chamar('verificar_autores', [entrada]);
+      porSolo = (va && va.solos && typeof va.solos === 'object' && !Array.isArray(va.solos)) ? va.solos : {};
+    } catch (e) { porSolo = {}; }
+    const autores = [], tombamento = {};
     for (const solo of noRun) {
       const it = F[solo] && F[solo].tipos && F[solo].tipos[tipo];
+      const calc = porSolo[solo] || {};
       for (const [esf] of F2().tipos.ESFORCOS) {
         const lista = F2().tipos.autoresDe(tipo, esf);
         if (!lista.length) continue;
-        const id = it && it.autores && it.autores[esf];
-        const a = (id && lista.find(x => x.id === id)) || lista[0];
-        autores.push({ solo, esforco: esf, autor: a.nome, criterio: id ? 'escolha' : 'conservador',
-                       motivo: id ? ((it.autoresMotivo || {})[esf] || null) : null });
+        const v = calc[esf];
+        const id = (v && v.autor) || (it && it.autores && it.autores[esf]) || lista[0].id;
+        const a = lista.find(x => x.id === id) || { nome: id };
+        const crit = (v && v.criterio) || (it && it.autores && it.autores[esf] ? 'escolha' : 'conservador');
+        autores.push({ solo, esforco: esf, autor: a.nome, criterio: crit,
+                       motivo: crit === 'escolha' ? (((it && it.autoresMotivo) || {})[esf] || null) : null });
       }
+      const t = calc.tombamento && calc.tombamento.autores;
+      if (t && (t.broms_livro || t.winkler)) tombamento[solo] = { broms_livro: t.broms_livro || null, winkler: t.winkler || null };
     }
     const tiposCarga = entrada.cargas_compressao.concat(entrada.cargas_tracao)
       .map(h => ({ hipotese: h.hipotese, tipo_carga: h.tipo_carga }));
     return {
       ft: tipo, tipo: NOME[tipo], torreNome: T.nome, entrada, res, avisos, tipNome: tip.nome, sistema: entrada.sistema_cargas,
-      linhaNome: entrada.linha, extras20: { alteracoes: estado.alteracoes || {}, escolhas, tiposCarga, autores },
+      linhaNome: entrada.linha, extras20: { alteracoes: estado.alteracoes || {}, escolhas, tiposCarga, autores, tombamento },
     };
   }
 
@@ -62,7 +72,7 @@
 
   /** Run de um solo só (painel de detalhe da aba Dimensionamento): mesma verificação da memória. */
   function runSolo(estado, torreId, tipId, tipo, solo, motor) {
-    return run(estado, torreId, tipId, tipo, motor, { solos: [solo] });
+    return run(estado, torreId, tipId, tipo, motor, { solos: [solo], semAutores: true });   // detalhe da tela: sem a memória dos autores
   }
 
   function logos() {

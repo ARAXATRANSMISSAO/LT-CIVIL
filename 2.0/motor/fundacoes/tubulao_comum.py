@@ -55,6 +55,8 @@ class Solo:
     coesao_kgf_m2: float
     aderencia_kgf_cm2: float
     submerso: bool = False
+    classe_solo: str = ""                      # tombamento (Winkler): areia_fofa, argila_rija… (vazio: pela coesão)
+    coef_reacao_mn_m3: float | None = None     # nh ou kh digitado (MN/m³); vazio: tabela do livro
 
 
 @dataclass(frozen=True)
@@ -614,6 +616,16 @@ def preparar_tubulao(e, tipo_padrao):
         autores=dict(e.get("autores") or {}))
 
 
+def extras_tombamento(s, g, mat, fatores, todas_cargas, linha, etapa):
+    """Autores do cap. 15 de Velloso e Lopes para o tombamento: Broms (livro) e, no cálculo completo, Winkler."""
+    from . import tombamento
+    mu = linha.get("MRd_n1_kgfm") if etapa == "completa" else None
+    ex = {"broms_livro": tombamento.broms_livro(s, g, mat, fatores, todas_cargas, Mu=mu)}
+    if etapa == "completa":
+        ex["winkler"] = tombamento.winkler(s, g, mat, todas_cargas)
+    return {"tombamento": ex}
+
+
 def afloramentos_do_solo(ctx, nome, geometria):
     """Afloramentos (cm) da tabela de quantitativos: os informados na entrada ou, se faltarem, de G mín a G máx a cada 10 cm."""
     a = _afl({"afloramentos_cm": ctx.afloramentos_cm}, nome)
@@ -655,7 +667,7 @@ def governa(verificacoes):
     return {"verificacao": k, "fs": grupo[k]["fs"], "hipotese": grupo[k]["hipotese"]}
 
 
-def resultado_tubulao(ctx, linha, etapa, volume_m3, profundidade_m, quantitativos, solo=None, tipo_motor=None):
+def resultado_tubulao(ctx, linha, etapa, volume_m3, profundidade_m, quantitativos, solo=None, tipo_motor=None, extras=None):
     cc, ct = ctx.cargas_compressao, ctx.cargas_tracao
     v = {"compressao": _verif(_fs(linha["sigma_admissivel_kgf_cm2"], linha["sigma_solicitante_kgf_cm2"]) if linha["sigma_solicitante_kgf_cm2"] > 0 else None,
                               linha["compressao"] == "ATENDE", _hip_max(cc, lambda c: c.vertical_kgf)),
@@ -670,7 +682,7 @@ def resultado_tubulao(ctx, linha, etapa, volume_m3, profundidade_m, quantitativo
         v["n2"] = _verif(linha.get("fs_cisalhamento"), linha.get("cisalhamento") == "ATENDE")
         v["vsw"] = _verif(_fs(linha.get("Vsw_kgf"), linha.get("Vd_kgf")), linha.get("criterio_Vsw_maior_Vd") == "ATENDE")
     if tipo_motor:
-        autores.aplicar(tipo_motor, v, ctx.autores.get(solo))
+        autores.aplicar(tipo_motor, v, ctx.autores.get(solo), extras=extras)
     return {"atende": all(x["atende"] for x in v.values()), "verificacoes": v, "governa": governa(v),
             "volume_concreto_m3": volume_m3, "profundidade_m": profundidade_m,
             "linha": linha if etapa == "completa" else None,

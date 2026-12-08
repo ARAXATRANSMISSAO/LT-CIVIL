@@ -685,3 +685,15 @@ test('Quantitativos: carregar o esquema não recarrega a prévia da memória', a
   assert.equal(d.querySelector('iframe.previa'), fr, 'a mesma prévia continua na tela');
   assert.match(d.querySelector('#cartao-esquemas').textContent, /sem desenho/);
 });
+
+test('Solos típicos: tipo de solo para as molas do Winkler e coeficiente opcional', async () => {
+  const { w, app, d } = await abrirPagina();
+  app.estado.tipificacoes[0].solos = [SOLO_I];
+  app.etapa = 'solos'; app.render();
+  const sel = d.querySelector('select[data-path="tipificacoes.0.solos.0.classe_solo"]');
+  assert.ok(sel);
+  muda(w, sel, 'areia_compacta');
+  assert.equal(app.estado.tipificacoes[0].solos[0].classe_solo, 'areia_compacta');
+  const coef = d.querySelector('input[data-path="tipificacoes.0.solos.0.coef_reacao_mn_m3"]');
+  assert.match(coef.getAttribute('placeholder'), /17,80/);
+});

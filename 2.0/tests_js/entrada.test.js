@@ -163,3 +163,13 @@ test('estrutura estaiada não monta entrada', () => {
   assert.equal(entrada, null);
   assert.ok(erros.includes('Estrutura estaiada: dimensionamento a implementar.'));
 });
+
+test('classe e coeficiente de reação do solo vão para o motor dos tubulões (só quando informados)', () => {
+  const e = estadoDeCaso(caso('tubulao_sem_base_1'));
+  e.tipificacoes[0].solos[0].classe_solo = 'areia_fofa';
+  e.tipificacoes[0].solos[0].coef_reacao_mn_m3 = 3.5;
+  const { entrada } = montar(e, 't1', 'tp1', { modo: 'verificar', tipo: 'tsb' });
+  assert.equal(entrada.solos[0].classe_solo, 'areia_fofa');
+  assert.equal(entrada.solos[0].coef_reacao_mn_m3, 3.5);
+  assert.equal('classe_solo' in entrada.solos[1], false);
+});

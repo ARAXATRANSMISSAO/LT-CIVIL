@@ -121,7 +121,7 @@ test('run lista os autores de cada esforço', async () => {
   const motor = { chamar: async () => golden('tubulao_sem_base_1') };
   const r = await saidas.run(e, 't1', 'tp1', 'tsb', motor);
   const doI = r.extras20.autores.filter(a => a.solo === 'I');
-  for (const n of ['Terzaghi', 'Biarez (Grenoble)', 'Broms']) assert.ok(doI.some(a => a.autor === n), n);
+  for (const n of ['Terzaghi', 'Biarez (Grenoble)', 'Broms (planilha ARAXA)']) assert.ok(doI.some(a => a.autor === n), n);
   assert.ok(doI.every(a => a.criterio === 'conservador' && a.motivo === null));
 });
 
@@ -133,5 +133,22 @@ test('run registra o autor escolhido e o motivo', async () => {
   const motor = { chamar: async () => golden('tubulao_sem_base_1') };
   const r = await saidas.run(e, 't1', 'tp1', 'tsb', motor);
   const t = r.extras20.autores.find(a => a.solo === 'I' && a.esforco === 'tombamento');
-  assert.deepEqual([t.autor, t.criterio, t.motivo], ['Broms', 'escolha', 'x']);
+  assert.deepEqual([t.autor, t.criterio, t.motivo], ['Broms (planilha ARAXA)', 'escolha', 'x']);
+});
+
+test('memória: autor que valeu de verdade e o tombamento pelo cap. 15 (Broms do livro e Winkler)', async () => {
+  const c = caso('tubulao_sem_base_1');
+  const e = estadoMinimo(c);
+  const tomb = { fs: 1.2, hipotese: 'E4', atende: true, autor: 'broms_livro', criterio: 'conservador', autores: {
+    broms: { fs: 1.35, atende: true }, broms_livro: { fs: 1.2, atende: true, caso: 'longa', Hu_kgf: 12000, H_kgf: 10000 },
+    winkler: { fs: null, atende: true, informativo: true, y_topo_mm: 4.2, M_max_kgfm: 8500, z_M_max_m: 1.5 } } };
+  const motor = { chamar: async f => (f === 'verificar_autores' ? { solos: { I: { tombamento: tomb } }, erros: {} } : golden('tubulao_sem_base_1')) };
+  const r = await saidas.run(e, 't1', 'tp1', 'tsb', motor);
+  const t = r.extras20.autores.find(a => a.solo === 'I' && a.esforco === 'tombamento');
+  assert.equal(t.autor, 'Broms (Velloso e Lopes)');
+  assert.deepEqual(r.extras20.tombamento.I.winkler.y_topo_mm, 4.2);
+  const html = saidas.memoriaHtml(r, e.doc);
+  assert.match(html, /Tombamento pelo cap\. 15/);
+  assert.match(html, /4,20/);
+  assert.match(html, /estaca longa/);
 });

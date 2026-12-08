@@ -1,18 +1,100 @@
 {
   "tubulao_sem_base": {
-    "compressao": [{"id": "terzaghi", "nome": "Terzaghi", "situacao": "validado"}],
-    "arrancamento": [{"id": "biarez", "nome": "Biarez (Grenoble)", "situacao": "validado"}],
-    "tombamento": [{"id": "broms", "nome": "Broms", "situacao": "validado"}]
+    "compressao": [
+      {
+        "id": "terzaghi",
+        "nome": "Terzaghi",
+        "situacao": "validado"
+      }
+    ],
+    "arrancamento": [
+      {
+        "id": "biarez",
+        "nome": "Biarez (Grenoble)",
+        "situacao": "validado"
+      }
+    ],
+    "tombamento": [
+      {
+        "id": "broms",
+        "nome": "Broms (planilha ARAXA)",
+        "situacao": "validado"
+      },
+      {
+        "id": "broms_livro",
+        "nome": "Broms (Velloso e Lopes)",
+        "situacao": "validar"
+      },
+      {
+        "id": "winkler",
+        "nome": "Winkler (Velloso e Lopes)",
+        "situacao": "validar",
+        "informativo": true
+      }
+    ]
   },
   "tubulao_com_base": {
-    "compressao": [{"id": "terzaghi", "nome": "Terzaghi", "situacao": "validado"}],
-    "arrancamento": [{"id": "biarez", "nome": "Biarez (Grenoble)", "situacao": "validado"}],
-    "tombamento": [{"id": "broms", "nome": "Broms", "situacao": "validado"}]
+    "compressao": [
+      {
+        "id": "terzaghi",
+        "nome": "Terzaghi",
+        "situacao": "validado"
+      }
+    ],
+    "arrancamento": [
+      {
+        "id": "biarez",
+        "nome": "Biarez (Grenoble)",
+        "situacao": "validado"
+      }
+    ],
+    "tombamento": [
+      {
+        "id": "broms",
+        "nome": "Broms (planilha ARAXA)",
+        "situacao": "validado"
+      },
+      {
+        "id": "broms_livro",
+        "nome": "Broms (Velloso e Lopes)",
+        "situacao": "validar"
+      },
+      {
+        "id": "winkler",
+        "nome": "Winkler (Velloso e Lopes)",
+        "situacao": "validar",
+        "informativo": true
+      }
+    ]
   },
   "sapata": {
-    "compressao": [{"id": "terzaghi", "nome": "Terzaghi", "situacao": "validado"}],
-    "arrancamento": [{"id": "biarez", "nome": "Biarez (Grenoble)", "situacao": "validado"}],
-    "tombamento": [{"id": "sapata", "nome": "Sapata (método da planilha)", "situacao": "validado"}],
-    "deslizamento": [{"id": "sapata", "nome": "Sapata (método da planilha)", "situacao": "validado"}]
+    "compressao": [
+      {
+        "id": "terzaghi",
+        "nome": "Terzaghi",
+        "situacao": "validado"
+      }
+    ],
+    "arrancamento": [
+      {
+        "id": "biarez",
+        "nome": "Biarez (Grenoble)",
+        "situacao": "validado"
+      }
+    ],
+    "tombamento": [
+      {
+        "id": "sapata",
+        "nome": "Sapata (método da planilha)",
+        "situacao": "validado"
+      }
+    ],
+    "deslizamento": [
+      {
+        "id": "sapata",
+        "nome": "Sapata (método da planilha)",
+        "situacao": "validado"
+      }
+    ]
   }
 }

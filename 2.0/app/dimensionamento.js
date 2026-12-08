@@ -76,15 +76,20 @@
         const l = porTipo[t.id], a = l[i];
         const cls = [a && a.vale ? 'vale' : '', t.id === adotado ? 'adotado' : ''].filter(Boolean).join(' ');
         if (!a) return `<td${cls ? ` class="${cls}"` : ''}></td>`;
-        const fs = a.fs === null || a.fs === undefined ? (a.atende ? 'atende' : 'não atende') : fmt(a.fs, 2);
+        let fs = a.fs === null || a.fs === undefined ? (a.atende ? 'atende' : 'não atende') : fmt(a.fs, 2);
+        if (a.informativo) {
+          const d = a.dados || {};
+          fs = `y topo ${fmt(d.y_topo_mm, 2)} mm · Mmáx ${fmt(d.M_max_kgfm, 0)} kgf·m (z = ${fmt(d.z_M_max_m, 2)} m)`;
+        } else if (a.dados && a.dados.caso) fs += ` · estaca ${a.dados.caso}`;
         const novo = a.situacao && a.situacao !== 'validado' ? ' <small>método novo, validar</small>' : '';
         const marca = a.vale ? ` <small>${CRITERIO[a.criterio] || ''}</small>` : '';
         const hip = a.hipotese ? ` <small>${esc(a.hipotese)}</small>` : '';
         let sel = '';
-        if (i === 0 && l.length > 1) {
+        const escolhiveis = l.filter(x => !x.informativo);
+        if (i === 0 && escolhiveis.length > 1) {
           const atual = (l.find(x => x.vale && x.criterio === 'escolha') || {}).id || '';
           sel = ` <select data-acao-change="trocarAutor" data-solo="${esc(solo)}" data-tipo="${t.id}" data-esforco="${esforco}">${
-            [['', 'Mais conservador (automático)']].concat(l.map(x => [x.id, x.nome]))
+            [['', 'Mais conservador (automático)']].concat(escolhiveis.map(x => [x.id, x.nome]))
               .map(([v, r]) => `<option value="${esc(v)}"${v === atual ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>`;
         }
         return `<td${cls ? ` class="${cls}"` : ''}>${esc(a.nome)}: ${esc(fs)}${hip}${marca}${novo}${sel}</td>`;

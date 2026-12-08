@@ -4,6 +4,7 @@
 - verificar(entrada)                     modo "verificar geometria" (saída igual à da versão 1)
 - dimensionar(entrada, progresso)        busca automática, solo a solo
 - completar_alternativa(entrada, solo, geometria)   cálculo completo de uma alternativa da lista
+- verificar_autores(entrada)             autores de cada esforço por solo (memória de cálculo)
 """
 import contextlib
 import copy
@@ -61,6 +62,32 @@ def dimensionar(entrada: dict, progresso: Callable[[dict], None] | None = None) 
                     progresso({"solo": nome, "fracao": 1.0})
         transpasse = _transpasse(tipo, solos)
     return _limpa({"solos": solos, "transpasse": transpasse, "erros": erros})
+
+
+def verificar_autores(entrada: dict) -> dict:
+    """Para a memória: por solo, os esforços que têm autores, com o resultado de cada autor e qual vale.
+    O perfil completo do Winkler fica de fora (só os valores principais)."""
+    m = MOTORES[entrada["tipo"]]
+    solos, erros = {}, {}
+    with contextlib.redirect_stdout(io.StringIO()):
+        ctx = m.preparar(entrada)
+        for nome in ctx.nomes:
+            geo = entrada.get("geometrias", {}).get(nome, {}) if entrada["tipo"] != "sapata" else {}
+            try:
+                v = m.verificar_solo(ctx, nome, geo, "completa")["verificacoes"]
+            except Exception as ex:
+                erros[nome] = f"{nome_do_erro(ex)}: {ex}"
+                continue
+            out = {}
+            for esf, x in v.items():
+                if "autores" not in x:
+                    continue
+                x = copy.deepcopy(x)
+                for a in x["autores"].values():
+                    a.pop("perfil", None)
+                out[esf] = x
+            solos[nome] = out
+    return _limpa({"solos": solos, "erros": erros})
 
 
 def completar_alternativa(entrada: dict, solo: str, geometria: dict) -> dict:

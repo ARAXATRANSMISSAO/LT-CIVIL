@@ -12,7 +12,9 @@ def test_registro_tem_os_metodos_de_hoje():
     r = aut().REGISTRO
     assert [a["id"] for a in r["tubulao_sem_base"]["compressao"]] == ["terzaghi"]
     assert r["sapata"]["deslizamento"][0]["nome"] == "Sapata (método da planilha)"
-    assert all(a["situacao"] == "validado" for t in r.values() for l in t.values() for a in l)
+    # os métodos das planilhas são validados; os do cap. 15 (Velloso e Lopes) entram como "validar"
+    assert all(a["situacao"] == "validado" for t in r.values() for esf, l in t.items() for a in l if not a["id"].endswith(("_livro",)) and a["id"] != "winkler")
+    assert {a["id"]: a["situacao"] for a in r["tubulao_sem_base"]["tombamento"]} == {"broms": "validado", "broms_livro": "validar", "winkler": "validar"}
 
 
 def test_um_autor_mantem_valores_e_marca_conservador():
@@ -46,4 +48,4 @@ def test_motor_devolve_autor_nas_verificacoes():
     from fundacoes import api
     r = api.dimensionar(caso("tubulao_sem_base_1"))
     v = next(d for d in r["solos"].values() if d["adotada"])["adotada"]["verificacao"]["verificacoes"]
-    assert v["tombamento"]["autor"] == "broms" and v["arrancamento"]["autor"] == "biarez"
+    assert v["tombamento"]["autor"] in ("broms", "broms_livro") and v["arrancamento"]["autor"] == "biarez"

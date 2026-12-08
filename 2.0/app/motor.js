@@ -4,7 +4,7 @@
   'use strict';
 
   const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
-  const FUNCOES = ['padrao_araxa', 'verificar', 'dimensionar', 'completar_alternativa'];
+  const FUNCOES = ['padrao_araxa', 'verificar', 'dimensionar', 'completar_alternativa', 'verificar_autores'];
   const TIMEOUT_MS = 90000;
 
   // ---- rodam DENTRO do worker (e no Node, nos testes): mesma rotina nos dois lugares ----
@@ -20,7 +20,7 @@
 
   function chamarPython(py, funcao, args, onProgresso) {
     return new Promise((ok, falha) => {
-      if (!['padrao_araxa', 'verificar', 'dimensionar', 'completar_alternativa'].includes(funcao)) {
+      if (!['padrao_araxa', 'verificar', 'dimensionar', 'completar_alternativa', 'verificar_autores'].includes(funcao)) {
         falha(new Error('função não permitida: ' + funcao));
         return;
       }

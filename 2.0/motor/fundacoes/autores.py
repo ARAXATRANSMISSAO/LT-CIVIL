@@ -12,7 +12,9 @@ REGISTRO = json.loads(Path(__file__).with_name("autores.json").read_text(encodin
 
 def conservador(resultados: dict) -> str:
     """Autor que vale sem escolha do engenheiro: um que não atende, se houver; senão o de menor FS (nulo = +∞)."""
-    ids = list(resultados)
+    ids = [i for i in resultados if not resultados[i].get("informativo")]   # informativo (Winkler) não governa
+    if not ids:
+        return next(iter(resultados))
     reprovados = [i for i in ids if not resultados[i].get("atende", True)]
     grupo = reprovados or ids
     com_fs = [i for i in grupo if resultados[i].get("fs") is not None]
@@ -35,6 +37,8 @@ def aplicar(tipo: str, verificacoes: dict, escolhas: dict | None, extras: dict |
         if escolha:
             if escolha not in resultados:
                 raise ValueError(f"Autor desconhecido para {esf}: {escolha}")
+            if resultados[escolha].get("informativo"):
+                raise ValueError(f"Autor {escolha} é informativo e não pode valer para {esf}")
             autor, criterio = escolha, "escolha"
         else:
             autor, criterio = conservador(resultados), "conservador"

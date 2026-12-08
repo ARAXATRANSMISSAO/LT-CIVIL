@@ -15,7 +15,7 @@ from .erros import NaoAtende
 from .comum import *  # noqa: F401,F403
 from .comum import _quantidade  # noqa: F401
 from .tubulao_comum import *  # noqa: F401,F403
-from .tubulao_comum import (_casos_n1, _raio_barras_cm, _verificar_barras, _alternativas_n1,  # noqa: F401
+from .tubulao_comum import (extras_tombamento, _casos_n1, _raio_barras_cm, _verificar_barras, _alternativas_n1,  # noqa: F401
                             _componentes_mxmy, _mxmy_tubulao, _afl, _padronizar_transpasse, _arredondar_transpasse,
                             ContextoTubulao, preparar_tubulao, afloramentos_do_solo, dimensionar_n1_ctx,
                             resultado_tubulao, verificar_tubulao, verificar_tubulao_json, rodar_tubulao)
@@ -374,7 +374,8 @@ def verificar_solo(ctx: ContextoTubulao, solo: str, geometria: dict, etapa: str 
         linha["fatores"] = fatores
         quant = _quantitativos(ctx, g, linha, afloramentos_do_solo(ctx, solo, g))
     return resultado_tubulao(ctx, linha, etapa, g.volume_concreto_m3(g.afloramento_max_m), g.comprimento_enterrado_m, quant,
-                             solo=solo, tipo_motor="tubulao_com_base")
+                             solo=solo, tipo_motor="tubulao_com_base",
+                             extras=extras_tombamento(s, g, mat, fatores, ctx.cargas_compressao + ctx.cargas_tracao, linha, etapa))
 
 
 # Modo "verificar geometria" (saída igual à da versão 1) e compatibilidade com rodar(entrada_json) da versão 1.

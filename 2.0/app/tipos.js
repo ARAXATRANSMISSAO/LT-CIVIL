@@ -104,11 +104,20 @@
       const a = reg.find(x => x.id === id) || { nome: id, situacao: 'validado' };
       const r = v.autores[id];
       return { id, nome: a.nome, situacao: a.situacao, fs: r.fs, hipotese: r.hipotese || null, atende: !!r.atende,
-               vale: id === v.autor, criterio: id === v.autor ? v.criterio : null };
+               vale: id === v.autor, criterio: id === v.autor ? v.criterio : null, informativo: !!(a.informativo || r.informativo), dados: r };
     });
   }
 
-  const api = { LISTA, ESFORCOS, FS_MINIMO, porId, textoGeometria, celulaEsforco, resumo, linhaResumoDe, digitadaCompleta, temGeometria,
+  // tipo de solo para as molas do Winkler (Velloso e Lopes, Tabs. 15.1, 15.2 e 6.1): [id, nome, tipo, acima do NA, abaixo do NA] em MN/m³
+  const CLASSES_SOLO = [
+    ['areia_fofa', 'Areia fofa', 'nh', 2.3, 1.5], ['areia_media', 'Areia medianamente compacta', 'nh', 7.1, 4.4],
+    ['areia_compacta', 'Areia compacta', 'nh', 17.8, 11.1], ['argila_mole', 'Argila mole', 'nh', 0.055, 0.055],
+    ['argila_rija', 'Argila rija', 'kh', 23.54, 23.54], ['argila_muito_rija', 'Argila muito rija', 'kh', 47.07, 47.07],
+    ['argila_dura', 'Argila dura', 'kh', 94.14, 94.14]];
+  /** Classe usada no cálculo: a informada ou, sem ela, argila rija com coesão e areia média sem. */
+  const classeDoSolo = s => (CLASSES_SOLO.find(c => c[0] === s.classe_solo) || CLASSES_SOLO.find(c => c[0] === ((s.coesao_kgf_m2 || 0) > 0 ? 'argila_rija' : 'areia_media')));
+
+  const api = { CLASSES_SOLO, classeDoSolo, LISTA, ESFORCOS, FS_MINIMO, porId, textoGeometria, celulaEsforco, resumo, linhaResumoDe, digitadaCompleta, temGeometria,
                 registroAutores, autoresDe, linhasAutores };
   raiz.F2 = raiz.F2 || {};
   raiz.F2.tipos = api;

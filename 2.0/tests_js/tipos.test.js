@@ -61,7 +61,7 @@ const doisAutores = { atende: true, verificacoes: { compressao: { fs: 1.1, hipot
   autores: { terzaghi: { fs: 1.4, hipotese: 'H1', atende: true }, aoki: { fs: 1.1, hipotese: 'H2', atende: true } } } } };
 
 test('autores do registro por tipo e esforço', () => {
-  assert.equal(T.autoresDe('tsb', 'tombamento')[0].nome, 'Broms');
+  assert.deepEqual(T.autoresDe('tsb', 'tombamento').map(a => a.nome), ['Broms (planilha ARAXA)', 'Broms (Velloso e Lopes)', 'Winkler (Velloso e Lopes)']);
   assert.equal(T.autoresDe('sap', 'deslizamento')[0].nome, 'Sapata (método da planilha)');
   assert.equal(T.autoresDe('tsb', 'n1').length, 0);
 });

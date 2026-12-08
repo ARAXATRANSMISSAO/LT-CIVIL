@@ -73,3 +73,15 @@ test('dois autores: seletor de troca e o que vale marcado', () => {
   assert.match(html, /class="[^"]*vale[^"]*"[^>]*>[^<]*Aoki|class="[^"]*vale[^"]*"[^>]*>aoki/i);
   assert.match(html, /\(mais conservador\)/);
 });
+
+test('Winkler aparece como informativo (deslocamento e momento) e fica fora da troca de autor', () => {
+  const autores = { broms: { fs: 1.35, hipotese: 'E4 2', atende: true }, broms_livro: { fs: 1.2, hipotese: 'E4 2', atende: true, caso: 'longa' },
+    winkler: { fs: null, atende: true, informativo: true, y_topo_mm: 4.2, M_max_kgfm: 8500, z_M_max_m: 1.5 } };
+  const v = comAutor(ver(1.04), 'tombamento', autores, 'broms_livro');
+  const html = D.tabelaComparativa('I', { tsb: { verificacao: v } }, null);
+  assert.match(html, /Winkler[^<]*: y topo 4,20 mm · Mmáx 8\.500 kgf·m \(z = 1,50 m\)/);
+  assert.match(html, /Broms \(Velloso e Lopes\)[^<]*1,20[\s\S]*estaca longa/);
+  const sel = html.match(/<select[^>]*data-esforco="tombamento"[^>]*>[\s\S]*?<\/select>/)[0];
+  assert.doesNotMatch(sel, /winkler/);
+  assert.match(sel, /broms_livro/);
+});

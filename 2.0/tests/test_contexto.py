@@ -70,6 +70,14 @@ def test_geotecnia_bate_com_completa(casos):
                 continue
             assert set(r_c["verificacoes"]) == GEOTECNIA[tipo] | ESTRUTURA[tipo], nome
             for k, v in r_g["verificacoes"].items():
+                if k == "tombamento" and "broms_livro" in v.get("autores", {}):
+                    # cap. 15: o cálculo completo acrescenta a estaca longa de Broms (precisa do Mu da armadura) e o Winkler
+                    ac, ag = r_c["verificacoes"][k]["autores"], v["autores"]
+                    assert ac["broms"] == ag["broms"], (nome, solo, k)
+                    assert ac["broms_livro"]["Hu_curta_kgf"] == ag["broms_livro"]["Hu_curta_kgf"], (nome, solo, k)
+                    assert ac["broms_livro"]["Hu_kgf"] <= ag["broms_livro"]["Hu_kgf"] + 1e-9, (nome, solo, k)
+                    assert "winkler" in ac and "winkler" not in ag
+                    continue
                 assert r_c["verificacoes"][k] == v, (nome, solo, k)
             assert r_c["atende"] == all(v["atende"] for v in r_c["verificacoes"].values())
 

@@ -405,6 +405,16 @@
         B.push(TAB('Autores dos métodos', ['Solo', 'Esforço', 'Autor', 'Critério'],
           aut.map(a => [E(a.solo), E(NOME_ESF[a.esforco] || a.esforco), E(a.autor), E((CRIT[a.criterio] || a.criterio) + (a.motivo ? ' — ' + a.motivo : ''))]), { left: true }));
       }
+      const tb = Object.entries(X.tombamento || {});
+      if (tb.length) {
+        B.push(H2('Tombamento pelo cap. 15 (Velloso e Lopes)'));
+        B.push(P('Broms: carga de ruptura Hu da estaca curta (ruptura do solo) e da longa (rótula plástica no fuste, com o momento resistente da armadura N1); vale o menor, FS = Hu / H. Winkler: fuste sobre molas a cada metro (coeficientes de reação das Tabs. 15.1, 15.2 e 6.1, corrigidos por 0,30/B), apenas informativo. Métodos novos: validar.'));
+        const n = (v, c) => (v === null || v === undefined ? '—' : F(v, c));
+        B.push(TAB('Broms (Velloso e Lopes)', ['Solo', 'Caso', 'Hu (kgf)', 'H (kgf)', 'FS'],
+          tb.map(([s, o]) => { const b = o.broms_livro || {}; return [E(s), b.caso ? 'estaca ' + E(b.caso) : '—', n(b.Hu_kgf, 0), n(b.H_kgf, 0), n(b.fs, 2)]; }), { left: true }));
+        B.push(TAB('Winkler (Velloso e Lopes) — informativo', ['Solo', 'y topo (mm)', 'Rotação topo (rad)', 'Mmáx (kgf·m)', 'z de Mmáx (m)'],
+          tb.map(([s, o]) => { const w = o.winkler || {}; return [E(s), n(w.y_topo_mm, 2), n(w.rotacao_topo_rad, 5), n(w.M_max_kgfm, 0), n(w.z_M_max_m, 2)]; }), { left: true }));
+      }
       if (run.ft === 'sap') {
         B.push(H2('Tipo de carga e acréscimo da tensão de borda'));
         B.push(P('Na verificação à compressão da sapata, a tensão admissível na borda recebe acréscimo de 30 % nas hipóteses de vento (fator 1,3) e nenhum acréscimo nas de construção ou montagem (fator 1,0).'));
