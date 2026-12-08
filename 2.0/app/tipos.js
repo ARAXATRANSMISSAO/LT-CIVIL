@@ -79,7 +79,37 @@
     return itemTipo.modo === 'verificar' ? digitadaCompleta(itemTipo, tipo) : !!itemTipo.adotada;
   }
 
-  const api = { LISTA, ESFORCOS, FS_MINIMO, porId, textoGeometria, celulaEsforco, resumo, linhaResumoDe, digitadaCompleta, temGeometria };
+  /** Registro de autores (motor/fundacoes/autores.json, embutido): {tipo_motor: {esforço: [{id, nome, situacao}]}}. */
+  let registro = null;
+  function registroAutores() {
+    if (registro) return registro;
+    const emb = raiz.F2_EMBUTIDOS || (typeof window !== 'undefined' && window.F2_EMBUTIDOS);
+    registro = emb && emb.py && emb.py['fundacoes/autores.json'] ? JSON.parse(emb.py['fundacoes/autores.json']) : {};
+    return registro;
+  }
+
+  /** Autores de um esforço de um tipo, na ordem do registro ([] quando o esforço não tem autores). */
+  function autoresDe(tipo, esforco) {
+    const t = porId(tipo);
+    return ((t && registroAutores()[t.motor]) || {})[esforco] || [];
+  }
+
+  /** Uma linha por autor calculado: [{id, nome, situacao, fs, hipotese, atende, vale, criterio}] (registro primeiro, depois extras). */
+  function linhasAutores(verificacao, esforco, tipo) {
+    const v = verificacao && verificacao.verificacoes && verificacao.verificacoes[esforco];
+    if (!v || !v.autores) return [];
+    const reg = autoresDe(tipo, esforco);
+    const ids = reg.map(a => a.id).filter(id => id in v.autores).concat(Object.keys(v.autores).filter(id => !reg.some(a => a.id === id)));
+    return ids.map(id => {
+      const a = reg.find(x => x.id === id) || { nome: id, situacao: 'validado' };
+      const r = v.autores[id];
+      return { id, nome: a.nome, situacao: a.situacao, fs: r.fs, hipotese: r.hipotese || null, atende: !!r.atende,
+               vale: id === v.autor, criterio: id === v.autor ? v.criterio : null };
+    });
+  }
+
+  const api = { LISTA, ESFORCOS, FS_MINIMO, porId, textoGeometria, celulaEsforco, resumo, linhaResumoDe, digitadaCompleta, temGeometria,
+                registroAutores, autoresDe, linhasAutores };
   raiz.F2 = raiz.F2 || {};
   raiz.F2.tipos = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -35,6 +35,7 @@
         const hip = e.hipotese ? ` <small>${esc(e.hipotese)}</small>` : '';
         return `<td class="${e.falha ? 'falha' : 'num'}${id === adotado ? ' adotado' : ''}">${esc(e.texto)}${hip}</td>`;
       }));
+      linhas.push(...linhasDeAutores(solo, k, tipos, cel, adotado));
     }
     linhas.push(linha('Governa', '', (id, c) => {
       const g = c.verificacao && c.verificacao.governa;
@@ -60,6 +61,37 @@
     }));
     return `<table class="comparacao"><thead>${cab}</thead><tbody>${linhas.join('')}</tbody></table>
       <p class="nota">FS calculados com as cargas majoradas por γf (geotécnico e estrutural): o mínimo exigido é 1,00. Em vermelho, o que não atende.</p>`;
+  }
+
+  const CRITERIO = { conservador: '(mais conservador)', escolha: '(escolha do engenheiro)' };
+
+  // sub-linhas do esforço: uma por autor; com mais de um autor, o seletor de troca fica na primeira
+  function linhasDeAutores(solo, esforco, tipos, cel, adotado) {
+    const porTipo = {};
+    for (const t of tipos) porTipo[t.id] = T().linhasAutores(cel(t.id).verificacao, esforco, t.id);
+    const n = Math.max(0, ...Object.values(porTipo).map(l => l.length));
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const tds = tipos.map(t => {
+        const l = porTipo[t.id], a = l[i];
+        const cls = [a && a.vale ? 'vale' : '', t.id === adotado ? 'adotado' : ''].filter(Boolean).join(' ');
+        if (!a) return `<td${cls ? ` class="${cls}"` : ''}></td>`;
+        const fs = a.fs === null || a.fs === undefined ? (a.atende ? 'atende' : 'não atende') : fmt(a.fs, 2);
+        const novo = a.situacao && a.situacao !== 'validado' ? ' <small>método novo, validar</small>' : '';
+        const marca = a.vale ? ` <small>${CRITERIO[a.criterio] || ''}</small>` : '';
+        const hip = a.hipotese ? ` <small>${esc(a.hipotese)}</small>` : '';
+        let sel = '';
+        if (i === 0 && l.length > 1) {
+          const atual = (l.find(x => x.vale && x.criterio === 'escolha') || {}).id || '';
+          sel = ` <select data-acao-change="trocarAutor" data-solo="${esc(solo)}" data-tipo="${t.id}" data-esforco="${esforco}">${
+            [['', 'Mais conservador (automático)']].concat(l.map(x => [x.id, x.nome]))
+              .map(([v, r]) => `<option value="${esc(v)}"${v === atual ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>`;
+        }
+        return `<td${cls ? ` class="${cls}"` : ''}>${esc(a.nome)}: ${esc(fs)}${hip}${marca}${novo}${sel}</td>`;
+      }).join('');
+      out.push(`<tr class="autor"><td></td><td></td>${tds}</tr>`);
+    }
+    return out;
   }
 
   function campo(rotulo, caminho, valor, casas) {

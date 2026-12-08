@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+globalThis.F2_EMBUTIDOS = require('./pyodide_util.js').embutidos();
 require('../app/formato.js');
 require('../app/tipos.js');
 const D = require('../app/dimensionamento.js');
@@ -48,4 +49,27 @@ test('tipo ainda calculando ou não calculado', () => {
   const html = D.tabelaComparativa('II', { tsb: { calculando: true, progresso: 0.4 }, tcb: {}, sap: {} }, null);
   assert.match(html, /calculando… 40 %/);
   assert.match(html, /não calculado/);
+});
+
+const comAutor = (v, esf, autores, autor, criterio = 'conservador') => {
+  const c = JSON.parse(JSON.stringify(v));
+  c.verificacoes[esf] = Object.assign({}, autores[autor], { autor, criterio, autores });
+  return c;
+};
+
+test('um autor por esforço: sub-linha com o nome e sem troca', () => {
+  const v = comAutor(ver(1.04), 'tombamento', { broms: { fs: 1.35, hipotese: 'E4 2', atende: true } }, 'broms');
+  const html = D.tabelaComparativa('I', { tsb: { verificacao: v } }, null);
+  assert.match(html, /<tr class="autor">[\s\S]*Broms/);
+  assert.doesNotMatch(html, /data-acao-change="trocarAutor"/);
+});
+
+test('dois autores: seletor de troca e o que vale marcado', () => {
+  const v = comAutor(ver(1.04), 'compressao', { terzaghi: { fs: 1.4, hipotese: 'H1', atende: true }, aoki: { fs: 1.1, hipotese: 'H2', atende: true } }, 'aoki');
+  const html = D.tabelaComparativa('I', { tsb: { verificacao: v } }, null);
+  const sel = html.match(/<select[^>]*data-acao-change="trocarAutor"[^>]*>/g) || [];
+  assert.equal(sel.length, 1);
+  assert.match(sel[0], /data-esforco="compressao"/); assert.match(sel[0], /data-tipo="tsb"/); assert.match(sel[0], /data-solo="I"/);
+  assert.match(html, /class="[^"]*vale[^"]*"[^>]*>[^<]*Aoki|class="[^"]*vale[^"]*"[^>]*>aoki/i);
+  assert.match(html, /\(mais conservador\)/);
 });

@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+globalThis.F2_EMBUTIDOS = require('./pyodide_util.js').embutidos();
 require('../app/formato.js');
 const T = require('../app/tipos.js');
 
@@ -54,4 +55,21 @@ test('linhaResumoDe só existe na sapata', () => {
 test('textoGeometria (movida da tela)', () => {
   assert.equal(T.textoGeometria({ diametro_m: 1, comprimento_enterrado_m: 4.5 }, 'tsb'), 'D 1,00 · L 4,50');
   assert.equal(T.textoGeometria(null, 'sap'), '—');
+});
+
+const doisAutores = { atende: true, verificacoes: { compressao: { fs: 1.1, hipotese: 'H2', atende: true, autor: 'aoki', criterio: 'conservador',
+  autores: { terzaghi: { fs: 1.4, hipotese: 'H1', atende: true }, aoki: { fs: 1.1, hipotese: 'H2', atende: true } } } } };
+
+test('autores do registro por tipo e esforço', () => {
+  assert.equal(T.autoresDe('tsb', 'tombamento')[0].nome, 'Broms');
+  assert.equal(T.autoresDe('sap', 'deslizamento')[0].nome, 'Sapata (método da planilha)');
+  assert.equal(T.autoresDe('tsb', 'n1').length, 0);
+});
+
+test('linhasAutores marca só o autor que vale', () => {
+  const l = T.linhasAutores(doisAutores, 'compressao', 'tsb');
+  assert.equal(l.length, 2);
+  assert.deepEqual(l.filter(x => x.vale).map(x => x.id), ['aoki']);
+  assert.equal(l.find(x => x.id === 'terzaghi').nome, 'Terzaghi');
+  assert.equal(T.linhasAutores(verTsb, 'compressao', 'tsb').length, 0);
 });
