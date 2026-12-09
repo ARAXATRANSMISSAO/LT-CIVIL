@@ -1877,8 +1877,11 @@ class Component extends DCLogic {
     const ft = this.ft(), TBd = this.tbDe(F);
     if (ft === 'tcb') solos.forEach(s => { const g = this.geoTB(F, s.nome, tip && tip.id, s.ordem); geometrias[s.nome] = { profundidade_tensao_admissivel: g.profundidade_tensao_admissivel === 'total' ? 'total' : 'fuste' }; ['diametro_m', 'diametro_base_m', 'comprimento_enterrado_m', 'altura_rodape_m', 'angulo_base_graus', 'afloramento_min_m', 'afloramento_max_m'].forEach(k => geometrias[s.nome][k] = chk(g[k], k + ' solo ' + s.nome)); });
     else solos.forEach(s => { const g = this.geoDe(F, s.nome, tip && tip.id); geometrias[s.nome] = {}; ['diametro_m', 'comprimento_enterrado_m', 'afloramento_min_m', 'afloramento_max_m'].forEach(k => geometrias[s.nome][k] = chk(g[k], k + ' solo ' + s.nome)); });
-    const cg = (arr, t) => arr.map((c, i) => ({ hipotese: String(c.hipotese), vertical_kgf: chk(c.vertical_kgf, t + ' ' + (i + 1)), transversal_kgf: chk(c.transversal_kgf, t + ' ' + (i + 1)), longitudinal_kgf: chk(c.longitudinal_kgf, t + ' ' + (i + 1)) }));
+    const cg = (arr, t) => arr.map((c, i) => ({ hipotese: String(c.hipotese), tipo_carga: c.tipo_carga || 'vento', vertical_kgf: chk(c.vertical_kgf, t + ' ' + (i + 1)), transversal_kgf: chk(c.transversal_kgf, t + ' ' + (i + 1)), longitudinal_kgf: chk(c.longitudinal_kgf, t + ' ' + (i + 1)) }));
     const C = (T.cargas && T.cargas[sis]) || { compressao: [], tracao: [] }, sisNome = sis === 'ret' ? 'Retangulares' : 'Ortogonais';
+    // como na 2.0: toda hipótese precisa dizer se é de vento (1,3 na borda da sapata) ou sem vento (1,0)
+    const semTipo = C.compressao.concat(C.tracao).filter(c => !c.tipo_carga).map(c => String(c.hipotese));
+    const erroTipo = semTipo.length ? 'Classifique o tipo de carga (vento ou sem vento) das hipóteses ' + (sis === 'ret' ? 'retangulares' : 'ortogonais') + ' na aba Série de estruturas: ' + semTipo.join(', ') + '.' : '';
     const a = F.arm;
     const fixa = (lst, v) => (lst.indexOf(+v) >= 0 ? [+v] : lst);
     const armaduras = { bitolas_longitudinais_disponiveis_mm: fixa(this.lista(a.longs), a.n1fix), bitolas_estribos_disponiveis_mm: fixa(this.lista(a.estr), a.n2fix) };
@@ -1907,10 +1910,12 @@ class Component extends DCLogic {
         coef_geo: materiais.coef_geotecnico, coef_estr: materiais.coef_estrutural, solos: ss, geometrias: {}, cargas_compressao: cg(C.compressao, 'compressão'), cargas_tracao: cg(C.tracao, 'tração'),
         tipificacao: tip ? tip.nome : '', sistema_cargas: sisNome, linha: L ? L.nome : '' };
       if (bad.length) e2.__erro = 'Valores inválidos: ' + bad.slice(0, 6).join(', ') + (bad.length > 6 ? '…' : '');
+      if (erroTipo) e2.__erro = erroTipo;
       return e2;
     }
     const e = { nome_torre: T.nome, tipo_fundacao: ft === 'tcb' ? 'TB' : 'T', stub, materiais, solos, geometrias, cargas_compressao: cg(C.compressao, 'compressão'), cargas_tracao: cg(C.tracao, 'tração'), armaduras, afloramentos_cm: af, excentricidade_horizontal_mm: stub.e_horiz_mm != null ? stub.e_horiz_mm : 0, acrescimo_nivelamento_n1_m: ft === 'tcb' ? chk(TBd.nivel, 'nivelamento N1') : 0, tipificacao: tip ? tip.nome : '', sistema_cargas: sisNome, linha: L ? L.nome : '' };
     if (bad.length) e.__erro = 'Valores inválidos: ' + bad.slice(0, 6).join(', ') + (bad.length > 6 ? '…' : '');
+    if (erroTipo) e.__erro = erroTipo;
     return e;
   }
   async calcular() {

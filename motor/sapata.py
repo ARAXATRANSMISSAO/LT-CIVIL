@@ -270,6 +270,10 @@ def arrancamento(s,g):
     ps=g['Psc'] if s['solo_cimento']=='Sim' else g['Ps']
     return 4*s['A']*g['D']**2*s['gamma']*mg+g['Pmin']+ps
 
+def _col(i):
+    """Coluna da planilha de referência da hipótese i (B, C, D, E…); sem limite de 4 hipóteses."""
+    return chr(66+i) if i<24 else 'Z'+str(i)
+
 def verificar_geotecnia(s):
     g=geometria(s); A=s['A'];a=s['a'];phi=math.radians(s['phi'])
     gamma=s['gamma'];c=s['coesao'];L=g['L'];altura=L+s['gmax']
@@ -292,7 +296,8 @@ def verificar_geotecnia(s):
         zona1=x==y==0 or math.hypot(1/6-y,1/6-x)>=math.hypot(x,y)
         k=None if zona1 else coef_k_borda(x,y)
         sb=borda if zona1 else (V*COEF_GEO+g['Ps']+g['Pmax'])/(A*A*10000)*k
-        adm_b=sadm*(1.3 if i==0 else 1) # H69:K69 da referência
+        # 1,3 nas hipóteses de vento e 1,0 nas sem vento (construção/montagem), como na 2.0 (antes: só na 1ª hipótese)
+        adm_b=sadm*(1.3 if ca.get('tipo_carga','vento')!='construcao' else 1)
         fscomp=min(sadm/med,adm_b/sb)
         fs_emp=min(sempir/med,1.3*sempir/borda)
         sigmin=med-6*(T+H)*altura/(A**3*10000)
@@ -301,7 +306,7 @@ def verificar_geotecnia(s):
                         sigma_min_linear=sigmin,FS_compressao=fscomp,FS_empirico=fs_emp,FS_deslizamento=fsdes,
                         contato='Integral (classificação Excel)' if zona1 else 'Parcial (tabela Excel)',
                         resultado='ATENDE aos critérios calculados' if min(fscomp,fs_emp,fsdes)>=1 else 'NÃO ATENDE'))
-        col='BCDE'[i]
+        col=_col(i)
         cel.update({col+str(r):v for r,v in {34:med,35:borda,42:sadm,46:sempir,160:sigmin,168:fsdes}.items()})
     for i,ca in enumerate(CARGAS_TRACAO):
         V=ca['vertical_kgf'];h=max(ca['transversal_kgf'],ca['longitudinal_kgf'])
@@ -318,7 +323,7 @@ def verificar_geotecnia(s):
         out.append(dict(tipo='Tração',hipotese=ca['hipotese'],FS_arrancamento=fs_a,
                         FS_tombamento=fs_t,FS_USBR=fs_u,
                         resultado='ATENDE aos critérios calculados' if min(fs_a,fs_t)>=1 else 'NÃO ATENDE'))
-        col='BCDE'[i]
+        col=_col(i)
         cel.update({col+str(r):v for r,v in {81:mt,82:tomb,83:meq,84:fs_t,94:fs_u,154:fs_a}.items()})
     cel.update(K13=L,K21=g['vmedio'],K23=g['Pmax'],K25=g['Pmin'],K26=g['Ps'],K28=g['reaterro'],B153=qrt)
     return pd.DataFrame(out),cel
@@ -515,7 +520,7 @@ def dimensionar_base(s):
             ascalc=arred(ks*(max(md,mdmin) if tipo=='N3' else md)/d,2)
             asmin=.0015*.67*A*100*altura*100
             linhas.append(dict(marca=tipo,hipotese=ca['hipotese'],Md_kgfm=md,Mdmin_kgfm=mdmin,d_cm=d,kc=kc,ks=ks,As_calc_cm2=ascalc,As_min_cm2=asmin))
-            cel['BCDE'[i]+str(mdrow)]=md;cel['BCDE'[i]+str(asrow)]=ascalc
+            cel[_col(i)+str(mdrow)]=md;cel[_col(i)+str(asrow)]=ascalc
         calculadas[tipo]=max(l['As_calc_cm2'] for l in linhas if l['marca']==tipo)
     tb=pd.DataFrame(linhas)
     req=max(tb.As_calc_cm2.max(),tb.As_min_cm2.max())
@@ -685,8 +690,8 @@ def dimensionar_fuste(s,stub,phi_estribo_mm=6.3):
             linhas.append(dict(tipo=tipo,hipotese=ca['hipotese'],Nd_kgf=nd,Md1_kgfm=md,Md_adot_kgfm=md_adot,Mx_kgfm=mx,My_kgfm=my,
                                M_meio_kgfm=m_meio,M1d_min_kgfm=m1min,M1d_min_2a_kgfm=m1min+m2min,
                                lambda_=lam,lambda_lim=lim,nu=nu,mu=mu,omega=omega,omega_abaco=omega_abaco,As_calc_cm2=ascalc))
-            cel['BCDE'[i]+str(259 if tipo=='tracao' else 275)]=md
-            cel['BCDE'[i]+str(267 if tipo=='tracao' else 283)]=ascalc
+            cel[_col(i)+str(259 if tipo=='tracao' else 275)]=md
+            cel[_col(i)+str(267 if tipo=='tracao' else 283)]=ascalc
     tb=pd.DataFrame(linhas);req=max(.004*(a*100)**2,tb.As_calc_cm2.max())
     # Quatro faces: quantidade múltipla de quatro, mínimo quatro barras.
     n=max(4,int(acima(req/area_barra(phi),4)))
@@ -757,7 +762,7 @@ def verificar_puncao(s,tfuste):
         md=tfuste[tfuste.tipo=='compressao'].iloc[i].Md_adot_kgfm
         solic=COEF_GEO*ca['vertical_kgf']/(4*a*d)+.6*md/(wp*d)
         rows.append(dict(hipotese=ca['hipotese'],tau_sd_kgf_m2=solic,tau_Rd2_kgf_m2=resistente,FS=resistente/solic))
-        cel['BCDE'[i]+'349']=solic;cel['BCDE'[i]+'351']=resistente/solic
+        cel[_col(i)+'349']=solic;cel[_col(i)+'351']=resistente/solic
     return pd.DataFrame(rows),cel
 
 def quantidade_estribos(p_vertical_m,esp_cm,stub,modo='corrigido'):
