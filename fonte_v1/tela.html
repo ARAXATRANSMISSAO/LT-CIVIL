@@ -669,7 +669,7 @@ label{justify-content:space-between}
         </div>
         <div style="overflow-x:auto"><div style="min-width:560px">
           <div style="display:grid;grid-template-columns:90px 130px 90px 100px repeat(3,minmax(96px,1fr)) 100px 40px;gap:8px;padding:8px 16px;background:var(--ax-cab);font:600 11px 'Inter',sans-serif;color:var(--ax-texto2)">
-            <span>Hipótese</span><span>Tipo de carga</span><span>Extensão</span><span>Pé nivelado</span><span style="text-align:right">Vertical</span><span style="text-align:right">Transversal</span><span style="text-align:right">Longitudinal</span><span style="text-align:right">H resultante</span><span></span>
+            <span>Hipótese</span><span>Tipo de carga</span><span>Extensão</span><span>Pé nivelado</span><span style="text-align:right">{{ cgp.vRot }}</span><span style="text-align:right">Transversal</span><span style="text-align:right">Longitudinal</span><span style="text-align:right">H resultante</span><span></span>
           </div>
           <sc-for list="{{ cgp.rows }}" as="c">
             <div style="display:grid;grid-template-columns:90px 130px 90px 100px repeat(3,minmax(96px,1fr)) 100px 40px;gap:8px;padding:5px 16px;align-items:center;border-bottom:1px solid var(--ax-borda)">
@@ -2030,10 +2030,15 @@ class Component extends DCLogic {
   }
 
   // ---------- importação de cargas (CSV, como na 2.0) ----------
+  // compressão aparece com sinal negativo (o valor guardado é o módulo)
+  negativo(v) {
+    const t = String(v == null ? '' : v).trim(), x = this.num(t);
+    return t === '' || isNaN(x) || x === 0 ? t : '-' + t.replace(/^[-+]/, '');
+  }
   cargasModelo() {
     const n = this.torre().nome;
     const csv = 'Unidade;kgf\nSistema;Oblíquas\nTorre;Hipótese;Tipo;V;T;L;Carga;Extensão;Pé nivelado\n'
-      + n + ';1;Compressão;20500;1800;2740;Vento;+3;A\n' + n + ';A1;Compressão;15200;600;900;Sem vento;+3;A\n' + n + ';1T;Tração;16170;2730;960;Vento;+3;A\n';
+      + n + ';1;Compressão;-20500;1800;2740;Vento;+3;A\n' + n + ';A1;Compressão;-15200;600;900;Sem vento;+3;A\n' + n + ';1T;Tração;16170;2730;960;Vento;+3;A\n';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
     a.download = 'modelo-cargas.csv'; document.body.appendChild(a); a.click(); a.remove();
@@ -2044,7 +2049,7 @@ class Component extends DCLogic {
     const nume = x => String(x == null ? '' : x).replace('.', ',');
     const linhas = ['Unidade;kgf', 'Sistema;' + (sis === 'ret' ? 'Retangulares' : 'Oblíquas'), 'Torre;Hipótese;Tipo;V;T;L;Carga;Extensão;Pé nivelado'];
     for (const [lado, nome] of [['compressao', 'Compressão'], ['tracao', 'Tração']]) {
-      for (const h of C[lado]) linhas.push([T.nome, h.hipotese, nome, nume(h.vertical_kgf), nume(h.transversal_kgf), nume(h.longitudinal_kgf),
+      for (const h of C[lado]) linhas.push([T.nome, h.hipotese, nome, lado === 'compressao' ? this.negativo(h.vertical_kgf).replace('.', ',') : nume(h.vertical_kgf), nume(h.transversal_kgf), nume(h.longitudinal_kgf),
         h.tipo_carga === 'construcao' ? 'Sem vento' : h.tipo_carga === 'vento' ? 'Vento' : '', h.extensao || '', h.pe_nivelado || ''].map(q).join(';'));
     }
     const a = document.createElement('a');
@@ -2075,12 +2080,14 @@ class Component extends DCLogic {
       if (!cab && sem(c[0]) === 'unidade') { const u = sem(c[1]); unidade = u === 'kgf' ? 'kgf' : u === 'tf' ? 'tf' : u === 'kn' ? 'kN' : ''; return; }
       if (!cab) { if (c.some(x => sem(x) === 'hipotese')) cab = c.map(sem); return; }
       const col = k => c[cab.indexOf(k)];
-      const tipo = sem(col('tipo')), lado = tipo.startsWith('c') ? 'compressao' : tipo.startsWith('t') ? 'tracao' : null;
-      const v = numero(col('v')), t = numero(col('t')), lv = numero(col('l'));
+      const v0 = numero(col('v')), t = numero(col('t')), lv = numero(col('l'));
+      const tipo = sem(col('tipo')), lado = tipo.startsWith('c') ? 'compressao' : tipo.startsWith('t') ? 'tracao' : (!tipo && !isNaN(v0) && v0 !== 0) ? (v0 < 0 ? 'compressao' : 'tracao') : null;
+      const v = lado === 'compressao' ? Math.abs(v0) : v0;
       const torre = col('torre') || this.torre().nome, hip = col('hipotese');
       if (!hip) { problemas.push('Linha ' + (i + 1) + ': sem hipótese'); return; }
-      if (!lado) { problemas.push('Linha ' + (i + 1) + ': tipo "' + (col('tipo') || '') + '" (use Compressão ou Tração)'); return; }
+      if (!lado) { problemas.push('Linha ' + (i + 1) + ': tipo "' + (col('tipo') || '') + '" (use Compressão ou Tração, ou deixe em branco e dê o sinal de V: compressão −, tração +)'); return; }
       if ([v, t, lv].some(x => isNaN(x))) { problemas.push('Linha ' + (i + 1) + ': V, T ou L não é número'); return; }
+      if (lado === 'tracao' && v < 0) { problemas.push('Linha ' + (i + 1) + ': tração com V negativo (compressão é negativa, tração positiva)'); return; }
       const ext = cab.indexOf('extensao') >= 0 ? col('extensao') : '', pe = cab.indexOf('pe nivelado') >= 0 ? col('pe nivelado') : '';
       const cg = cab.indexOf('carga') >= 0 ? sem(col('carga')) : '', tipo_carga = cg.startsWith('sem') || cg.startsWith('constr') ? 'construcao' : cg.startsWith('vento') ? 'vento' : '';
       out.push({ torre, hip, lado, v, t, l: lv, extensao: ext || '', pe_nivelado: pe || '', tipo_carga });
@@ -2372,7 +2379,7 @@ class Component extends DCLogic {
     const ft = this.ft(), TBd = this.tbDe(F);
     if (ft === 'tcb') solos.forEach(s => { const g = this.geoTB(F, s.nome, tip && tip.id, s.ordem); geometrias[s.nome] = { profundidade_tensao_admissivel: g.profundidade_tensao_admissivel === 'total' ? 'total' : 'fuste' }; ['diametro_m', 'diametro_base_m', 'comprimento_enterrado_m', 'altura_rodape_m', 'angulo_base_graus', 'afloramento_min_m', 'afloramento_max_m'].forEach(k => geometrias[s.nome][k] = chk(g[k], k + ' solo ' + s.nome)); });
     else solos.forEach(s => { const g = this.geoDe(F, s.nome, tip && tip.id); geometrias[s.nome] = {}; ['diametro_m', 'comprimento_enterrado_m', 'afloramento_min_m', 'afloramento_max_m'].forEach(k => geometrias[s.nome][k] = chk(g[k], k + ' solo ' + s.nome)); });
-    const cg = (arr, t) => arr.map((c, i) => ({ hipotese: String(c.hipotese), tipo_carga: c.tipo_carga || 'vento', vertical_kgf: chk(c.vertical_kgf, t + ' ' + (i + 1)), transversal_kgf: chk(c.transversal_kgf, t + ' ' + (i + 1)), longitudinal_kgf: chk(c.longitudinal_kgf, t + ' ' + (i + 1)) }));
+    const cg = (arr, t) => arr.map((c, i) => ({ hipotese: String(c.hipotese), tipo_carga: c.tipo_carga || 'vento', vertical_kgf: t === 'compressão' ? Math.abs(chk(c.vertical_kgf, t + ' ' + (i + 1))) : (x => { if (x < 0) bad.push('V da tração ' + c.hipotese + ' negativo (tração é positiva)'); return x; })(chk(c.vertical_kgf, t + ' ' + (i + 1))), transversal_kgf: chk(c.transversal_kgf, t + ' ' + (i + 1)), longitudinal_kgf: chk(c.longitudinal_kgf, t + ' ' + (i + 1)) }));
     const C = (T.cargas && T.cargas[sis]) || { compressao: [], tracao: [] }, sisNome = sis === 'ret' ? 'Retangulares' : 'Oblíquas';
     // como na 2.0: toda hipótese precisa dizer se é de vento (1,3 na borda da sapata) ou sem vento (1,0)
     const semTipo = C.compressao.concat(C.tracao).filter(c => !c.tipo_carga).map(c => String(c.hipotese));
@@ -2753,23 +2760,23 @@ class Component extends DCLogic {
         tipoSel: this.sel(c.tipo_carga || '', [{ v: '', t: '—' }, { v: 'vento', t: 'Vento (1,3)' }, { v: 'construcao', t: 'Sem vento (1,0)' }], v => this.upd(p.concat(['tipo_carga']), v || null), 120),
         ext: c.extensao == null ? '' : String(c.extensao), pe: c.pe_nivelado == null ? '' : String(c.pe_nivelado),
         onExt: e => this.upd(p.concat(['extensao']), e.target.value), onPe: e => this.upd(p.concat(['pe_nivelado']), e.target.value),
-        hip: String(c.hipotese), v: String(c.vertical_kgf), t: String(c.transversal_kgf), l: String(c.longitudinal_kgf),
+        hip: String(c.hipotese), v: tipo === 'compressao' ? this.negativo(c.vertical_kgf) : String(c.vertical_kgf), t: String(c.transversal_kgf), l: String(c.longitudinal_kgf),
         h: f(Math.hypot(this.num(c.transversal_kgf) || 0, this.num(c.longitudinal_kgf) || 0), 1),
-        onHip: e => this.upd(p.concat(['hipotese']), e.target.value), onV: e => this.upd(p.concat(['vertical_kgf']), e.target.value),
+        onHip: e => this.upd(p.concat(['hipotese']), e.target.value), onV: e => { const t = e.target.value, x = this.num(t); this.upd(p.concat(['vertical_kgf']), tipo === 'compressao' && !isNaN(x) && String(t).trim() !== '' ? String(t).trim().replace(/^[-+]/, '') : t); },
         onT: e => this.upd(p.concat(['transversal_kgf']), e.target.value), onL: e => this.upd(p.concat(['longitudinal_kgf']), e.target.value),
         onDel: () => this.setState(st => this.setIn(st, tp.concat(['cargas', sk, tipo]), st.torres[ti].cargas[sk][tipo].filter((_, k) => k !== j)))
       };
     });
     const addCarga = (sk, tipo) => () => this.setState(st => { const arr = st.torres[ti].cargas[sk][tipo]; return this.setIn(st, tp.concat(['cargas', sk, tipo]), arr.concat([{ hipotese: String(arr.length + 1), vertical_kgf: 0, transversal_kgf: 0, longitudinal_kgf: 0 }])); });
     const sisCarga = s.sisCarga === 'ret' ? 'ret' : 'ort';
-    const cargaGrupos = [[sisCarga, 'compressao', '', 'Compressão'], [sisCarga, 'tracao', '', 'Tração']].map(([sk, tipo, sisL, titulo]) => { const rows = cargaRows(sk, tipo); return { sis: sisL, titulo, rows, vazia: rows.length === 0, onAdd: addCarga(sk, tipo) }; });
+    const cargaGrupos = [[sisCarga, 'compressao', '', 'Compressão'], [sisCarga, 'tracao', '', 'Tração']].map(([sk, tipo, sisL, titulo]) => { const rows = cargaRows(sk, tipo); return { sis: sisL, titulo, rows, vazia: rows.length === 0, onAdd: addCarga(sk, tipo), vRot: tipo === 'compressao' ? 'Vertical (−)' : 'Vertical (+)' }; });
 
     // importação de cargas (CSV): conferência na tela antes de entrar no projeto
     const imp = s.imp || null;
     const UNID = { kgf: 1, tf: 1000, kN: 101.97162129779283 };
     const impUnid = imp ? (imp.unidade || '') : '';
     const impLinhas = imp ? imp.linhas.map(x => ({ torre: x.torre, hip: x.hip, lado: x.lado === 'compressao' ? 'Compressão' : 'Tração',
-      v: UNID[impUnid] ? f(x.v * UNID[impUnid], 0) : '?', t: UNID[impUnid] ? f(x.t * UNID[impUnid], 0) : '?', l: UNID[impUnid] ? f(x.l * UNID[impUnid], 0) : '?' })) : [];
+      v: UNID[impUnid] ? f((x.lado === 'compressao' ? -1 : 1) * x.v * UNID[impUnid], 0) : '?', t: UNID[impUnid] ? f(x.t * UNID[impUnid], 0) : '?', l: UNID[impUnid] ? f(x.l * UNID[impUnid], 0) : '?' })) : [];
     const impAviso = !imp ? '' : (!imp.tipo && imp.linhas.some(x => !x.tipo_carga)) ? 'Escolha se o arquivo é de vento ou sem vento.' : !UNID[impUnid] ? 'Escolha a unidade das cargas.' : !imp.linhas.length ? 'Nenhuma linha válida no arquivo.' : '';
 
     // solos
