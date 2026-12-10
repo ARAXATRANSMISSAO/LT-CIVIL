@@ -560,22 +560,35 @@ label{justify-content:space-between}
             </label>
           </sc-for>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px 26px;padding:12px 16px;border-top:1px dashed rgba(29,31,33,.14);background:#f7f6f2">
-          <sc-for list="{{ stubReadout }}" as="r" hint-placeholder-count="4">
-            <div style="display:flex;gap:8px;align-items:baseline">
-              <span style="font:400 11px 'IBM Plex Sans',sans-serif;color:#5d6166">{{ r.label }}</span>
-              <span style="font:600 12.5px 'IBM Plex Mono',monospace">{{ r.val }}</span>
-            </div>
-          </sc-for>
+        <div style="padding:14px 16px;border-top:1px dashed rgba(29,31,33,.14);background:#f7f6f2;display:flex;flex-direction:column;gap:12px">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+            <sc-for list="{{ eCards }}" as="ec" hint-placeholder-count="3">
+              <div style="background:#fff;border:1px solid rgba(29,31,33,.1);border-left:4px solid {{ ec.cor }};border-radius:5px;padding:10px 12px;display:flex;flex-direction:column;gap:3px">
+                <span style="font:600 11px 'IBM Plex Sans',sans-serif;color:#5d6166;letter-spacing:.02em">{{ ec.nome }} <span style="font-weight:400">· {{ ec.ang }}</span></span>
+                <span style="font:600 22px/1.15 'IBM Plex Mono',monospace;color:#1d1f21">{{ ec.val }} <span style="font:500 12px 'IBM Plex Mono',monospace;color:#8a8e93">mm</span></span>
+                <span style="font:400 11.5px 'IBM Plex Sans',sans-serif;color:#5d6166">{{ ec.origem }}</span>
+                <sc-if value="{{ ec.temDif }}"><span style="align-self:flex-start;margin-top:2px;padding:2px 8px;border-radius:10px;background:{{ ec.difBg }};color:{{ ec.difC }};font:500 11px 'IBM Plex Mono',monospace">{{ ec.dif }}</span></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ eTemAlerta }}"><div style="padding:9px 12px;border-left:3px solid oklch(0.55 0.16 30);background:oklch(0.96 0.03 30);border-radius:0 4px 4px 0;font:500 12.5px/1.5 'IBM Plex Sans',sans-serif;color:#1d1f21">{{ eAlerta }}</div></sc-if>
+          <div style="display:flex;flex-wrap:wrap;gap:6px 26px">
+            <sc-for list="{{ stubReadout }}" as="r" hint-placeholder-count="4">
+              <div style="display:flex;gap:8px;align-items:baseline">
+                <span style="font:400 11px 'IBM Plex Sans',sans-serif;color:#5d6166">{{ r.label }}</span>
+                <span style="font:600 12.5px 'IBM Plex Mono',monospace">{{ r.val }}</span>
+              </div>
+            </sc-for>
+          </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center;padding:14px 16px;border-top:1px dashed rgba(29,31,33,.14)">
-          <img src="{{ cotasImg }}" width="340" alt="Croqui em planta das cotas E do stub" style="flex:none;background:#fff;border:1px solid rgba(29,31,33,.1);border-radius:4px">
+          <img src="{{ cotasImg }}" width="380" alt="Croqui em planta das cotas E do stub" style="flex:none;max-width:100%;background:#fff;border:1px solid rgba(29,31,33,.1);border-radius:4px">
           <div style="flex:1 1 260px;font:400 12px/1.6 'IBM Plex Sans',sans-serif;color:#3d4146;text-wrap:pretty">
             <div style="font-weight:600;margin-bottom:4px">Cotas E do stub (em planta)</div>
             <div>O stub é inclinado: ao longo da <b>altura vertical H</b>, o pé se desloca na horizontal. <b>E</b> é esse deslocamento em planta, E = H·√(sec² − 1).</div>
-            <div><b>E transversal</b>: deslocamento na direção transversal à linha (face, ângulo α transversal).</div>
-            <div><b>E longitudinal</b>: deslocamento na direção da linha (face, ângulo α longitudinal).</div>
-            <div><b>E real</b>: deslocamento na diagonal do pé (ângulo β real), E real = √(Et² + El²).</div>
+            <div><b style="color:oklch(0.5 0.13 155)">E transversal</b>: na direção transversal à linha (ângulo α transversal).</div>
+            <div><b style="color:oklch(0.5 0.13 155)">E longitudinal</b>: na direção da linha (ângulo α longitudinal).</div>
+            <div><b style="color:oklch(0.5 0.12 245)">E real</b>: na diagonal do pé (ângulo β real) = √(Et² + El²).</div>
             <div style="margin-top:6px;font-family:'IBM Plex Mono',monospace;color:{{ eConfCor }}">{{ eConf }}</div>
           </div>
         </div>
@@ -593,14 +606,19 @@ label{justify-content:space-between}
         </div>
       </section>
 
-      <section style="background:#fffefb;border:1px solid rgba(29,31,33,.1);border-radius:6px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(29,31,33,.08)">
-          <span style="font:600 13px 'IBM Plex Sans',sans-serif">Importar cargas <span style="font:400 11px 'IBM Plex Sans',sans-serif;color:#5d6166">· um arquivo CSV por vez; cada arquivo é de vento ou sem vento e soma às hipóteses existentes; Extensão e Pé nivelado são opcionais (só identificação)</span></span>
-          <div style="display:flex;gap:8px">
-            <button sc-camel-on-click="{{ impModelo }}" style="border:1px solid rgba(29,31,33,.16);background:#fff;border-radius:4px;padding:4px 10px;white-space:nowrap;font:500 12px 'IBM Plex Sans',sans-serif">Baixar modelo (.csv)</button>
-            <label style="border:1px solid rgba(29,31,33,.16);background:#fff;border-radius:4px;padding:4px 10px;white-space:nowrap;font:500 12px 'IBM Plex Sans',sans-serif;background:#1f2326;color:#fff;border-color:#1f2326;cursor:pointer">Escolher arquivo…<input type="file" accept=".csv,.txt" sc-camel-on-change="{{ impArquivo }}" style="display:none"></label>
+      <section style="background:#fffefb;border:1px solid rgba(29,31,33,.1);border-radius:6px;overflow:hidden">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(29,31,33,.08)">
+          <span style="font:600 13px 'IBM Plex Sans',sans-serif">Cargas na fundação <span style="font:400 11px 'IBM Plex Mono',monospace;color:#8a8e93">kgf</span></span>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <div style="display:flex;border:1px solid rgba(29,31,33,.18);border-radius:5px;overflow:hidden">
+              <sc-for list="{{ sisCargaOpts }}" as="so"><button sc-camel-on-click="{{ so.onClick }}" style="border:0;padding:6px 14px;background:{{ so.bg }};color:{{ so.c }};font:500 12px 'IBM Plex Sans',sans-serif">{{ so.t }}</button></sc-for>
+            </div>
+            <button sc-camel-on-click="{{ impModelo }}" style="border:1px solid rgba(29,31,33,.16);background:#fff;border-radius:4px;padding:5px 11px;white-space:nowrap;font:500 12px 'IBM Plex Sans',sans-serif">Baixar modelo</button>
+            <button sc-camel-on-click="{{ cargasExportar }}" style="border:1px solid rgba(29,31,33,.16);background:#fff;border-radius:4px;padding:5px 11px;white-space:nowrap;font:500 12px 'IBM Plex Sans',sans-serif">Exportar CSV</button>
+            <label style="border:1px solid rgba(29,31,33,.16);background:#fff;border-radius:4px;padding:5px 11px;white-space:nowrap;font:500 12px 'IBM Plex Sans',sans-serif;background:#1f2326;color:#fff;border-color:#1f2326;cursor:pointer">Importar CSV<input type="file" accept=".csv,.txt" sc-camel-on-change="{{ impArquivo }}" style="display:none"></label>
           </div>
         </div>
+        <div style="padding:8px 16px;font:400 11.5px/1.5 'IBM Plex Sans',sans-serif;color:#5d6166;background:#f7f6f2">Cada arquivo importado é de vento (1,3) ou sem vento (1,0) e soma às hipóteses existentes; as de mesmo nome são atualizadas. O tipo de carga define o fator da tensão de borda na compressão da sapata. Extensão e Pé nivelado são só identificação.</div>
         <sc-if value="{{ impAtivo }}">
         <div style="display:flex;flex-direction:column;gap:12px;padding:14px 16px">
           <div style="font:400 12px 'IBM Plex Sans',sans-serif;color:#5d6166">Arquivo <span style="font-family:'IBM Plex Mono',monospace;color:#1d1f21">{{ impNome }}</span> · {{ impResumo }}</div>
@@ -627,12 +645,10 @@ label{justify-content:space-between}
           </div>
         </div>
         </sc-if>
-      </section>
-
       <sc-for list="{{ cargaGrupos }}" as="cgp" hint-placeholder-count="4">
-      <section style="background:#fffefb;border:1px solid rgba(29,31,33,.1);border-radius:6px;overflow:hidden">
+      <div style="border-top:1px solid rgba(29,31,33,.1)">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(29,31,33,.08)">
-          <span style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font:600 10.5px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:oklch(0.48 0.12 245)">{{ cgp.sis }}</span><span style="font:600 13px 'IBM Plex Sans',sans-serif;white-space:nowrap">{{ cgp.titulo }} <span style="font:400 11px 'IBM Plex Mono',monospace;color:#8a8e93">kgf</span></span></span>
+          <span style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font:600 13px 'IBM Plex Sans',sans-serif;white-space:nowrap">{{ cgp.titulo }} <span style="font:400 11px 'IBM Plex Mono',monospace;color:#8a8e93">kgf</span></span></span>
           <button sc-camel-on-click="{{ cgp.onAdd }}" style="border:1px solid rgba(29,31,33,.16);background:#fff;border-radius:4px;padding:4px 10px;white-space:nowrap;font:500 12px 'IBM Plex Sans',sans-serif">+ Hipótese</button>
         </div>
         <div style="overflow-x:auto"><div style="min-width:560px">
@@ -654,8 +670,9 @@ label{justify-content:space-between}
           </sc-for>
           <sc-if value="{{ cgp.vazia }}"><div style="padding:12px 16px;font:400 12px 'IBM Plex Sans',sans-serif;color:#8a8e93">Nenhuma hipótese cadastrada.</div></sc-if>
         </div></div>
-      </section>
+      </div>
       </sc-for>
+      </section>
       <p style="margin:0;font:400 12px/1.5 'IBM Plex Sans',sans-serif;color:#5d6166;text-wrap:pretty">O código <span style="font-family:'IBM Plex Mono',monospace">estrutura.py</span> está em elaboração. Quando estiver pronto, esta tela passa a ler as torres, cargas e stubs dele em vez da edição manual.</p>
     </div>
   </div>
@@ -1307,7 +1324,7 @@ class Component extends DCLogic {
 
   // ---------- projeto em arquivo (.json) ----------
   dadosProjeto() {
-    const { py, pyMsg, rodando, erro, preview, motOk, projMsg, imp, ...rest } = this.state;
+    const { py, pyMsg, rodando, erro, preview, motOk, projMsg, imp, sisCarga, ...rest } = this.state;
     rest.runs = (rest.runs || []).slice(0, 15).map(r => Object.assign({}, r, { log: (r.log || []).slice(-50) }));
     return rest;
   }
@@ -1844,6 +1861,19 @@ class Component extends DCLogic {
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
     a.download = 'modelo-cargas.csv'; document.body.appendChild(a); a.click(); a.remove();
   }
+  cargasExportar(sis) {
+    const T = this.torre(), C = (T.cargas && T.cargas[sis]) || { compressao: [], tracao: [] };
+    const q = x => { const t = String(x == null ? '' : x); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    const nume = x => String(x == null ? '' : x).replace('.', ',');
+    const linhas = ['Unidade;kgf', 'Sistema;' + (sis === 'ret' ? 'Retangulares' : 'Oblíquas'), 'Torre;Hipótese;Tipo;V;T;L;Carga;Extensão;Pé nivelado'];
+    for (const [lado, nome] of [['compressao', 'Compressão'], ['tracao', 'Tração']]) {
+      for (const h of C[lado]) linhas.push([T.nome, h.hipotese, nome, nume(h.vertical_kgf), nume(h.transversal_kgf), nume(h.longitudinal_kgf),
+        h.tipo_carga === 'construcao' ? 'Sem vento' : h.tipo_carga === 'vento' ? 'Vento' : '', h.extensao || '', h.pe_nivelado || ''].map(q).join(';'));
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + linhas.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'cargas_' + T.nome + '_' + (sis === 'ret' ? 'retangulares' : 'obliquas') + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  }
   cargasLer(e) {
     const arq = e.target.files && e.target.files[0];
     e.target.value = '';
@@ -1851,7 +1881,8 @@ class Component extends DCLogic {
     arq.arrayBuffer().then(buf => {
       let txt;
       try { txt = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (x) { txt = new TextDecoder('windows-1252').decode(buf); }
-      this.setState({ imp: Object.assign({ arquivo: arq.name, tipo: '', sis: 'ort' }, this.cargasInterpretar(txt.replace(/^﻿/, ''))) });
+      const r = this.cargasInterpretar(txt.replace(/^\ufeff/, ''));
+      this.setState(st => ({ imp: Object.assign({ arquivo: arq.name, tipo: '' }, r, { sis: r.sis || (st.sisCarga === 'ret' ? 'ret' : 'ort') }) }));
     });
   }
   cargasInterpretar(txt) {
@@ -1860,9 +1891,10 @@ class Component extends DCLogic {
     const cel = l => l.split(sep).map(x => x.trim().replace(/^"|"$/g, ''));
     const sem = x => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
     const numero = x => { const t = String(x || '').replace(/\s/g, ''); if (!t) return NaN; return Number(t.indexOf(',') >= 0 ? t.replace(/\./g, '').replace(',', '.') : t); };
-    let unidade = '', cab = null; const out = [], problemas = [];
+    let unidade = '', cab = null, sis = ''; const out = [], problemas = [];
     linhas.forEach((l, i) => {
       const c = cel(l);
+      if (!cab && sem(c[0]) === 'sistema') { const v = sem(c[1]); sis = v.startsWith('ret') ? 'ret' : (v.startsWith('obl') || v.startsWith('ort')) ? 'ort' : ''; return; }
       if (!cab && sem(c[0]) === 'unidade') { const u = sem(c[1]); unidade = u === 'kgf' ? 'kgf' : u === 'tf' ? 'tf' : u === 'kn' ? 'kN' : ''; return; }
       if (!cab) { if (c.some(x => sem(x) === 'hipotese')) cab = c.map(sem); return; }
       const col = k => c[cab.indexOf(k)];
@@ -1873,15 +1905,16 @@ class Component extends DCLogic {
       if (!lado) { problemas.push('Linha ' + (i + 1) + ': tipo "' + (col('tipo') || '') + '" (use Compressão ou Tração)'); return; }
       if ([v, t, lv].some(x => isNaN(x))) { problemas.push('Linha ' + (i + 1) + ': V, T ou L não é número'); return; }
       const ext = cab.indexOf('extensao') >= 0 ? col('extensao') : '', pe = cab.indexOf('pe nivelado') >= 0 ? col('pe nivelado') : '';
-      out.push({ torre, hip, lado, v, t, l: lv, extensao: ext || '', pe_nivelado: pe || '' });
+      const cg = cab.indexOf('carga') >= 0 ? sem(col('carga')) : '', tipo_carga = cg.startsWith('sem') || cg.startsWith('constr') ? 'construcao' : cg.startsWith('vento') ? 'vento' : '';
+      out.push({ torre, hip, lado, v, t, l: lv, extensao: ext || '', pe_nivelado: pe || '', tipo_carga });
     });
     if (!cab) problemas.push('Cabeçalho não encontrado: use as colunas Torre;Hipótese;Tipo;V;T;L');
-    return { linhas: out, problemas, unidade };
+    return { linhas: out, problemas, unidade, sis };
   }
   cargasAplicar() {
     const imp = this.state.imp;
     const UNID = { kgf: 1, tf: 1000, kN: 101.97162129779283 };
-    if (!imp || !imp.tipo || !UNID[imp.unidade] || !imp.linhas.length) return;
+    if (!imp || !UNID[imp.unidade] || !imp.linhas.length || (!imp.tipo && imp.linhas.some(x => !x.tipo_carga))) return;
     const k = UNID[imp.unidade], r = x => Math.round(x * k * 10) / 10;
     this.setState(st => {
       const torres = st.torres.map(t => JSON.parse(JSON.stringify(t)));
@@ -1897,11 +1930,11 @@ class Component extends DCLogic {
         }
         ultima = T.id;
         const lista = T.cargas[imp.sis][x.lado];
-        const novo = { hipotese: x.hip, vertical_kgf: r(x.v), transversal_kgf: r(x.t), longitudinal_kgf: r(x.l), tipo_carga: imp.tipo, extensao: x.extensao || '', pe_nivelado: x.pe_nivelado || '' };
+        const novo = { hipotese: x.hip, vertical_kgf: r(x.v), transversal_kgf: r(x.t), longitudinal_kgf: r(x.l), tipo_carga: x.tipo_carga || imp.tipo, extensao: x.extensao || '', pe_nivelado: x.pe_nivelado || '' };
         const j = lista.findIndex(h => igual(h.hipotese, x.hip));
         if (j >= 0) lista[j] = Object.assign({}, lista[j], novo); else lista.push(novo);
       }
-      return { torres, imp: null, torreId: torres.some(t => t.id === st.torreId) ? st.torreId : ultima };
+      return { torres, imp: null, sisCarga: imp.sis, torreId: torres.some(t => t.id === st.torreId) ? st.torreId : ultima };
     });
   }
 
@@ -2255,8 +2288,41 @@ class Component extends DCLogic {
     const eDiag = sc ? Math.hypot(sc.proj_transversal, sc.proj_longitudinal) : NaN;
     const eDif = sc ? Math.abs(eDiag - sc.proj_real) : NaN;
     const eConf = sc ? '√(Et² + El²) = ' + f(eDiag, 2) + ' mm · E real = ' + f(sc.proj_real, 2) + ' mm' + (eDif > Math.max(1, 0.01 * sc.proj_real) ? ' · confira as secantes ou os E digitados' : ' · confere') : '';
-    const cotasImg = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250">\n            <defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="oklch(0.5 0.12 245)"/></marker></defs>\n            <line x1="20" y1="30" x2="340" y2="30" stroke="#8a8e93" stroke-dasharray="5 4"/><line x1="300" y1="10" x2="300" y2="240" stroke="#8a8e93" stroke-dasharray="5 4"/>\n            <text x="22" y="22" font-size="10" fill="#5d6166" font-family="IBM Plex Sans,sans-serif">eixo da torre (marco central fora do croqui)</text>\n            <rect x="60" y="70" width="40" height="40" fill="none" stroke="#1d1f21" stroke-width="1.5"/>\n            <text x="62" y="64" font-size="10" fill="#1d1f21" font-family="IBM Plex Sans,sans-serif">pé no nível de referência</text>\n            <rect x="130" y="140" width="40" height="40" fill="none" stroke="#1d1f21" stroke-width="1.5" stroke-dasharray="4 3"/>\n            <text x="132" y="196" font-size="10" fill="#1d1f21" font-family="IBM Plex Sans,sans-serif">pé deslocado pela inclinação do stub</text>\n            <line x1="80" y1="90" x2="150" y2="160" stroke="oklch(0.5 0.12 245)" stroke-width="2" marker-end="url(#sa)"/>\n            <text x="92" y="140" font-size="11" font-weight="600" fill="oklch(0.5 0.12 245)" font-family="IBM Plex Sans,sans-serif">E real</text>\n            <line x1="80" y1="225" x2="150" y2="225" stroke="oklch(0.5 0.13 155)" stroke-width="1.5" marker-start="url(#sa)" marker-end="url(#sa)"/><line x1="80" y1="200" x2="80" y2="232" stroke="#8a8e93"/><line x1="150" y1="200" x2="150" y2="232" stroke="#8a8e93"/>\n            <text x="86" y="242" font-size="11" font-weight="600" fill="oklch(0.5 0.13 155)" font-family="IBM Plex Sans,sans-serif">E transversal</text>\n            <line x1="215" y1="90" x2="215" y2="160" stroke="oklch(0.5 0.13 155)" stroke-width="1.5" marker-start="url(#sa)" marker-end="url(#sa)"/><line x1="190" y1="90" x2="222" y2="90" stroke="#8a8e93"/><line x1="190" y1="160" x2="222" y2="160" stroke="#8a8e93"/>\n            <text x="222" y="130" font-size="11" font-weight="600" fill="oklch(0.5 0.13 155)" font-family="IBM Plex Sans,sans-serif">E longitudinal</text>\n          </svg>');
-    const stubReadout = sc ? [{ label: 'β real', val: f(sc.ang_real, 3) + '°' }, { label: 'E real', val: eTxt('real') }, { label: 'E transversal', val: eTxt('transversal') }, { label: 'E longitudinal', val: eTxt('longitudinal') }, { label: 'Inclinação', val: f(sc.inc, 3) + ' %' }, { label: 'e1 = x real (excen. vertical)', val: f(sc.x, 3) + ' mm' }, { label: 'e2 (excen. horizontal)', val: f(this.num(T.stub.e_horiz_mm) || 0, 1) + ' mm' }] : [{ label: 'Secantes', val: 'devem ser ≥ 1' }];
+    // croqui em planta com os valores usados no cálculo (escala proporcional a Et e El)
+    const cotasImg = (() => {
+      const et = sc ? sc.proj_transversal : 1, el = sc ? sc.proj_longitudinal : 1, m = Math.max(et, el, 1), k = 130 / m;
+      const x0 = 70, y0 = 80, x1 = x0 + et * k, y1 = y0 + el * k, A = 'oklch(0.5 0.12 245)', V = 'oklch(0.5 0.13 155)', F = 'font-family="IBM Plex Sans,Arial,sans-serif"';
+      const n = v => (sc ? f(v, 2) : '—');
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 290">'
+        + '<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + A + '"/></marker>'
+        + '<marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + V + '"/></marker></defs>'
+        + '<rect x="' + (x0 - 18) + '" y="' + (y0 - 18) + '" width="36" height="36" fill="#f3f2ee" stroke="#1d1f21" stroke-width="1.5"/>'
+        + '<text x="' + (x0 - 18) + '" y="' + (y0 - 26) + '" font-size="11" ' + F + ' fill="#1d1f21">pé no nível de referência</text>'
+        + '<rect x="' + (x1 - 18) + '" y="' + (y1 - 18) + '" width="36" height="36" fill="none" stroke="#1d1f21" stroke-width="1.5" stroke-dasharray="4 3"/>'
+        + '<text x="' + (x1 - 18) + '" y="' + (y1 + 32) + '" font-size="11" ' + F + ' fill="#1d1f21">pé deslocado</text>'
+        + '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y1 + '" stroke="' + A + '" stroke-width="2.5" marker-end="url(#a)"/>'
+        + '<text x="' + ((x0 + x1) / 2 - 70) + '" y="' + ((y0 + y1) / 2 + 4) + '" font-size="12" font-weight="700" ' + F + ' fill="' + A + '">E real ' + n(sc && sc.proj_real) + '</text>'
+        + '<line x1="' + x0 + '" y1="262" x2="' + x1 + '" y2="262" stroke="' + V + '" stroke-width="2" marker-start="url(#v)" marker-end="url(#v)"/>'
+        + '<line x1="' + x0 + '" y1="' + (y0 + 20) + '" x2="' + x0 + '" y2="270" stroke="#b5b8bb" stroke-dasharray="3 3"/><line x1="' + x1 + '" y1="' + (y1 + 20) + '" x2="' + x1 + '" y2="270" stroke="#b5b8bb" stroke-dasharray="3 3"/>'
+        + '<text x="' + ((x0 + x1) / 2) + '" y="284" text-anchor="middle" font-size="12" font-weight="700" ' + F + ' fill="' + V + '">E transversal ' + n(et) + '</text>'
+        + '<line x1="' + (x1 + 70) + '" y1="' + y0 + '" x2="' + (x1 + 70) + '" y2="' + y1 + '" stroke="' + V + '" stroke-width="2" marker-start="url(#v)" marker-end="url(#v)"/>'
+        + '<line x1="' + (x0 + 20) + '" y1="' + y0 + '" x2="' + (x1 + 78) + '" y2="' + y0 + '" stroke="#b5b8bb" stroke-dasharray="3 3"/><line x1="' + (x1 + 20) + '" y1="' + y1 + '" x2="' + (x1 + 78) + '" y2="' + y1 + '" stroke="#b5b8bb" stroke-dasharray="3 3"/>'
+        + '<text x="' + (x1 + 78) + '" y="' + ((y0 + y1) / 2 + 4) + '" font-size="12" font-weight="700" ' + F + ' fill="' + V + '">E long. ' + n(el) + '</text>'
+        + '</svg>';
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    })();
+    // cartões de E: calculado em destaque; com E digitado, mostra os dois e a diferença
+    const eCards = sc ? [['real', 'E real', 'β ' + f(sc.ang_real, 3) + '°', 'oklch(0.5 0.12 245)'], ['transversal', 'E transversal', 'α ' + f(sc.ang_transversal, 3) + '°', 'oklch(0.5 0.13 155)'], ['longitudinal', 'E longitudinal', 'α ' + f(sc.ang_longitudinal, 3) + '°', 'oklch(0.5 0.13 155)']].map(([d, nome, ang, cor]) => {
+      const calc = eCalc(d), dig = sc['dig_' + d], usado = sc['proj_' + d], dif = dig ? usado - calc : 0, grande = Math.abs(dif) > Math.max(1, 0.03 * Math.abs(calc));
+      return { nome, ang, cor, val: f(usado, 2), origem: dig ? 'digitado · calculado pela secante ' + f(calc, 2) + ' mm' : 'calculado pela secante (H·√(sec² − 1))',
+        temDif: dig, dif: (dif >= 0 ? '+' : '') + f(dif, 2) + ' mm em relação ao calculado', difBg: grande ? 'oklch(0.95 0.035 30)' : 'oklch(0.95 0.04 150)', difC: grande ? 'oklch(0.5 0.15 30)' : 'oklch(0.42 0.12 150)' };
+    }) : [];
+    // E transversal e longitudinal digitados que batem com os calculados trocados: provável inversão
+    const eTroca = sc && sc.dig_transversal && sc.dig_longitudinal
+      && Math.abs(sc.proj_transversal - eCalc('longitudinal')) + Math.abs(sc.proj_longitudinal - eCalc('transversal')) < Math.abs(sc.proj_transversal - eCalc('transversal')) + Math.abs(sc.proj_longitudinal - eCalc('longitudinal'))
+      && Math.abs(eCalc('transversal') - eCalc('longitudinal')) > 1;
+    const eAlerta = eTroca ? 'Os E transversal e longitudinal digitados batem melhor com os calculados trocados (digitado transversal ' + f(sc.proj_transversal, 2) + ' ≈ calculado longitudinal ' + f(eCalc('longitudinal'), 2) + '). Confira se os campos ou as secantes α transversal e α longitudinal não estão invertidos.' : '';
+    const stubReadout = sc ? [{ label: 'β real', val: f(sc.ang_real, 3) + '°' }, { label: 'Inclinação', val: f(sc.inc, 3) + ' %' }, { label: 'e1 = x real (excen. vertical)', val: f(sc.x, 3) + ' mm' }, { label: 'e2 (excen. horizontal)', val: f(this.num(T.stub.e_horiz_mm) || 0, 1) + ' mm' }] : [{ label: 'Secantes', val: 'devem ser ≥ 1' }];
     const cargaRows = (sk, tipo) => T.cargas[sk][tipo].map((c, j) => {
       const p = tp.concat(['cargas', sk, tipo, j]);
       return {
@@ -2271,7 +2337,8 @@ class Component extends DCLogic {
       };
     });
     const addCarga = (sk, tipo) => () => this.setState(st => { const arr = st.torres[ti].cargas[sk][tipo]; return this.setIn(st, tp.concat(['cargas', sk, tipo]), arr.concat([{ hipotese: String(arr.length + 1), vertical_kgf: 0, transversal_kgf: 0, longitudinal_kgf: 0 }])); });
-    const cargaGrupos = [['ort', 'compressao', 'OBLÍQUAS', 'Cargas máximas de compressão'], ['ort', 'tracao', 'OBLÍQUAS', 'Cargas máximas de tração'], ['ret', 'compressao', 'RETANGULARES', 'Cargas máximas de compressão'], ['ret', 'tracao', 'RETANGULARES', 'Cargas máximas de tração']].map(([sk, tipo, sisL, titulo]) => { const rows = cargaRows(sk, tipo); return { sis: sisL, titulo, rows, vazia: rows.length === 0, onAdd: addCarga(sk, tipo) }; });
+    const sisCarga = s.sisCarga === 'ret' ? 'ret' : 'ort';
+    const cargaGrupos = [[sisCarga, 'compressao', '', 'Compressão'], [sisCarga, 'tracao', '', 'Tração']].map(([sk, tipo, sisL, titulo]) => { const rows = cargaRows(sk, tipo); return { sis: sisL, titulo, rows, vazia: rows.length === 0, onAdd: addCarga(sk, tipo) }; });
 
     // importação de cargas (CSV): conferência na tela antes de entrar no projeto
     const imp = s.imp || null;
@@ -2279,7 +2346,7 @@ class Component extends DCLogic {
     const impUnid = imp ? (imp.unidade || '') : '';
     const impLinhas = imp ? imp.linhas.map(x => ({ torre: x.torre, hip: x.hip, lado: x.lado === 'compressao' ? 'Compressão' : 'Tração',
       v: UNID[impUnid] ? f(x.v * UNID[impUnid], 0) : '?', t: UNID[impUnid] ? f(x.t * UNID[impUnid], 0) : '?', l: UNID[impUnid] ? f(x.l * UNID[impUnid], 0) : '?' })) : [];
-    const impAviso = !imp ? '' : !imp.tipo ? 'Escolha se o arquivo é de vento ou sem vento.' : !UNID[impUnid] ? 'Escolha a unidade das cargas.' : !imp.linhas.length ? 'Nenhuma linha válida no arquivo.' : '';
+    const impAviso = !imp ? '' : (!imp.tipo && imp.linhas.some(x => !x.tipo_carga)) ? 'Escolha se o arquivo é de vento ou sem vento.' : !UNID[impUnid] ? 'Escolha a unidade das cargas.' : !imp.linhas.length ? 'Nenhuma linha válida no arquivo.' : '';
 
     // solos
     const soloRows = tipE.solos.map((so, j) => {
@@ -2433,9 +2500,11 @@ class Component extends DCLogic {
       tipoEstOpts: [['autoportante', 'Autoportante'], ['estaiada', 'Estaiada']].map(([k, t]) => Object.assign({ t, onClick: () => this.upd(tp.concat(['tipoEstrutura']), k) }, this.chip((T.tipoEstrutura || 'autoportante') === k))),
       ehEstaiada: T.tipoEstrutura === 'estaiada',
       tAnguloEstai: this.fld(T.angulo_estai_graus == null ? '' : T.angulo_estai_graus, v => this.upd(tp.concat(['angulo_estai_graus']), v)),
-      cotasImg, eConf, eConfCor: sc && eDif > Math.max(1, 0.01 * sc.proj_real) ? 'oklch(0.5 0.15 30)' : '#5d6166',
+      cotasImg, eCards, eAlerta, eTemAlerta: !!eAlerta, eConf, eConfCor: sc && eDif > Math.max(1, 0.01 * sc.proj_real) ? 'oklch(0.5 0.15 30)' : '#5d6166',
       stubDuplo: !!T.stub.duplo, onStubDuplo: e => this.upd(tp.concat(['stub', 'duplo']), !!e.target.checked),
       tFornecedor: this.fld(T.fornecedor || '', v => this.upd(tp.concat(['fornecedor']), v)),
+      sisCargaOpts: [['ort', 'Oblíquas'], ['ret', 'Retangulares']].map(([k, t]) => Object.assign({ t, onClick: () => this.setState({ sisCarga: k }) }, this.chip(sisCarga === k))),
+      cargasExportar: () => this.cargasExportar(sisCarga),
       impModelo: () => this.cargasModelo(), impArquivo: e => this.cargasLer(e), impAtivo: !!imp, impNome: imp ? imp.arquivo : '',
       impResumo: imp ? imp.linhas.length + ' hipótese(s) de ' + Array.from(new Set(imp.linhas.map(x => x.torre))).length + ' estrutura(s)' : '',
       impProblemas: imp ? imp.problemas : [], impTemProblemas: !!(imp && imp.problemas.length), impLinhas, impAviso, impTemAviso: !!impAviso,
