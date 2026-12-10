@@ -328,7 +328,7 @@
     const st = res.stub;
     B.push(H2('Stub e excentricidade'));
     B.push(TAB('Dados do stub e excentricidade vertical resultante', ['Grandeza', 'Unid.', 'Valor'], [
-      ['Código do stub', '-', E(ent.stub.codigo)], ['Altura real', 'mm', F(st.altura_real_mm, 1)], ['Altura vertical', 'mm', F(st.altura_vertical_mm, 1)], ['Altura enterrada', 'mm', F(st.altura_enterrada_mm, 1)], ['Espessura', 'mm', F(st.espessura_mm, 1)],
+      ['Código do stub', '-', E(ent.stub.codigo)], ['Altura real do trecho aflorado (ao longo do stub)', 'mm', F(st.altura_real_mm, 1)], ['Altura vertical do trecho aflorado', 'mm', F(st.altura_vertical_mm, 1)], ['Altura enterrada', 'mm', F(st.altura_enterrada_mm, 1)], ['Comprimento total do stub (aflorado + enterrado)', 'mm', F((+st.altura_real_mm || 0) + (+st.altura_enterrada_mm || 0), 1)], ['Espessura', 'mm', F(st.espessura_mm, 1)],
       ['Ângulo real β', '°', F(st.angulo_real_graus, 3)], ['Projeção real E', 'mm', F(st.projecao_real_mm, 2)], ['Inclinação real', '%', F(st.inclinacao_real_percentual, 3)], ['Excentricidade vertical e<sub>v</sub>', 'mm', F(res.excentricidade_vertical_mm, 3)]], { left: true, cols: ['56%', '14%', '30%'] }));
     B.push(H2('Verificação à compressão'));
     B.push(TT('Fatores de capacidade de carga', [[r => r.fatores.tan_phi, 'tan ϕ', '-', 4], [r => r.fatores.Nq, 'N<sub>q</sub>', '-', 3], [r => r.fatores.Nc, 'N<sub>c</sub>', '-', 3], [r => r.fatores.Ngamma, 'N<sub>γ</sub>', '-', 3], [r => r.fatores.Sq, 'S<sub>q</sub>', '-', 3], [r => r.fatores.Sc, 'S<sub>c</sub>', '-', 3], [r => r.fatores.Sgamma, 'S<sub>γ</sub>', '-', 2], [r => r.fatores.Kp, 'K<sub>p</sub>', '-', 3]]));

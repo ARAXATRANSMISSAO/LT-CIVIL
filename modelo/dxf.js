@@ -176,7 +176,7 @@
     const cob = cobCm / 100, phi1 = X.phi1 / 1000, phi2 = X.phi2 / 1000;
     const nBar = X.nBar, esp2 = X.esp2 / 100, n1Unit = X.n1Unit, n2CompCm = X.comp2cm, base = X.base;
     const stub = ent.stub, aba = num(geom.largura_aba_mm) / 1000, espStub = num(stub.espessura_mm) / 1000;
-    const hStub = num(stub.altura_real_mm) / 1000, enterStub = num(stub.altura_enterrada_mm) / 1000, vis = Math.max(0, hStub - enterStub);
+    const hStub = num(stub.altura_real_mm) / 1000, enterStub = num(stub.altura_enterrada_mm) / 1000, vis = Math.max(0, hStub);   // altura real = trecho aflorado, medido ao longo do stub (comprimento total = aflorado + enterrado)
     const ang = k => Math.acos(1 / Math.max(1, num(stub[k], 1)));
     const beta = ang('secante_beta_real'), aLong = ang('secante_alfa_longitudinal'), aTrans = ang('secante_alfa_transversal');
     const Dn = S ? 'a' : 'D', rN1 = D / 2 - cob - phi2 - phi1 / 2, rN2 = D / 2 - cob - phi2 / 2;
