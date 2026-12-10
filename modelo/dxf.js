@@ -177,6 +177,7 @@
     const nBar = X.nBar, esp2 = X.esp2 / 100, n1Unit = X.n1Unit, n2CompCm = X.comp2cm, base = X.base;
     const stub = ent.stub, aba = num(geom.largura_aba_mm) / 1000, espStub = num(stub.espessura_mm) / 1000;
     const hStub = num(stub.altura_real_mm) / 1000, enterStub = num(stub.altura_enterrada_mm) / 1000, vis = Math.max(0, hStub);   // altura real = trecho aflorado, medido ao longo do stub (comprimento total = aflorado + enterrado)
+    const hVert = num(stub.altura_vertical_mm) > 0 ? num(stub.altura_vertical_mm) / 1000 : vis;   // alturas na vertical: aflorado (H) e enterrado
     const ang = k => Math.acos(1 / Math.max(1, num(stub[k], 1)));
     const beta = ang('secante_beta_real'), aLong = ang('secante_alfa_longitudinal'), aTrans = ang('secante_alfa_transversal');
     const Dn = S ? 'a' : 'D', rN1 = D / 2 - cob - phi2 - phi1 / 2, rN2 = D / 2 - cob - phi2 / 2;
@@ -234,7 +235,7 @@
       if (rem >= 1.0) qb = { z1: botVis, z2: H - topVis, rem };
     }
     const yb = 355;                                                      // fundo do concreto: desce em relação ao modelo para dar altura à elevação
-    const n0 = menorEscala(Db * 1000, (H - (qb ? qb.rem : 0) + 0.35 + vis + 0.1) * 1000, 70, 198);
+    const n0 = menorEscala(Db * 1000, (H - (qb ? qb.rem : 0) + 0.35 + hVert + 0.1) * 1000, 70, 198);
     const escCorte = Math.max(n0, menorEscala(dD * 1000, 1, 145, 1));    // a distância ao marco central também precisa caber
     const kc = 1000 / escCorte;                                          // mm de papel por metro real
     const sA = qb ? Math.max(0.32 * D * kc / 2, 3.4) : 0, sB = 0.85 * sA, sC = 0.29 * sA;   // flechas das curvas de ruptura (tigela, calombo e lente), como no modelo
@@ -266,16 +267,19 @@
         P.pl([[xc - rb, yb], [xc + rb, yb], [xc + rb, yb + Lb * kc], [xc + r, yb + (Lb + La) * kc]].concat(topo, [[xc - r, yb + (Lb + La) * kc], [xc - rb, yb + Lb * kc]]), true, 0.35);
       } else P.pl([[xc - r, yb], [xc + r, yb]].concat(topo), true, 0.35);
     };
-    // stub inclinado (para longe do marco central, que fica à direita), com furos de aterramento
+    // stub inclinado (para longe do marco central, que fica à direita), com furos de aterramento.
+    // Centrado no fuste como na planilha e no cálculo: cruza o eixo no meio do trecho enterrado, então chega ao topo do
+    // concreto deslocado e = tanθ·enterrado/2 (θ: ângulo do stub no plano da vista). Alturas medidas na vertical.
     const desenhaStub = (xc, th) => {
-      const u = [-Math.sin(th), Math.cos(th)], nn = [Math.cos(th), Math.sin(th)], aw = aba * kc;
-      const pIn = [xc - u[0] * enterStub * kc, ytop - u[1] * enterStub * kc], pOut = [xc + u[0] * vis * kc, ytop + u[1] * vis * kc];
+      const t = Math.tan(th), p0 = [xc - t * enterStub * kc / 2, ytop];
+      const pIn = [p0[0] + t * enterStub * kc, ytop - enterStub * kc], pOut = [p0[0] - t * hVert * kc, ytop + hVert * kc];
+      const lv = Math.hypot(pOut[0] - p0[0], pOut[1] - p0[1]) || 1, u = [(pOut[0] - p0[0]) / lv, (pOut[1] - p0[1]) / lv], nn = [u[1], -u[0]], aw = aba * kc;
       const q = (p, s) => [p[0] + nn[0] * aw / 2 * s, p[1] + nn[1] * aw / 2 * s];
       P.L('ARX-GR-LContínua').pl([q(pIn, -1), q(pIn, 1), q(pOut, 1), q(pOut, -1)], true, 0.3);
       const rh = Math.max(0.35, aw * 0.1);
-      for (let k = 0; k < 3; k++) { const t = vis * kc * (0.88 - 0.1 * k), s = (k % 2 ? 1 : -1) * aw * 0.18; P.ci(xc + u[0] * t + nn[0] * s, ytop + u[1] * t + nn[1] * s, rh); }
+      for (let k = 0; k < 3; k++) { const tt = lv * (0.88 - 0.1 * k), s = (k % 2 ? 1 : -1) * aw * 0.18; P.ci(p0[0] + u[0] * tt + nn[0] * s, p0[1] + u[1] * tt + nn[1] * s, rh); }
       P.L('ARX-GR-LCentro').ln(pIn[0] - u[0] * 4, pIn[1] - u[1] * 4, pOut[0] + u[0] * 6, pOut[1] + u[1] * 6);
-      return { pIn, pOut, hole: [xc + u[0] * vis * kc * 0.88 - nn[0] * aw * 0.18, ytop + u[1] * vis * kc * 0.88 - nn[1] * aw * 0.18] };
+      return { pIn, pOut, p0, hole: [p0[0] + u[0] * lv * 0.88 - nn[0] * aw * 0.18, p0[1] + u[1] * lv * 0.88 - nn[1] * aw * 0.18] };
     };
     // armadura do fuste (e malhas da base, na sapata) em corte, com eixo em xc
     const armaduraCorte = xc => {
@@ -314,13 +318,13 @@
       const proj = Math.abs(xc - xUp) / kc * 100;
       if (o.tube) {                                                        // tubo plástico do fio contrapeso (Seção A)
         const yTub = Math.max(yt - 0.9 * kc, qb ? yUpBot + 8 : yb + 8), x0 = xc - r;
-        const p0 = [xc + (sb.pOut[0] - xc) * 0.78 + 1.5, ytop + (sb.pOut[1] - ytop) * 0.78], bez = (a, b, c, e, t) => { const m = 1 - t; return [m * m * m * a[0] + 3 * m * m * t * b[0] + 3 * m * t * t * c[0] + t * t * t * e[0], m * m * m * a[1] + 3 * m * m * t * b[1] + 3 * m * t * t * c[1] + t * t * t * e[1]]; };
+        const p0 = [sb.p0[0] + (sb.pOut[0] - sb.p0[0]) * 0.78 + 1.5, ytop + (sb.pOut[1] - ytop) * 0.78], bez = (a, b, c, e, t) => { const m = 1 - t; return [m * m * m * a[0] + 3 * m * m * t * b[0] + 3 * m * t * t * c[0] + t * t * t * e[0], m * m * m * a[1] + 3 * m * m * t * b[1] + 3 * m * t * t * c[1] + t * t * t * e[1]]; };
         const pts = []; for (let k = 0; k <= 20; k++) pts.push(bez(p0, [p0[0] - 6, p0[1] + 16], [x0 - 10, ytop + 20], [x0 + 1.5, ytop - slope - 3], k / 20));
         for (let k = 1; k <= 12; k++) pts.push(bez([x0 + 1.5, ytop - slope - 3], [x0 - 4, ytop - slope - 12], [x0 + 3, yTub + 10], [x0, yTub + 1.5], k / 12));
         P.L('ARX-GR-LAuxiliar').pl(pts, false, 0.25).pl([[x0, yTub], [x0 - 24, yTub]], false, 0.8);
         cotaV(P, x0 - 30, yt, yTub, x0 - 24, 'ATERRAMENTO (VER REFERÊNCIA 3)', 1.7);
         chamada(P, x0 - 12, yTub - 1, x0 - 14, Math.max(yTub - 18, (qb ? yUpBot : yb) + 2), ['TUBO PLÁSTICO DE Ø3/4"', 'PARA FIO CONTRAPESO'], 1.9);
-        chamada(P, xc + (sb.pOut[0] - xc) * 0.35 + 3, ytop + (sb.pOut[1] - ytop) * 0.35, xc + r + 24, ytop + (sb.pOut[1] - ytop) * 0.2 - 4, ['DETALHES DO STUB', '(VER REFERÊNCIA 2)'], 1.9);
+        chamada(P, sb.p0[0] + (sb.pOut[0] - sb.p0[0]) * 0.35 + 3, ytop + (sb.pOut[1] - ytop) * 0.35, xc + r + 24, ytop + (sb.pOut[1] - ytop) * 0.2 - 4, ['DETALHES DO STUB', '(VER REFERÊNCIA 2)'], 1.9);
       }
       // marco central: eixo, quadradinho no terreno e chamada
       if (o.tube) P.L('ARX-GR-LCentro').ln(xm, yb - 6, xm, yRef + 22);
@@ -477,7 +481,7 @@
         chamada(P, xM + 34 * Math.cos(rad(-90 + dl / 2)), yM + 34 * Math.sin(rad(-90 + dl / 2)), xM + 22, yM - 60, 'ÂNGULO DA LT', 1.8);
       } else P.L('ARX-GR-Texto').tx(xM + 6, yM + 3, 1.7, 'β = 0° (SEM DEFLEXÃO)', 'left', 'baseline');
       // cotas: A na horizontal e na vertical, D na diagonal, e as projeções do stub
-      const ph = vis * Math.sin(aTrans) * 100, pv = vis * Math.sin(aLong) * 100, pd = vis * Math.sin(beta) * 100;
+      const pj = a => (enterStub / 2 + hVert) * Math.tan(a) * 100, ph = pj(aTrans), pv = pj(aLong), pd = pj(beta);   // e + E, como nos cortes
       cotaH(P, Fx, xM, Fy - rb - 12, Fy - rb - 2, 'A = ' + cm(dxM * 100), 1.9);
       if (ph > 0.05) { cotaH(P, Fx - ph, xM, Fy - rb - 22, Fy - rb - 2, 'A + ' + cm(ph) + ' = ' + cm(dxM * 100 + ph), 1.9); cotaH(P, Fx - ph, Fx, Fy - rb - 12, Fy - rb - 2, cm(ph), 1.7); }
       cotaV(P, xM + 14, Fy, yM, xM + 1, 'A = ' + cm(dyM * 100), 1.9);
