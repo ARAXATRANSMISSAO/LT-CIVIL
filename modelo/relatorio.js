@@ -174,6 +174,7 @@
       B.push(H2('Parâmetros do solo'));
       B.push(TAB('Parâmetros geotécnicos para solos' + (ent.tipificacao ? ' – ' + E(ent.tipificacao) : ''), ['Tipos'].concat(SS.map(x => E(x.nome))), [['Peso específico (kgf/m³)'].concat(SS.map(x => F(x.gamma, 0))), ['Coesão (kgf/m²)'].concat(SS.map(x => F(x.coesao, 0))), ['Ângulo de atrito (°)'].concat(SS.map(x => F(x.phi, 0))), ['Tensão admissível de referência (kgf/cm²)'].concat(SS.map(x => F(x.sigma_adm, 2))), ['Solo-cimento no reaterro'].concat(SS.map(x => E(x.solo_cimento))), ['Peso específico solo-cimento (kgf/m³)'].concat(SS.map(x => F(x.gamma_sc, 0)))], { left: true }));
       B.push(H1('Metodologia de cálculo'));
+    if (run.autoresRel && run.autoresRel.length) B.push(TAB('Métodos de cálculo adotados (autores)', ['Esforço', 'Autor (método)'], run.autoresRel.map(([e, n]) => [E(e), E(n)]), { left: true }));
       B.push(P('Nos itens seguintes são apresentadas as expressões empregadas no dimensionamento das fundações em sapata, conforme a planilha de referência.'));
       B.push(H2('Verificação à compressão'));
       B.push(EQ('σ<sub>méd</sub> = (γ<sub>f</sub> · V + P<sub>fM</sub> + P<sub>s</sub>) / A²'));
@@ -264,6 +265,7 @@
       ['Peso específico (kgf/m³)'].concat(ent.solos.map(s => F(s.gamma_kgf_m3, 0))), ['Coesão (kgf/m²)'].concat(ent.solos.map(s => F(s.coesao_kgf_m2, 0))), ['Ângulo de atrito (°)'].concat(ent.solos.map(s => F(s.phi_graus, 0))), ['Tensão de aderência (kgf/cm²)'].concat(ent.solos.map(s => F(s.aderencia_kgf_cm2, 2))), ['Solo submerso'].concat(ent.solos.map(s => s.submerso ? 'Sim' : 'Não'))], { left: true }));
 
     B.push(H1('Metodologia de cálculo'));
+    if (run.autoresRel && run.autoresRel.length) B.push(TAB('Métodos de cálculo adotados (autores)', ['Esforço', 'Autor (método)'], run.autoresRel.map(([e, n]) => [E(e), E(n)]), { left: true }));
     B.push(P('Nos itens seguintes são apresentadas as metodologias empregadas para o dimensionamento das fundações em ' + nomeFl + ', considerando a variação do tipo de solo e da torre analisada.'));
     B.push(H2('Verificação à compressão'));
     B.push(P('A tensão solicitante na base do tubulão (σ<sub>sol</sub>), descontada a parcela resistida pelo atrito lateral ao longo do fuste, deverá ser igual ou inferior à tensão admissível do solo ao nível da base:'));
