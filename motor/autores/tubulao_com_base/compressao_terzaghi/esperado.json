@@ -1,0 +1,25 @@
+{
+ "tubulao_com_base": {
+  "I": {
+   "sigma_solicitante_kgf_cm2": 0.88,
+   "sigma_admissivel_kgf_cm2": 5.86,
+   "profundidade_admissivel_m": 3.0999999999999996,
+   "comprimento_atrito_m": 1.0,
+   "compressao": "ATENDE"
+  },
+  "II": {
+   "sigma_solicitante_kgf_cm2": 0.81,
+   "sigma_admissivel_kgf_cm2": 6.89,
+   "profundidade_admissivel_m": 3.6999999999999993,
+   "comprimento_atrito_m": 1.5999999999999996,
+   "compressao": "ATENDE"
+  },
+  "III": {
+   "sigma_solicitante_kgf_cm2": 0.66,
+   "sigma_admissivel_kgf_cm2": 3.69,
+   "profundidade_admissivel_m": 4.299999999999999,
+   "comprimento_atrito_m": 1.8499999999999996,
+   "compressao": "ATENDE"
+  }
+ }
+}

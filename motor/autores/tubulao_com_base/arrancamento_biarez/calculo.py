@@ -1,0 +1,34 @@
+# Motor de autor (cada autor um código). Na página, este arquivo é juntado ao motor do tipo de fundação antes dele;
+# rodando em Python, o motor o carrega com exec. Para validar: python -X utf8 motor/autores/tubulao_com_base/arrancamento_biarez/validar.py
+# Tubulão com base · arrancamento · Biarez (Grenoble)
+import math
+
+
+def verificar_arrancamento_grenoble(solo, geometria, materiais, cargas_tracao):
+    # Modelo TB: resistência da base (B143), fuste (B152) e peso (B82).
+    g=geometria; p=math.radians(solo.phi_graus); t=math.tan(p)
+    razao=g.diametro_m/g.diametro_base_m
+    z=(g.altura_rodape_m+g.altura_alargamento_m)/2
+    raio=(g.diametro_base_m-g.diametro_m)/2
+    fator_base=arred_excel(.75 if z>=raio else 1-math.asin(z/raio)/(2*math.pi),4)
+    coef_base=arred_excel(12*math.pi/(1+6*t*(math.pi/4-2/math.pi)+2*razao*(1+6/math.pi*t))
+                          -1.6*(1-1.9*razao+.9*razao**2),4)
+    le=g.comprimento_equivalente_m
+    qb=arred_excel((g.area_base_m2-g.area_m2)*fator_base*coef_base*(solo.gamma_kgf_m3*le*t+solo.coesao_kgf_m2),1)
+    dr=arred_excel(le/(g.diametro_m/2),3)
+    alfa=arred_excel(-solo.phi_graus/8,2)
+    m=arred_excel(-45+solo.phi_graus/2+alfa,2)
+    a=math.radians(alfa)
+    aux=math.cos(math.asin(math.sin(p)*math.sin(math.radians(m))))
+    fh=arred_excel(math.tan(math.pi/4+p/2)*(aux-math.sin(p)*math.cos(math.radians(m)))/(aux+math.sin(p)*math.cos(math.radians(m))),4)
+    mc=arred_excel((-math.tan(a)/t+fh*math.cos(p)*(1+math.tan(a)/t))*(1-math.tan(a)/2*dr),4)
+    mg=arred_excel(math.sin(p)*math.cos(p+2*a)/(2*math.cos(a)**2)*(1-math.tan(a)/3*dr),4)
+    # B145:F145 = 0. Não há termo de sobrecarga nesta adaptação.
+    qf=arred_excel(math.pi*g.diametro_m*le*(solo.coesao_kgf_m2*mc+solo.gamma_kgf_m3*le*mg),1)
+    # TB B154:F154 usa peso integral, inclusive no solo V; não herdar redução da versão T.
+    pp=pesos_tubulao(g,materiais)['peso_proprio_min_kgf']
+    qr=arred_excel(qb+qf+pp,1)
+    td=arred_excel(materiais.coef_geotecnico*max(c.vertical_kgf for c in cargas_tracao),1)
+    return dict(tracao_solicitante_kgf=td,resistencia_arrancamento_kgf=qr,
+        resistencia_base_kgf=qb,resistencia_fuste_kgf=qf,peso_proprio_min_kgf=pp,
+        fs_arrancamento=arred_excel(qr/td,2),arrancamento="ATENDE" if qr>=td else "REVER")

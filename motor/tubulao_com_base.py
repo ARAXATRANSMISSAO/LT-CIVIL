@@ -14,7 +14,7 @@ import math
 
 # Cada autor (método) fica num arquivo próprio em motor/autores/ (fluxograma: "cada autor um código").
 # No navegador, o programa junta esses arquivos antes deste motor; rodando direto em Python, são carregados aqui.
-PARTES = ['autores/tombamento_comum.py', 'autores/tombamento_broms_livro.py', 'autores/tombamento_winkler.py']
+PARTES = ['autores/tubulao_com_base/compressao_terzaghi/calculo.py', 'autores/tubulao_com_base/tombamento_broms_planilha/calculo.py', 'autores/tubulao_com_base/arrancamento_biarez/calculo.py', 'autores/tombamento_cap15/comum/calculo.py', 'autores/tombamento_cap15/broms_livro/calculo.py', 'autores/tombamento_cap15/winkler/calculo.py']
 if 'PARTES_CARREGADAS' not in globals():
     import os as _os
     for _p in PARTES:
@@ -209,64 +209,6 @@ def pesos_tubulao(geometria, materiais):
         volume_concreto_min_m3=vmin, volume_concreto_max_m3=vmax,
         peso_proprio_min_kgf=vmin*materiais.peso_especifico_concreto_kgf_m3,
         peso_proprio_max_kgf=vmax*materiais.peso_especifico_concreto_kgf_m3)
-
-def verificar_compressao(solo, geometria, materiais, fatores, cargas_compressao):
-    # Inputs!B106:F107. A área resistente é a área da BASE.
-    g = geometria
-    trecho_atrito = g.comprimento_enterrado_m-1.5*g.diametro_base_m
-    if trecho_atrito < 0:
-        raise ValueError("L < 1,5 Db: fórmula de atrito da referência fora do domínio adotado.")
-    atrito = solo.aderencia_kgf_cm2*10000*math.pi*g.diametro_m*trecho_atrito
-    pp = pesos_tubulao(g,materiais)["peso_proprio_max_kgf"]
-    sig = arred_excel((materiais.coef_geotecnico*max(c.vertical_kgf for c in cargas_compressao)+pp-atrito)/g.area_base_m2/10000,2)
-    criterio = PROFUNDIDADE_TENSAO_ADMISSIVEL[solo.nome]
-    if criterio not in {"total", "fuste"}: raise ValueError("Profundidade deve ser total ou fuste.")
-    profundidade = g.comprimento_enterrado_m if criterio == "total" else g.comprimento_fuste_m
-    adm = arred_excel((solo.coesao_kgf_m2*fatores['Nc']*fatores['Sc']
-        +solo.gamma_kgf_m3*profundidade*fatores['Nq']*fatores['Sq']
-        +.5*solo.gamma_kgf_m3*g.diametro_base_m*fatores['Ngamma']*fatores['Sgamma'])/3/10000,2)
-    return dict(sigma_solicitante_kgf_cm2=sig,sigma_admissivel_kgf_cm2=adm,
-        profundidade_admissivel_m=profundidade, comprimento_atrito_m=trecho_atrito,
-        compressao="ATENDE" if adm>=sig else "REVER")
-
-def verificar_tombamento(solo, geometria, materiais, fatores, todas_cargas):
-    h_max = max(c.horizontal_kgf for c in todas_cargas)
-    md = arred_excel(materiais.coef_geotecnico * h_max * geometria.altura_max_m, 1)
-    mr = arred_excel(0.5 * geometria.diametro_m * solo.gamma_kgf_m3 * geometria.comprimento_enterrado_m ** 3 * fatores["Kp"], 1)
-    fs = arred_excel(mr / md, 2)
-    return {"momento_solicitante_kgfm": md, "momento_resistente_kgfm": mr, "fs_tombamento": fs, "tombamento": "ATENDE" if mr > md else "REVER"}
-
-
-
-def verificar_arrancamento_grenoble(solo, geometria, materiais, cargas_tracao):
-    # Modelo TB: resistência da base (B143), fuste (B152) e peso (B82).
-    g=geometria; p=math.radians(solo.phi_graus); t=math.tan(p)
-    razao=g.diametro_m/g.diametro_base_m
-    z=(g.altura_rodape_m+g.altura_alargamento_m)/2
-    raio=(g.diametro_base_m-g.diametro_m)/2
-    fator_base=arred_excel(.75 if z>=raio else 1-math.asin(z/raio)/(2*math.pi),4)
-    coef_base=arred_excel(12*math.pi/(1+6*t*(math.pi/4-2/math.pi)+2*razao*(1+6/math.pi*t))
-                          -1.6*(1-1.9*razao+.9*razao**2),4)
-    le=g.comprimento_equivalente_m
-    qb=arred_excel((g.area_base_m2-g.area_m2)*fator_base*coef_base*(solo.gamma_kgf_m3*le*t+solo.coesao_kgf_m2),1)
-    dr=arred_excel(le/(g.diametro_m/2),3)
-    alfa=arred_excel(-solo.phi_graus/8,2)
-    m=arred_excel(-45+solo.phi_graus/2+alfa,2)
-    a=math.radians(alfa)
-    aux=math.cos(math.asin(math.sin(p)*math.sin(math.radians(m))))
-    fh=arred_excel(math.tan(math.pi/4+p/2)*(aux-math.sin(p)*math.cos(math.radians(m)))/(aux+math.sin(p)*math.cos(math.radians(m))),4)
-    mc=arred_excel((-math.tan(a)/t+fh*math.cos(p)*(1+math.tan(a)/t))*(1-math.tan(a)/2*dr),4)
-    mg=arred_excel(math.sin(p)*math.cos(p+2*a)/(2*math.cos(a)**2)*(1-math.tan(a)/3*dr),4)
-    # B145:F145 = 0. Não há termo de sobrecarga nesta adaptação.
-    qf=arred_excel(math.pi*g.diametro_m*le*(solo.coesao_kgf_m2*mc+solo.gamma_kgf_m3*le*mg),1)
-    # TB B154:F154 usa peso integral, inclusive no solo V; não herdar redução da versão T.
-    pp=pesos_tubulao(g,materiais)['peso_proprio_min_kgf']
-    qr=arred_excel(qb+qf+pp,1)
-    td=arred_excel(materiais.coef_geotecnico*max(c.vertical_kgf for c in cargas_tracao),1)
-    return dict(tracao_solicitante_kgf=td,resistencia_arrancamento_kgf=qr,
-        resistencia_base_kgf=qb,resistencia_fuste_kgf=qf,peso_proprio_min_kgf=pp,
-        fs_arrancamento=arred_excel(qr/td,2),arrancamento="ATENDE" if qr>=td else "REVER")
-
 
 def interpolar_abaco(nu: float, mu: float, tabela: dict) -> float:
     # Interpolação bilinear usada nas planilhas dos ábacos 5.2 e 5.4.

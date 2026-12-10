@@ -1,0 +1,70 @@
+{
+ "sapata": {
+  "I": {
+   "sigma_adm": 5.222388799636504,
+   "sigma_empirica": 4.4335,
+   "FS_compressao_min": 4.681952700534784,
+   "FS_empirico_min": 3.9747016344830075,
+   "hipoteses": [
+    {
+     "hipotese": "1",
+     "sigma_media": 0.8282908093278463,
+     "sigma_borda": 1.4500585276634657,
+     "FS_compressao": 4.681952700534784,
+     "FS_empirico": 3.9747016344830075
+    },
+    {
+     "hipotese": "2",
+     "sigma_media": 0.8279890260631,
+     "sigma_borda": 1.4497567443987194,
+     "FS_compressao": 4.6829273019476165,
+     "FS_empirico": 3.975529013586627
+    }
+   ]
+  },
+  "II": {
+   "sigma_adm": 5.385268868700975,
+   "sigma_empirica": 3.39,
+   "FS_compressao_min": 5.076142438284742,
+   "FS_empirico_min": 3.1954064477260142,
+   "hipoteses": [
+    {
+     "hipotese": "1",
+     "sigma_media": 0.7726658163265305,
+     "sigma_borda": 1.3791672740524783,
+     "FS_compressao": 5.076142438284742,
+     "FS_empirico": 3.1954064477260142
+    },
+    {
+     "hipotese": "2",
+     "sigma_media": 0.7723852040816326,
+     "sigma_borda": 1.3788866618075803,
+     "FS_compressao": 5.077175465700615,
+     "FS_empirico": 3.1960567333524503
+    }
+   ]
+  },
+  "III": {
+   "sigma_adm": 2.694036790511142,
+   "sigma_empirica": 2.364,
+   "FS_compressao_min": 3.6522876139722884,
+   "FS_empirico_min": 3.2048589499003657,
+   "hipoteses": [
+    {
+     "hipotese": "1",
+     "sigma_media": 0.6539728950403692,
+     "sigma_borda": 0.9589189565099397,
+     "FS_compressao": 3.6522876139722884,
+     "FS_empirico": 3.2048589499003657
+    },
+    {
+     "hipotese": "2",
+     "sigma_media": 0.6537825836216841,
+     "sigma_borda": 0.9587286450912547,
+     "FS_compressao": 3.653012607473651,
+     "FS_empirico": 3.2054951270465937
+    }
+   ]
+  }
+ }
+}

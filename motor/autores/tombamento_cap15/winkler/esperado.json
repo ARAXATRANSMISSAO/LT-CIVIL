@@ -1,0 +1,156 @@
+{
+ "tubulao_sem_base": {
+  "I": {
+   "winkler_arenoso": {
+    "fs": null,
+    "hipotese": "2",
+    "atende": true,
+    "informativo": false,
+    "y_max_mm": 21.11807332863445,
+    "y_limite_mm": 25.0,
+    "H_kgf": 3793.02,
+    "EI_kgfm2": 57407310.704806544,
+    "natureza": "arenoso",
+    "classe_solo": "areia_media",
+    "y_topo_mm": 21.11807332863445,
+    "rotacao_topo_rad": -0.004333489983681588,
+    "y_terreno_mm": 14.655078339716,
+    "M_max_kgfm": 10436.658859094605,
+    "z_M_max_m": 2.0,
+    "R_max_kgf": 3483.20555727674,
+    "z_R_max_m": 2.0,
+    "erro_forca_kgf": 0.001366406541364995
+   },
+   "winkler_argiloso": {
+    "nao_aplica": "solo sem coesão (c = 0)"
+   }
+  },
+  "II": {
+   "winkler_arenoso": {
+    "fs": null,
+    "hipotese": "2",
+    "atende": true,
+    "informativo": false,
+    "y_max_mm": 21.11807332863445,
+    "y_limite_mm": 25.0,
+    "H_kgf": 3793.02,
+    "EI_kgfm2": 57407310.704806544,
+    "natureza": "arenoso",
+    "classe_solo": "areia_media",
+    "y_topo_mm": 21.11807332863445,
+    "rotacao_topo_rad": -0.004333489983681588,
+    "y_terreno_mm": 14.655078339716,
+    "M_max_kgfm": 10436.658859094605,
+    "z_M_max_m": 2.0,
+    "R_max_kgf": 3483.20555727674,
+    "z_R_max_m": 2.0,
+    "erro_forca_kgf": 0.001366406541364995
+   },
+   "winkler_argiloso": {
+    "nao_aplica": "solo sem coesão (c = 0)"
+   }
+  },
+  "III": {
+   "winkler_arenoso": {
+    "fs": null,
+    "hipotese": "2",
+    "atende": false,
+    "informativo": false,
+    "y_max_mm": 48.793565854229506,
+    "y_limite_mm": 25.0,
+    "H_kgf": 3793.02,
+    "EI_kgfm2": 140154567.15040657,
+    "natureza": "arenoso",
+    "classe_solo": "areia_fofa",
+    "y_topo_mm": 48.793565854229506,
+    "rotacao_topo_rad": -0.008374532370792514,
+    "y_terreno_mm": 36.246990303564864,
+    "M_max_kgfm": 11310.564502470195,
+    "z_M_max_m": 2.0,
+    "R_max_kgf": 2768.5071931876105,
+    "z_R_max_m": 2.0,
+    "erro_forca_kgf": -2.1018959159846418e-06
+   },
+   "winkler_argiloso": {
+    "nao_aplica": "solo sem coesão (c = 0)"
+   }
+  }
+ },
+ "tubulao_com_base": {
+  "I": {
+   "winkler_arenoso": {
+    "fs": null,
+    "hipotese": "2",
+    "atende": false,
+    "informativo": false,
+    "y_max_mm": 50.904320335027705,
+    "y_limite_mm": 25.0,
+    "H_kgf": 3793.02,
+    "EI_kgfm2": 140154567.15040657,
+    "natureza": "arenoso",
+    "classe_solo": "areia_media",
+    "y_topo_mm": 50.904320335027705,
+    "rotacao_topo_rad": -0.010799287134546805,
+    "y_terreno_mm": 31.491962199609716,
+    "M_max_kgfm": 10620.4559712857,
+    "z_M_max_m": 0.9999999999999998,
+    "R_max_kgf": 4794.767726688689,
+    "z_R_max_m": 4.0,
+    "erro_forca_kgf": -0.06289200157198138
+   },
+   "winkler_argiloso": {
+    "nao_aplica": "solo sem coesão (c = 0)"
+   }
+  },
+  "II": {
+   "winkler_arenoso": {
+    "fs": null,
+    "hipotese": "2",
+    "atende": false,
+    "informativo": false,
+    "y_max_mm": 36.133210019594436,
+    "y_limite_mm": 25.0,
+    "H_kgf": 3793.02,
+    "EI_kgfm2": 140154567.15040657,
+    "natureza": "arenoso",
+    "classe_solo": "areia_media",
+    "y_topo_mm": 36.133210019594436,
+    "rotacao_topo_rad": -0.0070957993135954,
+    "y_terreno_mm": 23.387106470380186,
+    "M_max_kgfm": 10859.2255493626,
+    "z_M_max_m": 1.9999999999999998,
+    "R_max_kgf": 4088.7587017921346,
+    "z_R_max_m": 1.9999999999999998,
+    "erro_forca_kgf": -0.00019109200002276339
+   },
+   "winkler_argiloso": {
+    "nao_aplica": "solo sem coesão (c = 0)"
+   }
+  },
+  "III": {
+   "winkler_arenoso": {
+    "fs": null,
+    "hipotese": "2",
+    "atende": false,
+    "informativo": false,
+    "y_max_mm": 65.2655703134961,
+    "y_limite_mm": 25.0,
+    "H_kgf": 3793.02,
+    "EI_kgfm2": 140154567.15040657,
+    "natureza": "arenoso",
+    "classe_solo": "areia_fofa",
+    "y_topo_mm": 65.2655703134961,
+    "rotacao_topo_rad": -0.011196639571554826,
+    "y_terreno_mm": 45.13801336086932,
+    "M_max_kgfm": 12020.237004511058,
+    "z_M_max_m": 1.9999999999999998,
+    "R_max_kgf": 3231.3719211031653,
+    "z_R_max_m": 1.9999999999999998,
+    "erro_forca_kgf": -0.007618561194703943
+   },
+   "winkler_argiloso": {
+    "nao_aplica": "solo sem coesão (c = 0)"
+   }
+  }
+ }
+}

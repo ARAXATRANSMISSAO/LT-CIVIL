@@ -1,0 +1,102 @@
+{
+ "tubulao_sem_base": {
+  "I": {
+   "fs": 2.786876715821884,
+   "hipotese": "2",
+   "atende": true,
+   "Hu_kgf": 10570.679120646722,
+   "H_kgf": 3793.02,
+   "caso": "longa",
+   "Hu_curta_kgf": 39230.769230769234,
+   "Hu_longa_kgf": 10570.679120646722,
+   "Mu_kgfm": 25214.10274681178,
+   "Hu_areia_kgf": 10570.679120646722,
+   "Hu_argila_kgf": null,
+   "modelo_solo": "areia",
+   "gamma_efetivo_kgf_m3": 1700.0,
+   "e_m": 1.5
+  },
+  "II": {
+   "fs": 2.749844726293937,
+   "hipotese": "2",
+   "atende": true,
+   "Hu_kgf": 10430.216043727429,
+   "H_kgf": 3793.02,
+   "caso": "longa",
+   "Hu_curta_kgf": 36046.153846153844,
+   "Hu_longa_kgf": 10430.216043727429,
+   "Mu_kgfm": 25214.10274681178,
+   "Hu_areia_kgf": 10430.216043727429,
+   "Hu_argila_kgf": null,
+   "modelo_solo": "areia",
+   "gamma_efetivo_kgf_m3": 1500.0,
+   "e_m": 1.5
+  },
+  "III": {
+   "fs": 4.664690215102004,
+   "hipotese": "2",
+   "atende": true,
+   "Hu_kgf": 17693.2632796862,
+   "H_kgf": 3793.02,
+   "caso": "longa",
+   "Hu_curta_kgf": 47941.92,
+   "Hu_longa_kgf": 17693.2632796862,
+   "Mu_kgfm": 48973.45164052114,
+   "Hu_areia_kgf": 17693.2632796862,
+   "Hu_argila_kgf": null,
+   "modelo_solo": "areia",
+   "gamma_efetivo_kgf_m3": 1300.0,
+   "e_m": 1.5
+  }
+ },
+ "tubulao_com_base": {
+  "I": {
+   "fs": 4.585528635387275,
+   "hipotese": "2",
+   "atende": true,
+   "Hu_kgf": 17393.001824596642,
+   "H_kgf": 3793.02,
+   "caso": "longa",
+   "Hu_curta_kgf": 28137.93103448276,
+   "Hu_longa_kgf": 17393.001824596642,
+   "Mu_kgfm": 48973.45164052114,
+   "Hu_areia_kgf": 17393.001824596642,
+   "Hu_argila_kgf": null,
+   "modelo_solo": "areia",
+   "gamma_efetivo_kgf_m3": 1700.0,
+   "e_m": 1.8
+  },
+  "II": {
+   "fs": 4.5260214047752605,
+   "hipotese": "2",
+   "atende": true,
+   "Hu_kgf": 17167.28970874066,
+   "H_kgf": 3793.02,
+   "caso": "longa",
+   "Hu_curta_kgf": 35634.10125,
+   "Hu_longa_kgf": 17167.28970874066,
+   "Mu_kgfm": 48973.45164052114,
+   "Hu_areia_kgf": 17167.28970874066,
+   "Hu_argila_kgf": null,
+   "modelo_solo": "areia",
+   "gamma_efetivo_kgf_m3": 1500.0,
+   "e_m": 1.8
+  },
+  "III": {
+   "fs": 4.28258666004605,
+   "hipotese": "2",
+   "atende": true,
+   "Hu_kgf": 16243.936853287869,
+   "H_kgf": 3793.02,
+   "caso": "longa",
+   "Hu_curta_kgf": 39505.293837837824,
+   "Hu_longa_kgf": 16243.936853287869,
+   "Mu_kgfm": 48973.45164052114,
+   "Hu_areia_kgf": 16243.936853287869,
+   "Hu_argila_kgf": null,
+   "modelo_solo": "areia",
+   "gamma_efetivo_kgf_m3": 1300.0,
+   "e_m": 1.8
+  }
+ }
+}

@@ -13,7 +13,7 @@ import pandas as pd
 
 # Cada autor (método) fica num arquivo próprio em motor/autores/ (fluxograma: "cada autor um código").
 # No navegador, o programa junta esses arquivos antes deste motor; rodando direto em Python, são carregados aqui.
-PARTES = ['autores/sapata_compressao_terzaghi.py', 'autores/sapata_deslizamento_sapata.py', 'autores/sapata_arrancamento_biarez.py', 'autores/sapata_tombamento_sapata.py']
+PARTES = ['autores/sapata/compressao_terzaghi/calculo.py', 'autores/sapata/deslizamento_sapata/calculo.py', 'autores/sapata/arrancamento_biarez/calculo.py', 'autores/sapata/tombamento_sapata/calculo.py']
 if 'PARTES_CARREGADAS' not in globals():
     import os as _os
     for _p in PARTES:

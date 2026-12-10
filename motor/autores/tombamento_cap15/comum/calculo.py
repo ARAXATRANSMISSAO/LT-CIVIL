@@ -1,6 +1,6 @@
-# Motor de autor da primeira versão (cada autor um código). No navegador este arquivo é juntado ao motor do
-# tubulão antes dele; rodando em Python, o motor o carrega com exec. Fonte: cap. 15 de Velloso e Lopes, "Fundações".
-# Comum aos autores do tombamento: constantes, classes de solo (molas) e auxiliares. Unidades: kgf, m.
+# Motor de autor (cada autor um código). Na página, este arquivo é juntado ao motor do tipo de fundação antes dele;
+# rodando em Python, o motor o carrega com exec. Para validar: python -X utf8 motor/autores/tombamento_cap15/comum/validar.py
+# Tombamento (cap. 15) · comum: tabelas de solo e auxiliares
 import math
 
 import numpy as np

@@ -1,0 +1,31 @@
+{
+ "tubulao_com_base": {
+  "I": {
+   "tracao_solicitante_kgf": 17787.0,
+   "resistencia_arrancamento_kgf": 93854.4,
+   "resistencia_base_kgf": 65434.5,
+   "resistencia_fuste_kgf": 16966.2,
+   "peso_proprio_min_kgf": 11453.723216212786,
+   "fs_arrancamento": 5.28,
+   "arrancamento": "ATENDE"
+  },
+  "II": {
+   "tracao_solicitante_kgf": 17787.0,
+   "resistencia_arrancamento_kgf": 103587.0,
+   "resistencia_base_kgf": 69219.9,
+   "resistencia_fuste_kgf": 21735.3,
+   "peso_proprio_min_kgf": 12631.820461308958,
+   "fs_arrancamento": 5.82,
+   "arrancamento": "ATENDE"
+  },
+  "III": {
+   "tracao_solicitante_kgf": 17787.0,
+   "resistencia_arrancamento_kgf": 169191.9,
+   "resistencia_base_kgf": 127120.6,
+   "resistencia_fuste_kgf": 23565.4,
+   "peso_proprio_min_kgf": 18505.944225052375,
+   "fs_arrancamento": 9.51,
+   "arrancamento": "ATENDE"
+  }
+ }
+}

@@ -12,7 +12,7 @@ import math
 
 # Cada autor (método) fica num arquivo próprio em motor/autores/ (fluxograma: "cada autor um código").
 # No navegador, o programa junta esses arquivos antes deste motor; rodando direto em Python, são carregados aqui.
-PARTES = ['autores/tombamento_comum.py', 'autores/tombamento_broms_livro.py', 'autores/tombamento_winkler.py']
+PARTES = ['autores/tubulao_sem_base/compressao_terzaghi/calculo.py', 'autores/tubulao_sem_base/tombamento_broms_planilha/calculo.py', 'autores/tubulao_sem_base/arrancamento_biarez/calculo.py', 'autores/tombamento_cap15/comum/calculo.py', 'autores/tombamento_cap15/broms_livro/calculo.py', 'autores/tombamento_cap15/winkler/calculo.py']
 if 'PARTES_CARREGADAS' not in globals():
     import os as _os
     for _p in PARTES:
@@ -175,73 +175,6 @@ def pesos_tubulao(geometria: Geometria, materiais: Materiais) -> dict:
         "peso_proprio_min_kgf": materiais.peso_especifico_concreto_kgf_m3 * v_min,
         "peso_proprio_max_kgf": materiais.peso_especifico_concreto_kgf_m3 * v_max,
     }
-
-
-def verificar_compressao(solo, geometria, materiais, fatores, cargas_compressao):
-    pesos = pesos_tubulao(geometria, materiais)
-    vertical_max = max(c.vertical_kgf for c in cargas_compressao)
-    atrito_lateral = solo.aderencia_kgf_cm2 * 100 ** 2 * math.pi * geometria.diametro_m * geometria.comprimento_enterrado_m
-    sigma_sol = arred_excel(
-        ((materiais.coef_geotecnico * vertical_max + pesos["peso_proprio_max_kgf"]) - atrito_lateral)
-        / geometria.area_m2 / 100 ** 2,
-        2,
-    )
-    sigma_adm = arred_excel(
-        (
-            solo.coesao_kgf_m2 * fatores["Nc"] * fatores["Sc"]
-            + solo.gamma_kgf_m3 * geometria.comprimento_enterrado_m * fatores["Nq"] * fatores["Sq"]
-            + 0.5 * solo.gamma_kgf_m3 * geometria.diametro_m * fatores["Ngamma"] * fatores["Sgamma"]
-        ) / 3 / 100 ** 2,
-        2,
-    )
-    return {"sigma_solicitante_kgf_cm2": sigma_sol, "sigma_admissivel_kgf_cm2": sigma_adm, "compressao": "ATENDE" if sigma_adm >= sigma_sol else "REVER"}
-
-
-def verificar_tombamento(solo, geometria, materiais, fatores, todas_cargas):
-    h_max = max(c.horizontal_kgf for c in todas_cargas)
-    md = arred_excel(materiais.coef_geotecnico * h_max * geometria.altura_max_m, 1)
-    mr = arred_excel(0.5 * geometria.diametro_m * solo.gamma_kgf_m3 * geometria.comprimento_enterrado_m ** 3 * fatores["Kp"], 1)
-    fs = arred_excel(mr / md, 2)
-    return {"momento_solicitante_kgfm": md, "momento_resistente_kgfm": mr, "fs_tombamento": fs, "tombamento": "ATENDE" if mr > md else "REVER"}
-
-
-def verificar_arrancamento_grenoble(solo, geometria, materiais, cargas_tracao, q0_kgf_m2=0.0):
-    phi = solo.phi_graus
-    d_sobre_r = arred_excel(geometria.comprimento_enterrado_m / (geometria.diametro_m / 2), 3)
-    alfa = -phi / 8
-    m = arred_excel(-180 / 4 + phi / 2 + alfa, 4)
-    seno_aux = math.sin(math.radians(phi)) * math.sin(math.radians(m))
-    cos_arcsin = math.cos(math.asin(seno_aux))
-    f_sobre_h = arred_excel(
-        math.tan(math.radians(45 + phi / 2))
-        * ((cos_arcsin - math.sin(math.radians(phi)) * math.cos(math.radians(m)))
-           / (cos_arcsin + math.sin(math.radians(phi)) * math.cos(math.radians(m)))),
-        4,
-    )
-    mc = arred_excel(
-        (-math.tan(math.radians(alfa)) / math.tan(math.radians(phi))
-         + f_sobre_h * math.cos(math.radians(phi)) * (1 + math.tan(math.radians(alfa)) / math.tan(math.radians(phi))))
-        * (1 - math.tan(math.radians(alfa)) / 2 * d_sobre_r),
-        4,
-    )
-    mq = arred_excel(mc * math.tan(math.radians(phi)) + (1 - math.tan(math.radians(alfa)) / 2 * d_sobre_r) * math.tan(math.radians(alfa)), 4)
-    m_phi_gamma = arred_excel(
-        math.sin(math.radians(phi)) * math.cos(math.radians(phi + 2 * alfa))
-        / (2 * math.cos(math.radians(alfa)) ** 2)
-        * (1 - math.tan(math.radians(alfa)) / 3 * d_sobre_r),
-        4,
-    )
-    td = arred_excel(materiais.coef_geotecnico * max(c.vertical_kgf for c in cargas_tracao), 1)
-    peso_especifico_efetivo = materiais.peso_especifico_concreto_kgf_m3 - (1000 if solo.submerso else 0)
-    pp_min = peso_especifico_efetivo * geometria.area_m2 * geometria.altura_min_m
-    qrt = arred_excel(
-        math.pi * geometria.diametro_m * geometria.comprimento_enterrado_m
-        * (solo.coesao_kgf_m2 * mc + solo.gamma_kgf_m3 * geometria.comprimento_enterrado_m * m_phi_gamma + q0_kgf_m2 * mq)
-        + pp_min,
-        2,
-    )
-    fs = arred_excel(qrt / td, 2)
-    return {"tracao_solicitante_kgf": td, "resistencia_arrancamento_kgf": qrt, "fs_arrancamento": fs, "arrancamento": "ATENDE" if qrt >= td else "REVER"}
 
 
 def interpolar_abaco(nu: float, mu: float, tabela: dict) -> float:

@@ -1,0 +1,22 @@
+{
+ "tubulao_sem_base": {
+  "I": {
+   "tracao_solicitante_kgf": 17787.0,
+   "resistencia_arrancamento_kgf": 38202.39,
+   "fs_arrancamento": 2.15,
+   "arrancamento": "ATENDE"
+  },
+  "II": {
+   "tracao_solicitante_kgf": 17787.0,
+   "resistencia_arrancamento_kgf": 35386.9,
+   "fs_arrancamento": 1.99,
+   "arrancamento": "ATENDE"
+  },
+  "III": {
+   "tracao_solicitante_kgf": 17787.0,
+   "resistencia_arrancamento_kgf": 49773.57,
+   "fs_arrancamento": 2.8,
+   "arrancamento": "ATENDE"
+  }
+ }
+}

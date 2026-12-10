@@ -1,6 +1,6 @@
-# Motor de autor da primeira versão (cada autor um código). No navegador este arquivo é juntado ao motor da
-# sapata antes dele; rodando em Python, o motor o carrega com exec. As expressões são as da planilha de referência.
-# Sapata · compressão · Terzaghi (capacidade de carga) e critério empírico da planilha.
+# Motor de autor (cada autor um código). Na página, este arquivo é juntado ao motor do tipo de fundação antes dele;
+# rodando em Python, o motor o carrega com exec. Para validar: python -X utf8 motor/autores/sapata/compressao_terzaghi/validar.py
+# Sapata · compressão · Terzaghi (e critério empírico)
 import math
 
 

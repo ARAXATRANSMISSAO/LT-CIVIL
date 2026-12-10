@@ -1,6 +1,6 @@
-# Motor de autor da primeira versão (cada autor um código). No navegador este arquivo é juntado ao motor do
-# tubulão antes dele; rodando em Python, o motor o carrega com exec. Fonte: cap. 15 de Velloso e Lopes, "Fundações".
-# Tombamento · Broms (item 15.4.2): carga de ruptura Hu (estaca curta e longa; areia e argila). FS = Hu / H.
+# Motor de autor (cada autor um código). Na página, este arquivo é juntado ao motor do tipo de fundação antes dele;
+# rodando em Python, o motor o carrega com exec. Para validar: python -X utf8 motor/autores/tombamento_cap15/broms_livro/validar.py
+# Tubulões · tombamento · Broms (Velloso e Lopes, item 15.4.2)
 import math
 
 def hu_areia_curta(gamma, B, L, Kp, e):

@@ -21,12 +21,29 @@ MOTORES = {
     "desenho_dxf.py": "MOTOR_DESENHO_DXF",
 }
 # mesma lista de MOTORES.partes na tela (fonte_v1/tela.html)
-_TOMB = ["autores/tombamento_comum.py", "autores/tombamento_broms_livro.py", "autores/tombamento_winkler.py"]
 PARTES = {
-    "tubulao_sem_base.py": _TOMB,
-    "tubulao_com_base.py": _TOMB,
-    "sapata.py": ["autores/sapata_compressao_terzaghi.py", "autores/sapata_deslizamento_sapata.py",
-                  "autores/sapata_arrancamento_biarez.py", "autores/sapata_tombamento_sapata.py"],
+    "sapata.py": [
+        "autores/sapata/compressao_terzaghi/calculo.py",
+        "autores/sapata/deslizamento_sapata/calculo.py",
+        "autores/sapata/arrancamento_biarez/calculo.py",
+        "autores/sapata/tombamento_sapata/calculo.py"
+    ],
+    "tubulao_sem_base.py": [
+        "autores/tubulao_sem_base/compressao_terzaghi/calculo.py",
+        "autores/tubulao_sem_base/tombamento_broms_planilha/calculo.py",
+        "autores/tubulao_sem_base/arrancamento_biarez/calculo.py",
+        "autores/tombamento_cap15/comum/calculo.py",
+        "autores/tombamento_cap15/broms_livro/calculo.py",
+        "autores/tombamento_cap15/winkler/calculo.py"
+    ],
+    "tubulao_com_base.py": [
+        "autores/tubulao_com_base/compressao_terzaghi/calculo.py",
+        "autores/tubulao_com_base/tombamento_broms_planilha/calculo.py",
+        "autores/tubulao_com_base/arrancamento_biarez/calculo.py",
+        "autores/tombamento_cap15/comum/calculo.py",
+        "autores/tombamento_cap15/broms_livro/calculo.py",
+        "autores/tombamento_cap15/winkler/calculo.py"
+    ],
 }
 
 

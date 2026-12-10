@@ -1,6 +1,6 @@
-# Motor de autor da primeira versão (cada autor um código). No navegador este arquivo é juntado ao motor do
-# tubulão antes dele; rodando em Python, o motor o carrega com exec. Fonte: cap. 15 de Velloso e Lopes, "Fundações".
-# Tombamento · Winkler (item 15.2.1): fuste sobre molas a cada metro (Tabs. 15.1, 15.2 e 6.1). Informativo.
+# Motor de autor (cada autor um código). Na página, este arquivo é juntado ao motor do tipo de fundação antes dele;
+# rodando em Python, o motor o carrega com exec. Para validar: python -X utf8 motor/autores/tombamento_cap15/winkler/validar.py
+# Tubulões · tombamento · Winkler (Velloso e Lopes, item 15.2.1)
 import math
 
 import numpy as np

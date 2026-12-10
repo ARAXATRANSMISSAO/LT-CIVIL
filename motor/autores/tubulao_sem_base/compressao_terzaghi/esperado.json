@@ -1,0 +1,19 @@
+{
+ "tubulao_sem_base": {
+  "I": {
+   "sigma_solicitante_kgf_cm2": -1.39,
+   "sigma_admissivel_kgf_cm2": 8.53,
+   "compressao": "ATENDE"
+  },
+  "II": {
+   "sigma_solicitante_kgf_cm2": -0.14,
+   "sigma_admissivel_kgf_cm2": 8.57,
+   "compressao": "ATENDE"
+  },
+  "III": {
+   "sigma_solicitante_kgf_cm2": -0.05,
+   "sigma_admissivel_kgf_cm2": 4.75,
+   "compressao": "ATENDE"
+  }
+ }
+}

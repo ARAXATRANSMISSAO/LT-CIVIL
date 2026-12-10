@@ -1,6 +1,6 @@
-# Motor de autor da primeira versão (cada autor um código). No navegador este arquivo é juntado ao motor da
-# sapata antes dele; rodando em Python, o motor o carrega com exec. As expressões são as da planilha de referência.
-# Sapata · tombamento · método da planilha ("Sapata", pendência P3 do fluxograma); USBR informativo.
+# Motor de autor (cada autor um código). Na página, este arquivo é juntado ao motor do tipo de fundação antes dele;
+# rodando em Python, o motor o carrega com exec. Para validar: python -X utf8 motor/autores/sapata/tombamento_sapata/validar.py
+# Sapata · tombamento · método da planilha ("Sapata", P3)
 import math
 
 

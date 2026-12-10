@@ -1,6 +1,6 @@
-# Motor de autor da primeira versão (cada autor um código). No navegador este arquivo é juntado ao motor da
-# sapata antes dele; rodando em Python, o motor o carrega com exec. As expressões são as da planilha de referência.
-# Sapata · arrancamento · Biarez (Grenoble), categoria 2, areia, ruptura generalizada.
+# Motor de autor (cada autor um código). Na página, este arquivo é juntado ao motor do tipo de fundação antes dele;
+# rodando em Python, o motor o carrega com exec. Para validar: python -X utf8 motor/autores/sapata/arrancamento_biarez/validar.py
+# Sapata · arrancamento · Biarez (Grenoble)
 import math
 
 

@@ -1,0 +1,22 @@
+{
+ "tubulao_com_base": {
+  "I": {
+   "momento_solicitante_kgfm": 21999.5,
+   "momento_resistente_kgfm": 163200.0,
+   "fs_tombamento": 7.42,
+   "tombamento": "ATENDE"
+  },
+  "II": {
+   "momento_solicitante_kgfm": 24275.3,
+   "momento_resistente_kgfm": 228058.2,
+   "fs_tombamento": 9.39,
+   "tombamento": "ATENDE"
+  },
+  "III": {
+   "momento_solicitante_kgfm": 28068.3,
+   "momento_resistente_kgfm": 292339.2,
+   "fs_tombamento": 10.42,
+   "tombamento": "ATENDE"
+  }
+ }
+}

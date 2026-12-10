@@ -1,0 +1,43 @@
+{
+ "sapata": {
+  "I": {
+   "FS_deslizamento_min": 8.510672811652007,
+   "hipoteses": [
+    {
+     "hipotese": "1",
+     "FS_deslizamento": 8.954769162112878
+    },
+    {
+     "hipotese": "2",
+     "FS_deslizamento": 8.510672811652007
+    }
+   ]
+  },
+  "II": {
+   "FS_deslizamento_min": 8.888064064901645,
+   "hipoteses": [
+    {
+     "hipotese": "1",
+     "FS_deslizamento": 9.351841511513094
+    },
+    {
+     "hipotese": "2",
+     "FS_deslizamento": 8.888064064901645
+    }
+   ]
+  },
+  "III": {
+   "FS_deslizamento_min": 9.187470080669751,
+   "hipoteses": [
+    {
+     "hipotese": "1",
+     "FS_deslizamento": 9.666130808420776
+    },
+    {
+     "hipotese": "2",
+     "FS_deslizamento": 9.187470080669751
+    }
+   ]
+  }
+ }
+}
