@@ -1732,12 +1732,24 @@ class Component extends DCLogic {
       txt(key + 'nt', x2 - fs * 0.3, Y(y) - fs * 0.4, label, { textAnchor: 'end', fill: cn, fontWeight: 600 })];
     return { h, H, fs, ymax, Y, txt, cotaV, cotaH, nivel, ns, PX };
   }
+  stubFaixa(h, Y, x1, y1, x2, y2, w, cor, ns, key) {
+    const L = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / L * w / 2, ny = (x2 - x1) / L * w / 2;
+    const pts = [[x1 + nx, y1 + ny], [x2 + nx, y2 + ny], [x2 - nx, y2 - ny], [x1 - nx, y1 - ny]];
+    return [h('polygon', { key: key || 'stub', points: pts.map(p => p[0] + ',' + Y(p[1])).join(' '), fill: cor, fillOpacity: 0.18, stroke: cor, strokeWidth: 1.6, vectorEffect: ns }),
+      h('line', { key: (key || 'stub') + 'ax', x1, y1: Y(y1), x2, y2: Y(y2), stroke: cor, strokeWidth: 0.8, strokeDasharray: '10 4 2 4', vectorEffect: ns }),
+      h('circle', { key: (key || 'stub') + 'pt', cx: x1, cy: Y(y1), r: w * 0.16, fill: 'none', stroke: cor, strokeWidth: 1.4, vectorEffect: ns })];
+  }
+  abaStub(run) {
+    const T = (this.state.torres || []).find(t => t.nome === run.torreNome) || this.torre();
+    const a = this.num(((T && T.geom) || {}).largura_aba_mm);
+    return a > 0 ? a : 150;
+  }
   esquemaSap(run, nome) {
     const st = run.res.stub, sp = (run.entrada.solos || []).find(x => x.nome === nome);
     if (!sp || !st) return null;
     const A = sp.A * 1000, a = sp.a * 1000, La = sp.La * 1000, Lb = sp.Lb * 1000, Lf = sp.Lf * 1000, L = La + Lb + Lf, topo = sp.gmax * 1000;
     const incl = Math.tan(st.beta_rad), z = -Lf, fundo = -L, desloc = (topo - z) * incl;
-    const zs = [topo - st.enterrado_vertical_mm, topo + st.H_mm], xs = (zs[1] - z) * incl;
+    const zs = [topo - st.enterrado_vertical_mm, topo], xs = (zs[1] - z) * incl, aba = this.abaStub(run);
     const K = this.corteKit(zs[1], fundo, 520), { h, H, fs, Y, txt, cotaV, cotaH, nivel, ns } = K;
     const xmin = -A / 2 - 3.6 * fs, xmax = Math.max(A / 2, a / 2 + desloc, xs) + 8.5 * fs, W = xmax - xmin;
     const ink = '#1d1f21', acc = 'oklch(0.5 0.12 245)';
@@ -1747,11 +1759,11 @@ class Component extends DCLogic {
       h('rect', { key: 'solo', x: xmin, y: Y(0), width: W, height: H - Y(0), fill: '#ebe6dc' }),
       h('polygon', { key: 'sap', points: pts.map(p => p[0] + ',' + Y(p[1])).join(' '), fill: '#fafaf7', stroke: ink, strokeWidth: 1.5, vectorEffect: ns }),
       h('line', { key: 'ter', x1: xmin, y1: Y(0), x2: xmax, y2: Y(0), stroke: '#8a6d45', strokeWidth: 2, vectorEffect: ns }),
-      h('line', { key: 'stub', x1: (zs[0] - z) * incl, y1: Y(zs[0]), x2: xs, y2: Y(zs[1]), stroke: acc, strokeWidth: 4, vectorEffect: ns }),
+      ...this.stubFaixa(h, Y, xs, zs[1], (zs[0] - z) * incl, zs[0], aba, acc, ns, 'stub'),
       txt('tt', xmax - fs * 0.4, Y(0) - fs * 0.45, 'Terreno', { textAnchor: 'end', fill: '#7a5d35', stroke: '#fffefb' }),
       ...nivel('gmax', topo, -A / 2 - 0.4 * fs, xmax, 'G máx = ' + this.fmt(topo / 1000, 2) + ' m'),
       ...(sp.gmin > 0 && sp.gmin * 1000 < topo - 1 ? nivel('gmin', sp.gmin * 1000, -A / 2 - 0.4 * fs, xmax, 'G mín = ' + this.fmt(sp.gmin, 2) + ' m') : []),
-      txt('ts', xs + fs * 0.4, Y(zs[1]) + fs * 0.9, 'Stub', { fill: acc }),
+      txt('ts', (zs[0] - z) * incl + aba / 2 + fs * 0.4, Y(zs[0]) + fs * 0.3, 'Stub · enterrado ' + this.fmt(st.enterrado_vertical_mm / 1000, 2) + ' m', { fill: acc }),
       ...cotaV('L', cx, fundo, 0, 'L = ' + this.fmt(L / 1000, 2) + ' m', -A / 2),
       ...cotaV('G', cx, 0, topo, 'G máx = ' + this.fmt(topo / 1000, 2) + ' m', -a / 2),
       ...cotaH('a', -a / 2, a / 2, Y(0) + fs * 2.2, 'a = ' + this.fmt(a / 1000, 2) + ' m'),
@@ -2544,8 +2556,9 @@ class Component extends DCLogic {
     const TB = run.ft === 'tcb', r0 = TB ? run.res.resultados[nome] : null;
     const db = TB ? geo.diametro_base_m * 1000 : d, lb = TB ? geo.altura_rodape_m * 1000 : 0, la = TB && r0 ? r0.La_m * 1000 : 0, lf = L - lb - la;
     const half = Math.max(d, db) / 2;
-    const K = this.corteKit(g + hv, -L, 540), { h, H, fs, Y, txt, cotaV, cotaH, nivel, ns } = K;
-    const xmin = -half - 3.6 * fs, xmax = Math.max(half, d / 2 + fs * 0.4, x + E) + 8.5 * fs, W = xmax - xmin;
+    const K = this.corteKit(g, -L, 540), { h, H, fs, Y, txt, cotaV, cotaH, nivel, ns } = K;
+    const aba = this.abaStub(run);
+    const xmin = -half - 3.6 * fs, xmax = Math.max(half, d / 2 + fs * 0.4, 2 * x + aba) + 8.5 * fs, W = xmax - xmin;
     const ink = '#1d1f21', mute = '#5d6166', acc = 'oklch(0.5 0.12 245)', grn = 'oklch(0.55 0.12 150)';
     const tubShape = TB
       ? h('path', { key: 'tub', d: 'M' + (-d / 2) + ' ' + Y(g) + ' L' + (d / 2) + ' ' + Y(g) + ' L' + (d / 2) + ' ' + Y(-lf) + ' L' + (db / 2) + ' ' + Y(-lf - la) + ' L' + (db / 2) + ' ' + Y(-L) + ' L' + (-db / 2) + ' ' + Y(-L) + ' L' + (-db / 2) + ' ' + Y(-lf - la) + ' L' + (-d / 2) + ' ' + Y(-lf) + ' Z', fill: '#fafaf7', stroke: ink, strokeWidth: 1.5, vectorEffect: ns })
@@ -2555,13 +2568,12 @@ class Component extends DCLogic {
       h('rect', { key: 'solo', x: xmin, y: Y(0), width: W, height: H - Y(0), fill: '#ebe6dc' }),
       tubShape,
       h('line', { key: 'ter', x1: xmin, y1: Y(0), x2: xmax, y2: Y(0), stroke: '#8a6d45', strokeWidth: 2, vectorEffect: ns }),
-      h('line', { key: 'eixo', x1: 0, y1: Y(g + hv) - fs, x2: 0, y2: Y(-L) + fs * 0.6, stroke: mute, strokeWidth: 1, strokeDasharray: '8 4 2 4', vectorEffect: ns }),
-      h('line', { key: 'se', x1: -x, y1: Y(g - ent), x2: x, y2: Y(g), stroke: grn, strokeWidth: 4, vectorEffect: ns }),
-      h('line', { key: 'sa', x1: x, y1: Y(g), x2: x + E, y2: Y(g + hv), stroke: acc, strokeWidth: 4, vectorEffect: ns }),
+      h('line', { key: 'eixo', x1: 0, y1: Y(g) - fs, x2: 0, y2: Y(-L) + fs * 0.6, stroke: mute, strokeWidth: 1, strokeDasharray: '8 4 2 4', vectorEffect: ns }),
+      ...this.stubFaixa(h, Y, 0, g, 2 * x, g - ent, aba, acc, ns, 'se'),
       txt('tt', xmax - fs * 0.4, Y(0) - fs * 0.45, 'Terreno', { textAnchor: 'end', fill: '#7a5d35' }),
       ...nivel('gmax', g, -half - 0.4 * fs, xmax, 'G máx = ' + this.fmt(g / 1000, 2) + ' m'),
       ...(geo.afloramento_min_m > 0 && geo.afloramento_min_m * 1000 < g - 1 ? nivel('gmin', geo.afloramento_min_m * 1000, -half - 0.4 * fs, xmax, 'G mín = ' + this.fmt(geo.afloramento_min_m, 2) + ' m') : []),
-      txt('ts', x + E + fs * 0.4, Y(g + hv) + fs * 0.9, 'Stub', { fill: acc }),
+      txt('ts', 2 * x + aba / 2 + fs * 0.4, Y(g - ent) + fs * 0.3, 'Stub · enterrado ' + this.fmt(ent / 1000, 2) + ' m', { fill: acc }),
       ...cotaV('L', cx, -L, 0, 'L = ' + this.fmt(L / 1000, 2) + ' m', -half),
       ...cotaV('G', cx, 0, g, 'G máx = ' + this.fmt(g / 1000, 2) + ' m', -d / 2)];
     if (TB) {
@@ -2576,7 +2588,7 @@ class Component extends DCLogic {
     if (!geo || !st) return null;
     const d = geo.diametro_m * 1000, beta = st.angulo_real_graus * Math.PI / 180, x = st.x_real_mm != null ? st.x_real_mm : st.altura_enterrada_mm * Math.tan(beta) / 2, E = st.projecao_real_mm, alt = this.n1Escolha(run, nome);
     return this.plantaArm({ quad: false, dim: d, dimNome: 'D', cob: run.entrada.materiais.cobrimento_cm * 10, phiL: alt ? alt.bit : r.bitola_longitudinal_mm, n: alt ? alt.n : r.quantidade_barras, esp: alt ? alt.esp : r.espacamento_longitudinal_cm, phiT: r.bitola_estribo_adotada_mm, espT: r.espacamento_estribo_adotado_cm,
-      stub: [[-x, 0, x, 0, 'oklch(0.55 0.12 150)'], [x, 0, x + E, 0, 'oklch(0.5 0.12 245)']] });
+      stub: [[0, 0, 2 * x, 0, 'oklch(0.5 0.12 245)']] });
   }
 
   // ---------- exportação ----------
