@@ -296,7 +296,7 @@ def verificar_geotecnia(s):
         fs_emp=sapata_fs_empirico(sempir, med, borda)
         sigmin=med-6*(T+H)*altura/(A**3*10000)
         fsdes=sapata_fs_deslizamento(V, T, H, g, phi, A, c, COEF_GEO)          # autores/sapata_deslizamento_sapata.py
-        out.append(dict(tipo='Compressão',hipotese=ca['hipotese'],sigma_media=med,sigma_borda=sb,
+        out.append(dict(tipo='Compressão',hipotese=ca['hipotese'],V=V,T=T,L_carga=H,tipo_carga=ca.get('tipo_carga','vento'),k_contato=k,sigma_borda_linear=borda,sigma_media=med,sigma_borda=sb,
                         sigma_min_linear=sigmin,FS_compressao=fscomp,FS_empirico=fs_emp,FS_deslizamento=fsdes,
                         contato='Integral (classificação Excel)' if zona1 else 'Parcial (tabela Excel)',
                         resultado='ATENDE aos critérios calculados' if min(fscomp,fs_emp,fsdes)>=1 else 'NÃO ATENDE'))
@@ -306,12 +306,17 @@ def verificar_geotecnia(s):
         V=ca['vertical_kgf'];h=max(ca['transversal_kgf'],ca['longitudinal_kgf'])
         mt, tomb, meq, fs_t, fs_u = sapata_tombamento(V, h, altura, g, s, A, a, phi, gamma, qrt, COEF_GEO)   # autores/sapata_tombamento_sapata.py
         fs_a=sapata_fs_arrancamento_biarez(qrt, V, COEF_GEO)                  # autores/sapata_arrancamento_biarez.py
-        out.append(dict(tipo='Tração',hipotese=ca['hipotese'],FS_arrancamento=fs_a,
+        out.append(dict(tipo='Tração',hipotese=ca['hipotese'],V=V,H_max=h,Mt=mt,Mtomb=tomb,Meq=meq,FS_arrancamento=fs_a,
                         FS_tombamento=fs_t,FS_USBR=fs_u,
                         resultado='ATENDE aos critérios calculados' if min(fs_a,fs_t)>=1 else 'NÃO ATENDE'))
         col=_col(i)
         cel.update({col+str(r):v for r,v in {81:mt,82:tomb,83:meq,84:fs_t,94:fs_u,154:fs_a}.items()})
     cel.update(K13=L,K21=g['vmedio'],K23=g['Pmax'],K25=g['Pmin'],K26=g['Ps'],K28=g['reaterro'],B153=qrt)
+    # valores intermediários para a memória passo a passo da tela (não alteram o cálculo)
+    cel['DET']=dict(phi_graus=s['phi'],c_kgf_m2=c,gamma_kgf_m3=gamma,L_m=L,A_m=A,a_m=a,G_max_m=s['gmax'],altura_m=altura,coef_geo=COEF_GEO,
+                    sigma_adm_kgf_cm2=sadm,sigma_adm_ref_kgf_cm2=s['sigma_adm'],sigma_emp_kgf_cm2=sempir,Pmax_kgf=g['Pmax'],Pmin_kgf=g['Pmin'],
+                    Ps_kgf=g['Ps'],Psc_kgf=g.get('Psc'),solo_cimento=s['solo_cimento'],D_m=g['D'],Dc_m=g['Dc'],Qrt_kgf=qrt,
+                    **sapata_fatores_terzaghi(phi))
     return pd.DataFrame(out),cel
 
 
@@ -873,7 +878,7 @@ def rodar(entrada_json):
             res = dict(sap=True, solo=nome, A_m=s["A"], a_m=s["a"], La_m=s["La"], Lb_m=s["Lb"], Lf_m=s["Lf"],
                        L_m=g["L"], D_m=g["D"], Dc_m=g["Dc"], rigidez=_st(g["rigida"]),
                        vent_m3=g["vent"], reaterro_m3=g["reaterro"], escavacao_m3=g["escavacao"], Pmin_kgf=g["Pmin"], Pmax_kgf=g["Pmax"], Ps_kgf=g["Ps"],
-                       sigma_adm_calc=cel.get("B42"), sigma_empirica=cel.get("B46"), Qrt_kgf=cel.get("B153"),
+                       detalhe_geotecnia=cel.get("DET"), sigma_adm_calc=cel.get("B42"), sigma_empirica=cel.get("B46"), Qrt_kgf=cel.get("B153"),
                        sigma_media_max=float(comp.sigma_media.max()), sigma_borda_max=float(comp.sigma_borda.max()),
                        FS_compressao_min=fsc, hip_compressao=hc, FS_empirico_min=fse, FS_deslizamento_min=fsd, hip_deslizamento=hd,
                        FS_arrancamento_min=fsa, hip_arrancamento=ha, FS_tombamento_min=fst, hip_tombamento=ht, FS_USBR_min=fsu, FS_puncao_min=fsp)

@@ -19,6 +19,11 @@ def verificar_compressao(solo, geometria, materiais, fatores, cargas_compressao)
     adm = arred_excel((solo.coesao_kgf_m2*fatores['Nc']*fatores['Sc']
         +solo.gamma_kgf_m3*profundidade*fatores['Nq']*fatores['Sq']
         +.5*solo.gamma_kgf_m3*g.diametro_base_m*fatores['Ngamma']*fatores['Sgamma'])/3/10000,2)
-    return dict(sigma_solicitante_kgf_cm2=sig,sigma_admissivel_kgf_cm2=adm,
+    detalhe = dict(C_max_kgf=max(c.vertical_kgf for c in cargas_compressao), gamma_f=materiais.coef_geotecnico, PfM_kgf=pp, Ql_kgf=atrito,
+                   aderencia_kgf_cm2=solo.aderencia_kgf_cm2, trecho_atrito_m=trecho_atrito, area_base_m2=g.area_base_m2, D_m=g.diametro_m, Db_m=g.diametro_base_m,
+                   L_m=g.comprimento_enterrado_m, profundidade_m=profundidade, criterio=criterio, c_kgf_m2=solo.coesao_kgf_m2, gamma_kgf_m3=solo.gamma_kgf_m3,
+                   Nc=fatores['Nc'], Nq=fatores['Nq'], Ngamma=fatores['Ngamma'], Sc=fatores['Sc'], Sq=fatores['Sq'], Sgamma=fatores['Sgamma'],
+                   sigma_sol_kgf_cm2=sig, sigma_adm_kgf_cm2=adm)
+    return dict(detalhe_compressao=detalhe, sigma_solicitante_kgf_cm2=sig,sigma_admissivel_kgf_cm2=adm,
         profundidade_admissivel_m=profundidade, comprimento_atrito_m=trecho_atrito,
         compressao="ATENDE" if adm>=sig else "REVER")

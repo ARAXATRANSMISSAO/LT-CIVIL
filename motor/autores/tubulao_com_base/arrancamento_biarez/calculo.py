@@ -29,6 +29,10 @@ def verificar_arrancamento_grenoble(solo, geometria, materiais, cargas_tracao):
     pp=pesos_tubulao(g,materiais)['peso_proprio_min_kgf']
     qr=arred_excel(qb+qf+pp,1)
     td=arred_excel(materiais.coef_geotecnico*max(c.vertical_kgf for c in cargas_tracao),1)
-    return dict(tracao_solicitante_kgf=td,resistencia_arrancamento_kgf=qr,
+    detalhe = dict(phi_graus=solo.phi_graus, D_m=g.diametro_m, Db_m=g.diametro_base_m, c_kgf_m2=solo.coesao_kgf_m2, gamma_kgf_m3=solo.gamma_kgf_m3,
+                   razao_D_Db=razao, z_m=z, raio_m=raio, fator_base=fator_base, coef_base=coef_base, Le_m=le, area_base_m2=g.area_base_m2, area_m2=g.area_m2,
+                   Qbase_kgf=qb, D_sobre_R=dr, alfa_graus=alfa, m_graus=m, f_sobre_h=fh, Mc=mc, Mphi_gamma=mg, Qfuste_kgf=qf, Pp_min_kgf=pp, Qr_kgf=qr,
+                   T_max_kgf=max(c.vertical_kgf for c in cargas_tracao), gamma_f=materiais.coef_geotecnico, Td_kgf=td)
+    return dict(detalhe_arrancamento=detalhe, tracao_solicitante_kgf=td,resistencia_arrancamento_kgf=qr,
         resistencia_base_kgf=qb,resistencia_fuste_kgf=qf,peso_proprio_min_kgf=pp,
         fs_arrancamento=arred_excel(qr/td,2),arrancamento="ATENDE" if qr>=td else "REVER")

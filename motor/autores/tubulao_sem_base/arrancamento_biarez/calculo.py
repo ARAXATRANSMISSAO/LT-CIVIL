@@ -40,4 +40,9 @@ def verificar_arrancamento_grenoble(solo, geometria, materiais, cargas_tracao, q
         2,
     )
     fs = arred_excel(qrt / td, 2)
-    return {"tracao_solicitante_kgf": td, "resistencia_arrancamento_kgf": qrt, "fs_arrancamento": fs, "arrancamento": "ATENDE" if qrt >= td else "REVER"}
+    detalhe = {"phi_graus": phi, "D_m": geometria.diametro_m, "L_m": geometria.comprimento_enterrado_m, "c_kgf_m2": solo.coesao_kgf_m2, "gamma_kgf_m3": solo.gamma_kgf_m3,
+               "q0_kgf_m2": q0_kgf_m2, "D_sobre_R": d_sobre_r, "alfa_graus": alfa, "m_graus": m, "f_sobre_h": f_sobre_h, "Mc": mc, "Mq": mq, "Mphi_gamma": m_phi_gamma,
+               "T_max_kgf": max(c.vertical_kgf for c in cargas_tracao), "gamma_f": materiais.coef_geotecnico, "Td_kgf": td,
+               "gamma_concreto_efetivo_kgf_m3": peso_especifico_efetivo, "area_m2": geometria.area_m2, "altura_min_m": geometria.altura_min_m, "Pp_min_kgf": pp_min, "Qrt_kgf": qrt}
+    return {"tracao_solicitante_kgf": td, "resistencia_arrancamento_kgf": qrt, "fs_arrancamento": fs, "arrancamento": "ATENDE" if qrt >= td else "REVER",
+            "detalhe_arrancamento": detalhe}

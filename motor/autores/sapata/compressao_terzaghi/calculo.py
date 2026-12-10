@@ -11,6 +11,13 @@ def sapata_sigma_adm_terzaghi(phi, c, gamma, L, A):
     return (c*nc*(1+nq/nc)+gamma*L*nq*(1+math.tan(phi))+.5*gamma*A*ng*.6)/30000
 
 
+def sapata_fatores_terzaghi(phi):
+    """Nq, Nc, Nγ (as mesmas expressões de sapata_sigma_adm_terzaghi), para a memória passo a passo."""
+    nq=math.exp(math.pi*math.tan(phi))*math.tan(math.pi/4+phi/2)**2
+    nc=(nq-1)/math.tan(phi);ng=2*(nq+1)*math.tan(phi)
+    return {"Nq": nq, "Nc": nc, "Ngamma": ng, "Sc": 1+nq/nc, "Sq": 1+math.tan(phi), "Sgamma": 0.6}
+
+
 def sapata_fs_compressao_terzaghi(sadm, med, sb, tipo_carga):
     """FS = mín(σadm/σméd ; fator·σadm/σborda); fator 1,3 nas hipóteses de vento e 1,0 nas sem vento."""
     adm_b=sadm*(1.3 if tipo_carga!='construcao' else 1)

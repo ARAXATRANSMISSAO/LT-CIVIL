@@ -21,4 +21,9 @@ def verificar_compressao(solo, geometria, materiais, fatores, cargas_compressao)
         ) / 3 / 100 ** 2,
         2,
     )
-    return {"sigma_solicitante_kgf_cm2": sigma_sol, "sigma_admissivel_kgf_cm2": sigma_adm, "compressao": "ATENDE" if sigma_adm >= sigma_sol else "REVER"}
+    detalhe = {"C_max_kgf": vertical_max, "gamma_f": materiais.coef_geotecnico, "PfM_kgf": pesos["peso_proprio_max_kgf"], "Ql_kgf": atrito_lateral,
+               "aderencia_kgf_cm2": solo.aderencia_kgf_cm2, "area_m2": geometria.area_m2, "D_m": geometria.diametro_m, "L_m": geometria.comprimento_enterrado_m,
+               "c_kgf_m2": solo.coesao_kgf_m2, "gamma_kgf_m3": solo.gamma_kgf_m3, "Nc": fatores["Nc"], "Nq": fatores["Nq"], "Ngamma": fatores["Ngamma"],
+               "Sc": fatores["Sc"], "Sq": fatores["Sq"], "Sgamma": fatores["Sgamma"], "sigma_sol_kgf_cm2": sigma_sol, "sigma_adm_kgf_cm2": sigma_adm}
+    return {"sigma_solicitante_kgf_cm2": sigma_sol, "sigma_admissivel_kgf_cm2": sigma_adm, "compressao": "ATENDE" if sigma_adm >= sigma_sol else "REVER",
+            "detalhe_compressao": detalhe}
