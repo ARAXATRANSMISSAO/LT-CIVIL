@@ -568,6 +568,17 @@ label{justify-content:space-between}
             </div>
           </sc-for>
         </div>
+        <div style="display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center;padding:14px 16px;border-top:1px dashed rgba(29,31,33,.14)">
+          <img src="{{ cotasImg }}" width="340" alt="Croqui em planta das cotas E do stub" style="flex:none;background:#fff;border:1px solid rgba(29,31,33,.1);border-radius:4px">
+          <div style="flex:1 1 260px;font:400 12px/1.6 'IBM Plex Sans',sans-serif;color:#3d4146;text-wrap:pretty">
+            <div style="font-weight:600;margin-bottom:4px">Cotas E do stub (em planta)</div>
+            <div>O stub é inclinado: ao longo da <b>altura vertical H</b>, o pé se desloca na horizontal. <b>E</b> é esse deslocamento em planta, E = H·√(sec² − 1).</div>
+            <div><b>E transversal</b>: deslocamento na direção transversal à linha (face, ângulo α transversal).</div>
+            <div><b>E longitudinal</b>: deslocamento na direção da linha (face, ângulo α longitudinal).</div>
+            <div><b>E real</b>: deslocamento na diagonal do pé (ângulo β real), E real = √(Et² + El²).</div>
+            <div style="margin-top:6px;font-family:'IBM Plex Mono',monospace;color:{{ eConfCor }}">{{ eConf }}</div>
+          </div>
+        </div>
       </section>
 
       <section style="background:#fffefb;border:1px solid rgba(29,31,33,.1);border-radius:6px">
@@ -2241,6 +2252,10 @@ class Component extends DCLogic {
     const sc = this.stubCalc(T.stub);
     const eCalc = dir => { const hv = this.num(T.stub.altura_vertical_mm), sec = this.num(T.stub[{ real: 'secante_beta_real', transversal: 'secante_alfa_transversal', longitudinal: 'secante_alfa_longitudinal' }[dir]]); return hv * Math.sqrt(sec * sec - 1); };
     const eTxt = dir => sc['dig_' + dir] ? 'digitado ' + f(sc['proj_' + dir], 2) + ' · calculado ' + f(eCalc(dir), 2) + ' mm' : f(sc['proj_' + dir], 2) + ' mm';
+    const eDiag = sc ? Math.hypot(sc.proj_transversal, sc.proj_longitudinal) : NaN;
+    const eDif = sc ? Math.abs(eDiag - sc.proj_real) : NaN;
+    const eConf = sc ? '√(Et² + El²) = ' + f(eDiag, 2) + ' mm · E real = ' + f(sc.proj_real, 2) + ' mm' + (eDif > Math.max(1, 0.01 * sc.proj_real) ? ' · confira as secantes ou os E digitados' : ' · confere') : '';
+    const cotasImg = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250">\n            <defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="oklch(0.5 0.12 245)"/></marker></defs>\n            <line x1="20" y1="30" x2="340" y2="30" stroke="#8a8e93" stroke-dasharray="5 4"/><line x1="300" y1="10" x2="300" y2="240" stroke="#8a8e93" stroke-dasharray="5 4"/>\n            <text x="22" y="22" font-size="10" fill="#5d6166" font-family="IBM Plex Sans,sans-serif">eixo da torre (marco central fora do croqui)</text>\n            <rect x="60" y="70" width="40" height="40" fill="none" stroke="#1d1f21" stroke-width="1.5"/>\n            <text x="62" y="64" font-size="10" fill="#1d1f21" font-family="IBM Plex Sans,sans-serif">pé no nível de referência</text>\n            <rect x="130" y="140" width="40" height="40" fill="none" stroke="#1d1f21" stroke-width="1.5" stroke-dasharray="4 3"/>\n            <text x="132" y="196" font-size="10" fill="#1d1f21" font-family="IBM Plex Sans,sans-serif">pé deslocado pela inclinação do stub</text>\n            <line x1="80" y1="90" x2="150" y2="160" stroke="oklch(0.5 0.12 245)" stroke-width="2" marker-end="url(#sa)"/>\n            <text x="92" y="140" font-size="11" font-weight="600" fill="oklch(0.5 0.12 245)" font-family="IBM Plex Sans,sans-serif">E real</text>\n            <line x1="80" y1="225" x2="150" y2="225" stroke="oklch(0.5 0.13 155)" stroke-width="1.5" marker-start="url(#sa)" marker-end="url(#sa)"/><line x1="80" y1="200" x2="80" y2="232" stroke="#8a8e93"/><line x1="150" y1="200" x2="150" y2="232" stroke="#8a8e93"/>\n            <text x="86" y="242" font-size="11" font-weight="600" fill="oklch(0.5 0.13 155)" font-family="IBM Plex Sans,sans-serif">E transversal</text>\n            <line x1="215" y1="90" x2="215" y2="160" stroke="oklch(0.5 0.13 155)" stroke-width="1.5" marker-start="url(#sa)" marker-end="url(#sa)"/><line x1="190" y1="90" x2="222" y2="90" stroke="#8a8e93"/><line x1="190" y1="160" x2="222" y2="160" stroke="#8a8e93"/>\n            <text x="222" y="130" font-size="11" font-weight="600" fill="oklch(0.5 0.13 155)" font-family="IBM Plex Sans,sans-serif">E longitudinal</text>\n          </svg>');
     const stubReadout = sc ? [{ label: 'β real', val: f(sc.ang_real, 3) + '°' }, { label: 'E real', val: eTxt('real') }, { label: 'E transversal', val: eTxt('transversal') }, { label: 'E longitudinal', val: eTxt('longitudinal') }, { label: 'Inclinação', val: f(sc.inc, 3) + ' %' }, { label: 'e1 = x real (excen. vertical)', val: f(sc.x, 3) + ' mm' }, { label: 'e2 (excen. horizontal)', val: f(this.num(T.stub.e_horiz_mm) || 0, 1) + ' mm' }] : [{ label: 'Secantes', val: 'devem ser ≥ 1' }];
     const cargaRows = (sk, tipo) => T.cargas[sk][tipo].map((c, j) => {
       const p = tp.concat(['cargas', sk, tipo, j]);
@@ -2418,6 +2433,7 @@ class Component extends DCLogic {
       tipoEstOpts: [['autoportante', 'Autoportante'], ['estaiada', 'Estaiada']].map(([k, t]) => Object.assign({ t, onClick: () => this.upd(tp.concat(['tipoEstrutura']), k) }, this.chip((T.tipoEstrutura || 'autoportante') === k))),
       ehEstaiada: T.tipoEstrutura === 'estaiada',
       tAnguloEstai: this.fld(T.angulo_estai_graus == null ? '' : T.angulo_estai_graus, v => this.upd(tp.concat(['angulo_estai_graus']), v)),
+      cotasImg, eConf, eConfCor: sc && eDif > Math.max(1, 0.01 * sc.proj_real) ? 'oklch(0.5 0.15 30)' : '#5d6166',
       stubDuplo: !!T.stub.duplo, onStubDuplo: e => this.upd(tp.concat(['stub', 'duplo']), !!e.target.checked),
       tFornecedor: this.fld(T.fornecedor || '', v => this.upd(tp.concat(['fornecedor']), v)),
       impModelo: () => this.cargasModelo(), impArquivo: e => this.cargasLer(e), impAtivo: !!imp, impNome: imp ? imp.arquivo : '',
