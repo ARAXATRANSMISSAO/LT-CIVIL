@@ -732,18 +732,18 @@ label{justify-content:space-between}
         <button sc-camel-on-click="{{ addSolo }}" style="border:1px solid var(--ax-borda-forte);background:var(--ax-card);border-radius:8px;padding:4px 10px;white-space:nowrap;font:500 12px 'Inter',sans-serif">+ Solo</button>
       </div>
       <div style="overflow-x:auto"><div style="min-width:680px">
-        <div style="display:grid;grid-template-columns:80px repeat(4,minmax(96px,1fr)) 80px 80px 90px 40px;gap:8px;padding:8px 16px;background:var(--ax-cab);font:600 11px/1.3 'Inter',sans-serif;color:var(--ax-texto2);align-items:end">
-          <span>Categoria</span><span style="text-align:right">γ <span style="font-weight:400">kgf/m³</span></span><span style="text-align:right">φ <span style="font-weight:400">graus</span></span><span style="text-align:right">Coesão <span style="font-weight:400">kgf/m²</span></span><span style="text-align:right">Aderência <span style="font-weight:400">kgf/cm²</span></span><span style="text-align:right">NSPT inf.</span><span style="text-align:right">NSPT sup.</span><span style="text-align:center">Submerso</span><span></span>
+        <div style="display:grid;grid-template-columns:80px 80px 80px repeat(4,minmax(96px,1fr)) 90px 40px;gap:8px;padding:8px 16px;background:var(--ax-cab);font:600 11px/1.3 'Inter',sans-serif;color:var(--ax-texto2);align-items:end">
+          <span>Categoria</span><span style="text-align:right">NSPT inf.</span><span style="text-align:right">NSPT sup.</span><span style="text-align:right">γ <span style="font-weight:400">kgf/m³</span></span><span style="text-align:right">φ <span style="font-weight:400">graus</span></span><span style="text-align:right">Coesão <span style="font-weight:400">kgf/m²</span></span><span style="text-align:right">Aderência <span style="font-weight:400">kgf/cm²</span></span><span style="text-align:center">Submerso</span><span></span>
         </div>
         <sc-for list="{{ soloRows }}" as="s" hint-placeholder-count="5">
-          <div style="display:grid;grid-template-columns:80px repeat(4,minmax(96px,1fr)) 80px 80px 90px 40px;gap:8px;padding:5px 16px;align-items:center;border-bottom:1px solid var(--ax-borda)">
+          <div style="display:grid;grid-template-columns:80px 80px 80px repeat(4,minmax(96px,1fr)) 90px 40px;gap:8px;padding:5px 16px;align-items:center;border-bottom:1px solid var(--ax-borda)">
             <input value="{{ s.nome }}" sc-camel-on-change="{{ s.onNome }}" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:600 12.5px 'JetBrains Mono',monospace;width:100%;min-width:0">
+            <input inputmode="decimal" value="{{ s.nInf }}" sc-camel-on-change="{{ s.onNInf }}" title="NSPT inferior da faixa deste solo" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;width:100%;min-width:0;text-align:right">
+            <input inputmode="decimal" value="{{ s.nSup }}" sc-camel-on-change="{{ s.onNSup }}" title="NSPT superior da faixa deste solo" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;width:100%;min-width:0;text-align:right">
             <input inputmode="decimal" value="{{ s.gamma }}" sc-camel-on-change="{{ s.onGamma }}" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;text-align:right;width:100%;min-width:0">
             <input inputmode="decimal" value="{{ s.phi }}" sc-camel-on-change="{{ s.onPhi }}" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;text-align:right;width:100%;min-width:0">
             <input inputmode="decimal" value="{{ s.c }}" sc-camel-on-change="{{ s.onC }}" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;text-align:right;width:100%;min-width:0">
             <input inputmode="decimal" value="{{ s.ad }}" sc-camel-on-change="{{ s.onAd }}" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;text-align:right;width:100%;min-width:0">
-            <input inputmode="decimal" value="{{ s.nInf }}" sc-camel-on-change="{{ s.onNInf }}" title="NSPT inferior da faixa deste solo" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;width:100%;min-width:0;text-align:right">
-            <input inputmode="decimal" value="{{ s.nSup }}" sc-camel-on-change="{{ s.onNSup }}" title="NSPT superior da faixa deste solo" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;width:100%;min-width:0;text-align:right">
             <button sc-camel-on-click="{{ s.onSub }}" style="justify-self:center;height:26px;padding:0 12px;border-radius:13px;border:1px solid var(--ax-borda-forte);background:{{ s.subBg }};color:{{ s.subC }};font:500 11.5px 'JetBrains Mono',monospace">{{ s.subT }}</button>
             <button sc-camel-on-click="{{ s.onDel }}" style="border:0;background:transparent;color:var(--ax-texto3);font:500 16px/1 'Inter',sans-serif" style-hover="color:var(--ax-erro)">×</button>
           </div>
@@ -757,7 +757,7 @@ label{justify-content:space-between}
       </div>
       <div style="overflow-x:auto"><div style="min-width:900px">
         <div style="display:grid;grid-template-columns:70px minmax(220px,2.2fr) repeat(5,minmax(90px,1fr)) 40px;gap:8px;padding:8px 16px;background:var(--ax-cab);font:600 11px/1.3 'Inter',sans-serif;color:var(--ax-texto2);align-items:end">
-          <span>Categoria</span><span>Descrição</span><span style="text-align:right">γt <span style="font-weight:400">kgf/m³</span></span><span style="text-align:right">σr compressão <span style="font-weight:400">kgf/cm²</span></span><span style="text-align:right">τar aderência nata/rocha <span style="font-weight:400">kgf/m²</span></span><span style="text-align:right">τbr cisalhamento <span style="font-weight:400">kgf/m²</span></span><span style="text-align:right">Φ arrancamento <span style="font-weight:400">°</span></span><span></span>
+          <span>Categoria</span><span>Descrição</span><span style="text-align:right">γ<sub>t</sub></span><span style="text-align:right">σ<sub>r</sub></span><span style="text-align:right">τ<sub>ar</sub></span><span style="text-align:right">τ<sub>br</sub></span><span style="text-align:right">Φ</span><span></span>
         </div>
         <sc-for list="{{ rochaRows }}" as="r">
           <div style="display:grid;grid-template-columns:70px minmax(220px,2.2fr) repeat(5,minmax(90px,1fr)) 40px;gap:8px;padding:5px 16px;align-items:center;border-bottom:1px solid var(--ax-borda)">
@@ -772,6 +772,13 @@ label{justify-content:space-between}
           </div>
         </sc-for>
         <sc-if value="{{ semRocha }}"><div style="padding:12px 16px;font:400 12px 'Inter',sans-serif;color:var(--ax-texto3)">Nenhuma rocha nesta tipificação. Use “+ Rocha” quando a fundação apoiar em rocha (bloco ancorado, tirante).</div></sc-if>
+        <ul style="margin:0;padding:10px 16px 12px 32px;display:flex;flex-direction:column;gap:3px;font:400 12px/1.5 'Inter',sans-serif;color:var(--ax-texto2);border-top:1px solid var(--ax-borda)">
+          <li><b style="color:var(--ax-texto)">γ<sub>t</sub></b> — peso específico (kgf/m³)</li>
+          <li><b style="color:var(--ax-texto)">σ<sub>r</sub></b> — tensão de compressão (kgf/cm²)</li>
+          <li><b style="color:var(--ax-texto)">τ<sub>ar</sub></b> — aderência nata/rocha (kgf/m²)</li>
+          <li><b style="color:var(--ax-texto)">τ<sub>br</sub></b> — cisalhamento da rocha (kgf/m²)</li>
+          <li><b style="color:var(--ax-texto)">Φ</b> — ângulo de arrancamento (°)</li>
+        </ul>
       </div></div>
     </section>
     <p style="margin:0;font:400 12px/1.5 'Inter',sans-serif;color:var(--ax-texto2);text-wrap:pretty">A ordem importa: o motor usa 6 casas em tan φ para o primeiro solo e 4 para os demais, como na planilha. Solo submerso reduz o peso específico do concreto em 1000 kgf/m³ no arrancamento.</p>
