@@ -5,6 +5,8 @@ import math
 
 import numpy as np
 
+Y_LIMITE_MM = 25.0      # deslocamento máximo admitido no fuste (mm)
+
 def molas(classe, submerso, B, L):
     """Molas a cada metro abaixo do terreno (z = 0, 1, 2, …, L), com área de influência pela regra dos trapézios.
     Devolve [(z, K)] com K em kgf/m."""
@@ -69,7 +71,10 @@ def winkler(solo, geometria, materiais, todas_cargas, natureza) -> dict:
     jr = max(reac, key=lambda j: abs(reac[j])) if reac else 0
     erro = H + sum(reac.values())
     perfil = [{"z_m": float(z[i] - e), "y_mm": float(1000 * y[i]), "M_kgfm": float(M[i])} for i in range(len(z))]
-    return {"fs": None, "hipotese": hip, "atende": True, "informativo": True, "H_kgf": H, "EI_kgfm2": EI,
+    # critério da engenharia (10/12/2026): deslocamento máximo do fuste ≤ 25 mm; acima disso, não atende
+    y_max = float(1000 * np.max(np.abs(y)))
+    return {"fs": None, "hipotese": hip, "atende": y_max <= Y_LIMITE_MM, "informativo": False, "y_max_mm": y_max, "y_limite_mm": Y_LIMITE_MM,
+            "H_kgf": H, "EI_kgfm2": EI,
             "natureza": natureza, "classe_solo": classe, "y_topo_mm": float(1000 * y[0]), "rotacao_topo_rad": float(u[1]),
             "y_terreno_mm": float(1000 * np.interp(e, z, y)),
             "M_max_kgfm": float(abs(M[im])), "z_M_max_m": float(z[im] - e),
