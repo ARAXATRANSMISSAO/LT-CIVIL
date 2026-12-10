@@ -11,6 +11,14 @@ from decimal import Decimal, ROUND_HALF_UP, ROUND_CEILING
 import numpy as np
 import pandas as pd
 
+# Cada autor (método) fica num arquivo próprio em motor/autores/ (fluxograma: "cada autor um código").
+# No navegador, o programa junta esses arquivos antes deste motor; rodando direto em Python, são carregados aqui.
+PARTES = ['autores/sapata_compressao_terzaghi.py', 'autores/sapata_deslizamento_sapata.py', 'autores/sapata_arrancamento_biarez.py', 'autores/sapata_tombamento_sapata.py']
+if 'PARTES_CARREGADAS' not in globals():
+    import os as _os
+    for _p in PARTES:
+        exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), _p), encoding='utf-8').read(), globals())
+
 def arred(x, casas=0):
     return float(Decimal(str(x)).quantize(Decimal('1').scaleb(-casas), rounding=ROUND_HALF_UP))
 
@@ -259,17 +267,6 @@ def coef_k_borda(ex_A, ey_A):
         raise ValueError(f'Fora da tabela de contato: ex/A={x}, ey/A={y}.')
     return k
 
-def arrancamento(s,g):
-    # Biarez, categoria 2, areia, ruptura generalizada: B147:B154.
-    if g['D'] >= g['Dc']:
-        raise ValueError('D >= Dc: modelo localizado não habilitado; revisar antes de dimensionar.')
-    if s['coesao'] != 0:
-        raise ValueError('Este cadastro usa categoria 2 / areia / c=0. Modelo coesivo não habilitado.')
-    phi=math.radians(s['phi']); rel=g['D']/(2*s['A']/math.pi)
-    mg=-.5*math.tan(-phi)*(1-math.tan(-phi)*rel/3)
-    ps=g['Psc'] if s['solo_cimento']=='Sim' else g['Ps']
-    return 4*s['A']*g['D']**2*s['gamma']*mg+g['Pmin']+ps
-
 def _col(i):
     """Coluna da planilha de referência da hipótese i (B, C, D, E…); sem limite de 4 hipóteses."""
     return chr(66+i) if i<24 else 'Z'+str(i)
@@ -277,10 +274,8 @@ def _col(i):
 def verificar_geotecnia(s):
     g=geometria(s); A=s['A'];a=s['a'];phi=math.radians(s['phi'])
     gamma=s['gamma'];c=s['coesao'];L=g['L'];altura=L+s['gmax']
-    nq=math.exp(math.pi*math.tan(phi))*math.tan(math.pi/4+phi/2)**2
-    nc=(nq-1)/math.tan(phi);ng=2*(nq+1)*math.tan(phi)
-    sadm=(c*nc*(1+nq/nc)+gamma*L*nq*(1+math.tan(phi))+.5*gamma*A*ng*.6)/30000
-    sempir=s['sigma_adm']+L*gamma/10000
+    sadm=sapata_sigma_adm_terzaghi(phi, c, gamma, L, A)                 # autores/sapata_compressao_terzaghi.py
+    sempir=sapata_sigma_empirica(s['sigma_adm'], L, gamma)
     kp=math.tan(math.pi/4+phi/2)**2
     ep=(.5*gamma*kp*L**2+2*c*L*math.sqrt(kp))*A/2
     ps=g['Psc'] if s['solo_cimento']=='Sim' else g['Ps']
@@ -297,11 +292,10 @@ def verificar_geotecnia(s):
         k=None if zona1 else coef_k_borda(x,y)
         sb=borda if zona1 else (V*COEF_GEO+g['Ps']+g['Pmax'])/(A*A*10000)*k
         # 1,3 nas hipóteses de vento e 1,0 nas sem vento (construção/montagem), como na 2.0 (antes: só na 1ª hipótese)
-        adm_b=sadm*(1.3 if ca.get('tipo_carga','vento')!='construcao' else 1)
-        fscomp=min(sadm/med,adm_b/sb)
-        fs_emp=min(sempir/med,1.3*sempir/borda)
+        fscomp=sapata_fs_compressao_terzaghi(sadm, med, sb, ca.get('tipo_carga','vento'))
+        fs_emp=sapata_fs_empirico(sempir, med, borda)
         sigmin=med-6*(T+H)*altura/(A**3*10000)
-        fsdes=((V+g['Pmin']+g['Ps'])*math.tan(phi)+A*A*c)/(math.hypot(T,H)*COEF_GEO)
+        fsdes=sapata_fs_deslizamento(V, T, H, g, phi, A, c, COEF_GEO)          # autores/sapata_deslizamento_sapata.py
         out.append(dict(tipo='Compressão',hipotese=ca['hipotese'],sigma_media=med,sigma_borda=sb,
                         sigma_min_linear=sigmin,FS_compressao=fscomp,FS_empirico=fs_emp,FS_deslizamento=fsdes,
                         contato='Integral (classificação Excel)' if zona1 else 'Parcial (tabela Excel)',
@@ -310,16 +304,8 @@ def verificar_geotecnia(s):
         cel.update({col+str(r):v for r,v in {34:med,35:borda,42:sadm,46:sempir,160:sigmin,168:fsdes}.items()})
     for i,ca in enumerate(CARGAS_TRACAO):
         V=ca['vertical_kgf'];h=max(ca['transversal_kgf'],ca['longitudinal_kgf'])
-        mt=h*altura; tomb=(COEF_GEO*V-g['Pmax'])*A/3+COEF_GEO*mt
-        meq=qrt*A/3
-        ps1=(A-a)/2*(g['D']-s['La']/2)*A*gamma
-        ps2a=g['D']**2*math.tan(phi)/2*A*gamma
-        ps2b=math.pi/6*g['D']**3*math.tan(phi)**2*gamma
-        ps2c=g['D']**2*math.tan(phi)/2*(A-a)/2*gamma
-        meq_usbr=(ps1+ps2c)*(7*A+3*a)/12+(ps2a+ps2b)*(5*A+2*g['D']*math.tan(phi))/6
-        fs_t=meq/tomb if tomb>0 else math.inf
-        fs_u=meq_usbr/tomb if tomb>0 else math.inf
-        fs_a=qrt/(COEF_GEO*V)
+        mt, tomb, meq, fs_t, fs_u = sapata_tombamento(V, h, altura, g, s, A, a, phi, gamma, qrt, COEF_GEO)   # autores/sapata_tombamento_sapata.py
+        fs_a=sapata_fs_arrancamento_biarez(qrt, V, COEF_GEO)                  # autores/sapata_arrancamento_biarez.py
         out.append(dict(tipo='Tração',hipotese=ca['hipotese'],FS_arrancamento=fs_a,
                         FS_tombamento=fs_t,FS_USBR=fs_u,
                         resultado='ATENDE aos critérios calculados' if min(fs_a,fs_t)>=1 else 'NÃO ATENDE'))

@@ -9,6 +9,14 @@
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_UP, ROUND_CEILING, ROUND_FLOOR
 import math
+
+# Cada autor (método) fica num arquivo próprio em motor/autores/ (fluxograma: "cada autor um código").
+# No navegador, o programa junta esses arquivos antes deste motor; rodando direto em Python, são carregados aqui.
+PARTES = ['autores/tombamento_comum.py', 'autores/tombamento_broms_livro.py', 'autores/tombamento_winkler.py']
+if 'PARTES_CARREGADAS' not in globals():
+    import os as _os
+    for _p in PARTES:
+        exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), _p), encoding='utf-8').read(), globals())
 import numpy as np
 try:
     from IPython.display import display, Markdown
@@ -114,6 +122,7 @@ class Carga:
     vertical_kgf: float
     transversal_kgf: float
     longitudinal_kgf: float
+    tipo_carga: str = "vento"  # vento | construcao: informativo no tubulão (usado na compressão da sapata)
 
     @property
     def horizontal_kgf(self) -> float:
@@ -1071,6 +1080,8 @@ def rodar(entrada_json):
             linha.update(r1)
             linha.update(r2)
             linha["fatores"] = fatores
+            # autores do cap. 15 (Velloso e Lopes): Broms do livro e Winkler, para a aba Autores
+            linha["autores_tombamento"] = autores_tombamento(solo, geometria, MATERIAIS, fatores, todas_cargas, linha.get("MRd_n1_kgfm"))
             resultados[solo.nome] = linha
             quantitativos[solo.nome] = _quantitativos(solo.nome, linha, _afl(e, solo.nome), TIPO_DE_FUNDACAO)
         except Exception as ex:

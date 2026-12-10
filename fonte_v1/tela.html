@@ -1424,7 +1424,8 @@ class Component extends DCLogic {
     }, 400);
   }
 
-  get MOTORES() { return { tsb: { nome: 'Tubulão sem base', arq: 'tubulao_sem_base.py', glob: 'MOTOR_TUBULAO_SEM_BASE' }, tcb: { nome: 'Tubulão com base', arq: 'tubulao_com_base.py', glob: 'MOTOR_TUBULAO_COM_BASE' }, sap: { nome: 'Sapata', arq: 'sapata.py', glob: 'MOTOR_SAPATA', pkgs: ['pandas'], lazy: true } }; }
+  get MOTORES() { const T = ["autores/tombamento_comum.py", "autores/tombamento_broms_livro.py", "autores/tombamento_winkler.py"], S = ["autores/sapata_compressao_terzaghi.py", "autores/sapata_deslizamento_sapata.py", "autores/sapata_arrancamento_biarez.py", "autores/sapata_tombamento_sapata.py"];   // autores (cada autor um código): mesma lista de motor/embutir.py
+    return { tsb: { nome: 'Tubulão sem base', arq: 'tubulao_sem_base.py', glob: 'MOTOR_TUBULAO_SEM_BASE', partes: T }, tcb: { nome: 'Tubulão com base', arq: 'tubulao_com_base.py', glob: 'MOTOR_TUBULAO_COM_BASE', partes: T }, sap: { nome: 'Sapata', arq: 'sapata.py', glob: 'MOTOR_SAPATA', pkgs: ['pandas'], lazy: true, partes: S } }; }
   defSap(nome) {
     const D = { I: { sigma_adm: 4, solo_cimento: 'Sim', A: 2.7, La: 0.45, gmax: 1.8, extra: 1 }, II: { sigma_adm: 3, solo_cimento: 'Sim', A: 2.8, La: 0.5, gmax: 1.8, extra: 1 }, III: { sigma_adm: 2, solo_cimento: 'Não', A: 3.4, La: 0.7, gmax: 1.6, extra: 0 } };
     const x = D[nome] || D.III;
@@ -1791,9 +1792,16 @@ class Component extends DCLogic {
   geoTB(F, nome, tipId, i) { const tb = this.tbDe(F), g = (tb.geoT[tipId] || {})[nome]; return Object.assign(this.defGeoTB(nome, i), g || {}); }
 
   // ---------- Python (Pyodide em Web Worker — não trava a página) ----------
-  async lerMotor(arq, glob) {
+  async lerMotor(arq, glob, partes) {
     let code = null;
     try { const r = await fetch('motor/' + arq + '?v=' + Date.now()); if (r.ok) code = await r.text(); } catch (e) {}
+    // motor com autores em arquivos próprios: junta motor/autores/*.py antes do motor (sem algum deles, usa a cópia embutida)
+    if (code && partes && partes.length) {
+      try {
+        const txt = await Promise.all(partes.map(async p => { const r = await fetch('motor/' + p + '?v=' + Date.now()); if (!r.ok) throw new Error(p); return r.text(); }));
+        code = txt.join('\n') + '\nPARTES_CARREGADAS = True\n' + code;
+      } catch (e) { code = null; }
+    }
     if (!code || code.indexOf('def rodar') < 0) { for (let i = 0; i < 150 && !window[glob]; i++) await new Promise(r => setTimeout(r, 100)); code = window[glob]; }
     if (!code) throw new Error('Motor ' + arq + ' não encontrado');
     return code;
@@ -1806,7 +1814,7 @@ class Component extends DCLogic {
       const M = this.MOTORES, lista = [];
       const ordem = Object.keys(M).filter(k => !M[k].lazy).concat(Object.keys(M).filter(k => M[k].lazy));
       this._codigoMotor = this._codigoMotor || {};
-      for (const k of ordem) { const code = await this.lerMotor(M[k].arq, M[k].glob); this._codigoMotor[k] = code; lista.push({ k, nome: M[k].nome, pkgs: M[k].pkgs || [], code }); }
+      for (const k of ordem) { const code = await this.lerMotor(M[k].arq, M[k].glob, M[k].partes); this._codigoMotor[k] = code; lista.push({ k, nome: M[k].nome, pkgs: M[k].pkgs || [], code }); }
       try {                                                   // desenho DXF (ezdxf): motor auxiliar, não aparece nas abas de fundação
         const web = /^https?:/.test(location.protocol), alvos = (web ? [new URL('modelo/ezdxf-1.4.5-py3-none-any.whl', location.href).href] : []).concat(['ezdxf']);
         const init = 'import micropip\nerro = None\nfor alvo in ' + JSON.stringify(alvos) + ':\n    try:\n        await micropip.install(alvo)\n        erro = None\n        break\n    except Exception as e:\n        erro = e\nif erro:\n    raise erro\n';
@@ -1999,6 +2007,17 @@ class Component extends DCLogic {
     const tab = (run, solo, lado) => (((run.res.tabelas || {})[solo] || {})[lado] || []);
     const fsDe = (a, b) => (a && b > 0 ? a / b : null);
     const A = (id, nome, ok, pend, valor, detalhe) => ({ id, nome, ok, pend: pend || '', valor, detalhe });
+    // autores do tombamento do cap. 15 (Velloso e Lopes), calculados pelo motor do tubulão (motor/autores/tombamento_*.py)
+    const tb = r => r.autores_tombamento || {};
+    const CLS = { areia_fofa: 'areia fofa', areia_media: 'areia medianamente compacta', areia_compacta: 'areia compacta', argila_mole: 'argila mole', argila_rija: 'argila rija', argila_muito_rija: 'argila muito rija', argila_dura: 'argila dura' };
+    const wk = (r, k) => { const x = tb(r)[k] || {}; return x.nao_aplica ? { fs: null, hip: '', st: 'NA', info: 'não se aplica: ' + x.nao_aplica } : x.erro ? { fs: null, hip: '', st: 'NA', info: x.erro } : { fs: null, hip: '', st: 'INFO', info: 'y topo ' + f(x.y_topo_mm, 1) + ' mm · Mmáx ' + f(x.M_max_kgfm, 0) + ' kgf·m a ' + f(x.z_M_max_m, 2) + ' m' }; };
+    const wkDet = (r, k) => { const x = tb(r)[k] || {};
+      if (x.nao_aplica || x.erro) return { formulas: ['Não se aplica a este solo: ' + (x.nao_aplica || x.erro)], params: [], head: [], rows: [] };
+      return { formulas: ['Fuste como viga elástica (EI = Eci·π·D⁴/64, Eci = 5600·√fck) sobre molas a cada metro abaixo do terreno; topo e ponta livres; carga H no topo do concreto (G máx acima do terreno)',
+                          'Areia: K = nh·z·Δz (Tab. 15.2, acima/abaixo do NA); argila mole: idem (Tab. 15.1); argila rija a dura: K = kh·B·Δz (Tab. 6.1) — coeficientes × 0,30/B', 'Informativo: mostra deslocamento e momento, sem critério de atende'],
+        params: [['Classe considerada', CLS[x.classe_solo] || x.classe_solo || '—'], ['H', f(x.H_kgf, 0) + ' kgf'], ['Deslocamento no topo', f(x.y_topo_mm, 2) + ' mm'], ['Deslocamento no terreno', f(x.y_terreno_mm, 2) + ' mm'], ['Rotação no topo', f(x.rotacao_topo_rad, 5) + ' rad'], ['Momento máximo', f(x.M_max_kgfm, 0) + ' kgf·m a ' + f(x.z_M_max_m, 2) + ' m'], ['Maior reação do solo', f(x.R_max_kgf, 0) + ' kgf a ' + f(x.z_R_max_m, 2) + ' m']],
+        head: ['Profundidade z (m)', 'Deslocamento (mm)', 'Momento (kgf·m)'], rows: (() => { const pf = (x.perfil || []).filter(p => p.z_m >= -1e-9), out = []; if (!pf.length) return out; const zmax = pf[pf.length - 1].z_m;
+          for (let z = 0; z <= zmax + 1e-9; z += 0.5) { const p = pf.reduce((m, q) => (Math.abs(q.z_m - z) < Math.abs(m.z_m - z) ? q : m)); out.push([f(z, 2), f(p.y_mm, 2), f(p.M_kgfm, 0)]); } return out; })() }; };
     if (sap) return [
       { id: 'compressao', nome: 'Compressão', autores: [
         A('terzaghi', 'Terzaghi', true, '', r => ({ fs: r.FS_compressao_min, hip: r.hip_compressao, st: r.compressao }), (run, solo, r) => ({
@@ -2027,7 +2046,7 @@ class Component extends DCLogic {
     const tcb = ft === 'tcb';
     return [
       { id: 'compressao', nome: 'Compressão', autores: [
-        A('terzaghi', 'Terzaghi', true, '', r => ({ fs: fsDe(r.sigma_admissivel_kgf_cm2, r.sigma_solicitante_kgf_cm2), hip: r.sigma_solicitante_kgf_cm2 <= 0 ? 'σsol ≤ 0 (atrito resiste)' : '', st: r.compressao }), (run, solo, r) => ({
+        A('terzaghi', 'Terzaghi', true, '', r => ({ fs: fsDe(r.sigma_admissivel_kgf_cm2, r.sigma_solicitante_kgf_cm2), hip: '', info: r.sigma_solicitante_kgf_cm2 <= 0 ? 'σsol ≤ 0 (atrito resiste)' : '', st: r.compressao }), (run, solo, r) => ({
           formulas: ['σsol = (γf·C + PfM − Ql) / Ab ≤ σadm  (Ql = atrito lateral no fuste)', 'σadm = [ c·Nc·Sc + γ·L·Nq·Sq + ½·γ·B·Nγ·Sγ ] / 3', 'FS = σadm / σsol'],
           params: [['σsol', f(r.sigma_solicitante_kgf_cm2, 3) + ' kgf/cm²'], ['σadm', f(r.sigma_admissivel_kgf_cm2, 3) + ' kgf/cm²']].concat(tcb ? [['Profundidade da tensão admissível', f(r.profundidade_admissivel_m, 2) + ' m'], ['Comprimento com atrito', f(r.comprimento_atrito_m, 2) + ' m']] : []),
           head: [], rows: [] })),
@@ -2042,12 +2061,19 @@ class Component extends DCLogic {
         A('broms', 'Broms (planilha ARAXA)', true, '', r => ({ fs: r.fs_tombamento, hip: '', st: r.tombamento }), (run, solo, r) => ({
           formulas: ['Md = γf·Hmáx·(L + Gmáx)', 'Mr = ½·D·γ·L³·Kp', 'FS = Mr / Md ≥ 1,0'],
           params: [['Momento solicitante Md', f(r.momento_solicitante_kgfm, 0) + ' kgf·m'], ['Momento resistente Mr', f(r.momento_resistente_kgfm, 0) + ' kgf·m']], head: [], rows: [] })),
-        A('broms_livro', 'Broms (Velloso e Lopes)', false, 'próxima etapa'), A('broms_mod', 'Broms modificado (argila)', false, ''), A('winkler', 'Winkler', false, 'P2'), A('py', 'Curva P-y', false, 'P2')] }];
+        A('broms_livro', 'Broms (Velloso e Lopes)', true, 'validar', r => { const x = tb(r).broms_livro || {}; return x.erro ? { fs: null, hip: '', st: 'NA', info: x.erro } : { fs: x.fs, hip: x.hipotese, info: x.caso ? 'estaca ' + x.caso : '', st: x.fs == null ? '' : x.fs >= 1 ? 'ATENDE' : 'REVER' }; }, (run, solo, r) => { const x = tb(r).broms_livro || {};
+          return { formulas: ['Estaca curta (ruptura do solo) · areia: Hu = 0,5·γ′·B·L³·Kp / (e + L)   (Eq. 15.77)', 'Estaca longa (rótula no fuste) · areia: Hu·(e + 0,55·√(Hu/(γ′·B·Kp))) = Mu   (Eqs. 15.78 e 15.79)',
+                       'Argila (Su = c): Hu·(e + 1,5B + 0,5·z0) = 2,25·B·Su·(L − 1,5B − z0)², z0 = Hu/(9·Su·B)   (Eqs. 15.83 a 15.86)', 'Vale o menor Hu (curta ou longa); com c e φ, o menor entre areia e argila. FS = Hu / H, H = γf·√(T² + L²)', 'Topo livre; e = G máx; γ′ = γ − 1000 kgf/m³ quando submerso; B = D do fuste'],
+            params: [['Caso que governa', x.caso ? 'estaca ' + x.caso : '—'], ['Modelo de solo', x.modelo_solo || '—'], ['Hu', f(x.Hu_kgf, 0) + ' kgf'], ['H (γf·resultante)', f(x.H_kgf, 0) + ' kgf'], ['Hu curta', f(x.Hu_curta_kgf, 0) + ' kgf'], ['Hu longa', x.Hu_longa_kgf == null ? '—' : f(x.Hu_longa_kgf, 0) + ' kgf'], ['Mu (armadura N1)', x.Mu_kgfm == null ? '—' : f(x.Mu_kgfm, 0) + ' kgf·m'], ['γ′', f(x.gamma_efetivo_kgf_m3, 0) + ' kgf/m³'], ['e', f(x.e_m, 2) + ' m']], head: [], rows: [] }; }),
+        A('broms_mod', 'Broms modificado (argila)', false, ''),
+        A('winkler_arenoso', 'Winkler · solo arenoso', true, 'informativo', r => wk(r, 'winkler_arenoso'), (run, solo, r) => wkDet(r, 'winkler_arenoso')),
+        A('winkler_argiloso', 'Winkler · solo argiloso', true, 'informativo', r => wk(r, 'winkler_argiloso'), (run, solo, r) => wkDet(r, 'winkler_argiloso')),
+        A('py', 'Curva P-y', false, 'P2')] }];
   }
   // autor que vai para o relatório (escolha do engenheiro; sem escolha, o primeiro calculado)
   autorRel(ft, esf) {
     const cat = this.autoresCat(ft).find(e => e.id === esf), esc = (((this.fundAtual().autoresRel || {})[ft]) || {})[esf];
-    const ok = cat ? cat.autores.filter(a => a.ok) : [];
+    const ok = cat ? cat.autores.filter(a => a.ok && a.pend !== 'informativo') : [];
     return (ok.find(a => a.id === esc) || ok[0] || {}).id;
   }
   autoresVals(run, solo, aba) {
@@ -2056,11 +2082,11 @@ class Component extends DCLogic {
     const det = this.state.autorDet || {};
     const autGrupos = cat.map(e => ({ nome: e.nome, autores: e.autores.map(a => {
       const v = a.ok && a.valor ? a.valor(r) : null, rel = a.ok && this.autorRel(ft, e.id) === a.id;
-      const st = v ? (v.st === 'ATENDE' ? 'atende' : v.st ? 'não atende' : '—') : 'aguardando código' + (a.pend && a.pend !== 'aguardando' ? ' · ' + a.pend : '');
+      const st = v ? ((v.st === 'INFO' || v.st === 'NA') ? v.info : (v.st === 'ATENDE' ? 'atende' : v.st ? 'não atende' : '—') + (v.info ? ' · ' + v.info : '')) + (a.pend === 'validar' ? ' · método novo, validar' : '') : 'aguardando código' + (a.pend && a.pend !== 'aguardando' ? ' · ' + a.pend : '');
       return { nome: a.nome, fs: v && v.fs != null && isFinite(v.fs) ? f(v.fs, 2) : '—', hip: v && v.hip ? String(v.hip) : '', st,
-        stC: !v ? '#8a8e93' : v.st === 'ATENDE' ? 'oklch(0.45 0.12 150)' : 'oklch(0.5 0.15 30)', op: a.ok ? '1' : '.55', ok: a.ok, naoOk: !a.ok,
-        relT: rel ? 'No relatório' : 'Usar no relatório', relBg: rel ? '#1f2326' : '#fff', relC: rel ? '#fff' : '#1d1f21',
-        onRel: () => { if (a.ok) this.updFund(['autoresRel', ft, e.id], a.id); },
+        stC: !v || v.st === 'INFO' || v.st === 'NA' || !v.st ? '#5d6166' : v.st === 'ATENDE' ? 'oklch(0.45 0.12 150)' : 'oklch(0.5 0.15 30)', op: a.ok ? '1' : '.55', ok: a.ok, naoOk: !a.ok,
+        relT: a.pend === 'informativo' ? 'informativo' : rel ? 'No relatório' : 'Usar no relatório', relBg: rel ? '#1f2326' : '#fff', relC: rel ? '#fff' : a.pend === 'informativo' ? '#8a8e93' : '#1d1f21',
+        onRel: () => { if (a.ok && a.pend !== 'informativo') this.updFund(['autoresRel', ft, e.id], a.id); },
         onVer: () => { if (a.ok) this.setState({ autorDet: { esf: e.id, autor: a.id }, aba: 'calc' }); } };
     }) }));
     // cálculo detalhado do autor escolhido (ou do primeiro calculado)

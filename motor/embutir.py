@@ -20,6 +20,14 @@ MOTORES = {
     "sapata.py": "MOTOR_SAPATA",
     "desenho_dxf.py": "MOTOR_DESENHO_DXF",
 }
+# mesma lista de MOTORES.partes na tela (fonte_v1/tela.html)
+_TOMB = ["autores/tombamento_comum.py", "autores/tombamento_broms_livro.py", "autores/tombamento_winkler.py"]
+PARTES = {
+    "tubulao_sem_base.py": _TOMB,
+    "tubulao_com_base.py": _TOMB,
+    "sapata.py": ["autores/sapata_compressao_terzaghi.py", "autores/sapata_deslizamento_sapata.py",
+                  "autores/sapata_arrancamento_biarez.py", "autores/sapata_tombamento_sapata.py"],
+}
 
 
 def main():
@@ -33,6 +41,13 @@ def main():
                      and gzip.decompress(base64.b64decode(v["data"])).startswith(f"// Gerado a partir de {arq}".encode()))
         with open(os.path.join(RAIZ, "motor", arq), encoding="utf-8") as f:
             codigo = f.read()
+        # autores em arquivos próprios (cada autor um código): entram antes do motor, como faz a página
+        if PARTES.get(arq):
+            partes = []
+            for p in PARTES[arq]:
+                with open(os.path.join(RAIZ, "motor", p), encoding="utf-8") as f:
+                    partes.append(f.read())
+            codigo = chr(10).join(partes) + chr(10) + "PARTES_CARREGADAS = True" + chr(10) + codigo
         js = f"// Gerado a partir de {arq} — não editar à mão\nwindow.{glob} = {json.dumps(codigo, ensure_ascii=False)};\n"
         manifesto[chave]["data"] = base64.b64encode(gzip.compress(js.encode("utf-8"), mtime=0)).decode()
         print(f"{arq} -> {chave}")
