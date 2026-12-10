@@ -12,7 +12,7 @@ import math
 
 # Cada autor (método) fica num arquivo próprio em motor/autores/ (fluxograma: "cada autor um código").
 # No navegador, o programa junta esses arquivos antes deste motor; rodando direto em Python, são carregados aqui.
-PARTES = ['autores/tubulao_sem_base/compressao_terzaghi/calculo.py', 'autores/tubulao_sem_base/tombamento_broms_planilha/calculo.py', 'autores/tubulao_sem_base/arrancamento_biarez/calculo.py', 'autores/tombamento_cap15/comum/calculo.py', 'autores/tombamento_cap15/broms_livro/calculo.py', 'autores/tombamento_cap15/winkler/calculo.py']
+PARTES = ['autores/tubulao_sem_base/compressao_terzaghi/calculo.py', 'autores/tubulao_sem_base/tombamento_broms_planilha/calculo.py', 'autores/tubulao_sem_base/arrancamento_biarez/calculo.py', 'autores/tombamento_cap15/comum/calculo.py', 'autores/tombamento_cap15/broms_livro/calculo.py', 'autores/tombamento_cap15/winkler/calculo.py', 'busca/tubulao.py']
 if 'PARTES_CARREGADAS' not in globals():
     import os as _os
     for _p in PARTES:
@@ -980,6 +980,8 @@ def rodar(entrada_json):
     global NOME_TORRE, TIPO_DE_FUNDACAO, STUB_CALCULADO, EXCENTRICIDADE_VERTICAL_MM, EXCENTRICIDADE_HORIZONTAL_MM
     global MATERIAIS, SOLOS, GEOMETRIAS, CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS, METODO_N1
     e = json.loads(entrada_json)
+    if e.get("modo") == "busca":   # dimensão ótima (motor/busca/tubulao.py)
+        return json.dumps(buscar_dimensao_otima(e), default=float)
     METODO_N1 = e.get("metodo_n1", "envoltoria")
     global LANCAMENTO_MXMY
     LANCAMENTO_MXMY = e.get("lancamento_mxmy", "eixo")

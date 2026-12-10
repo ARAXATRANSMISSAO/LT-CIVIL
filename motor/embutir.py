@@ -34,7 +34,8 @@ PARTES = {
         "autores/tubulao_sem_base/arrancamento_biarez/calculo.py",
         "autores/tombamento_cap15/comum/calculo.py",
         "autores/tombamento_cap15/broms_livro/calculo.py",
-        "autores/tombamento_cap15/winkler/calculo.py"
+        "autores/tombamento_cap15/winkler/calculo.py",
+        "busca/tubulao.py"
     ],
     "tubulao_com_base.py": [
         "autores/tubulao_com_base/compressao_terzaghi/calculo.py",
@@ -42,7 +43,8 @@ PARTES = {
         "autores/tubulao_com_base/arrancamento_biarez/calculo.py",
         "autores/tombamento_cap15/comum/calculo.py",
         "autores/tombamento_cap15/broms_livro/calculo.py",
-        "autores/tombamento_cap15/winkler/calculo.py"
+        "autores/tombamento_cap15/winkler/calculo.py",
+        "busca/tubulao.py"
     ],
 }
 
