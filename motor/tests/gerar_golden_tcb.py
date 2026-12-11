@@ -28,10 +28,10 @@ def exemplos_tcb():
 def variantes_tcb(caminho):
     """{nome: alterações} dos casos extras, derivados do primeiro exemplo."""
     geoms = json.loads(Path(caminho).read_text(encoding="utf-8"))["geometrias"]
-    base = {k: {**g, "profundidade_tensao_admissivel": "base"} for k, g in geoms.items()}
+    total = {k: {**g, "profundidade_tensao_admissivel": "total"} for k, g in geoms.items()}
     return {
         "abaco": {"metodo_n1": "abaco"},
-        "base": {"geometrias": base},
+        "total": {"geometrias": total},
         "nivelamento": {"acrescimo_nivelamento_n1_m": 0.30},
     }
 
