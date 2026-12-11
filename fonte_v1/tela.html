@@ -1676,10 +1676,16 @@ class Component extends DCLogic {
     if (this._GrafZoom) return this._GrafZoom;
     const R = React;
     this._GrafZoom = function GrafZoom(p) {
-      const [dom, setDom] = R.useState(null), ref = R.useRef(null), geo = {}, el = p.desenhar(dom, geo);
+      const zoom = p.zoom !== false, [dom, setDom] = R.useState(null), [dica, setDica] = R.useState(null), ref = R.useRef(null), geo = {}, el = p.desenhar(dom, geo);
       const geoRef = R.useRef(geo), domRef = R.useRef(dom); geoRef.current = geo; domRef.current = dom;
       R.useEffect(() => {
         const box = ref.current; if (!box) return undefined;
+        // etiqueta do ponto sob o cursor (atributo data-dica)
+        const passa = e => { const a = e.target && e.target.closest ? e.target.closest('[data-dica]') : null, r = box.getBoundingClientRect();
+          setDica(a ? { t: a.getAttribute('data-dica'), x: e.clientX - r.left, y: e.clientY - r.top, w: r.width } : null); };
+        const sai = () => setDica(null);
+        box.addEventListener('mousemove', passa); box.addEventListener('mouseleave', sai);
+        if (!zoom) return () => { box.removeEventListener('mousemove', passa); box.removeEventListener('mouseleave', sai); };
         const pos = e => {
           const g = geoRef.current, svg = box.querySelector('svg[data-graf]'); if (!svg || !g.W) return null;
           const r = svg.getBoundingClientRect(), d = domRef.current || g.def, sx = (e.clientX - r.left) / r.width * g.W, sy = (e.clientY - r.top) / r.height * g.H;
@@ -1688,20 +1694,26 @@ class Component extends DCLogic {
         let arr = null;
         const roda = e => { const q = pos(e); if (!q) return; e.preventDefault(); const f = e.deltaY < 0 ? 0.8 : 1.25, d = q.d;
           setDom({ x0: q.x + (d.x0 - q.x) * f, x1: q.x + (d.x1 - q.x) * f, y0: q.y + (d.y0 - q.y) * f, y1: q.y + (d.y1 - q.y) * f }); };
-        const desce = e => { const q = pos(e); if (!q) return; arr = { x: e.clientX, y: e.clientY, q }; box.style.cursor = 'grabbing'; };
+        const desce = e => { if (e.button !== 0) return; const q = pos(e); if (!q) return; arr = { x: e.clientX, y: e.clientY, q }; box.style.cursor = 'grabbing'; };
         const move = e => { if (!arr) return; const { g, r, d } = arr.q;
           const dx = (e.clientX - arr.x) / r.width * g.W / (g.W - g.L - g.R) * (d.x1 - d.x0), dy = (e.clientY - arr.y) / r.height * g.H / (g.H - g.T - g.B) * (d.y1 - d.y0);
           setDom({ x0: d.x0 - dx, x1: d.x1 - dx, y0: d.y0 + dy, y1: d.y1 + dy }); };
         const sobe = () => { arr = null; box.style.cursor = 'grab'; };
         const duplo = () => setDom(null);
-        box.addEventListener('wheel', roda, { passive: false }); box.addEventListener('pointerdown', desce); window.addEventListener('pointermove', move);
+        // duplo clique na roda (botão do meio) também volta ao gráfico inteiro
+        let ultMeio = 0;
+        const meio = e => { if (e.button !== 1) return; e.preventDefault(); const t = Date.now(); if (t - ultMeio < 450) { setDom(null); ultMeio = 0; } else ultMeio = t; };
+        box.addEventListener('wheel', roda, { passive: false }); box.addEventListener('pointerdown', desce); box.addEventListener('mousedown', meio); window.addEventListener('pointermove', move);
         window.addEventListener('pointerup', sobe); box.addEventListener('dblclick', duplo);
-        return () => { box.removeEventListener('wheel', roda); box.removeEventListener('pointerdown', desce); window.removeEventListener('pointermove', move);
+        return () => { box.removeEventListener('mousemove', passa); box.removeEventListener('mouseleave', sai); box.removeEventListener('mousedown', meio);
+          box.removeEventListener('wheel', roda); box.removeEventListener('pointerdown', desce); window.removeEventListener('pointermove', move);
           window.removeEventListener('pointerup', sobe); box.removeEventListener('dblclick', duplo); };
       }, []);
+      const etq = dica ? R.createElement('div', { style: { position: 'absolute', left: Math.min(dica.x + 14, Math.max(0, dica.w - 240)), top: dica.y + 14, pointerEvents: 'none', zIndex: 5,
+        background: '#1d1f21', color: '#fff', font: "600 12px 'Inter',sans-serif", padding: '5px 9px', borderRadius: 6, whiteSpace: 'nowrap', boxShadow: '0 2px 8px rgba(0,0,0,.25)' } }, dica.t) : null;
       return R.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-        R.createElement('span', { style: { font: "11.5px 'Inter',sans-serif", color: '#6b6f74' } }, 'Roda do mouse: zoom · arrastar: mover · duplo clique: voltar ao gráfico inteiro'),
-        R.createElement('div', { ref, style: { cursor: 'grab', touchAction: 'none', userSelect: 'none' } }, el));
+        zoom ? R.createElement('span', { style: { font: "11.5px 'Inter',sans-serif", color: '#6b6f74' } }, 'Roda do mouse: zoom · arrastar: mover · duplo clique (botão esquerdo ou roda): voltar ao gráfico inteiro') : null,
+        R.createElement('div', { ref, style: { position: 'relative', cursor: zoom ? 'grab' : 'zoom-in', touchAction: zoom ? 'none' : 'auto', userSelect: 'none' } }, el, etq));
     };
     return this._GrafZoom;
   }
@@ -1773,9 +1785,8 @@ class Component extends DCLogic {
         h('line', { key: 'gn' + i, x1: L, x2: W - R, y1: Y(n), y2: Y(n), stroke: i === 0 ? 'rgba(29,31,33,.35)' : 'rgba(29,31,33,.08)' }),
         h('text', { key: 'tn' + i, x: L - 6, y: Y(n) + 3, fontSize: 10, textAnchor: 'end', fill: '#5d6166' }, tf(n)));
       els.push(h('polygon', { key: 'env', clipPath: 'url(#' + cid + ')', points: d.env.map(p => X(Math.max(p[1], 0)) + ',' + Y(p[0])).join(' '),
-        fill: 'oklch(0.5 0.12 245 / 0.08)', stroke: 'oklch(0.45 0.12 245)', strokeWidth: 1.6, strokeLinejoin: 'round' }));
-      d.casos.forEach((c, i) => els.push(h('circle', { key: 'c' + i, clipPath: 'url(#' + cid + ')', cx: X(c.M), cy: Y(c.N), r: 3.8, fill: cores[c.tipo] || '#333', stroke: '#fffefb', strokeWidth: 1 },
-        h('title', null, 'Hipótese ' + c.hip))));
+        fill: 'oklch(0.5 0.12 245 / 0.08)', stroke: 'oklch(0.45 0.12 245)', strokeWidth: 1.6, strokeLinejoin: 'round', 'data-dica': 'Envoltória resistente com as barras adotadas' }));
+      d.casos.forEach((c, i) => els.push(h('circle', { key: 'c' + i, clipPath: 'url(#' + cid + ')', cx: X(c.M), cy: Y(c.N), r: 3.8, fill: cores[c.tipo] || '#333', stroke: '#fffefb', strokeWidth: 1, 'data-dica': 'Hipótese ' + c.hip + ' · ' + c.tipo })));
       els.push(h('text', { key: 'xl', x: (L + W - R) / 2, y: H - 8, fontSize: 10.5, textAnchor: 'middle', fill: '#4a4e53' }, 'Md (tf·m)'));
       els.push(h('text', { key: 'yl', x: 11, y: (T + H - B) / 2, fontSize: 10.5, textAnchor: 'middle', fill: '#4a4e53', transform: 'rotate(-90 11 ' + (T + H - B) / 2 + ')' }, 'Nd (tf) · compressão +'));
       if (recorte && !op.dom) els.push(h('text', { key: 'rc', x: W - R - 4, y: H - B - 6, fontSize: 9.5, textAnchor: 'end', fill: '#8a8e93' }, 'eixo N recortado no topo'));
@@ -1825,24 +1836,20 @@ class Component extends DCLogic {
       }
       const cp = 'url(#' + cid + ')';
       conts.forEach((c, i) => els.push(h('polygon', { key: 'ct' + i, clipPath: cp, points: c.pontos.map(p => X(p[0]) + ',' + Y(p[1])).join(' '),
-        fill: c.tipo === 'compressão' ? 'oklch(0.55 0.13 155 / 0.06)' : 'none', stroke: cores[c.tipo], strokeWidth: 1.7, strokeLinejoin: 'round' },
-        h('title', null, 'MRd — ' + c.tipo + ' (hipótese ' + c.hipotese + ', Nd = ' + this.fmt(c.Nd_kgf, 0) + ' kgf)'))));
+        fill: c.tipo === 'compressão' ? 'oklch(0.55 0.13 155 / 0.06)' : 'none', stroke: cores[c.tipo], strokeWidth: 1.7, strokeLinejoin: 'round', 'data-dica': 'Envoltória resistente (MRd) · ' + c.tipo + ' · hipótese ' + c.hipotese })));
       const cm = conts.find(c => c.m1d_min_xx);
       if (cm && cm.m1d_min_2a_xx > cm.m1d_min_xx * 1.001)
-        els.push(h('ellipse', { key: 'min2', clipPath: cp, cx: X(0), cy: Y(0), rx: cm.m1d_min_2a_xx * kx, ry: cm.m1d_min_2a_yy * ky, fill: 'none', stroke: cMin, strokeWidth: 1.4, strokeDasharray: '1.5 2.5', strokeLinecap: 'round' },
-          h('title', null, 'Envoltória mínima com 2ª ordem = ' + this.fmt(cm.m1d_min_2a_xx, 0) + ' kgf·m')));
+        els.push(h('ellipse', { key: 'min2', clipPath: cp, cx: X(0), cy: Y(0), rx: cm.m1d_min_2a_xx * kx, ry: cm.m1d_min_2a_yy * ky, fill: 'none', stroke: cMin, strokeWidth: 1.4, strokeDasharray: '1.5 2.5', strokeLinecap: 'round', 'data-dica': 'Envoltória mínima com 2ª ordem' }));
       if (cm) {
-        els.push(h('ellipse', { key: 'min', clipPath: cp, cx: X(0), cy: Y(0), rx: cm.m1d_min_xx * kx, ry: cm.m1d_min_yy * ky, fill: 'none', stroke: cMin, strokeWidth: 1.3, strokeDasharray: '4 3' },
-          h('title', null, 'M1d,mín = ' + this.fmt(cm.m1d_min_xx, 0) + ' kgf·m')));
+        els.push(h('ellipse', { key: 'min', clipPath: cp, cx: X(0), cy: Y(0), rx: cm.m1d_min_xx * kx, ry: cm.m1d_min_yy * ky, fill: 'none', stroke: cMin, strokeWidth: 1.3, strokeDasharray: '4 3', 'data-dica': 'Envoltória mínima de 1ª ordem (M1d,mín)' }));
         if (cm.m1d_min_xx * kx > 8) [[cm.m1d_min_xx, 0], [-cm.m1d_min_xx, 0], [0, cm.m1d_min_yy], [0, -cm.m1d_min_yy]].forEach((p, i) =>
           els.push(h('circle', { key: 'mp' + i, clipPath: cp, cx: X(p[0]), cy: Y(p[1]), r: 2.4, fill: cMin })));
       }
-      (d.casos || []).forEach((c, i) => conts.some(x => x.tipo === c.tipo && x.hipotese === c.hipotese) ? null : els.push(h('circle', { key: 'p' + i, clipPath: cp, cx: X(c.Mx_kgfm), cy: Y(c.My_kgfm), r: 2.6, fill: '#fffefb', stroke: cores[c.tipo] || '#333', strokeWidth: 1.2 },
-        h('title', null, 'Hipótese ' + c.hipotese))));
+      (d.casos || []).forEach((c, i) => conts.some(x => x.tipo === c.tipo && x.hipotese === c.hipotese) ? null : els.push(h('circle', { key: 'p' + i, clipPath: cp, cx: X(c.Mx_kgfm), cy: Y(c.My_kgfm), r: 2.6, fill: '#fffefb', stroke: cores[c.tipo] || '#333', strokeWidth: 1.2, 'data-dica': 'Hipótese ' + c.hipotese + ' · ' + c.tipo })));
       conts.forEach((c, ci) => (c.secoes || []).forEach((sc, si) => {
         const x = X(sc.Mx_kgfm), y = Y(sc.My_kgfm), cor = cores[c.tipo] || '#333', r = 5.2;
-        const tt = h('title', null, 'Hipótese ' + c.hipotese + ' · ' + sc.secao);
-        const pr = { key: 's' + ci + si, clipPath: cp, fill: cor, stroke: '#fffefb', strokeWidth: 1.2 };
+        const tt = null;
+        const pr = { key: 's' + ci + si, clipPath: cp, fill: cor, stroke: '#fffefb', strokeWidth: 1.2, 'data-dica': 'Hipótese ' + c.hipotese + ' · ' + c.tipo + ' · seção ' + sc.secao };
         els.push(sc.secao === 'topo' ? h('polygon', Object.assign(pr, { points: [x, y - r * 1.15, x - r, y + r * 0.75, x + r, y + r * 0.75].join(' ') }), tt)
           : sc.secao === 'base' ? h('polygon', Object.assign(pr, { points: [x, y - r * 1.2, x + r, y, x, y + r * 1.2, x - r, y].join(' ') }), tt)
           : h('circle', Object.assign(pr, { cx: x, cy: y, r: r * 0.9 }), tt));
@@ -3231,8 +3238,8 @@ class Component extends DCLogic {
         soloChips: solosOk.map(n => ({ t: n, onClick: () => this.setState({ soloVis: n }), bg: n === soloVis ? 'var(--ax-primaria)' : 'var(--ax-card)', c: n === soloVis ? '#fff' : 'var(--ax-texto)', bd: n === soloVis ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)' })),
         quant: this.quantTabela(run, soloVis) || { titulo: '', cols: '1fr', minW: '0px', groups: [], head: [], rows: [] },
         esquemaSvg: aba === 'esq' ? this.esquema(run, soloVis) : null,
-        envoltoriaSvg: aba === 'verif' ? this.envoltoriaGraf(run, soloVis) : null,
-        mxmySvg: aba === 'verif' ? this.mxmyGraf(run, soloVis) : null,
+        envoltoriaSvg: aba === 'verif' && this.envoltoriaDados(run, soloVis) ? React.createElement(this.GrafZoom, { key: 'env' + soloVis, zoom: false, desenhar: () => this.envoltoriaGraf(run, soloVis) }) : null,
+        mxmySvg: aba === 'verif' && this.mxmyDados(run, soloVis) ? React.createElement(this.GrafZoom, { key: 'mxmy' + soloVis, zoom: false, desenhar: () => this.mxmyGraf(run, soloVis) }) : null,
         onZoomEnv: () => this.setState({ grafZoom: 'env', grafTab: false }), onZoomMxmy: () => this.setState({ grafZoom: 'mxmy', grafTab: false }),
         onZoomFechar: () => this.setState({ grafZoom: null }), onZoomTab: () => this.setState({ grafTab: !this.state.grafTab }),
         ...this.zoomVals(run, aba === 'verif' ? s.grafZoom : null, soloVis, !!s.grafTab),
