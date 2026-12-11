@@ -1143,6 +1143,9 @@ label{justify-content:space-between}
           </sc-if>
 
           <sc-if value="{{ abaTabelas }}">
+            <sc-if value="{{ chipsTab }}">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:4px">SOLO</span><sc-for list="{{ soloChips }}" as="c"><button sc-camel-on-click="{{ c.onClick }}" style="height:32px;min-width:44px;padding:0 12px;border-radius:8px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.c }};font:600 13px 'JetBrains Mono',monospace">{{ c.t }}</button></sc-for></div>
+            </sc-if>
             <sc-if value="{{ temEnvoltoria }}">
               <div style="display:flex;flex-direction:column;gap:8px">
                 <div style="font:600 13px 'Inter',sans-serif">Envoltória resistente N × M — armadura longitudinal N1</div>
@@ -1157,12 +1160,6 @@ label{justify-content:space-between}
                 <div style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px">
                   {{ mxmySvg }}
                 </div>
-              </div>
-            </sc-if>
-            <sc-if value="{{ chipsTab }}">
-              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-                <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:4px">DETALHE POR HIPÓTESE</span>
-                <sc-for list="{{ soloChips }}" as="sc"><button sc-camel-on-click="{{ sc.onClick }}" style="min-width:40px;height:30px;padding:0 12px;border-radius:8px;border:1px solid {{ sc.bd }};background:{{ sc.bg }};color:{{ sc.c }};font:600 12px 'JetBrains Mono',monospace">{{ sc.t }}</button></sc-for>
               </div>
             </sc-if>
             <sc-for list="{{ tabelas }}" as="tb" hint-placeholder-count="3">
@@ -1185,9 +1182,7 @@ label{justify-content:space-between}
           </sc-if>
 
           <sc-if value="{{ abaQuant }}">
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <sc-for list="{{ soloChips }}" as="sc"><button sc-camel-on-click="{{ sc.onClick }}" style="min-width:40px;height:30px;padding:0 12px;border-radius:8px;border:1px solid {{ sc.bd }};background:{{ sc.bg }};color:{{ sc.c }};font:600 12px 'JetBrains Mono',monospace">{{ sc.t }}</button></sc-for>
-            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:4px">SOLO</span><sc-for list="{{ soloChips }}" as="c"><button sc-camel-on-click="{{ c.onClick }}" style="height:32px;min-width:44px;padding:0 12px;border-radius:8px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.c }};font:600 13px 'JetBrains Mono',monospace">{{ c.t }}</button></sc-for></div>
             <div style="font:600 13px 'Inter',sans-serif;letter-spacing:.01em">{{ quant.titulo }}</div>
             <div style="overflow-x:auto;border:1px solid var(--ax-borda);border-radius:6px;background:var(--ax-card)">
               <div style="min-width:{{ quant.minW }}">
@@ -1665,8 +1660,8 @@ class Component extends DCLogic {
     return { env: r.envoltoria_n1, txt: 'N1 ' + r.quantidade_barras + ' Ø ' + this.fmt(b, b % 1 ? 1 : 0), util: r.utilizacao_n1,
       casos: (r.casos_n1 || []).map(c => ({ tipo: c.tipo, hip: c.hipotese, N: c.Nd_kgf, M: Math.abs(c.Md_kgfm) })) };
   }
-  envoltoriaGraf(run) {
-    const h = React.createElement, solos = ((run.res || {}).solos || []).filter(n => this.envoltoriaDados(run, n));
+  envoltoriaGraf(run, so) {
+    const h = React.createElement, solos = ((run.res || {}).solos || []).filter(n => (so == null || n === so) && this.envoltoriaDados(run, n));
     if (!solos.length) return null;
     const W = 330, H = 270, L = 52, R = 14, T = 12, B = 40;
     const cores = { 'compressão': 'oklch(0.55 0.13 155)', 'tração': 'oklch(0.62 0.16 45)' };
@@ -1714,8 +1709,8 @@ class Component extends DCLogic {
     const r = ((run.res || {}).resultados || {})[nome] || {};
     return run.ft === 'sap' ? r.N1_mxmy || null : r.mxmy_n1 || null;
   }
-  mxmyGraf(run) {
-    const h = React.createElement, solos = ((run.res || {}).solos || []).filter(n => this.mxmyDados(run, n));
+  mxmyGraf(run, so) {
+    const h = React.createElement, solos = ((run.res || {}).solos || []).filter(n => (so == null || n === so) && this.mxmyDados(run, n));
     if (!solos.length) return null;
     const S = 300, P = 44, cores = { 'compressão': 'oklch(0.55 0.13 155)', 'tração': 'oklch(0.62 0.16 45)' }, cMin = '#4a4e53';
     const passo = v => { const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
@@ -2747,8 +2742,8 @@ class Component extends DCLogic {
         ['Referência · alternativas de estribo', [['Vsw_phi6_3_15cm_kgf', 'Vsw Ø6,3 — s=15 cm', 'kgf', 0], ['Vsw_phi6_3_10cm_kgf', 'Vsw Ø6,3 — s=10 cm', 'kgf', 0], ['Vsw_phi8_15cm_kgf', 'Vsw Ø8 — s=15 cm', 'kgf', 0], ['Vsw_phi8_10cm_kgf', 'Vsw Ø8 — s=10 cm', 'kgf', 0]], 'ref']]
     };
   }
-  tabelaT(run, titulo, campos) {
-    const solos = run.res.solos.filter(n => run.res.resultados[n]);
+  tabelaT(run, titulo, campos, so) {   // so: só esse solo (abas por solo); sem so, todos (exportação)
+    const solos = run.res.solos.filter(n => run.res.resultados[n] && (so == null || n === so));
     const head = [{ t: 'Grandeza', al: 'left' }, { t: 'Unid.', al: 'left' }].concat(solos.map(n => ({ t: 'Solo ' + n, al: 'right' })));
     // campo: [chave ou função (linha) => valor, rótulo, unidade, casas (null = texto), destaque?]; ['#', 'Subtítulo'] abre um grupo
     const rows = campos.map(([k, lab, un, d, dest]) => {
@@ -3134,16 +3129,16 @@ class Component extends DCLogic {
         temArmSolo: aba === 'esq' && run.ft !== 'sap' && this.armCards(run, soloVis).length > 0,
         armDetT: s.armDet ? 'Fechar cálculo detalhado' : 'Abrir cálculo detalhado',
         onArmDet: () => this.setState({ armDet: !this.state.armDet }),
-        tabelas: (aba === 'esq' ? d.arm : d.verif).map(([t, c, ref]) => Object.assign(this.tabelaT(run, t, c), ref ? { tituloC: 'var(--ax-texto2)' } : {})).concat(run.ft === 'sap' ? this.tabelasHipSap(run, aba === 'esq' ? 'arm' : aba, soloVis) : []),
-        chipsTab: run.ft === 'sap' && aba === 'verif',
+        tabelas: (aba === 'esq' ? d.arm : d.verif).map(([t, c, ref]) => Object.assign(this.tabelaT(run, t, c, soloVis), ref ? { tituloC: 'var(--ax-texto2)' } : {})).concat(run.ft === 'sap' ? this.tabelasHipSap(run, aba === 'esq' ? 'arm' : aba, soloVis) : []),
+        chipsTab: aba === 'verif',
         quantExtras: run.ft === 'sap' && (run.res.tabelas || {})[soloVis] ? [this.tabelaH('Ferro da base — nas duas direções', run.res.tabelas[soloVis].ferro_base, [['marca', 'Marca'], ['quantidade', 'Qtd.', 0], ['comprimento_m', 'Compr. (m)', 2], ['phi_mm', 'Ø (mm)', 1], ['peso_kg', 'Peso (kgf)', 1]])] : [],
         soloChips: solosOk.map(n => ({ t: n, onClick: () => this.setState({ soloVis: n }), bg: n === soloVis ? 'var(--ax-primaria)' : 'var(--ax-card)', c: n === soloVis ? '#fff' : 'var(--ax-texto)', bd: n === soloVis ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)' })),
         quant: this.quantTabela(run, soloVis) || { titulo: '', cols: '1fr', minW: '0px', groups: [], head: [], rows: [] },
         esquemaSvg: aba === 'esq' ? this.esquema(run, soloVis) : null,
-        envoltoriaSvg: aba === 'verif' ? this.envoltoriaGraf(run) : null,
-        mxmySvg: aba === 'verif' ? this.mxmyGraf(run) : null,
-        temMxmy: aba === 'verif' && ((run.res || {}).solos || []).some(n => this.mxmyDados(run, n)),
-        temEnvoltoria: aba === 'verif' && ((run.res || {}).solos || []).some(n => this.envoltoriaDados(run, n)),
+        envoltoriaSvg: aba === 'verif' ? this.envoltoriaGraf(run, soloVis) : null,
+        mxmySvg: aba === 'verif' ? this.mxmyGraf(run, soloVis) : null,
+        temMxmy: aba === 'verif' && !!this.mxmyDados(run, soloVis),
+        temEnvoltoria: aba === 'verif' && !!this.envoltoriaDados(run, soloVis),
         plantaSvg: aba === 'esq' ? this.planta(run, soloVis) : null,
         ...this.n1Vals(run, soloVis, aba === 'esq'),
         esqReadout: run.ft === 'sap' ? (() => { const st = run.res.stub, sp = (run.entrada.solos || []).find(x => x.nome === soloVis) || {}, r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['A × a', f(sp.A, 2) + ' × ' + f(sp.a, 2) + ' m'], ['La · Lb · Lf', f(sp.La, 2) + ' · ' + f(sp.Lb, 2) + ' · ' + f(sp.Lf, 2) + ' m'], ['Profundidade L', f(r0.L_m, 2) + ' m'], ['G máx', f(sp.gmax, 2) + ' m'], ['β real', f(st.beta_graus, 3) + '°'], ['Solo-cimento', sp.solo_cimento], ['Rigidez', r0.rigidez || '—']].map(([label, val]) => ({ label, val })); })() : (() => { const st = run.res.stub, g = run.entrada.geometrias[soloVis] || {}; const r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['Diâmetro D', f(g.diametro_m, 2) + ' m']].concat(run.ft === 'tcb' ? [['Diâmetro da base Db', f(g.diametro_base_m, 2) + ' m'], ['La · Lb · Lf', f(r0.La_m, 2) + ' · ' + f(r0.Lb_m, 2) + ' · ' + f(r0.Lf_m, 2) + ' m']] : []).concat([ ['L enterrado', f(g.comprimento_enterrado_m, 2) + ' m'], ['G máx', f(g.afloramento_max_m, 2) + ' m'], ['β real', f(st.angulo_real_graus, 3) + '°'], ['Inclinação real', f(st.inclinacao_real_percentual, 3) + ' %'], ['Projeção E', f(st.projecao_real_mm, 2) + ' mm'], ['Excentricidade vertical', f(run.res.excentricidade_vertical_mm, 3) + ' mm']]).map(([label, val]) => ({ label, val })); })()
