@@ -10,15 +10,20 @@ MOTOR = Path(__file__).resolve().parents[1]
 GOLDEN = Path(__file__).resolve().parent / "golden"
 
 
-def rodar_tsb(caminho_exemplo, alteracoes=None):
-    """Roda motor/tubulao_sem_base.py com o JSON do exemplo (opcionalmente alterando chaves de 1º nível) -> dict."""
+def rodar_motor(tipo, caminho_exemplo, alteracoes=None):
+    """Roda motor/<tipo>.py com o JSON do exemplo (opcionalmente alterando chaves de 1º nível) -> dict."""
     entrada = json.loads(Path(caminho_exemplo).read_text(encoding="utf-8"))
     entrada.update(alteracoes or {})
-    spec = importlib.util.spec_from_file_location("motor_tubulao_sem_base", MOTOR / "tubulao_sem_base.py")
+    spec = importlib.util.spec_from_file_location(f"motor_{tipo}", MOTOR / f"{tipo}.py")
     mod = importlib.util.module_from_spec(spec)
     with contextlib.redirect_stdout(io.StringIO()):
         spec.loader.exec_module(mod)
         return json.loads(mod.rodar(json.dumps(entrada)))
+
+
+def rodar_tsb(caminho_exemplo, alteracoes=None):
+    """Atalho: roda motor/tubulao_sem_base.py."""
+    return rodar_motor("tubulao_sem_base", caminho_exemplo, alteracoes)
 
 
 def comparar(a, b, ignorar=frozenset(), rel=1e-9, _caminho=""):
