@@ -1305,16 +1305,6 @@ label{justify-content:space-between}
             <sc-if value="{{ semCalc }}"><div style="padding:16px;font:400 12.5px 'Inter',sans-serif;color:var(--ax-texto2)">Nenhum autor com código para mostrar o cálculo.</div></sc-if>
           </sc-if>
 
-          <sc-if value="{{ abaLog }}">
-            <div style="display:flex;flex-direction:column;gap:6px">
-              <span style="font:600 12px 'Inter',sans-serif">Saída do Python (print)</span>
-              <pre style="margin:0;padding:12px 14px;background:var(--ax-codigo);color:var(--ax-codigo-texto);border-radius:6px;font:400 12px/1.55 'JetBrains Mono',monospace;white-space:pre-wrap;max-height:260px;overflow:auto">{{ logTxt }}</pre>
-              <span style="font:600 12px 'Inter',sans-serif;margin-top:10px">Entrada enviada a rodar()</span>
-              <pre style="margin:0;padding:12px 14px;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;font:400 11.5px/1.5 'JetBrains Mono',monospace;white-space:pre-wrap;max-height:420px;overflow:auto">{{ entradaTxt }}</pre>
-              <span style="font:600 12px 'Inter',sans-serif;margin-top:10px">Código do motor <span style="font:400 11px 'JetBrains Mono',monospace;color:var(--ax-texto3)">· {{ motorArq }}</span></span>
-              <pre style="margin:0;padding:12px 14px;background:var(--ax-codigo);color:var(--ax-codigo-texto);border-radius:6px;font:400 11.5px/1.5 'JetBrains Mono',monospace;white-space:pre;tab-size:4;max-height:640px;overflow:auto">{{ motorTxt }}</pre>
-            </div>
-          </sc-if>
         </sc-if>
       </div>
     </div>
@@ -3093,8 +3083,8 @@ class Component extends DCLogic {
       const solosOk = run.res.solos.filter(n => run.res.resultados[n]);
       const soloVis = solosOk.indexOf(s.soloVis) >= 0 ? s.soloVis : solosOk[0];
       const rs = this.resumoData(run), nOk = rs.filter(r => r.geral === 'ATENDE').length;
-      const abaIds = [['autores', 'Autores'], ['resumo', 'Resumo'], ['verif', 'Verificações'], ['arm', 'Armaduras N1 · N2'], ['quant', 'Quantitativos'], ['esq', 'Esquema'], ['log', 'Log']];
-      const aba = s.aba;
+      const abaIds = [['autores', 'Autores'], ['resumo', 'Resumo'], ['verif', 'Verificações'], ['arm', 'Armaduras N1 · N2'], ['quant', 'Quantitativos'], ['esq', 'Esquema']];
+      const aba = s.aba === 'log' ? 'autores' : s.aba;   // a aba Log foi retirada (11/12); o código dos motores fica nas pastas motor/
       const d = this.defsTabelas(run);
       Object.assign(out, {
         runSelect: this.sel(run.id, s.runs.filter(r => r.torreId === T.id && (r.ft || 'tsb') === this.ft() && (!r.tipId || !tipF || r.tipId === tipF.id)).map(r => ({ v: r.id, t: (r.sistema ? r.sistema.slice(0, 3) + '. · ' : '') + new Date(r.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) })), v => this.setState({ runAtivo: v }), 170),
@@ -3102,7 +3092,7 @@ class Component extends DCLogic {
         errosSolo: Object.keys(run.res.erros || {}).map(k => 'Solo ' + k + ': ' + String(run.res.erros[k]).replace(/^[A-Za-z]*Error: /, '')), hasErrosSolo: Object.keys(run.res.erros || {}).length > 0,
         abas: abaIds.map(([id, label]) => ({ label, onClick: () => this.setState({ aba: id }), w: aba === id ? 600 : 500, c: aba === id ? 'var(--ax-texto)' : 'var(--ax-texto2)', bc: aba === id ? 'var(--ax-primaria-texto)' : 'transparent' })),
         abaAutores: aba === 'autores', abaCalc: aba === 'calc', semSolosOk: solosOk.length === 0, ...this.autoresVals(run, soloVis, aba),
-        abaResumo: aba === 'resumo', abaTabelas: aba === 'verif' || aba === 'arm', abaQuant: aba === 'quant', abaEsq: aba === 'esq', abaLog: aba === 'log',
+        abaResumo: aba === 'resumo', abaTabelas: aba === 'verif' || aba === 'arm', abaQuant: aba === 'quant', abaEsq: aba === 'esq',
         resumoFrase: nOk === rs.length ? 'Todas as verificações atendem em todos os solos.' : 'Revisar: ' + rs.filter(r => r.geral !== 'ATENDE').map(r => 'solo ' + r.solo).join(', ') + '.',
         resumoHead: run.ft === 'sap' ? ['Solo', 'Situação', 'Compressão', 'Deslizamento', 'Arrancamento', 'Tombamento', 'Punção', 'Fuste N1 · N2', 'Base N3 · N4'] : ['Solo', 'Situação', 'Compressão', 'Tombamento', 'Arrancamento', 'Cisalhamento', 'N1 longitudinal', 'N2 estribos', 'Transpasse'],
         resumoRows: rs.map(r => ({ solo: r.solo, geral: r.geral, gC: this.cor(r.geral), gBg: r.geral === 'ATENDE' ? 'var(--ax-sucesso-suave)' : 'var(--ax-erro-suave)', cells: r.cells })),
@@ -3118,11 +3108,7 @@ class Component extends DCLogic {
         temEnvoltoria: aba === 'verif' && ((run.res || {}).solos || []).some(n => this.envoltoriaDados(run, n)),
         plantaSvg: aba === 'esq' ? this.planta(run, soloVis) : null,
         ...this.n1Vals(run, soloVis, aba === 'esq'),
-        esqReadout: run.ft === 'sap' ? (() => { const st = run.res.stub, sp = (run.entrada.solos || []).find(x => x.nome === soloVis) || {}, r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['A × a', f(sp.A, 2) + ' × ' + f(sp.a, 2) + ' m'], ['La · Lb · Lf', f(sp.La, 2) + ' · ' + f(sp.Lb, 2) + ' · ' + f(sp.Lf, 2) + ' m'], ['Profundidade L', f(r0.L_m, 2) + ' m'], ['G máx', f(sp.gmax, 2) + ' m'], ['β real', f(st.beta_graus, 3) + '°'], ['Solo-cimento', sp.solo_cimento], ['Rigidez', r0.rigidez || '—']].map(([label, val]) => ({ label, val })); })() : (() => { const st = run.res.stub, g = run.entrada.geometrias[soloVis] || {}; const r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['Diâmetro D', f(g.diametro_m, 2) + ' m']].concat(run.ft === 'tcb' ? [['Diâmetro da base Db', f(g.diametro_base_m, 2) + ' m'], ['La · Lb · Lf', f(r0.La_m, 2) + ' · ' + f(r0.Lb_m, 2) + ' · ' + f(r0.Lf_m, 2) + ' m']] : []).concat([ ['L enterrado', f(g.comprimento_enterrado_m, 2) + ' m'], ['G máx', f(g.afloramento_max_m, 2) + ' m'], ['β real', f(st.angulo_real_graus, 3) + '°'], ['Inclinação real', f(st.inclinacao_real_percentual, 3) + ' %'], ['Projeção E', f(st.projecao_real_mm, 2) + ' mm'], ['Excentricidade vertical', f(run.res.excentricidade_vertical_mm, 3) + ' mm']]).map(([label, val]) => ({ label, val })); })(),
-        logTxt: (run.log || []).join('\n') || '(sem saída)',
-        entradaTxt: JSON.stringify(run.entrada, null, 2),
-        motorArq: 'motor/' + (this.MOTORES[run.ft || 'tsb'] || {}).arq,
-        motorTxt: aba === 'log' ? ((this._codigoMotor || {})[run.ft || 'tsb'] || '(código do motor ainda não carregado)') : ''
+        esqReadout: run.ft === 'sap' ? (() => { const st = run.res.stub, sp = (run.entrada.solos || []).find(x => x.nome === soloVis) || {}, r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['A × a', f(sp.A, 2) + ' × ' + f(sp.a, 2) + ' m'], ['La · Lb · Lf', f(sp.La, 2) + ' · ' + f(sp.Lb, 2) + ' · ' + f(sp.Lf, 2) + ' m'], ['Profundidade L', f(r0.L_m, 2) + ' m'], ['G máx', f(sp.gmax, 2) + ' m'], ['β real', f(st.beta_graus, 3) + '°'], ['Solo-cimento', sp.solo_cimento], ['Rigidez', r0.rigidez || '—']].map(([label, val]) => ({ label, val })); })() : (() => { const st = run.res.stub, g = run.entrada.geometrias[soloVis] || {}; const r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['Diâmetro D', f(g.diametro_m, 2) + ' m']].concat(run.ft === 'tcb' ? [['Diâmetro da base Db', f(g.diametro_base_m, 2) + ' m'], ['La · Lb · Lf', f(r0.La_m, 2) + ' · ' + f(r0.Lb_m, 2) + ' · ' + f(r0.Lf_m, 2) + ' m']] : []).concat([ ['L enterrado', f(g.comprimento_enterrado_m, 2) + ' m'], ['G máx', f(g.afloramento_max_m, 2) + ' m'], ['β real', f(st.angulo_real_graus, 3) + '°'], ['Inclinação real', f(st.inclinacao_real_percentual, 3) + ' %'], ['Projeção E', f(st.projecao_real_mm, 2) + ' mm'], ['Excentricidade vertical', f(run.res.excentricidade_vertical_mm, 3) + ' mm']]).map(([label, val]) => ({ label, val })); })()
       });
     }
 
