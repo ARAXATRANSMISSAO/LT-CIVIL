@@ -1186,9 +1186,9 @@ label{justify-content:space-between}
                     <button sc-camel-on-click="{{ onZoomFechar }}" title="Fechar" style="height:30px;width:30px;border-radius:8px;border:1px solid var(--ax-borda-forte);background:var(--ax-card);color:var(--ax-texto);font:600 14px 'Inter',sans-serif;cursor:pointer">×</button>
                   </div>
                 </div>
-                <div style="background:#fff;border-radius:8px;padding:8px">{{ zoomSvg }}</div>
+                <div style="flex:none;background:#fff;border-radius:8px;padding:8px">{{ zoomSvg }}</div>
                 <sc-if value="{{ zoomTemTab }}">
-                  <div style="overflow-x:auto;border:1px solid var(--ax-borda);border-radius:6px">
+                  <div style="flex:none;overflow-x:auto;border:1px solid var(--ax-borda);border-radius:6px">
                     <div style="display:grid;grid-template-columns:{{ zoomCols }};background:var(--ax-cab);border-bottom:1px solid var(--ax-borda)">
                       <sc-for list="{{ zoomHead }}" as="hd"><div style="padding:7px 10px;font:600 11px/1.3 'Inter',sans-serif;color:var(--ax-texto2);text-align:{{ hd.al }}">{{ hd.t }}</div></sc-for>
                     </div>
@@ -1671,13 +1671,48 @@ class Component extends DCLogic {
       this.tabelaH('Solo ' + nome + ' · Tração por hipótese', T.tracao, [['hipotese', 'Hipótese'], ['FS_arrancamento', 'FS arranc.', 2], ['FS_tombamento', 'FS tomb.', 2], ['FS_USBR', 'FS USBR', 2], ['resultado', 'Resultado']])];
   }
   // ---------- envoltória N × M do N1 (aba Verificações) ----------
+  // gráfico com zoom: redesenha a região escolhida (eixos novos, pontos no mesmo tamanho)
+  get GrafZoom() {
+    if (this._GrafZoom) return this._GrafZoom;
+    const R = React;
+    this._GrafZoom = function GrafZoom(p) {
+      const [dom, setDom] = R.useState(null), ref = R.useRef(null), geo = {}, el = p.desenhar(dom, geo);
+      const geoRef = R.useRef(geo), domRef = R.useRef(dom); geoRef.current = geo; domRef.current = dom;
+      R.useEffect(() => {
+        const box = ref.current; if (!box) return undefined;
+        const pos = e => {
+          const g = geoRef.current, svg = box.querySelector('svg[data-graf]'); if (!svg || !g.W) return null;
+          const r = svg.getBoundingClientRect(), d = domRef.current || g.def, sx = (e.clientX - r.left) / r.width * g.W, sy = (e.clientY - r.top) / r.height * g.H;
+          return { g, r, d, x: d.x0 + (sx - g.L) / (g.W - g.L - g.R) * (d.x1 - d.x0), y: d.y1 - (sy - g.T) / (g.H - g.T - g.B) * (d.y1 - d.y0) };
+        };
+        let arr = null;
+        const roda = e => { const q = pos(e); if (!q) return; e.preventDefault(); const f = e.deltaY < 0 ? 0.8 : 1.25, d = q.d;
+          setDom({ x0: q.x + (d.x0 - q.x) * f, x1: q.x + (d.x1 - q.x) * f, y0: q.y + (d.y0 - q.y) * f, y1: q.y + (d.y1 - q.y) * f }); };
+        const desce = e => { const q = pos(e); if (!q) return; arr = { x: e.clientX, y: e.clientY, q }; box.style.cursor = 'grabbing'; };
+        const move = e => { if (!arr) return; const { g, r, d } = arr.q;
+          const dx = (e.clientX - arr.x) / r.width * g.W / (g.W - g.L - g.R) * (d.x1 - d.x0), dy = (e.clientY - arr.y) / r.height * g.H / (g.H - g.T - g.B) * (d.y1 - d.y0);
+          setDom({ x0: d.x0 - dx, x1: d.x1 - dx, y0: d.y0 + dy, y1: d.y1 + dy }); };
+        const sobe = () => { arr = null; box.style.cursor = 'grab'; };
+        const duplo = () => setDom(null);
+        box.addEventListener('wheel', roda, { passive: false }); box.addEventListener('pointerdown', desce); window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', sobe); box.addEventListener('dblclick', duplo);
+        return () => { box.removeEventListener('wheel', roda); box.removeEventListener('pointerdown', desce); window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', sobe); box.removeEventListener('dblclick', duplo); };
+      }, []);
+      return R.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+        R.createElement('span', { style: { font: "11.5px 'Inter',sans-serif", color: '#6b6f74' } }, 'Roda do mouse: zoom · arrastar: mover · duplo clique: voltar ao gráfico inteiro'),
+        R.createElement('div', { ref, style: { cursor: 'grab', touchAction: 'none', userSelect: 'none' } }, el));
+    };
+    return this._GrafZoom;
+  }
   // janela ampliada de um gráfico da aba Verificações, com a tabela dos pontos (aberta por botão)
   zoomVals(run, qual, solo, tab) {
     const vazio = { temZoom: false, zoomSvg: null, zoomTitulo: '', zoomTabT: '', zoomTemTab: false, zoomHead: [], zoomRows: [], zoomCols: '' };
     if (!qual) return vazio;
     const f = this.fmt.bind(this), env = qual === 'env';
-    const svg = env ? this.envoltoriaGraf(run, solo, true) : this.mxmyGraf(run, solo, true);
-    if (!svg) return vazio;
+    if (!(env ? this.envoltoriaDados(run, solo) : this.mxmyDados(run, solo))) return vazio;
+    const svg = React.createElement(this.GrafZoom, { key: qual + solo + String(run.t || ''),
+      desenhar: (dom, geo) => env ? this.envoltoriaGraf(run, solo, { grande: true, dom, geo }) : this.mxmyGraf(run, solo, { grande: true, dom, geo }) });
     const cor = t => t === 'tração' ? 'oklch(0.62 0.16 45)' : 'oklch(0.55 0.13 155)';
     let head, rows;
     if (env) {
@@ -1707,7 +1742,9 @@ class Component extends DCLogic {
     return { env: r.envoltoria_n1, txt: 'N1 ' + r.quantidade_barras + ' Ø ' + this.fmt(b, b % 1 ? 1 : 0), util: r.utilizacao_n1,
       casos: (r.casos_n1 || []).map(c => ({ tipo: c.tipo, hip: c.hipotese, N: c.Nd_kgf, M: Math.abs(c.Md_kgfm) })) };
   }
-  envoltoriaGraf(run, so, grande) {   // grande: desenho ocupando a largura (janela ampliada)
+  // op: { grande (ocupa a largura), dom {x0,x1,y0,y1} (região do zoom), geo (recebe a geometria do desenho p/ o zoom) }
+  envoltoriaGraf(run, so, op) {
+    op = op && typeof op === 'object' ? op : { grande: !!op }; const grande = !!op.grande;
     const h = React.createElement, solos = ((run.res || {}).solos || []).filter(n => (so == null || n === so) && this.envoltoriaDados(run, n));
     if (!solos.length) return null;
     const W = 330, H = 270, L = 52, R = 14, T = 12, B = 40;
@@ -1723,27 +1760,29 @@ class Component extends DCLogic {
       const recorte = nHi < nEnvMax;
       const pad = (nHi - nLo) * 0.06 || 1, y0 = nLo - pad, y1 = nHi + pad;
       const mMax = 1.1 * Math.max(...d.env.filter(p => p[0] <= y1).map(p => p[1]), ...mCas, 1);
-      const X = m => L + m / mMax * (W - L - R), Y = n => T + (y1 - n) / (y1 - y0) * (H - T - B);
+      const D = op.dom || { x0: 0, x1: mMax, y0, y1 };
+      if (op.geo) Object.assign(op.geo, { L, R, T, B, W, H, def: { x0: 0, x1: mMax, y0, y1 } });
+      const X = m => L + (m - D.x0) / (D.x1 - D.x0) * (W - L - R), Y = n => T + (D.y1 - n) / (D.y1 - D.y0) * (H - T - B);
       const els = [], cid = 'envclip' + gi + String(run.t || '');
       els.push(h('defs', { key: 'defs' }, h('clipPath', { id: cid }, h('rect', { x: L, y: T, width: W - L - R, height: H - T - B }))));
-      const dm = passo(mMax / 4), dn = passo((y1 - y0) / 5);
-      for (let i = 0, m = 0; m <= mMax; i++, m = i * dm) els.push(
+      const dm = passo((D.x1 - D.x0) / 4), dn = passo((D.y1 - D.y0) / 5);
+      for (let i = Math.ceil(D.x0 / dm), m = i * dm; m <= D.x1 + 1e-9; i++, m = i * dm) els.push(
         h('line', { key: 'gm' + i, x1: X(m), x2: X(m), y1: T, y2: H - B, stroke: i ? 'rgba(29,31,33,.08)' : 'rgba(29,31,33,.35)' }),
         h('text', { key: 'tm' + i, x: X(m), y: H - B + 14, fontSize: 10, textAnchor: 'middle', fill: '#5d6166' }, tf(m)));
-      for (let i = Math.ceil(y0 / dn), n = i * dn; n <= y1; i++, n = i * dn) els.push(
+      for (let i = Math.ceil(D.y0 / dn), n = i * dn; n <= D.y1 + 1e-9; i++, n = i * dn) els.push(
         h('line', { key: 'gn' + i, x1: L, x2: W - R, y1: Y(n), y2: Y(n), stroke: i === 0 ? 'rgba(29,31,33,.35)' : 'rgba(29,31,33,.08)' }),
         h('text', { key: 'tn' + i, x: L - 6, y: Y(n) + 3, fontSize: 10, textAnchor: 'end', fill: '#5d6166' }, tf(n)));
       els.push(h('polygon', { key: 'env', clipPath: 'url(#' + cid + ')', points: d.env.map(p => X(Math.max(p[1], 0)) + ',' + Y(p[0])).join(' '),
         fill: 'oklch(0.5 0.12 245 / 0.08)', stroke: 'oklch(0.45 0.12 245)', strokeWidth: 1.6, strokeLinejoin: 'round' }));
-      d.casos.forEach((c, i) => els.push(h('circle', { key: 'c' + i, cx: X(c.M), cy: Y(c.N), r: 3.8, fill: cores[c.tipo] || '#333', stroke: '#fffefb', strokeWidth: 1 },
+      d.casos.forEach((c, i) => els.push(h('circle', { key: 'c' + i, clipPath: 'url(#' + cid + ')', cx: X(c.M), cy: Y(c.N), r: 3.8, fill: cores[c.tipo] || '#333', stroke: '#fffefb', strokeWidth: 1 },
         h('title', null, 'Hipótese ' + c.hip))));
       els.push(h('text', { key: 'xl', x: (L + W - R) / 2, y: H - 8, fontSize: 10.5, textAnchor: 'middle', fill: '#4a4e53' }, 'Md (tf·m)'));
       els.push(h('text', { key: 'yl', x: 11, y: (T + H - B) / 2, fontSize: 10.5, textAnchor: 'middle', fill: '#4a4e53', transform: 'rotate(-90 11 ' + (T + H - B) / 2 + ')' }, 'Nd (tf) · compressão +'));
-      if (recorte) els.push(h('text', { key: 'rc', x: W - R - 4, y: H - B - 6, fontSize: 9.5, textAnchor: 'end', fill: '#8a8e93' }, 'eixo N recortado no topo'));
+      if (recorte && !op.dom) els.push(h('text', { key: 'rc', x: W - R - 4, y: H - B - 6, fontSize: 9.5, textAnchor: 'end', fill: '#8a8e93' }, 'eixo N recortado no topo'));
       return h('div', { key: nome, style: { display: 'flex', flexDirection: 'column', gap: 4, flex: grande ? '1 1 100%' : undefined } },
         h('span', { style: { font: "600 12px 'IBM Plex Sans',sans-serif" } }, 'Solo ' + nome),
         h('span', { style: { font: "12px 'IBM Plex Mono',monospace", color: '#5d6166' } }, d.txt + (d.util != null ? ' · Md/MRd = ' + this.fmt(d.util, 2) : '')),
-        h('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, style: { maxWidth: grande ? 'none' : '100%', width: grande ? '100%' : undefined, height: 'auto', fontFamily: "'IBM Plex Sans', sans-serif" } }, els));
+        h('svg', { 'data-graf': 1, width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, style: { maxWidth: grande ? 'none' : '100%', width: grande ? '100%' : undefined, height: 'auto', fontFamily: "'IBM Plex Sans', sans-serif" } }, els));
     };
     const leg = (cor, t) => h('span', { key: t, style: { display: 'inline-flex', alignItems: 'center', gap: 5 } }, h('span', { style: { width: 9, height: 9, borderRadius: 5, background: cor } }), t);
     return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
@@ -1756,7 +1795,8 @@ class Component extends DCLogic {
     const r = ((run.res || {}).resultados || {})[nome] || {};
     return run.ft === 'sap' ? r.N1_mxmy || null : r.mxmy_n1 || null;
   }
-  mxmyGraf(run, so, grande) {
+  mxmyGraf(run, so, op) {
+    op = op && typeof op === 'object' ? op : { grande: !!op }; const grande = !!op.grande;
     const h = React.createElement, solos = ((run.res || {}).solos || []).filter(n => (so == null || n === so) && this.mxmyDados(run, n));
     if (!solos.length) return null;
     const S = 300, P = 44, cores = { 'compressão': 'oklch(0.55 0.13 155)', 'tração': 'oklch(0.62 0.16 45)' }, cMin = '#4a4e53';
@@ -1766,46 +1806,55 @@ class Component extends DCLogic {
       const d = this.mxmyDados(run, nome), conts = (d.contornos || []).filter(c => c.pontos && c.pontos.length);
       const raios = [1].concat(...conts.map(c => c.pontos.map(p => Math.hypot(p[0], p[1]))), (d.casos || []).map(c => Math.hypot(c.Mx_kgfm, c.My_kgfm)), conts.map(c => Math.max(c.m1d_min_xx || 0, c.m1d_min_2a_xx || 0)));
       const R = 1.08 * Math.max(...raios), k = (S / 2 - P / 2) / R, cx = S / 2 + 6, cy = S / 2 - 6;
-      const X = m => cx + m * k, Y = m => cy - m * k, els = [];
-      const g = passo(R / 3);
-      for (let i = -Math.floor(R / g); i <= Math.floor(R / g); i++) {
-        const m = i * g;
-        els.push(h('line', { key: 'gx' + i, x1: X(m), x2: X(m), y1: Y(R), y2: Y(-R), stroke: i ? 'rgba(29,31,33,.07)' : 'rgba(29,31,33,.45)' }),
-          h('line', { key: 'gy' + i, x1: X(-R), x2: X(R), y1: Y(m), y2: Y(m), stroke: i ? 'rgba(29,31,33,.07)' : 'rgba(29,31,33,.45)' }));
-        if (i) els.push(h('text', { key: 'tx' + i, x: X(m), y: Y(0) + 12, fontSize: 9.5, textAnchor: 'middle', fill: '#6b6f74' }, tf(m)),
-          h('text', { key: 'ty' + i, x: X(0) - 4, y: Y(m) + 3, fontSize: 9.5, textAnchor: 'end', fill: '#6b6f74' }, tf(m)));
+      // área do desenho (px) e região mostrada (kgf·m); sem zoom, a região é o quadrado ±R
+      const half = R * k, xa = cx - half, xb = cx + half, ya = cy - half, yb = cy + half;
+      const D = op.dom || { x0: -R, x1: R, y0: -R, y1: R };
+      if (op.geo) Object.assign(op.geo, { L: xa, R: S + 12 - xb, T: ya, B: S - yb, W: S + 12, H: S, def: { x0: -R, x1: R, y0: -R, y1: R } });
+      const kx = (xb - xa) / (D.x1 - D.x0), ky = (yb - ya) / (D.y1 - D.y0);
+      const X = m => xa + (m - D.x0) * kx, Y = m => yb - (m - D.y0) * ky, els = [], cid = 'mxclip' + nome + String(run.t || '');
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), X0 = clamp(X(0), xa, xb), Y0 = clamp(Y(0), ya, yb);
+      els.push(h('defs', { key: 'defs' }, h('clipPath', { id: cid }, h('rect', { x: xa, y: ya, width: xb - xa, height: yb - ya }))));
+      const gX = passo((D.x1 - D.x0) / 6), gY = passo((D.y1 - D.y0) / 6);
+      for (let i = Math.ceil(D.x0 / gX), m = i * gX; m <= D.x1 + 1e-9; i++, m = i * gX) {
+        els.push(h('line', { key: 'gx' + i, x1: X(m), x2: X(m), y1: ya, y2: yb, stroke: i ? 'rgba(29,31,33,.07)' : 'rgba(29,31,33,.45)' }));
+        if (i) els.push(h('text', { key: 'tx' + i, x: X(m), y: Y0 + 12, fontSize: 9.5, textAnchor: 'middle', fill: '#6b6f74' }, tf(m)));
       }
-      conts.forEach((c, i) => els.push(h('polygon', { key: 'ct' + i, points: c.pontos.map(p => X(p[0]) + ',' + Y(p[1])).join(' '),
+      for (let i = Math.ceil(D.y0 / gY), m = i * gY; m <= D.y1 + 1e-9; i++, m = i * gY) {
+        els.push(h('line', { key: 'gy' + i, x1: xa, x2: xb, y1: Y(m), y2: Y(m), stroke: i ? 'rgba(29,31,33,.07)' : 'rgba(29,31,33,.45)' }));
+        if (i) els.push(h('text', { key: 'ty' + i, x: X0 - 4, y: Y(m) + 3, fontSize: 9.5, textAnchor: 'end', fill: '#6b6f74' }, tf(m)));
+      }
+      const cp = 'url(#' + cid + ')';
+      conts.forEach((c, i) => els.push(h('polygon', { key: 'ct' + i, clipPath: cp, points: c.pontos.map(p => X(p[0]) + ',' + Y(p[1])).join(' '),
         fill: c.tipo === 'compressão' ? 'oklch(0.55 0.13 155 / 0.06)' : 'none', stroke: cores[c.tipo], strokeWidth: 1.7, strokeLinejoin: 'round' },
         h('title', null, 'MRd — ' + c.tipo + ' (hipótese ' + c.hipotese + ', Nd = ' + this.fmt(c.Nd_kgf, 0) + ' kgf)'))));
       const cm = conts.find(c => c.m1d_min_xx);
       if (cm && cm.m1d_min_2a_xx > cm.m1d_min_xx * 1.001)
-        els.push(h('ellipse', { key: 'min2', cx: X(0), cy: Y(0), rx: cm.m1d_min_2a_xx * k, ry: cm.m1d_min_2a_yy * k, fill: 'none', stroke: cMin, strokeWidth: 1.4, strokeDasharray: '1.5 2.5', strokeLinecap: 'round' },
+        els.push(h('ellipse', { key: 'min2', clipPath: cp, cx: X(0), cy: Y(0), rx: cm.m1d_min_2a_xx * kx, ry: cm.m1d_min_2a_yy * ky, fill: 'none', stroke: cMin, strokeWidth: 1.4, strokeDasharray: '1.5 2.5', strokeLinecap: 'round' },
           h('title', null, 'Envoltória mínima com 2ª ordem = ' + this.fmt(cm.m1d_min_2a_xx, 0) + ' kgf·m')));
       if (cm) {
-        els.push(h('ellipse', { key: 'min', cx: X(0), cy: Y(0), rx: cm.m1d_min_xx * k, ry: cm.m1d_min_yy * k, fill: 'none', stroke: cMin, strokeWidth: 1.3, strokeDasharray: '4 3' },
+        els.push(h('ellipse', { key: 'min', clipPath: cp, cx: X(0), cy: Y(0), rx: cm.m1d_min_xx * kx, ry: cm.m1d_min_yy * ky, fill: 'none', stroke: cMin, strokeWidth: 1.3, strokeDasharray: '4 3' },
           h('title', null, 'M1d,mín = ' + this.fmt(cm.m1d_min_xx, 0) + ' kgf·m')));
-        if (cm.m1d_min_xx * k > 8) [[cm.m1d_min_xx, 0], [-cm.m1d_min_xx, 0], [0, cm.m1d_min_yy], [0, -cm.m1d_min_yy]].forEach((p, i) =>
-          els.push(h('circle', { key: 'mp' + i, cx: X(p[0]), cy: Y(p[1]), r: 2.4, fill: cMin })));
+        if (cm.m1d_min_xx * kx > 8) [[cm.m1d_min_xx, 0], [-cm.m1d_min_xx, 0], [0, cm.m1d_min_yy], [0, -cm.m1d_min_yy]].forEach((p, i) =>
+          els.push(h('circle', { key: 'mp' + i, clipPath: cp, cx: X(p[0]), cy: Y(p[1]), r: 2.4, fill: cMin })));
       }
-      (d.casos || []).forEach((c, i) => conts.some(x => x.tipo === c.tipo && x.hipotese === c.hipotese) ? null : els.push(h('circle', { key: 'p' + i, cx: X(c.Mx_kgfm), cy: Y(c.My_kgfm), r: 2.6, fill: '#fffefb', stroke: cores[c.tipo] || '#333', strokeWidth: 1.2 },
+      (d.casos || []).forEach((c, i) => conts.some(x => x.tipo === c.tipo && x.hipotese === c.hipotese) ? null : els.push(h('circle', { key: 'p' + i, clipPath: cp, cx: X(c.Mx_kgfm), cy: Y(c.My_kgfm), r: 2.6, fill: '#fffefb', stroke: cores[c.tipo] || '#333', strokeWidth: 1.2 },
         h('title', null, 'Hipótese ' + c.hipotese))));
       conts.forEach((c, ci) => (c.secoes || []).forEach((sc, si) => {
         const x = X(sc.Mx_kgfm), y = Y(sc.My_kgfm), cor = cores[c.tipo] || '#333', r = 5.2;
         const tt = h('title', null, 'Hipótese ' + c.hipotese + ' · ' + sc.secao);
-        const pr = { key: 's' + ci + si, fill: cor, stroke: '#fffefb', strokeWidth: 1.2 };
+        const pr = { key: 's' + ci + si, clipPath: cp, fill: cor, stroke: '#fffefb', strokeWidth: 1.2 };
         els.push(sc.secao === 'topo' ? h('polygon', Object.assign(pr, { points: [x, y - r * 1.15, x - r, y + r * 0.75, x + r, y + r * 0.75].join(' ') }), tt)
           : sc.secao === 'base' ? h('polygon', Object.assign(pr, { points: [x, y - r * 1.2, x + r, y, x, y + r * 1.2, x - r, y].join(' ') }), tt)
           : h('circle', Object.assign(pr, { cx: x, cy: y, r: r * 0.9 }), tt));
       }));
-      els.push(h('text', { key: 'lx', x: X(R) - 2, y: Y(0) - 6, fontSize: 11, textAnchor: 'end', fill: '#1d1f21', fontStyle: 'italic' }, 'Mx'),
-        h('text', { key: 'ly', x: X(0) + 6, y: Y(R) + 10, fontSize: 11, fill: '#1d1f21', fontStyle: 'italic' }, 'My'));
+      els.push(h('text', { key: 'lx', x: xb - 2, y: Y0 - 6, fontSize: 11, textAnchor: 'end', fill: '#1d1f21', fontStyle: 'italic' }, 'Mx'),
+        h('text', { key: 'ly', x: X0 + 6, y: ya + 10, fontSize: 11, fill: '#1d1f21', fontStyle: 'italic' }, 'My'));
       const nd = t => { const c = conts.find(x => x.tipo === t); return c ? t + ' ' + tf(c.Nd_kgf) + ' tf' : null; };
       return h('div', { key: nome, style: { display: 'flex', flexDirection: 'column', gap: 4, flex: grande ? '1 1 100%' : undefined } },
         h('span', { style: { font: "600 12px 'IBM Plex Sans',sans-serif" } }, 'Solo ' + nome),
         h('span', { style: { font: "12px 'IBM Plex Mono',monospace", color: '#5d6166' } }, 'Nd: ' + [nd('compressão'), nd('tração')].filter(Boolean).join(' · ')),
         cm ? h('span', { style: { font: "12px 'IBM Plex Mono',monospace", color: '#5d6166' } }, 'M1d,mín = ' + this.fmt(cm.m1d_min_xx, 0) + ' kgf·m' + (cm.m1d_min_2a_xx > cm.m1d_min_xx * 1.001 ? ' · com 2ª ordem = ' + this.fmt(cm.m1d_min_2a_xx, 0) + ' kgf·m' : ' · sem 2ª ordem (λ ≤ λ1)')) : null,
-        h('svg', { width: S + 12, height: S, viewBox: '0 0 ' + (S + 12) + ' ' + S, style: { maxWidth: grande ? 'none' : '100%', width: grande ? '100%' : undefined, height: 'auto', fontFamily: "'IBM Plex Sans', sans-serif" } }, els));
+        h('svg', { 'data-graf': 1, width: S + 12, height: S, viewBox: '0 0 ' + (S + 12) + ' ' + S, style: { maxWidth: grande ? 'none' : '100%', width: grande ? '100%' : undefined, height: 'auto', fontFamily: "'IBM Plex Sans', sans-serif" } }, els));
     };
     const leg = (el, t) => h('span', { key: t, style: { display: 'inline-flex', alignItems: 'center', gap: 6 } }, el, t);
     const linha = (cor, tr) => h('svg', { width: 22, height: 8 }, h('line', { x1: 1, x2: 21, y1: 4, y2: 4, stroke: cor, strokeWidth: 1.8, strokeDasharray: tr ? '4 3' : null }));
