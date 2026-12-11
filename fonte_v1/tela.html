@@ -1109,28 +1109,40 @@ label{justify-content:space-between}
             </div>
           </sc-if>
 
-          <sc-if value="{{ abaTabelas }}">
-            <sc-if value="{{ armVisual }}">
-              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px">
-                <sc-for list="{{ armCards }}" as="k">
-                  <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-top:4px solid {{ k.borda }};border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
-                    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 14px 'Inter',sans-serif;color:var(--ax-texto)">{{ k.solo }}</span><span style="font:400 11.5px 'JetBrains Mono',monospace;color:var(--ax-texto3)">{{ k.transp }}</span></div>
-                    <sc-if value="{{ k.temPlanta }}"><div style="background:#fff;border:1px solid var(--ax-borda);border-radius:8px;padding:6px;display:flex;justify-content:center">{{ k.planta }}</div></sc-if>
+          <sc-if value="{{ abaEsq }}">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:4px">SOLO</span><sc-for list="{{ soloChips }}" as="c"><button sc-camel-on-click="{{ c.onClick }}" style="height:32px;min-width:44px;padding:0 12px;border-radius:8px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.c }};font:600 13px 'JetBrains Mono',monospace">{{ c.t }}</button></sc-for></div>
+            <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+              <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+                <span style="font:600 12px 'Inter',sans-serif">Corte · escala 1:1 entre eixos</span>
+                {{ esquemaSvg }}
+              </div>
+              <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:16px">
+                <sc-if value="{{ temArmSolo }}">
+                  <div style="background:var(--ax-card);border:1px solid var(--ax-borda);border-top:4px solid {{ armSolo.borda }};border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
                     <div style="display:flex;flex-direction:column;gap:4px">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em">N1</span><span style="padding:2px 10px;border-radius:9999px;background:{{ k.n1Bg }};color:{{ k.n1C }};font:600 11px 'Inter',sans-serif">{{ k.n1St }}</span></div>
-                      <span style="font:600 20px/1.1 'JetBrains Mono',monospace;color:var(--ax-texto)">{{ k.n1 }}</span>
-                      <span style="font:400 11.5px 'JetBrains Mono',monospace;color:var(--ax-texto2)">{{ k.n1Sub }}</span>
-                      <div style="display:flex;align-items:center;gap:8px;margin-top:2px"><span style="font:400 11px 'Inter',sans-serif;color:var(--ax-texto2);white-space:nowrap">Md/MRd</span><div style="flex:1;height:8px;border-radius:9999px;background:var(--ax-cab);overflow:hidden"><div style="width:{{ k.uPct }};height:100%;background:{{ k.uCor }}"></div></div><span style="font:600 12px 'JetBrains Mono',monospace;color:{{ k.uCor }}">{{ k.uTxt }}</span></div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em">N1 · ARMADURA LONGITUDINAL</span><span style="padding:2px 10px;border-radius:9999px;background:{{ armSolo.n1Bg }};color:{{ armSolo.n1C }};font:600 11px 'Inter',sans-serif">{{ armSolo.n1St }}</span></div>
+                      <span style="font:600 22px/1.1 'JetBrains Mono',monospace;color:var(--ax-texto)">{{ armSolo.n1 }}</span>
+                      <span style="font:400 11.5px 'JetBrains Mono',monospace;color:var(--ax-texto2)">{{ armSolo.n1Sub }} · {{ armSolo.transp }}</span>
+                      <div style="display:flex;align-items:center;gap:8px;margin-top:2px"><span style="font:400 11px 'Inter',sans-serif;color:var(--ax-texto2);white-space:nowrap">Md/MRd</span><div style="flex:1;height:8px;border-radius:9999px;background:var(--ax-cab);overflow:hidden"><div style="width:{{ armSolo.uPct }};height:100%;background:{{ armSolo.uCor }}"></div></div><span style="font:600 12px 'JetBrains Mono',monospace;color:{{ armSolo.uCor }}">{{ armSolo.uTxt }}</span></div>
                     </div>
                     <div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--ax-borda);padding-top:8px">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em">N2</span><span style="padding:2px 10px;border-radius:9999px;background:{{ k.n2Bg }};color:{{ k.n2C }};font:600 11px 'Inter',sans-serif">{{ k.n2St }}</span></div>
-                      <span style="font:600 16px/1.1 'JetBrains Mono',monospace;color:var(--ax-texto)">{{ k.n2 }} <span style="font:400 11.5px 'JetBrains Mono',monospace;color:var(--ax-texto2)">{{ k.n2Sub }}</span></span>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em">N2 · ESTRIBO</span><span style="padding:2px 10px;border-radius:9999px;background:{{ armSolo.n2Bg }};color:{{ armSolo.n2C }};font:600 11px 'Inter',sans-serif">{{ armSolo.n2St }}</span></div>
+                      <span style="font:600 17px/1.1 'JetBrains Mono',monospace;color:var(--ax-texto)">{{ armSolo.n2 }} <span style="font:400 11.5px 'JetBrains Mono',monospace;color:var(--ax-texto2)">{{ armSolo.n2Sub }}</span></span>
                     </div>
-                  </section>
-                </sc-for>
-              </div>
-              <div><button sc-camel-on-click="{{ onArmDet }}" style="height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--ax-borda-forte);background:var(--ax-card);color:var(--ax-texto);font:500 12.5px 'Inter',sans-serif;cursor:pointer">{{ armDetT }}</button></div>
-            </sc-if>
+                  </div>
+                </sc-if>
+                <div style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+                  <span style="font:600 12px 'Inter',sans-serif">Planta · seção do fuste e armadura</span>
+                  <sc-if value="{{ temN1Alt }}">
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+                      <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:2px">BITOLA N1</span>
+                      <sc-for list="{{ n1Chips }}" as="b"><button sc-camel-on-click="{{ b.onClick }}" title="{{ b.tip }}" style="height:28px;padding:0 10px;border-radius:8px;border:1px solid {{ b.bd }};background:{{ b.bg }};color:{{ b.c }};font:600 12px 'JetBrains Mono',monospace;white-space:nowrap">{{ b.t }}</button></sc-for>
+                    </div>
+                    <div style="font:400 12px/1.45 'Inter',sans-serif;color:{{ n1InfoC }};max-width:420px;text-wrap:pretty">{{ n1Info }}</div>
+                    <div><button sc-camel-on-click="{{ onArmDet }}" style="height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--ax-borda-forte);background:var(--ax-card);color:var(--ax-texto);font:500 12.5px 'Inter',sans-serif;cursor:pointer">{{ armDetT }}</button></div>
+          </sc-if>
+
+          <sc-if value="{{ abaTabelas }}">
             <sc-if value="{{ temEnvoltoria }}">
               <div style="display:flex;flex-direction:column;gap:8px">
                 <div style="font:600 13px 'Inter',sans-serif">Envoltória resistente N × M — armadura longitudinal N1</div>
@@ -1211,25 +1223,6 @@ label{justify-content:space-between}
             </sc-for>
           </sc-if>
 
-          <sc-if value="{{ abaEsq }}">
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <sc-for list="{{ soloChips }}" as="sc"><button sc-camel-on-click="{{ sc.onClick }}" style="min-width:40px;height:30px;padding:0 12px;border-radius:8px;border:1px solid {{ sc.bd }};background:{{ sc.bg }};color:{{ sc.c }};font:600 12px 'JetBrains Mono',monospace">{{ sc.t }}</button></sc-for>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
-              <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
-                <span style="font:600 12px 'Inter',sans-serif">Corte · escala 1:1 entre eixos</span>
-                {{ esquemaSvg }}
-              </div>
-              <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:16px">
-                <div style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
-                  <span style="font:600 12px 'Inter',sans-serif">Planta · seção do fuste e armadura</span>
-                  <sc-if value="{{ temN1Alt }}">
-                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
-                      <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:2px">BITOLA N1</span>
-                      <sc-for list="{{ n1Chips }}" as="b"><button sc-camel-on-click="{{ b.onClick }}" title="{{ b.tip }}" style="height:28px;padding:0 10px;border-radius:8px;border:1px solid {{ b.bd }};background:{{ b.bg }};color:{{ b.c }};font:600 12px 'JetBrains Mono',monospace;white-space:nowrap">{{ b.t }}</button></sc-for>
-                    </div>
-                    <div style="font:400 12px/1.45 'Inter',sans-serif;color:{{ n1InfoC }};max-width:420px;text-wrap:pretty">{{ n1Info }}</div>
-                  </sc-if>
                   {{ plantaSvg }}
                 </div>
                 <div style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:4px 14px">
@@ -2828,14 +2821,13 @@ class Component extends DCLogic {
     return h('svg', { viewBox: xmin + ' 0 ' + W + ' ' + H, style: { height: K.PX, width: 'auto', maxWidth: '100%', display: 'block' } }, els);
   }
   // aba Armaduras (tubulões): um cartão por solo com a seção desenhada, N1, utilização Md/MRd e N2
-  armCards(run) {
+  armCards(run, so) {
     const f = this.fmt.bind(this), res = run.res || {}, OK = 'var(--ax-sucesso)', AV = 'var(--ax-aviso)', ER = 'var(--ax-erro)';
-    return (res.solos || []).filter(n => (res.resultados || {})[n]).map(n => {
+    return (res.solos || []).filter(n => (res.resultados || {})[n] && (so == null || n === so)).map(n => {
       const r = res.resultados[n], u = +r.utilizacao_n1, temU = isFinite(u);
       const uCor = !temU ? 'var(--ax-texto3)' : u > 1 ? ER : u > 0.9 ? AV : OK;
       const fx = r.faixa_espacamento_n1, n1Ok = fx !== 'REVER' && !(temU && u > 1), n2Ok = r.cisalhamento !== 'REVER';
-      let planta = null; try { planta = this.planta(run, n); } catch (e) { planta = null; }
-      return { solo: 'Solo ' + n, planta, temPlanta: !!planta,
+      return { solo: 'Solo ' + n,
         n1: r.quantidade_barras != null && r.bitola_longitudinal_mm != null ? r.quantidade_barras + ' Ø' + f(r.bitola_longitudinal_mm, 1) : '—',
         n1Sub: 'As ' + f(r.As_adotada_cm2, 2) + ' cm² · espaç. ' + f(r.espacamento_longitudinal_cm, 1) + ' cm' + (fx ? ' · ' + String(fx).toLowerCase() : ''),
         uTxt: temU ? f(u, 2) : '—', uPct: (temU ? Math.max(0, Math.min(u, 1)) * 100 : 0).toFixed(0) + '%', uCor,
@@ -3124,8 +3116,9 @@ class Component extends DCLogic {
       const solosOk = run.res.solos.filter(n => run.res.resultados[n]);
       const soloVis = solosOk.indexOf(s.soloVis) >= 0 ? s.soloVis : solosOk[0];
       const rs = this.resumoData(run), nOk = rs.filter(r => r.geral === 'ATENDE').length;
-      const abaIds = [['autores', 'Autores'], ['resumo', 'Resumo'], ['verif', 'Verificações'], ['arm', 'Armaduras N1 · N2'], ['quant', 'Quantitativos'], ['esq', 'Esquema']];
-      const aba = s.aba === 'log' ? 'autores' : s.aba;   // a aba Log foi retirada (11/12); o código dos motores fica nas pastas motor/
+      const abaIds = [['autores', 'Autores'], ['resumo', 'Resumo'], ['verif', 'Verificações'], ['quant', 'Quantitativos'], ['esq', 'Armaduras e esquema']];
+      // abas retiradas em 11/12: Log (o código dos motores fica nas pastas motor/) e Armaduras (unida ao Esquema)
+      const aba = s.aba === 'log' ? 'autores' : s.aba === 'arm' ? 'esq' : s.aba;
       const d = this.defsTabelas(run);
       Object.assign(out, {
         runSelect: this.sel(run.id, s.runs.filter(r => r.torreId === T.id && (r.ft || 'tsb') === this.ft() && (!r.tipId || !tipF || r.tipId === tipF.id)).map(r => ({ v: r.id, t: (r.sistema ? r.sistema.slice(0, 3) + '. · ' : '') + new Date(r.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) })), v => this.setState({ runAtivo: v }), 170),
@@ -3133,16 +3126,16 @@ class Component extends DCLogic {
         errosSolo: Object.keys(run.res.erros || {}).map(k => 'Solo ' + k + ': ' + String(run.res.erros[k]).replace(/^[A-Za-z]*Error: /, '')), hasErrosSolo: Object.keys(run.res.erros || {}).length > 0,
         abas: abaIds.map(([id, label]) => ({ label, onClick: () => this.setState({ aba: id }), w: aba === id ? 600 : 500, c: aba === id ? 'var(--ax-texto)' : 'var(--ax-texto2)', bc: aba === id ? 'var(--ax-primaria-texto)' : 'transparent' })),
         abaAutores: aba === 'autores', abaCalc: aba === 'calc', semSolosOk: solosOk.length === 0, ...this.autoresVals(run, soloVis, aba),
-        abaResumo: aba === 'resumo', abaTabelas: aba === 'verif' || aba === 'arm', abaQuant: aba === 'quant', abaEsq: aba === 'esq',
+        abaResumo: aba === 'resumo', abaTabelas: aba === 'verif' || (aba === 'esq' && !!s.armDet), abaQuant: aba === 'quant', abaEsq: aba === 'esq',
         resumoFrase: nOk === rs.length ? 'Todas as verificações atendem em todos os solos.' : 'Revisar: ' + rs.filter(r => r.geral !== 'ATENDE').map(r => 'solo ' + r.solo).join(', ') + '.',
         resumoHead: run.ft === 'sap' ? ['Solo', 'Situação', 'Compressão', 'Deslizamento', 'Arrancamento', 'Tombamento', 'Punção', 'Fuste N1 · N2', 'Base N3 · N4'] : ['Solo', 'Situação', 'Compressão', 'Tombamento', 'Arrancamento', 'Cisalhamento', 'N1 longitudinal', 'N2 estribos', 'Transpasse'],
         resumoRows: rs.map(r => ({ solo: r.solo, geral: r.geral, gC: this.cor(r.geral), gBg: r.geral === 'ATENDE' ? 'var(--ax-sucesso-suave)' : 'var(--ax-erro-suave)', cells: r.cells })),
-        armVisual: aba === 'arm' && run.ft !== 'sap',
-        armCards: aba === 'arm' && run.ft !== 'sap' ? this.armCards(run) : [],
+        armSolo: aba === 'esq' && run.ft !== 'sap' ? this.armCards(run, soloVis)[0] || null : null,
+        temArmSolo: aba === 'esq' && run.ft !== 'sap' && this.armCards(run, soloVis).length > 0,
         armDetT: s.armDet ? 'Fechar cálculo detalhado' : 'Abrir cálculo detalhado',
         onArmDet: () => this.setState({ armDet: !this.state.armDet }),
-        tabelas: (aba === 'arm' && run.ft !== 'sap' && !s.armDet ? [] : (aba === 'arm' ? d.arm : d.verif)).map(([t, c, ref]) => Object.assign(this.tabelaT(run, t, c), ref ? { tituloC: 'var(--ax-texto2)' } : {})).concat(run.ft === 'sap' ? this.tabelasHipSap(run, aba, soloVis) : []),
-        chipsTab: run.ft === 'sap',
+        tabelas: (aba === 'esq' ? d.arm : d.verif).map(([t, c, ref]) => Object.assign(this.tabelaT(run, t, c), ref ? { tituloC: 'var(--ax-texto2)' } : {})).concat(run.ft === 'sap' ? this.tabelasHipSap(run, aba === 'esq' ? 'arm' : aba, soloVis) : []),
+        chipsTab: run.ft === 'sap' && aba === 'verif',
         quantExtras: run.ft === 'sap' && (run.res.tabelas || {})[soloVis] ? [this.tabelaH('Ferro da base — nas duas direções', run.res.tabelas[soloVis].ferro_base, [['marca', 'Marca'], ['quantidade', 'Qtd.', 0], ['comprimento_m', 'Compr. (m)', 2], ['phi_mm', 'Ø (mm)', 1], ['peso_kg', 'Peso (kgf)', 1]])] : [],
         soloChips: solosOk.map(n => ({ t: n, onClick: () => this.setState({ soloVis: n }), bg: n === soloVis ? 'var(--ax-primaria)' : 'var(--ax-card)', c: n === soloVis ? '#fff' : 'var(--ax-texto)', bd: n === soloVis ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)' })),
         quant: this.quantTabela(run, soloVis) || { titulo: '', cols: '1fr', minW: '0px', groups: [], head: [], rows: [] },
