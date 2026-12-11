@@ -1732,14 +1732,17 @@ class Component extends DCLogic {
       head = ['Hipótese', 'Tipo', 'Nd (kgf)', 'Md (kgf·m)'];
       rows = d.casos.map(c => [String(c.hip), c.tipo, f(c.N, 0), f(c.M, 0)].map((t, i) => ({ t, al: i < 2 ? 'left' : 'right', c: i === 1 ? cor(c.tipo) : 'var(--ax-texto)' })));
     } else {
-      const d = this.mxmyDados(run, solo) || {};
-      head = ['Hipótese', 'Tipo', 'Nd (kgf)', 'Mx (kgf·m)', 'My (kgf·m)'];
-      rows = (d.casos || []).map(c => [String(c.hipotese), c.tipo, f(c.Nd_kgf, 0), f(c.Mx_kgfm, 0), f(c.My_kgfm, 0)].map((t, i) => ({ t, al: i < 2 ? 'left' : 'right', c: i === 1 ? cor(c.tipo) : 'var(--ax-texto)' })));
+      // os mesmos pontos do desenho: as três seções das hipóteses críticas e a base das demais hipóteses
+      const d = this.mxmyDados(run, solo) || {}, conts = d.contornos || [];
+      head = ['Hipótese', 'Tipo', 'Seção', 'Nd (kgf)', 'Mx (kgf·m)', 'My (kgf·m)'];
+      const lin = (hip, tipo, sec, nd, mx, my) => [String(hip), tipo, sec, f(nd, 0), f(mx, 0), f(my, 0)].map((t, i) => ({ t, al: i < 3 ? 'left' : 'right', c: i === 1 ? cor(tipo) : 'var(--ax-texto)' }));
+      rows = [].concat(...conts.map(c => (c.secoes || []).map(sc => lin(c.hipotese, c.tipo, sc.secao, c.Nd_kgf, sc.Mx_kgfm, sc.My_kgfm))),
+        (d.casos || []).filter(c => !conts.some(x => x.tipo === c.tipo && x.hipotese === c.hipotese)).map(c => lin(c.hipotese, c.tipo, 'base', c.Nd_kgf, c.Mx_kgfm, c.My_kgfm)));
     }
     return { temZoom: true, zoomSvg: svg, zoomTitulo: (env ? 'Envoltória resistente N × M' : 'Flexão oblíqua Mx × My') + ' · solo ' + solo,
       zoomTabT: tab ? 'Ocultar dados' : 'Mostrar dados', zoomTemTab: tab && rows.length > 0,
-      zoomHead: head.map((t, i) => ({ t, al: i < 2 ? 'left' : 'right' })), zoomRows: rows.map(cells => ({ cells })),
-      zoomCols: 'minmax(80px,1fr) minmax(100px,1fr) ' + head.slice(2).map(() => 'minmax(110px,1fr)').join(' ') };
+      zoomHead: head.map((t, i) => ({ t, al: i < (env ? 2 : 3) ? 'left' : 'right' })), zoomRows: rows.map(cells => ({ cells })),
+      zoomCols: head.map((t, i) => i < (env ? 2 : 3) ? 'minmax(90px,1fr)' : 'minmax(110px,1fr)').join(' ') };
   }
   envoltoriaDados(run, nome) {
     const r = ((run.res || {}).resultados || {})[nome] || {};
