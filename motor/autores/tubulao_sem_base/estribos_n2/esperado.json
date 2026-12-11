@@ -1,0 +1,43 @@
+{
+ "tubulao_sem_base": {
+  "I": {
+   "Vd_kgf": 3793.0,
+   "Vrd2_kgf": 165687.0,
+   "Vc_kgf": 29373.0,
+   "bitola_estribo_adotada_mm": 6.3,
+   "espacamento_estribo_adotado_cm": 15.0,
+   "Vsw_kgf": 12198.0,
+   "Vrd3_kgf": 41571.0,
+   "consumo_n2_kg_m": 4.241531785853633,
+   "fs_cisalhamento": 10.96,
+   "criterio_Vsw_maior_Vd": "ATENDE",
+   "cisalhamento": "ATENDE"
+  },
+  "II": {
+   "Vd_kgf": 3793.0,
+   "Vrd2_kgf": 165687.0,
+   "Vc_kgf": 29373.0,
+   "bitola_estribo_adotada_mm": 6.3,
+   "espacamento_estribo_adotado_cm": 15.0,
+   "Vsw_kgf": 12198.0,
+   "Vrd3_kgf": 41571.0,
+   "consumo_n2_kg_m": 4.241531785853633,
+   "fs_cisalhamento": 10.96,
+   "criterio_Vsw_maior_Vd": "ATENDE",
+   "cisalhamento": "ATENDE"
+  },
+  "III": {
+   "Vd_kgf": 3793.0,
+   "Vrd2_kgf": 262338.0,
+   "Vc_kgf": 46507.0,
+   "bitola_estribo_adotada_mm": 6.3,
+   "espacamento_estribo_adotado_cm": 15.0,
+   "Vsw_kgf": 15451.0,
+   "Vrd3_kgf": 61958.0,
+   "consumo_n2_kg_m": 5.26928756473355,
+   "fs_cisalhamento": 16.33,
+   "criterio_Vsw_maior_Vd": "ATENDE",
+   "cisalhamento": "ATENDE"
+  }
+ }
+}

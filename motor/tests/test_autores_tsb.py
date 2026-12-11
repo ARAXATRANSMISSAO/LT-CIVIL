@@ -146,7 +146,7 @@ def test_rodar_expoe_autores():
     from conftest import rodar_tsb
     r = rodar_tsb(EXEMPLO)
     linha = next(iter(r["resultados"].values()))
-    assert set(linha["autores"]) == {"compressao", "tombamento", "arrancamento"}
+    assert set(linha["autores"]) == {"compressao", "tombamento", "arrancamento", "estribos"}
     assert "tsb.compressao.terzaghi" in linha["autores"]["compressao"]
 
 
@@ -184,3 +184,16 @@ def test_winkler_nao_aplica_sem_coesao():
     p["solo"]["coesao_kgf_m2"] = 1000
     r = mod.calc_tsb_tombamento_winkler_arenoso(p)
     assert r["nao_aplica"] == "solo sem atrito (φ = 0)" and r["atende"] == "NA"
+
+
+# ---- Task 6: estribos (N2) ----
+def test_estribos_igual_ao_antigo():
+    mod = carregar_motor()
+    golden = json.loads(GOLDEN_EXEMPLO.read_text(encoding="utf-8"))["resultados"]
+    for solo, p in pacotes(entrada()).items():
+        r = mod.calc_tsb_estribos_n2(p)
+        antigo = golden[solo]
+        assert r["campos"] == {k: antigo[k] for k in r["campos"]}
+        assert "cisalhamento" in r["campos"] and r["fs"] is None
+        assert r["atende"] == ("ATENDE" if antigo["cisalhamento"] == "ATENDE" else "NÃO ATENDE")
+    assert {m["id"] for m in mod.autores_de("tubulao_sem_base", "estribos")} == {"tsb.estribos.n2"}
