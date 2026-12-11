@@ -1110,7 +1110,7 @@ def rodar(entrada_json):
                       "profundidade_tensao_admissivel": PROFUNDIDADE_TENSAO_ADMISSIVEL[solo.nome],
                       "acrescimo_nivelamento_n1_m": ACRESCIMO_NIVELAMENTO_N1_M}
             pacote = montar_pacote(solo, geometria, MATERIAIS, fatores, CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS, ORDEM_SOLOS[solo.nome], opcoes)
-            linha["autores"] = {esf: rodar_autores("tubulao_com_base", esf, pacote) for esf in ("compressao", "tombamento", "arrancamento")}
+            linha["autores"] = {esf: rodar_autores("tubulao_com_base", esf, pacote, pos_n1=False) for esf in ("compressao", "tombamento", "arrancamento")}
             for esf in ("compressao", "tombamento", "arrancamento"):
                 linha.update(padrao(linha["autores"][esf], opcoes)["campos"])
             r2 = dimensionar_n2(geometria, MATERIAIS, todas_cargas, ARMADURAS)
@@ -1120,8 +1120,12 @@ def rodar(entrada_json):
             linha.update(r2)
             linha.update(pesos_tubulao(geometria, MATERIAIS))
             linha["fatores"] = fatores
-            # autores do cap. 15 (Velloso e Lopes): Broms do livro e Winkler, para a aba Autores
-            linha["autores_tombamento"] = autores_tombamento(solo, geometria, MATERIAIS, fatores, todas_cargas, linha.get("MRd_n1_kgfm"))
+            # autores que dependem da N1 (Broms do livro precisa do Mu do fuste) rodam depois dela
+            pacote_n1 = dict(pacote, estrutural={"Mu_n1_kgfm": linha.get("MRd_n1_kgfm")})
+            for esf in ("compressao", "tombamento", "arrancamento"):
+                linha["autores"][esf].update(rodar_autores("tubulao_com_base", esf, pacote_n1, pos_n1=True))
+                linha["autores"][esf] = dict(sorted(linha["autores"][esf].items(), key=lambda kv: kv[1]["autor"]["ordem"]))
+            # a tela remonta o formato antigo do tombamento (autores_tombamento) a partir de autores.tombamento (linhaTb)
             _guardar_autores(linha["autores"])
             resultados[solo.nome] = linha
             quantitativos[solo.nome] = _quantitativos(solo.nome, linha, _afl(e, solo.nome), TIPO_DE_FUNDACAO)

@@ -69,8 +69,11 @@ def test_autor_igual_ao_antigo_tcb(esforco, caso):
         assert chave in r["campos"]
         assert (r["atende"] == "ATENDE") == (antigo[chave] == "ATENDE")
         assert r["hipoteses"] and r["passos"] and isinstance(r["detalhe"], dict)
-    assert {m["id"] for m in mod.autores_de("tubulao_com_base", esforco)} == {f"tcb.{esforco}." + {
-        "compressao": "terzaghi", "tombamento": "broms_planilha", "arrancamento": "biarez"}[esforco]}
+    assert {m["id"] for m in mod.autores_de("tubulao_com_base", esforco)} == {
+        "compressao": {"tcb.compressao.terzaghi"},
+        "tombamento": {"tcb.tombamento.broms_planilha", "tcb.tombamento.broms_livro",
+                       "tcb.tombamento.winkler_arenoso", "tcb.tombamento.winkler_argiloso"},
+        "arrancamento": {"tcb.arrancamento.biarez"}}[esforco]
 
 
 def test_rodar_expoe_autores():
@@ -88,3 +91,27 @@ def test_erro_do_padrao_mantem_texto_original():
     geoms = {k: dict(g, profundidade_tensao_admissivel="x") for k, g in e["geometrias"].items()}
     r = rodar_motor("tubulao_com_base", PRIMEIRO, {"geometrias": geoms})
     assert r["erros"] and all(v == "ValueError: Profundidade deve ser total ou fuste." for v in r["erros"].values())
+
+
+def _formato_antigo(aut):
+    # o que linhaTb (tela.html) remonta: {broms_livro|winkler_*: detalhe | {nao_aplica} | {erro}}
+    out = {}
+    for nome in ("broms_livro", "winkler_arenoso", "winkler_argiloso"):
+        x = aut[f"tcb.tombamento.{nome}"]
+        out[nome] = {"erro": x["erro"]} if x.get("erro") else {"nao_aplica": x["nao_aplica"]} if x.get("nao_aplica") else x["detalhe"]
+    return out
+
+
+@pytest.mark.parametrize("caso", list(CASOS))
+def test_autores_cap15_tcb_igual_ao_golden(caso):
+    from conftest import comparar, rodar_motor
+    alt, nome_golden = CASOS[caso]
+    g = json.loads((GOLDEN / f"tcb_{nome_golden}.json").read_text(encoding="utf-8"))["resultados"]
+    r = rodar_motor("tubulao_com_base", PRIMEIRO, alt)
+    assert r["resultados"]
+    for s, linha in r["resultados"].items():
+        aut = linha["autores"]["tombamento"]
+        assert list(aut)[0] == "tcb.tombamento.broms_planilha"
+        assert "autores_tombamento" not in linha
+        assert comparar(_formato_antigo(aut), {k: g[s]["autores_tombamento"][k] for k in ("broms_livro", "winkler_arenoso", "winkler_argiloso")}) == []
+        assert aut["tcb.tombamento.broms_livro"]["autor"]["padrao"] is False

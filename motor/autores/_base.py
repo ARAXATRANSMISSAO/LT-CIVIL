@@ -99,7 +99,8 @@ def rodar_isolado(caminho_calculo, caminho_pacote):
             exec(compile(f.read(), caminho, "exec"), ns)
     with open(caminho_pacote, encoding="utf-8") as f:
         pacote = json.load(f)
-    return {m["id"]: ns["executar"](m, pacote) for m in ns["REGISTRO"]}
+    tipo_f = pacote.get("tipo_fundacao")   # um calculo.py pode registrar o autor de mais de um tipo: roda só os do pacote
+    return {m["id"]: ns["executar"](m, pacote) for m in ns["REGISTRO"] if not tipo_f or tipo_f in m.get("tipos", [tipo_f])}
 
 
 def _linha_de_comando():

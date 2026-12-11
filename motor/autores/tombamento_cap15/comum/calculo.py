@@ -58,22 +58,3 @@ def _raiz(f, a, b, it=200):
 def _h_projeto(materiais, todas_cargas):
     c = max(todas_cargas, key=lambda x: x.horizontal_kgf)
     return materiais.coef_geotecnico * c.horizontal_kgf, c.hipotese
-
-def autores_tombamento(solo, geometria, materiais, fatores, todas_cargas, Mu):
-    """Autores do cap. 15 para a tela de Autores: Broms (livro) com o Mu da armadura N1, e Winkler arenoso e argiloso."""
-    out = {}
-    # a hipótese só se aplica se o solo tiver o parâmetro que a define (argiloso: coesão; arenoso: atrito)
-    if solo.coesao_kgf_m2 <= 0:
-        out["winkler_argiloso"] = {"nao_aplica": "solo sem coesão (c = 0)"}
-    if solo.phi_graus <= 0:
-        out["winkler_arenoso"] = {"nao_aplica": "solo sem atrito (φ = 0)"}
-    for nome, f in (("broms_livro", lambda: broms_livro(solo, geometria, materiais, fatores, todas_cargas, Mu=Mu)),
-                    ("winkler_arenoso", lambda: winkler(solo, geometria, materiais, todas_cargas, "arenoso")),
-                    ("winkler_argiloso", lambda: winkler(solo, geometria, materiais, todas_cargas, "argiloso"))):
-        if nome in out:
-            continue
-        try:
-            out[nome] = f()
-        except Exception as ex:          # um autor com problema não derruba o cálculo do tubulão
-            out[nome] = {"erro": f"{type(ex).__name__}: {ex}"}
-    return out

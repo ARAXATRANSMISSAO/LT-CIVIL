@@ -104,8 +104,17 @@ def calc_tsb_tombamento_winkler_arenoso(pacote):
 def calc_tsb_tombamento_winkler_argiloso(pacote):
     return _calc_tsb_winkler(pacote, "argiloso")
 
+
+def calc_tcb_tombamento_winkler_arenoso(pacote):
+    return _calc_tsb_winkler(pacote, "arenoso")
+
+
+def calc_tcb_tombamento_winkler_argiloso(pacote):
+    return _calc_tsb_winkler(pacote, "argiloso")
+
 if "registrar" in globals():
-    for _nat, _fn, _ord in (("arenoso", calc_tsb_tombamento_winkler_arenoso, 30), ("argiloso", calc_tsb_tombamento_winkler_argiloso, 31)):
-        registrar({"id": f"tsb.tombamento.winkler_{_nat}", "esforco": "tombamento", "tipos": ["tubulao_sem_base"], "nome": f"Winkler · solo {_nat}",
-                   "fonte": "Velloso e Lopes, cap. 15, item 15.2.1", "situacao": "método novo, validar", "padrao": False,
-                   "relatorio": True, "ordem": _ord, "precisa": []}, _fn)
+    for _t, _tipo in (("tsb", "tubulao_sem_base"), ("tcb", "tubulao_com_base")):
+        for _nat, _ord in (("arenoso", 30), ("argiloso", 31)):
+            registrar({"id": f"{_t}.tombamento.winkler_{_nat}", "esforco": "tombamento", "tipos": [_tipo], "nome": f"Winkler · solo {_nat}",
+                       "fonte": "Velloso e Lopes, cap. 15, item 15.2.1", "situacao": "método novo, validar", "padrao": False,
+                       "relatorio": True, "ordem": _ord, "precisa": []}, globals()[f"calc_{_t}_tombamento_winkler_{_nat}"])

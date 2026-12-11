@@ -60,7 +60,7 @@ def broms_livro(solo, geometria, materiais, fatores, todas_cargas, Mu=None) -> d
             "modelo_solo": "areia e argila (menor)" if len(cands) == 2 else modelo, "gamma_efetivo_kgf_m3": g, "e_m": e}
 
 
-def calc_tsb_tombamento_broms_livro(pacote):
+def _calc_broms_livro(pacote):
     solo, geometria, materiais = obj(pacote["solo"]), obj(pacote["geometria"]), obj(pacote["materiais"])
     todas_cargas = obj(pacote["cargas_compressao"]) + obj(pacote["cargas_tracao"])
     Mu = (pacote.get("estrutural") or {}).get("Mu_n1_kgfm")
@@ -71,7 +71,16 @@ def calc_tsb_tombamento_broms_livro(pacote):
             "detalhe": d, "campos": {},
             "passos": ["Hu = menor entre estaca curta e longa (areia e/ou argila)", "FS = Hu / (γf·Hmáx)"]}
 
+def calc_tsb_tombamento_broms_livro(pacote):
+    return _calc_broms_livro(pacote)
+
+
+def calc_tcb_tombamento_broms_livro(pacote):
+    return _calc_broms_livro(pacote)
+
 if "registrar" in globals():
-    registrar({"id": "tsb.tombamento.broms_livro", "esforco": "tombamento", "tipos": ["tubulao_sem_base"], "nome": "Broms (Velloso e Lopes)",
-               "fonte": "Velloso e Lopes, cap. 15, item 15.4.2", "situacao": "método novo, validar", "padrao": False,
-               "relatorio": True, "ordem": 20, "precisa": ["Mu_n1_kgfm"]}, calc_tsb_tombamento_broms_livro)
+    for _t, _fn in (("tsb", calc_tsb_tombamento_broms_livro), ("tcb", calc_tcb_tombamento_broms_livro)):
+        registrar({"id": f"{_t}.tombamento.broms_livro", "esforco": "tombamento",
+                   "tipos": ["tubulao_sem_base" if _t == "tsb" else "tubulao_com_base"], "nome": "Broms (Velloso e Lopes)",
+                   "fonte": "Velloso e Lopes, cap. 15, item 15.4.2", "situacao": "método novo, validar", "padrao": False,
+                   "relatorio": True, "ordem": 20, "precisa": ["Mu_n1_kgfm"]}, _fn)

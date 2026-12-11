@@ -9,11 +9,9 @@ EXEMPLOS = {'tubulao_sem_base': ('tubulao_sem_base', 'exemplo_tubulao_sem_base.j
 
 
 def tomb(linha, nome):
-    # tubulão sem base: o resultado do autor em autores.tombamento, no formato antigo (detalhe | {nao_aplica} | {erro});
-    # tubulão com base: ainda em autores_tombamento
-    if "autores_tombamento" in linha:
-        return linha["autores_tombamento"][nome]
-    x = linha["autores"]["tombamento"]["tsb.tombamento." + nome]
+    # o resultado do autor em autores.tombamento (tsb.* ou tcb.*), no formato antigo (detalhe | {nao_aplica} | {erro})
+    aut = linha["autores"]["tombamento"]
+    x = next(v for k, v in aut.items() if k.split(".", 1)[1] == "tombamento." + nome)
     return {"erro": x["erro"]} if x.get("erro") else {"nao_aplica": x["nao_aplica"]} if x.get("nao_aplica") else x["detalhe"]
 
 
