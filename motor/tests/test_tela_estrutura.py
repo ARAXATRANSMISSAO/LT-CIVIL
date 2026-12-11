@@ -44,3 +44,26 @@ def test_planta_e_readout_estao_na_aba_esquema():
     bloco = texto[ini:fim]
     for marca in ("{{ esquemaSvg }}", "{{ plantaSvg }}", "{{ esqReadout }}", "{{ onArmDet }}"):
         assert marca in bloco, marca
+
+
+def _metodo(nome):
+    """Texto do método `nome(` da classe da tela, até a linha `  }` que o fecha."""
+    texto = TELA.read_text(encoding="utf-8")
+    ini = texto.index("\n  " + nome + "(") + 1
+    fim = texto.index("\n  }\n", ini) + 4
+    return texto[ini:fim]
+
+
+def test_catalogo_novo_de_autores_vale_para_os_dois_tubuloes():
+    m = _metodo("autoresCatMontar")
+    gate = re.search(r"const lin = (.+?) \? this\.linhaAutores\(run\)", m)
+    assert gate and "'tsb'" in gate.group(1) and "'tcb'" in gate.group(1), "catálogo novo deve valer para tsb e tcb"
+    # renderizadores e P-tags emprestados do catálogo antigo DO MESMO tipo
+    assert "this.autoresCatAntigo(ft).forEach" in m
+    assert "this.autoresCatAntigo('tsb')" not in m
+    # chips aguardando por tipo: o com base mostra só Alonso (compressão), nenhum no arrancamento, Broms modificado e P-y
+    agu = re.search(r"const AGUARDANDO = \{ tsb: .*?\n.*?tcb: \{(.*?)\} \}\[ft\]", m, re.S)
+    assert agu, "AGUARDANDO deve ser por tipo (tsb/tcb)"
+    tcb = agu.group(1)
+    assert "['alonso', 'Alonso', 'P2', 40]" in tcb and "decourt" not in tcb and "aoki" not in tcb
+    assert "['broms_mod', 'Broms modificado (argila)', '', 25]" in tcb and "['py', 'Curva P-y', 'P2', 40]" in tcb

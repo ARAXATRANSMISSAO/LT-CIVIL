@@ -2331,8 +2331,8 @@ class Component extends DCLogic {
   }
 
   // ---------- autores (métodos) por esforço, como no fluxograma: cada autor um código ----------
-  // tubulão sem base: lê os autores que o motor calculou (res.resultados[solo].autores); sem eles (cálculo
-  // salvo antes, tubulão com base, sapata), o catálogo antigo, sem mudança
+  // tubulões (sem e com base): lê os autores que o motor calculou (res.resultados[solo].autores); sem eles (cálculo
+  // salvo antes, sapata), o catálogo antigo, sem mudança
   linhaAutores(run) { const rs = (((run || {}).res || {}).resultados) || {}; return Object.keys(rs).map(k => rs[k]).find(x => x && x.autores) || null; }
   // a linha do solo com autores_tombamento remontado a partir dos autores do motor (os detalhamentos de Broms do livro e Winkler leem dali)
   linhaTb(r) {
@@ -2352,17 +2352,19 @@ class Component extends DCLogic {
     return c[ft];
   }
   autoresCatMontar(ft, run) {
-    const lin = ft === 'tsb' ? this.linhaAutores(run) : null;
+    const lin = ft === 'tsb' || ft === 'tcb' ? this.linhaAutores(run) : null;
     if (!lin) return this.autoresCatAntigo(ft);
     const f = this.fmt.bind(this), ant = {};
-    this.autoresCatAntigo('tsb').forEach(e => e.autores.forEach(a => { if (a.ok && a.detalhe) ant[e.id + '/' + a.id] = a; }));
+    this.autoresCatAntigo(ft).forEach(e => e.autores.forEach(a => { if (a.ok && a.detalhe) ant[e.id + '/' + a.id] = a; }));
     // só os esforços geotécnicos (com autores a comparar); N1 e N2 seguem como motores próprios no motor, mas são mostrados
     // na aba Armaduras N1 · N2 (decisão da usuária em 11/12: o cartão estrutural repetia aquela aba)
     const ESF = [['compressao', 'Compressão'], ['arrancamento', 'Arrancamento'], ['tombamento', 'Tombamento']];
-    // autores ainda sem código (chips "aguardando"), com a posição entre os calculados
-    const AGUARDANDO = { compressao: [['decourt', 'Décourt-Quaresma', 'aguardando', 20], ['aoki', 'Aoki-Velloso', '', 30], ['alonso', 'Alonso', 'P2', 40]],
+    // autores ainda sem código (chips "aguardando"), com a posição entre os calculados; por tipo, os mesmos do catálogo antigo
+    const AGUARDANDO = { tsb: { compressao: [['decourt', 'Décourt-Quaresma', 'aguardando', 20], ['aoki', 'Aoki-Velloso', '', 30], ['alonso', 'Alonso', 'P2', 40]],
       arrancamento: [['decourt', 'Décourt-Quaresma', '', 20], ['aoki', 'Aoki-Velloso', '', 30]],
-      tombamento: [['broms_mod', 'Broms modificado (argila)', '', 25], ['py', 'Curva P-y', 'P2', 40]] };
+      tombamento: [['broms_mod', 'Broms modificado (argila)', '', 25], ['py', 'Curva P-y', 'P2', 40]] },
+      tcb: { compressao: [['alonso', 'Alonso', 'P2', 40]], arrancamento: [],
+      tombamento: [['broms_mod', 'Broms modificado (argila)', '', 25], ['py', 'Curva P-y', 'P2', 40]] } }[ft];
     const PEND = s => (s === 'método novo, validar' ? 'validar' : s === 'informativo' ? 'informativo' : '');
     const num = v => (Number.isInteger(v) ? f(v, 0) : f(v, Math.abs(v) < 1 ? 4 : 2));
     const val = v => (v == null ? '—' : typeof v === 'number' ? (isFinite(v) ? num(v) : '—') : typeof v === 'boolean' ? (v ? 'sim' : 'não') : String(v));
