@@ -58,3 +58,20 @@ def broms_livro(solo, geometria, materiais, fatores, todas_cargas, Mu=None) -> d
             "Hu_curta_kgf": curta, "Hu_longa_kgf": longa, "Mu_kgfm": Mu,
             "Hu_areia_kgf": menor(areia) if areia else None, "Hu_argila_kgf": menor(argila) if argila else None,
             "modelo_solo": "areia e argila (menor)" if len(cands) == 2 else modelo, "gamma_efetivo_kgf_m3": g, "e_m": e}
+
+
+def calc_tsb_tombamento_broms_livro(pacote):
+    solo, geometria, materiais = obj(pacote["solo"]), obj(pacote["geometria"]), obj(pacote["materiais"])
+    todas_cargas = obj(pacote["cargas_compressao"]) + obj(pacote["cargas_tracao"])
+    Mu = (pacote.get("estrutural") or {}).get("Mu_n1_kgfm")
+    d = broms_livro(solo, geometria, materiais, pacote["fatores"], todas_cargas, Mu=Mu)
+    fs = d["fs"]
+    atende = "ATENDE" if (fs is None or fs >= 1.0) else "NÃO ATENDE"
+    return {"fs": fs, "atende": atende, "hipotese": d["hipotese"], "hipoteses": [{"nome": d["hipotese"], "fs": fs, "atende": atende}],
+            "detalhe": d, "campos": {},
+            "passos": ["Hu = menor entre estaca curta e longa (areia e/ou argila)", "FS = Hu / (γf·Hmáx)"]}
+
+if "registrar" in globals():
+    registrar({"id": "tsb.tombamento.broms_livro", "esforco": "tombamento", "tipos": ["tubulao_sem_base"], "nome": "Broms (Velloso e Lopes)",
+               "fonte": "Velloso e Lopes, cap. 15, item 15.4.2", "situacao": "método novo, validar", "padrao": False,
+               "relatorio": True, "ordem": 20, "precisa": ["Mu_n1_kgfm"]}, calc_tsb_tombamento_broms_livro)

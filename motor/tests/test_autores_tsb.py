@@ -122,8 +122,10 @@ def test_autor_igual_ao_antigo(esforco):
         assert r["atende"] in ("ATENDE", "NÃO ATENDE")
         assert r["hipoteses"] and r["passos"] and isinstance(r["detalhe"], dict)
     assert {m["id"] for m in mod.autores_de("tubulao_sem_base", esforco)} == {
-        {"compressao": "tsb.compressao.terzaghi", "tombamento": "tsb.tombamento.broms_planilha",
-         "arrancamento": "tsb.arrancamento.biarez"}[esforco]}
+        "compressao": {"tsb.compressao.terzaghi"},
+        "tombamento": {"tsb.tombamento.broms_planilha", "tsb.tombamento.broms_livro",
+                       "tsb.tombamento.winkler_arenoso", "tsb.tombamento.winkler_argiloso"},
+        "arrancamento": {"tsb.arrancamento.biarez"}}[esforco]
 
 
 def test_fs_dos_autores():
@@ -146,3 +148,39 @@ def test_rodar_expoe_autores():
     linha = next(iter(r["resultados"].values()))
     assert set(linha["autores"]) == {"compressao", "tombamento", "arrancamento"}
     assert "tsb.compressao.terzaghi" in linha["autores"]["compressao"]
+
+
+# ---- Task 5: autores do cap. 15 ----
+def _exemplos():
+    from gerar_golden_tsb import exemplos_tsb
+    return exemplos_tsb()
+
+
+@pytest.mark.parametrize("exemplo", list(_exemplos()))
+def test_autores_cap15_registrados_e_compat_igual_ao_golden(exemplo):
+    from conftest import GOLDEN, comparar, rodar_tsb
+    r = rodar_tsb(_exemplos()[exemplo])
+    g = json.loads((GOLDEN / f"tsb_{exemplo}.json").read_text(encoding="utf-8"))
+    gr = g.get("resultados", g)
+    for s, linha in r["resultados"].items():
+        aut = linha["autores"]["tombamento"]
+        assert list(aut)[0] == "tsb.tombamento.broms_planilha"
+        assert {"tsb.tombamento.broms_livro", "tsb.tombamento.winkler_arenoso", "tsb.tombamento.winkler_argiloso"} <= set(aut)
+        assert comparar(linha["autores_tombamento"], gr[s]["autores_tombamento"]) == []
+        bl = aut["tsb.tombamento.broms_livro"]
+        assert bl["detalhe"] == linha["autores_tombamento"]["broms_livro"]
+        assert bl["atende"] == ("ATENDE" if bl["fs"] >= 1 else "NÃO ATENDE") and bl["autor"]["padrao"] is False
+
+
+def test_winkler_nao_aplica_sem_coesao():
+    mod = carregar_motor()
+    e = entrada()
+    p = pacotes(e)[e["solos"][0]["nome"]]
+    p["solo"]["coesao_kgf_m2"] = 0
+    with contextlib.redirect_stdout(io.StringIO()):
+        r = mod.calc_tsb_tombamento_winkler_argiloso(p)
+    assert r["nao_aplica"] == "solo sem coesão (c = 0)" and r["atende"] == "NA"
+    p["solo"]["phi_graus"] = 0
+    p["solo"]["coesao_kgf_m2"] = 1000
+    r = mod.calc_tsb_tombamento_winkler_arenoso(p)
+    assert r["nao_aplica"] == "solo sem atrito (φ = 0)" and r["atende"] == "NA"

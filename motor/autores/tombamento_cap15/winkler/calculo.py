@@ -80,3 +80,32 @@ def winkler(solo, geometria, materiais, todas_cargas, natureza) -> dict:
             "M_max_kgfm": float(abs(M[im])), "z_M_max_m": float(z[im] - e),
             "R_max_kgf": float(abs(reac.get(jr, 0.0))), "z_R_max_m": float(z[jr] - e), "erro_forca_kgf": float(erro),
             "perfil": perfil}
+
+
+def _calc_tsb_winkler(pacote, natureza):
+    solo, geometria, materiais = obj(pacote["solo"]), obj(pacote["geometria"]), obj(pacote["materiais"])
+    if natureza == "argiloso" and solo.coesao_kgf_m2 <= 0:
+        return {"fs": None, "atende": "NA", "nao_aplica": "solo sem coesão (c = 0)", "campos": {}}
+    if natureza == "arenoso" and solo.phi_graus <= 0:
+        return {"fs": None, "atende": "NA", "nao_aplica": "solo sem atrito (φ = 0)", "campos": {}}
+    todas_cargas = obj(pacote["cargas_compressao"]) + obj(pacote["cargas_tracao"])
+    d = winkler(solo, geometria, materiais, todas_cargas, natureza)
+    atende = "ATENDE" if d["atende"] else "NÃO ATENDE"
+    return {"fs": None, "atende": atende, "hipotese": d["hipotese"], "hipoteses": [{"nome": d["hipotese"], "fs": None, "atende": atende}],
+            "informacao": f"y máx {d['y_max_mm']:.1f} mm (limite {d['y_limite_mm']:.0f} mm)",
+            "detalhe": d, "campos": {},
+            "passos": ["Viga sobre molas de Winkler (Euler-Bernoulli), topo e ponta livres", "Atende se y máx ≤ 25 mm"]}
+
+
+def calc_tsb_tombamento_winkler_arenoso(pacote):
+    return _calc_tsb_winkler(pacote, "arenoso")
+
+
+def calc_tsb_tombamento_winkler_argiloso(pacote):
+    return _calc_tsb_winkler(pacote, "argiloso")
+
+if "registrar" in globals():
+    for _nat, _fn, _ord in (("arenoso", calc_tsb_tombamento_winkler_arenoso, 30), ("argiloso", calc_tsb_tombamento_winkler_argiloso, 31)):
+        registrar({"id": f"tsb.tombamento.winkler_{_nat}", "esforco": "tombamento", "tipos": ["tubulao_sem_base"], "nome": f"Winkler · solo {_nat}",
+                   "fonte": "Velloso e Lopes, cap. 15, item 15.2.1", "situacao": "método novo, validar", "padrao": False,
+                   "relatorio": True, "ordem": _ord, "precisa": []}, _fn)

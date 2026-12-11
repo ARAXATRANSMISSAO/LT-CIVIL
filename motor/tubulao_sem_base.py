@@ -1005,10 +1005,13 @@ def montar_pacote(solo, geometria, materiais, fatores, cargas_compressao, cargas
     }
 
 
-def rodar_autores(esforco: str, pacote: dict) -> dict:
+def rodar_autores(esforco: str, pacote: dict, estrutural: bool | None = None) -> dict:
     # {id: resultado} dos autores registrados do esforço; erro do autor padrão aborta o solo.
+    # estrutural=False roda só os que não precisam de dado estrutural; True, só os que precisam (depois da N1).
     resultados = {}
     for meta in autores_de("tubulao_sem_base", esforco):
+        if estrutural is not None and bool(meta.get("precisa")) != estrutural:
+            continue
         r = executar(meta, pacote)
         if meta.get("padrao") and r.get("erro"):
             raise RuntimeError(r["erro"])
@@ -1049,6 +1052,17 @@ def verificar_tombamento(solo, geometria, materiais, fatores, todas_cargas):
 
 def verificar_arrancamento_grenoble(solo, geometria, materiais, cargas_tracao, q0_kgf_m2=0.0):
     return calc_tsb_arrancamento_biarez(_pacote_geotecnico(solo, geometria, materiais, {}, [], cargas_tracao, q0_kgf_m2))["campos"]
+
+
+def _autores_tombamento_compat(autores):
+    # {broms_livro|winkler_arenoso|winkler_argiloso: detalhe antigo | {"nao_aplica"} | {"erro"}}
+    out = {}
+    for nome in ("broms_livro", "winkler_arenoso", "winkler_argiloso"):
+        r = autores.get(f"tsb.tombamento.{nome}")
+        if r is None:
+            continue
+        out[nome] = ({"erro": r["erro"]} if r.get("erro") else {"nao_aplica": r["nao_aplica"]} if r.get("nao_aplica") else r["detalhe"])
+    return out
 
 
 def rodar(entrada_json):
@@ -1093,7 +1107,7 @@ def rodar(entrada_json):
                       "lancamento_mxmy": LANCAMENTO_MXMY, "metodo_n1": METODO_N1}
             pacote = montar_pacote(solo, geometria, MATERIAIS, fatores, CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS,
                                    ORDEM_SOLOS[solo.nome], opcoes)
-            linha["autores"] = {esf: rodar_autores(esf, pacote) for esf in ("compressao", "tombamento", "arrancamento")}
+            linha["autores"] = {esf: rodar_autores(esf, pacote, estrutural=False) for esf in ("compressao", "tombamento", "arrancamento")}
             for esf in ("compressao", "tombamento", "arrancamento"):
                 linha.update(padrao(linha["autores"][esf], opcoes)["campos"])
             r2 = dimensionar_n2(geometria, MATERIAIS, todas_cargas, ARMADURAS)
@@ -1102,8 +1116,13 @@ def rodar(entrada_json):
             linha.update(r1)
             linha.update(r2)
             linha["fatores"] = fatores
-            # autores do cap. 15 (Velloso e Lopes): Broms do livro e Winkler, para a aba Autores
-            linha["autores_tombamento"] = autores_tombamento(solo, geometria, MATERIAIS, fatores, todas_cargas, linha.get("MRd_n1_kgfm"))
+            # autores que dependem da N1 (Broms do livro precisa do Mu do fuste) rodam depois dela
+            pacote_n1 = dict(pacote, estrutural={"Mu_n1_kgfm": linha.get("MRd_n1_kgfm")})
+            for esf in ("compressao", "tombamento", "arrancamento"):
+                linha["autores"][esf].update(rodar_autores(esf, pacote_n1, estrutural=True))
+                linha["autores"][esf] = dict(sorted(linha["autores"][esf].items(), key=lambda kv: kv[1]["autor"]["ordem"]))
+            # compatibilidade: a tela ainda lê autores_tombamento (sai na Task 9); formato antigo, montado dos autores novos
+            linha["autores_tombamento"] = _autores_tombamento_compat(linha["autores"]["tombamento"])
             resultados[solo.nome] = linha
             quantitativos[solo.nome] = _quantitativos(solo.nome, linha, _afl(e, solo.nome), TIPO_DE_FUNDACAO)
         except Exception as ex:
