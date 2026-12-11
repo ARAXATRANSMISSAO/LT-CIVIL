@@ -69,3 +69,11 @@ def test_arred_excel_meio_para_cima():
     assert b["arred_excel"](-1.5) == -2
     assert b["arred_cima_excel"](1.01, 1) == 1.1
     assert b["arred_baixo_excel"](-1.99, 1) == -1.9
+
+
+def test_executar_captura_retorno_nao_dict():
+    b = carregar()
+    m = b["registrar"](meta("x"), lambda p: None)
+    r = b["executar"](m, {})
+    assert r["autor"]["id"] == "x"
+    assert r["erro"].startswith("TypeError")

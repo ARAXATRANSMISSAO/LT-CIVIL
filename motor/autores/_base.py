@@ -44,9 +44,11 @@ def executar(meta, pacote):
     autor = {k: v for k, v in meta.items() if k != "fn"}
     try:
         resultado = meta["fn"](pacote)
+        if not isinstance(resultado, dict):
+            raise TypeError(f"o autor devolveu {type(resultado).__name__}, esperado dict")
+        resultado["autor"] = autor
     except Exception as ex:
         return {"autor": autor, "erro": f"{type(ex).__name__}: {ex}"}
-    resultado["autor"] = autor
     return resultado
 
 

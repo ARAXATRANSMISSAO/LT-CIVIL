@@ -12,7 +12,7 @@ import math
 
 # Cada autor (método) fica num arquivo próprio em motor/autores/ (fluxograma: "cada autor um código").
 # No navegador, o programa junta esses arquivos antes deste motor; rodando direto em Python, são carregados aqui.
-PARTES = ['autores/tubulao_sem_base/compressao_terzaghi/calculo.py', 'autores/tubulao_sem_base/tombamento_broms_planilha/calculo.py', 'autores/tubulao_sem_base/arrancamento_biarez/calculo.py', 'autores/tombamento_cap15/comum/calculo.py', 'autores/tombamento_cap15/broms_livro/calculo.py', 'autores/tombamento_cap15/winkler/calculo.py', 'busca/tubulao.py']
+PARTES = ['autores/_base.py', 'autores/tubulao_sem_base/compressao_terzaghi/calculo.py', 'autores/tubulao_sem_base/tombamento_broms_planilha/calculo.py', 'autores/tubulao_sem_base/arrancamento_biarez/calculo.py', 'autores/tombamento_cap15/comum/calculo.py', 'autores/tombamento_cap15/broms_livro/calculo.py', 'autores/tombamento_cap15/winkler/calculo.py', 'busca/tubulao.py']
 if 'PARTES_CARREGADAS' not in globals():
     import os as _os
     for _p in PARTES:
@@ -976,6 +976,54 @@ def _afl(e, nome):
     return a.get(nome, []) if isinstance(a, dict) else a
 
 
+def _dados(o) -> dict:
+    # dataclasses.asdict + todas as @property da classe (valores derivados que os autores usam).
+    import dataclasses
+    d = dataclasses.asdict(o)
+    for nome, attr in vars(type(o)).items():
+        if isinstance(attr, property):
+            d[nome] = getattr(o, nome)
+    return d
+
+
+def montar_pacote(solo, geometria, materiais, fatores, cargas_compressao, cargas_tracao, armaduras, ordem, opcoes,
+                  estrutural=None) -> dict:
+    # Entrada única (JSON-able) de todos os autores de um solo.
+    return {
+        "tipo_fundacao": "tubulao_sem_base",
+        "solo": dict(_dados(solo), ordem=ordem),
+        "fatores": dict(fatores),
+        "geometria": _dados(geometria),
+        "materiais": _dados(materiais),
+        "cargas_compressao": [_dados(c) for c in cargas_compressao],
+        "cargas_tracao": [_dados(c) for c in cargas_tracao],
+        "armaduras": _dados(armaduras),
+        "pesos": pesos_tubulao(geometria, materiais),
+        "opcoes": {k: opcoes[k] for k in ("excentricidade_vertical_mm", "excentricidade_horizontal_mm",
+                                          "lancamento_mxmy", "metodo_n1")},
+        "estrutural": dict(estrutural or {}),
+    }
+
+
+def rodar_autores(esforco: str, pacote: dict) -> dict:
+    # {id: resultado} dos autores registrados do esforço; erro do autor padrão aborta o solo.
+    resultados = {}
+    for meta in autores_de("tubulao_sem_base", esforco):
+        r = executar(meta, pacote)
+        if meta.get("padrao") and r.get("erro"):
+            raise RuntimeError(r["erro"])
+        resultados[meta["id"]] = r
+    return resultados
+
+
+def padrao(resultados_esforco: dict) -> dict:
+    # Resultado do autor padrão (para N1, o que bate com opcoes.metodo_n1).
+    for r in resultados_esforco.values():
+        if r.get("autor", {}).get("padrao"):
+            return r
+    return None
+
+
 def rodar(entrada_json):
     global NOME_TORRE, TIPO_DE_FUNDACAO, STUB_CALCULADO, EXCENTRICIDADE_VERTICAL_MM, EXCENTRICIDADE_HORIZONTAL_MM
     global MATERIAIS, SOLOS, GEOMETRIAS, CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS, METODO_N1
@@ -1000,6 +1048,13 @@ def rodar(entrada_json):
     CARGAS_TRACAO = [Carga(**c) for c in e["cargas_tracao"]]
     ARMADURAS = Armaduras(**e["armaduras"])
     todas_cargas = CARGAS_COMPRESSAO + CARGAS_TRACAO
+    if e.get("modo") == "pacotes":   # só monta o pacote de cada solo (gera os pacote.json), sem calcular
+        opcoes = {"excentricidade_vertical_mm": EXCENTRICIDADE_VERTICAL_MM,
+                  "excentricidade_horizontal_mm": EXCENTRICIDADE_HORIZONTAL_MM,
+                  "lancamento_mxmy": LANCAMENTO_MXMY, "metodo_n1": METODO_N1}
+        return json.dumps({s.nome: montar_pacote(s, GEOMETRIAS[s.nome], MATERIAIS, fatores_solo(s, ORDEM_SOLOS[s.nome]),
+                                                 CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS, ORDEM_SOLOS[s.nome], opcoes)
+                           for s in SOLOS}, default=float)
     resultados, quantitativos, erros = {}, {}, {}
     for indice, solo in enumerate(SOLOS):
         try:
