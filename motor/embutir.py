@@ -35,6 +35,8 @@ PARTES = {
         "autores/tubulao_sem_base/tombamento_broms_planilha/calculo.py",
         "autores/tubulao_sem_base/arrancamento_biarez/calculo.py",
         "autores/tubulao_sem_base/estribos_n2/calculo.py",
+        "autores/tubulao_sem_base/armadura_fuste_envoltoria/calculo.py",
+        "autores/tubulao_sem_base/armadura_fuste_abaco/calculo.py",
         "autores/tombamento_cap15/comum/calculo.py",
         "autores/tombamento_cap15/broms_livro/calculo.py",
         "autores/tombamento_cap15/winkler/calculo.py",

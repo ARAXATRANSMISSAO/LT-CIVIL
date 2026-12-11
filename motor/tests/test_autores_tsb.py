@@ -146,7 +146,7 @@ def test_rodar_expoe_autores():
     from conftest import rodar_tsb
     r = rodar_tsb(EXEMPLO)
     linha = next(iter(r["resultados"].values()))
-    assert set(linha["autores"]) == {"compressao", "tombamento", "arrancamento", "estribos"}
+    assert set(linha["autores"]) == {"compressao", "tombamento", "arrancamento", "estribos", "armadura_fuste"}
     assert "tsb.compressao.terzaghi" in linha["autores"]["compressao"]
 
 
@@ -197,3 +197,72 @@ def test_estribos_igual_ao_antigo():
         assert "cisalhamento" in r["campos"] and r["fs"] is None
         assert r["atende"] == ("ATENDE" if antigo["cisalhamento"] == "ATENDE" else "NÃO ATENDE")
     assert {m["id"] for m in mod.autores_de("tubulao_sem_base", "estribos")} == {"tsb.estribos.n2"}
+
+
+# ---- Task 7: armadura do fuste (N1) ----
+def test_n1_envoltoria_igual_ao_antigo():
+    from conftest import comparar
+    mod = carregar_motor()
+    golden = json.loads(GOLDEN_EXEMPLO.read_text(encoding="utf-8"))["resultados"]
+    e = entrada()
+    for solo, p in pacotes(e).items():
+        p["estrutural"] = {"bitola_estribo_mm": golden[solo]["bitola_estribo_adotada_mm"]}
+        with contextlib.redirect_stdout(io.StringIO()):
+            r = mod.calc_tsb_armadura_fuste_envoltoria(p)
+        antigo = golden[solo]
+        # transpasse_cm é padronizado entre solos depois (_padronizar_transpasse), por isso fica de fora
+        assert comparar(r["campos"], {k: antigo[k] for k in r["campos"]}, ignorar={"transpasse_cm"}) == []
+        assert set(r["campos"]) <= set(antigo) and "mxmy_n1" in r["campos"]
+        assert r["atende"] == "ATENDE" and r["hipoteses"] and r["passos"] and isinstance(r["detalhe"], dict)
+
+
+def test_n1_abaco_calculado_sempre():
+    from conftest import rodar_tsb
+    r = rodar_tsb(EXEMPLO)
+    for linha in r["resultados"].values():
+        a = linha["autores"]["armadura_fuste"]
+        assert "erro" not in a["tsb.armadura_fuste.abaco"]
+        assert a["tsb.armadura_fuste.abaco"]["informacao"] == "informativo — conferência com a planilha"
+        assert a["tsb.armadura_fuste.abaco"]["autor"]["padrao"] is False
+        assert a["tsb.armadura_fuste.envoltoria"]["autor"]["padrao"] is True
+        assert list(a) == ["tsb.armadura_fuste.envoltoria", "tsb.armadura_fuste.abaco"]
+        # o padrão (envoltória) governa a linha
+        assert linha["metodo_n1"] == a["tsb.armadura_fuste.envoltoria"]["campos"]["metodo_n1"]
+
+
+def test_metodo_abaco_usa_campos_do_abaco():
+    from conftest import GOLDEN, comparar, rodar_tsb
+    r = rodar_tsb(EXEMPLO, {"metodo_n1": "abaco"})
+    g = json.loads((GOLDEN / "tsb_abaco.json").read_text(encoding="utf-8"))["resultados"]
+    for s, linha in r["resultados"].items():
+        campos = linha["autores"]["armadura_fuste"]["tsb.armadura_fuste.abaco"]["campos"]
+        assert comparar(campos, {k: g[s][k] for k in campos}, ignorar={"transpasse_cm"}) == []
+        assert comparar({k: linha[k] for k in campos}, campos, ignorar={"transpasse_cm"}) == []
+        assert "metodo_n1" not in linha
+
+
+def test_wrappers_n1_mantem_assinatura():
+    mod = carregar_motor()
+    e = entrada()
+    nome = e["solos"][0]["nome"]
+    p = pacotes(e)[nome]
+    solo = next(mod.Solo(**{k: v for k, v in d.items() if k != "ordem"}) for d in e["solos"] if d["nome"] == nome)
+    args = (solo, mod.Geometria(**e["geometrias"][nome]), mod.Materiais(**e["materiais"]), p["fatores"],
+            [mod.Carga(**c) for c in e["cargas_compressao"]], [mod.Carga(**c) for c in e["cargas_tracao"]],
+            mod.Armaduras(**e["armaduras"]), 8.0, p["opcoes"]["excentricidade_vertical_mm"], 0.0)
+    with contextlib.redirect_stdout(io.StringIO()):
+        a = mod.dimensionar_n1_abaco(*args)
+        v = mod.dimensionar_n1_envoltoria(*args)
+        d = mod.dimensionar_n1(*args)
+    assert "omega_abaco" not in a and "mxmy_n1" in v and d == v
+
+
+def test_erro_do_padrao_mantem_texto_original():
+    mod = carregar_motor()
+
+    def ruim(p):
+        raise ValueError("Nenhuma combinação X")
+    _registrar_dummy(mod, ruim)
+    with pytest.raises(mod.ErroAutor) as ex:
+        mod.rodar_autores("teste", {})
+    assert str(ex.value) == "ValueError: Nenhuma combinação X"
