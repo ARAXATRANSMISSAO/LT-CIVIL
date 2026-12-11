@@ -1694,7 +1694,8 @@ class Component extends DCLogic {
         let arr = null;
         const roda = e => { const q = pos(e); if (!q) return; e.preventDefault(); const f = e.deltaY < 0 ? 0.8 : 1.25, d = q.d;
           setDom({ x0: q.x + (d.x0 - q.x) * f, x1: q.x + (d.x1 - q.x) * f, y0: q.y + (d.y0 - q.y) * f, y1: q.y + (d.y1 - q.y) * f }); };
-        const desce = e => { if (e.button !== 0 && e.button !== 1) return; if (e.button === 1) e.preventDefault(); const q = pos(e); if (!q) return;   // arrasta com o botão esquerdo ou com a roda pressionada arr = { x: e.clientX, y: e.clientY, q }; box.style.cursor = 'grabbing'; };
+        // arrasta com o botão esquerdo ou com a roda pressionada
+        const desce = e => { if (e.button !== 0 && e.button !== 1) return; if (e.button === 1) e.preventDefault(); const q = pos(e); if (!q) return; arr = { x: e.clientX, y: e.clientY, q }; box.style.cursor = 'grabbing'; };
         const move = e => { if (!arr) return; const { g, r, d } = arr.q;
           const dx = (e.clientX - arr.x) / r.width * g.W / (g.W - g.L - g.R) * (d.x1 - d.x0), dy = (e.clientY - arr.y) / r.height * g.H / (g.H - g.T - g.B) * (d.y1 - d.y0);
           setDom({ x0: d.x0 - dx, x1: d.x1 - dx, y0: d.y0 + dy, y1: d.y1 + dy }); };
