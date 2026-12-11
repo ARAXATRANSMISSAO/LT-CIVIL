@@ -2177,7 +2177,72 @@ class Component extends DCLogic {
   }
 
   // ---------- autores (métodos) por esforço, como no fluxograma: cada autor um código ----------
-  autoresCat(ft) {
+  // tubulão sem base: lê os autores que o motor calculou (res.resultados[solo].autores); sem eles (cálculo
+  // salvo antes, tubulão com base, sapata), o catálogo antigo, sem mudança
+  linhaAutores(run) { const rs = (((run || {}).res || {}).resultados) || {}; return Object.keys(rs).map(k => rs[k]).find(x => x && x.autores) || null; }
+  // a linha do solo com autores_tombamento remontado a partir dos autores do motor (os detalhamentos de Broms do livro e Winkler leem dali)
+  linhaTb(r) {
+    const tbm = r && r.autores && r.autores.tombamento; if (!tbm) return r;
+    const at = {};
+    Object.keys(tbm).forEach(id => { const x = tbm[id] || {}, k = this.autorCurto(id); at[k] = Object.assign({}, x.detalhe || {}, x.nao_aplica ? { nao_aplica: x.nao_aplica } : {}, x.erro ? { erro: x.erro } : {}); });
+    return Object.assign({}, r, { autores_tombamento: Object.assign({}, r.autores_tombamento || {}, at) });
+  }
+  // id curto do autor (o mesmo do catálogo antigo, guardado em autoresRel dos projetos salvos)
+  autorCurto(id) { const k = String(id).split('.').pop(); return k === 'broms_planilha' ? 'broms' : k; }
+  autoresCat(ft, run) {
+    const lin = ft === 'tsb' ? this.linhaAutores(run) : null;
+    if (!lin) return this.autoresCatAntigo(ft);
+    const f = this.fmt.bind(this), ant = {};
+    this.autoresCatAntigo('tsb').forEach(e => e.autores.forEach(a => { if (a.ok && a.detalhe) ant[e.id + '/' + a.id] = a; }));
+    const ESF = [['compressao', 'Compressão'], ['arrancamento', 'Arrancamento'], ['tombamento', 'Tombamento'], ['armadura_fuste', 'Armadura do fuste (N1)'], ['estribos', 'Estribos (N2)']];
+    // autores ainda sem código (chips "aguardando"), com a posição entre os calculados
+    const AGUARDANDO = { compressao: [['decourt', 'Décourt-Quaresma', 'aguardando', 20], ['aoki', 'Aoki-Velloso', '', 30], ['alonso', 'Alonso', 'P2', 40]],
+      arrancamento: [['decourt', 'Décourt-Quaresma', '', 20], ['aoki', 'Aoki-Velloso', '', 30]],
+      tombamento: [['broms_mod', 'Broms modificado (argila)', '', 25], ['py', 'Curva P-y', 'P2', 40]] };
+    const PEND = s => (s === 'método novo, validar' ? 'validar' : s === 'informativo' ? 'informativo' : '');
+    const num = v => (Number.isInteger(v) ? f(v, 0) : f(v, Math.abs(v) < 1 ? 4 : 2));
+    const val = v => (v == null ? '—' : typeof v === 'number' ? (isFinite(v) ? num(v) : '—') : typeof v === 'boolean' ? (v ? 'sim' : 'não') : String(v));
+    const esc = v => v == null || ['number', 'string', 'boolean'].indexOf(typeof v) >= 0;
+    const UN = { kgf_m3: 'kgf/m³', kgf_m2: 'kgf/m²', kgf_cm2: 'kgf/cm²', kgfm2: 'kgf·m²', kgfm: 'kgf·m', kgf: 'kgf', kg_m: 'kg/m', cm2: 'cm²', m2: 'm²', mm: 'mm', cm: 'cm', m: 'm', graus: '°', percentual: '%' };
+    const rot = k => { const m = /_(kgf_m3|kgf_m2|kgf_cm2|kgfm2|kgfm|kgf|kg_m|cm2|m2|mm|cm|m|graus|percentual)$/.exec(k); return m ? k.slice(0, m.index).replace(/_/g, ' ') + ' (' + UN[m[1]] + ')' : k.replace(/_/g, ' '); };
+    const res = (r, esf, id) => (((r || {}).autores || {})[esf] || {})[id] || {};
+    // resumo curto do cartão (N1: barras e transpasse da linha do solo, padronizado entre solos; N2: estribo adotado)
+    const resumo = (esf, d, r) => {
+      if (esf === 'armadura_fuste') return [d.quantidade_barras != null && d.bitola_longitudinal_mm != null ? d.quantidade_barras + ' Ø' + f(d.bitola_longitudinal_mm, 1) : '', d.As_adotada_cm2 != null ? 'As ' + f(d.As_adotada_cm2, 2) + ' cm²' : '', r.transpasse_cm != null ? 'transpasse ' + f(r.transpasse_cm, 0) + ' cm' : ''].filter(Boolean).join(' · ');
+      if (esf === 'estribos') return d.bitola_estribo_adotada_mm != null ? 'Ø' + f(d.bitola_estribo_adotada_mm, 1) + ' c/' + f(d.espacamento_estribo_adotado_cm, 0) + ' cm' : '';
+      return '';
+    };
+    const valorPadrao = (x, esf, nome, inf, r) => {
+      const d = x.detalhe || {}, st = inf ? 'INFO' : x.atende === 'ATENDE' ? 'ATENDE' : x.atende === 'NÃO ATENDE' ? 'REVER' : 'NA';
+      const info = x.informacao || resumo(esf, d, r) || (st === 'NA' ? 'não se aplica' : '');
+      return { fs: x.fs, hip: x.hipotese != null && String(x.hipotese) !== nome ? x.hipotese : '', st, info };
+    };
+    const detalhePadrao = (x, esf, r) => {
+      const d = x.detalhe || {}, ks = Object.keys(d);
+      const params = (x.informacao ? [['Observação', x.informacao]] : []).concat(ks.filter(k => esc(d[k]) && !(esf === 'armadura_fuste' && k === 'transpasse_cm')).map(k => [rot(k), val(d[k])]));
+      if (esf === 'armadura_fuste' && r.transpasse_cm != null) params.push(['transpasse (padronizado entre solos)', f(r.transpasse_cm, 0) + ' cm']);
+      const kt = ks.find(k => Array.isArray(d[k]) && d[k].length && d[k].every(o => o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).every(c => esc(o[c]))));
+      const cols = kt ? Object.keys(d[kt][0]) : [];
+      return { formulas: (x.passos || []).slice(), params, head: cols.map(rot), rows: kt ? d[kt].map(o => cols.map(c => val(o[c]))) : [] };
+    };
+    const semCalc = x => (x.erro ? { formulas: ['Erro no cálculo deste autor: ' + x.erro], params: [], head: [], rows: [] } : { formulas: ['Não se aplica a este solo: ' + x.nao_aplica], params: [], head: [], rows: [] });
+    return ESF.map(([esf, nomeEsf]) => {
+      const calc = Object.keys(lin.autores[esf] || {}).map(id => {
+        const meta = (lin.autores[esf][id] || {}).autor || {}, k = this.autorCurto(id), velho = ant[esf + '/' + k], pend = PEND(meta.situacao), inf = pend === 'informativo';
+        const valor = r => { const x = res(r, esf, id);
+          if (x.erro) return { fs: null, hip: '', st: 'NA', info: 'erro: ' + x.erro };
+          if (x.nao_aplica) return { fs: null, hip: '', st: 'NA', info: 'não se aplica: ' + x.nao_aplica };
+          return velho && velho.valor && !inf ? velho.valor(r) : valorPadrao(x, esf, meta.nome || '', inf, r); };
+        const detalhe = (run, solo, r) => { const x = res(r, esf, id);
+          if (x.erro || x.nao_aplica) return /^winkler/.test(k) && x.nao_aplica && velho ? velho.detalhe(run, solo, r) : semCalc(x);
+          return velho ? velho.detalhe(run, solo, r) : detalhePadrao(x, esf, r); };
+        return { id: k, nome: meta.nome || k, ok: true, pend, relatorio: meta.relatorio !== false && !inf, valor, detalhe, ordem: meta.ordem != null ? meta.ordem : 99 };
+      });
+      const agu = (AGUARDANDO[esf] || []).filter(([id]) => !calc.some(a => a.id === id)).map(([id, nome, pend, ordem]) => ({ id, nome, ok: false, pend, relatorio: false, ordem }));
+      return { id: esf, nome: nomeEsf, autores: calc.concat(agu).sort((a, b) => a.ordem - b.ordem) };
+    }).filter(e => e.autores.length);
+  }
+  autoresCatAntigo(ft) {
     const f = this.fmt.bind(this), sap = ft === 'sap';
     const cg = (run, lado) => (run.entrada[lado === 'c' ? 'cargas_compressao' : 'cargas_tracao'] || []);
     const tipoC = (run, h) => { const c = cg(run, 'c').find(x => String(x.hipotese) === String(h)); return c && c.tipo_carga === 'construcao' ? 'Sem vento (1,0)' : 'Vento (1,3)'; };
@@ -2248,28 +2313,28 @@ class Component extends DCLogic {
         A('py', 'Curva P-y', false, 'P2')] }];
   }
   // autor que vai para o relatório (escolha do engenheiro; sem escolha, o primeiro calculado)
-  autorRel(ft, esf) {
-    const cat = this.autoresCat(ft).find(e => e.id === esf), esc = (((this.fundAtual().autoresRel || {})[ft]) || {})[esf];
-    const ok = cat ? cat.autores.filter(a => a.ok && a.pend !== 'informativo') : [];
+  autorRel(ft, esf, run) {
+    const cat = this.autoresCat(ft, run).find(e => e.id === esf), esc = (((this.fundAtual().autoresRel || {})[ft]) || {})[esf];
+    const ok = cat ? cat.autores.filter(a => a.ok && a.pend !== 'informativo' && a.relatorio !== false) : [];
     return (ok.find(a => a.id === esc) || ok[0] || {}).id;
   }
   autoresVals(run, solo, aba) {
     if (aba !== 'autores' && aba !== 'calc' && this.state.dimNivel !== 'autor') return { autGrupos: [], calc: null, temCalc: false, semCalc: true };
-    const ft = run.ft || 'tsb', r = (run.res.resultados || {})[solo] || {}, f = this.fmt.bind(this), cat = this.autoresCat(ft);
+    const ft = run.ft || 'tsb', r = this.linhaTb((run.res.resultados || {})[solo] || {}), f = this.fmt.bind(this), cat = this.autoresCat(ft, run);
     const det = this.state.autorDet || {};
     const autGrupos = cat.map(e => ({ nome: e.nome, autores: e.autores.map(a => {
-      const v = a.ok && a.valor ? a.valor(r) : null, rel = a.ok && this.autorRel(ft, e.id) === a.id;
+      const v = a.ok && a.valor ? a.valor(r) : null, rel = a.ok && this.autorRel(ft, e.id, run) === a.id, semRel = a.pend === 'informativo' || a.relatorio === false;
       const st = v ? ((v.st === 'INFO' || v.st === 'NA') ? v.info : (v.st === 'ATENDE' ? 'atende' : v.st ? 'não atende' : '—') + (v.info ? ' · ' + v.info : '')) + (a.pend === 'validar' && v.st !== 'NA' ? ' · método novo, validar' : '') : 'aguardando código' + (a.pend && a.pend !== 'aguardando' ? ' · ' + a.pend : '');
       return { nome: a.nome, fs: v && v.fs != null && isFinite(v.fs) ? f(v.fs, 2) : '—', hip: v && v.hip ? String(v.hip) : '', st,
         stC: !v || v.st === 'INFO' || v.st === 'NA' || !v.st ? 'var(--ax-texto2)' : v.st === 'ATENDE' ? 'var(--ax-sucesso)' : 'var(--ax-erro)', op: a.ok ? '1' : '.55', ok: a.ok, naoOk: !a.ok,
-        relT: a.pend === 'informativo' ? 'informativo' : v && v.st === 'NA' ? 'não se aplica' : rel ? 'No relatório' : 'Usar no relatório', relBg: rel ? 'var(--ax-primaria)' : 'var(--ax-card)', relC: rel ? '#fff' : a.pend === 'informativo' ? 'var(--ax-texto3)' : 'var(--ax-texto)',
-        onRel: () => { if (a.ok && a.pend !== 'informativo' && !(v && v.st === 'NA')) this.updFund(['autoresRel', ft, e.id], a.id); },
+        relT: semRel ? 'informativo' : v && v.st === 'NA' ? 'não se aplica' : rel ? 'No relatório' : 'Usar no relatório', relBg: rel ? 'var(--ax-primaria)' : 'var(--ax-card)', relC: rel ? '#fff' : semRel ? 'var(--ax-texto3)' : 'var(--ax-texto)',
+        onRel: () => { if (a.ok && !semRel && !(v && v.st === 'NA')) this.updFund(['autoresRel', ft, e.id], a.id); },
         onVer: () => { if (a.ok) this.setState({ autorDet: { esf: e.id, autor: a.id }, dimNivel: 'autor' }); } };
     }) }));
     // cálculo detalhado do autor escolhido (ou do primeiro calculado)
     const e = cat.find(x => x.id === det.esf) || cat[0], a = (e.autores.find(x => x.id === det.autor && x.ok) || e.autores.find(x => x.ok));
     const d = solo && a && a.detalhe ? a.detalhe(run, solo, r) : null;
-    const relA = !!a && this.autorRel(ft, e.id) === a.id, podeRel = !!a && a.pend !== 'informativo' && !(a.valor && (a.valor(r) || {}).st === 'NA');
+    const relA = !!a && this.autorRel(ft, e.id, run) === a.id, podeRel = !!a && a.pend !== 'informativo' && a.relatorio !== false && !(a.valor && (a.valor(r) || {}).st === 'NA');
     const mem = d ? this.passosAutor(ft, e.id, a.id, run, solo, r) : null;
     const calc = d ? { titulo: e.nome + ' · ' + a.nome + (solo ? ' · solo ' + solo : ''), autorNome: e.nome + ' · ' + a.nome, podeRel,
       temMem: !!mem, semMem: !mem, memDados: mem ? mem.dados.map(([l, v]) => ({ l, v })) : [],
@@ -2282,7 +2347,7 @@ class Component extends DCLogic {
       onRel: () => { if (podeRel) this.updFund(['autoresRel', ft, e.id], a.id); }, formulas: d.formulas.map(t => ({ t })), params: d.params.map(([l, v]) => ({ l, v })),
       head: d.head.map(t => ({ t })), rows: d.rows.map(c => ({ cells: c.map(t => ({ t: String(t) })) })), temTab: d.rows.length > 0,
       cols: 'repeat(' + Math.max(d.head.length, 1) + ',minmax(110px,1fr))',
-      esfChips: cat.map(x => { const aa = x.autores.find(y => y.ok); const on = x.id === e.id; return { t: x.nome, onClick: () => this.setState({ autorDet: { esf: x.id, autor: this.autorRel(ft, x.id) || (aa && aa.id) } }), bg: on ? 'var(--ax-primaria)' : 'var(--ax-card)', c: on ? '#fff' : 'var(--ax-texto)' }; }) } : null;
+      esfChips: cat.map(x => { const aa = x.autores.find(y => y.ok); const on = x.id === e.id; return { t: x.nome, onClick: () => this.setState({ autorDet: { esf: x.id, autor: this.autorRel(ft, x.id, run) || (aa && aa.id) } }), bg: on ? 'var(--ax-primaria)' : 'var(--ax-card)', c: on ? '#fff' : 'var(--ax-texto)' }; }) } : null;
     // visual: cartão por esforço com o autor do relatório em destaque; demais autores em etiquetas
     const VERDE = 'var(--ax-sucesso)', VERM = 'var(--ax-erro)', CINZA = 'var(--ax-texto3)';
     autGrupos.forEach(g => {
@@ -2298,7 +2363,7 @@ class Component extends DCLogic {
       g.autores.forEach(x => {
         const ehRel = x === rel;
         const ym = /y máx ([0-9.,]+)/.exec(x.st || '');
-        x.fsCurto = x.ok && x.fs !== '—' ? x.fs : ym ? ym[1] + ' mm' : '';
+        x.fsCurto = x.ok && x.fs !== '—' ? x.fs : ym ? ym[1] + ' mm' : x.ok && x.relT === 'informativo' ? x.st : '';
         x.pillBorda = x.ok ? 'solid' : 'dashed';
         x.pillBd = ehRel ? 'var(--ax-primaria)' : x.ok ? 'var(--ax-borda-forte)' : 'var(--ax-borda)';
         x.pillBg = ehRel ? 'var(--ax-primaria-suave)' : 'transparent';
@@ -2311,7 +2376,7 @@ class Component extends DCLogic {
   }
   autoresRelNomes(run) {
     const ft = run.ft || 'tsb';
-    return this.autoresCat(ft).map(e => { const id = this.autorRel(ft, e.id), a = e.autores.find(x => x.id === id); return a ? [e.nome, a.nome + (a.pend ? ' (' + a.pend + ')' : '')] : null; }).filter(Boolean);
+    return this.autoresCat(ft, run).map(e => { const id = this.autorRel(ft, e.id, run), a = e.autores.find(x => x.id === id); return a ? [e.nome, a.nome + (a.pend ? ' (' + a.pend + ')' : '')] : null; }).filter(Boolean);
   }
 
   // ---------- memória passo a passo de cada autor (mesmo layout para todos) ----------
