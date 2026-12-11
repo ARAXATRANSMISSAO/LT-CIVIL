@@ -1139,7 +1139,21 @@ label{justify-content:space-between}
                       <sc-for list="{{ n1Chips }}" as="b"><button sc-camel-on-click="{{ b.onClick }}" title="{{ b.tip }}" style="height:28px;padding:0 10px;border-radius:8px;border:1px solid {{ b.bd }};background:{{ b.bg }};color:{{ b.c }};font:600 12px 'JetBrains Mono',monospace;white-space:nowrap">{{ b.t }}</button></sc-for>
                     </div>
                     <div style="font:400 12px/1.45 'Inter',sans-serif;color:{{ n1InfoC }};max-width:420px;text-wrap:pretty">{{ n1Info }}</div>
-                    <div><button sc-camel-on-click="{{ onArmDet }}" style="height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--ax-borda-forte);background:var(--ax-card);color:var(--ax-texto);font:500 12.5px 'Inter',sans-serif;cursor:pointer">{{ armDetT }}</button></div>
+                  </sc-if>
+                  {{ plantaSvg }}
+                </div>
+                <div style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:4px 14px">
+                  <sc-for list="{{ esqReadout }}" as="r">
+                    <div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--ax-borda)">
+                      <span style="font:400 12px 'Inter',sans-serif;color:var(--ax-texto2)">{{ r.label }}</span>
+                      <span style="font:600 12.5px 'JetBrains Mono',monospace">{{ r.val }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <p style="margin:0;font:400 11.5px/1.5 'Inter',sans-serif;color:var(--ax-texto3)">Desenho esquemático gerado a partir das entradas; não substitui o detalhamento executivo.</p>
+              </div>
+            </div>
+            <div><button sc-camel-on-click="{{ onArmDet }}" style="height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--ax-borda-forte);background:var(--ax-card);color:var(--ax-texto);font:500 12.5px 'Inter',sans-serif;cursor:pointer">{{ armDetT }}</button></div>
           </sc-if>
 
           <sc-if value="{{ abaTabelas }}">
@@ -1216,21 +1230,6 @@ label{justify-content:space-between}
                 </div>
               </div>
             </sc-for>
-          </sc-if>
-
-                  {{ plantaSvg }}
-                </div>
-                <div style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:4px 14px">
-                  <sc-for list="{{ esqReadout }}" as="r">
-                    <div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--ax-borda)">
-                      <span style="font:400 12px 'Inter',sans-serif;color:var(--ax-texto2)">{{ r.label }}</span>
-                      <span style="font:600 12.5px 'JetBrains Mono',monospace">{{ r.val }}</span>
-                    </div>
-                  </sc-for>
-                </div>
-                <p style="margin:0;font:400 11.5px/1.5 'Inter',sans-serif;color:var(--ax-texto3)">Desenho esquemático gerado a partir das entradas; não substitui o detalhamento executivo.</p>
-              </div>
-            </div>
           </sc-if>
 
           <sc-if value="{{ abaAutores }}">
