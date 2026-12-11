@@ -2228,7 +2228,9 @@ class Component extends DCLogic {
     if (!lin) return this.autoresCatAntigo(ft);
     const f = this.fmt.bind(this), ant = {};
     this.autoresCatAntigo('tsb').forEach(e => e.autores.forEach(a => { if (a.ok && a.detalhe) ant[e.id + '/' + a.id] = a; }));
-    const ESF = [['compressao', 'Compressão'], ['arrancamento', 'Arrancamento'], ['tombamento', 'Tombamento'], ['armadura_fuste', 'Armadura do fuste (N1)'], ['estribos', 'Estribos (N2)']];
+    // só os esforços geotécnicos (com autores a comparar); N1 e N2 seguem como motores próprios no motor, mas são mostrados
+    // na aba Armaduras N1 · N2 (decisão da usuária em 11/12: o cartão estrutural repetia aquela aba)
+    const ESF = [['compressao', 'Compressão'], ['arrancamento', 'Arrancamento'], ['tombamento', 'Tombamento']];
     // autores ainda sem código (chips "aguardando"), com a posição entre os calculados
     const AGUARDANDO = { compressao: [['decourt', 'Décourt-Quaresma', 'aguardando', 20], ['aoki', 'Aoki-Velloso', '', 30], ['alonso', 'Alonso', 'P2', 40]],
       arrancamento: [['decourt', 'Décourt-Quaresma', '', 20], ['aoki', 'Aoki-Velloso', '', 30]],
