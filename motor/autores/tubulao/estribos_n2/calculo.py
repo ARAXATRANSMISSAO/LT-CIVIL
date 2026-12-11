@@ -1,6 +1,6 @@
 # Motor de autor (cada autor um código). Na página, este arquivo é juntado ao motor do tipo de fundação antes dele;
 # rodando em Python, o motor o carrega com exec. Para validar: python -X utf8 motor/autores/tubulao/estribos_n2/validar.py
-# Tubulão sem base · estribos (N2) · cisalhamento do fuste
+# Tubulão (com e sem base) · estribos (N2) · cisalhamento do fuste
 import math
 
 

@@ -44,6 +44,8 @@ PARTES = {
         "busca/tubulao.py"
     ],
     "tubulao_com_base.py": [
+        "autores/_base.py",
+        "autores/_maestro.py",
         "autores/tubulao_com_base/compressao_terzaghi/calculo.py",
         "autores/tubulao_com_base/tombamento_broms_planilha/calculo.py",
         "autores/tubulao_com_base/arrancamento_biarez/calculo.py",

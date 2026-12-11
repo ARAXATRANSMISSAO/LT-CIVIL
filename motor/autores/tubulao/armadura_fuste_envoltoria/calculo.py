@@ -1,6 +1,6 @@
 # Motor de autor (cada autor um código). Na página, este arquivo é juntado ao motor do tipo de fundação antes dele;
 # rodando em Python, o motor o carrega com exec. Para validar: python -X utf8 motor/autores/tubulao/armadura_fuste_envoltoria/validar.py
-# Tubulão sem base · armadura do fuste (N1) · envoltória N×M (NBR 6118)
+# Tubulão (com e sem base) · armadura do fuste (N1) · envoltória N×M (NBR 6118)
 import math
 import numpy as np
 

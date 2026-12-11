@@ -1,4 +1,4 @@
-# Tubulão sem base · estribos (N2) · cisalhamento do fuste
+# Tubulão (com e sem base) · estribos (N2) · cisalhamento do fuste
 
 - **Situação:** validado (planilha de tubulão)
 - **Fonte:** NBR 6118 (cisalhamento, modelo I); planilha de referência do tubulão

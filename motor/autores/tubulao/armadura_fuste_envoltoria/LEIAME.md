@@ -1,4 +1,4 @@
-# Tubulão sem base · armadura do fuste (N1) · envoltória N×M
+# Tubulão (com e sem base) · armadura do fuste (N1) · envoltória N×M
 
 - **Situação:** validado (planilha de tubulão)
 - **Fonte:** NBR 6118 (compatibilidade de deformações, 17.2; As máx. 8% em 17.3.5.3.2); critério de bitolas da planilha

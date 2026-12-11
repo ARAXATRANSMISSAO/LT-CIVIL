@@ -14,7 +14,7 @@ import math
 
 # Cada autor (método) fica num arquivo próprio em motor/autores/ (fluxograma: "cada autor um código").
 # No navegador, o programa junta esses arquivos antes deste motor; rodando direto em Python, são carregados aqui.
-PARTES = ['autores/tubulao_com_base/compressao_terzaghi/calculo.py', 'autores/tubulao_com_base/tombamento_broms_planilha/calculo.py', 'autores/tubulao_com_base/arrancamento_biarez/calculo.py', 'autores/tombamento_cap15/comum/calculo.py', 'autores/tombamento_cap15/broms_livro/calculo.py', 'autores/tombamento_cap15/winkler/calculo.py', 'busca/tubulao.py']
+PARTES = ['autores/_base.py', 'autores/_maestro.py', 'autores/tubulao_com_base/compressao_terzaghi/calculo.py', 'autores/tubulao_com_base/tombamento_broms_planilha/calculo.py', 'autores/tubulao_com_base/arrancamento_biarez/calculo.py', 'autores/tombamento_cap15/comum/calculo.py', 'autores/tombamento_cap15/broms_livro/calculo.py', 'autores/tombamento_cap15/winkler/calculo.py', 'busca/tubulao.py']
 if 'PARTES_CARREGADAS' not in globals():
     import os as _os
     for _p in PARTES:
@@ -1012,6 +1012,47 @@ def _afl(e, nome):
     return a.get(nome, []) if isinstance(a, dict) else a
 
 
+def montar_pacote(solo, geometria, materiais, fatores, cargas_compressao, cargas_tracao, armaduras, ordem, opcoes,
+                  estrutural=None) -> dict:
+    # Entrada única (JSON-able) de todos os autores de um solo.
+    return {
+        "tipo_fundacao": "tubulao_com_base",
+        "solo": dict(_dados(solo), ordem=ordem),
+        "fatores": dict(fatores),
+        "geometria": _dados(geometria),
+        "materiais": _dados(materiais),
+        "cargas_compressao": [_dados(c) for c in cargas_compressao],
+        "cargas_tracao": [_dados(c) for c in cargas_tracao],
+        "armaduras": _dados(armaduras),
+        "pesos": pesos_tubulao(geometria, materiais),
+        "opcoes": {k: opcoes[k] for k in ("excentricidade_vertical_mm", "excentricidade_horizontal_mm", "lancamento_mxmy", "metodo_n1",
+                                          "profundidade_tensao_admissivel", "acrescimo_nivelamento_n1_m")},
+        "estrutural": dict(estrutural or {}),
+    }
+
+
+def _pacote_geotecnico(solo, geometria, materiais, fatores, cargas_compressao, cargas_tracao):
+    # Pacote enxuto (só o que os autores de compressão/tombamento/arrancamento leem) para os invólucros abaixo,
+    # usados pela busca de dimensão ótima; a profundidade da tensão admissível vem da tabela do motor.
+    return {"tipo_fundacao": "tubulao_com_base", "solo": _dados(solo), "fatores": dict(fatores),
+            "geometria": _dados(geometria), "materiais": _dados(materiais),
+            "cargas_compressao": [_dados(c) for c in cargas_compressao], "cargas_tracao": [_dados(c) for c in cargas_tracao],
+            "pesos": pesos_tubulao(geometria, materiais),
+            "opcoes": {"profundidade_tensao_admissivel": PROFUNDIDADE_TENSAO_ADMISSIVEL[solo.nome]}}
+
+
+def verificar_compressao(solo, geometria, materiais, fatores, cargas_compressao):
+    return calc_tcb_compressao_terzaghi(_pacote_geotecnico(solo, geometria, materiais, fatores, cargas_compressao, []))["campos"]
+
+
+def verificar_tombamento(solo, geometria, materiais, fatores, todas_cargas):
+    return calc_tcb_tombamento_broms_planilha(_pacote_geotecnico(solo, geometria, materiais, fatores, todas_cargas, []))["campos"]
+
+
+def verificar_arrancamento_grenoble(solo, geometria, materiais, cargas_tracao):
+    return calc_tcb_arrancamento_biarez(_pacote_geotecnico(solo, geometria, materiais, {}, [], cargas_tracao))["campos"]
+
+
 def rodar(entrada_json):
     global NOME_TORRE, TIPO_DE_FUNDACAO, STUB_CALCULADO, EXCENTRICIDADE_VERTICAL_MM, EXCENTRICIDADE_HORIZONTAL_MM
     global MATERIAIS, SOLOS, GEOMETRIAS, CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS, METODO_N1
@@ -1044,6 +1085,17 @@ def rodar(entrada_json):
     ARMADURAS = Armaduras(**e["armaduras"])
     todas_cargas = CARGAS_COMPRESSAO + CARGAS_TRACAO
     GEOMETRIAS = {}
+    if e.get("modo") == "pacotes":   # só monta o pacote de cada solo (gera os pacote.json), sem calcular
+        pacs = {}
+        for s in SOLOS:
+            g = Geometria(**geos[s.nome])
+            opcoes = {"excentricidade_vertical_mm": EXCENTRICIDADE_VERTICAL_MM, "excentricidade_horizontal_mm": EXCENTRICIDADE_HORIZONTAL_MM,
+                      "lancamento_mxmy": LANCAMENTO_MXMY, "metodo_n1": METODO_N1,
+                      "profundidade_tensao_admissivel": PROFUNDIDADE_TENSAO_ADMISSIVEL[s.nome],
+                      "acrescimo_nivelamento_n1_m": ACRESCIMO_NIVELAMENTO_N1_M}
+            pacs[s.nome] = montar_pacote(s, g, MATERIAIS, fatores_solo(s, ORDEM_SOLOS[s.nome]), CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS,
+                                         ORDEM_SOLOS[s.nome], opcoes)
+        return json.dumps(pacs, default=float)
     resultados, quantitativos, erros = {}, {}, {}
     for indice, solo in enumerate(SOLOS):
         try:
@@ -1053,9 +1105,14 @@ def rodar(entrada_json):
             linha = {"solo": solo.nome, "D_m": geometria.diametro_m, "Db_m": geometria.diametro_base_m,
                      "La_m": geometria.altura_alargamento_m, "Lb_m": geometria.altura_rodape_m,
                      "Lf_m": geometria.comprimento_fuste_m, "L_enterrado_m": geometria.comprimento_enterrado_m}
-            linha.update(verificar_compressao(solo, geometria, MATERIAIS, fatores, CARGAS_COMPRESSAO))
-            linha.update(verificar_tombamento(solo, geometria, MATERIAIS, fatores, todas_cargas))
-            linha.update(verificar_arrancamento_grenoble(solo, geometria, MATERIAIS, CARGAS_TRACAO))
+            opcoes = {"excentricidade_vertical_mm": EXCENTRICIDADE_VERTICAL_MM, "excentricidade_horizontal_mm": EXCENTRICIDADE_HORIZONTAL_MM,
+                      "lancamento_mxmy": LANCAMENTO_MXMY, "metodo_n1": METODO_N1,
+                      "profundidade_tensao_admissivel": PROFUNDIDADE_TENSAO_ADMISSIVEL[solo.nome],
+                      "acrescimo_nivelamento_n1_m": ACRESCIMO_NIVELAMENTO_N1_M}
+            pacote = montar_pacote(solo, geometria, MATERIAIS, fatores, CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS, ORDEM_SOLOS[solo.nome], opcoes)
+            linha["autores"] = {esf: rodar_autores("tubulao_com_base", esf, pacote) for esf in ("compressao", "tombamento", "arrancamento")}
+            for esf in ("compressao", "tombamento", "arrancamento"):
+                linha.update(padrao(linha["autores"][esf], opcoes)["campos"])
             r2 = dimensionar_n2(geometria, MATERIAIS, todas_cargas, ARMADURAS)
             r1 = dimensionar_n1(solo, geometria, MATERIAIS, fatores, CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS,
                                 r2["bitola_estribo_adotada_mm"], EXCENTRICIDADE_VERTICAL_MM, EXCENTRICIDADE_HORIZONTAL_MM)
@@ -1065,8 +1122,11 @@ def rodar(entrada_json):
             linha["fatores"] = fatores
             # autores do cap. 15 (Velloso e Lopes): Broms do livro e Winkler, para a aba Autores
             linha["autores_tombamento"] = autores_tombamento(solo, geometria, MATERIAIS, fatores, todas_cargas, linha.get("MRd_n1_kgfm"))
+            _guardar_autores(linha["autores"])
             resultados[solo.nome] = linha
             quantitativos[solo.nome] = _quantitativos(solo.nome, linha, _afl(e, solo.nome), TIPO_DE_FUNDACAO)
+        except ErroAutor as ex:
+            erros[solo.nome] = str(ex)
         except Exception as ex:
             erros[solo.nome] = f"{type(ex).__name__}: {ex}"
     _padronizar_transpasse(resultados)

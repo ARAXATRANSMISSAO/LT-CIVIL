@@ -204,12 +204,12 @@ def dimensionar_n1_abaco(*args, **kwargs):
 
 
 def dimensionar_n1_envoltoria(*args, **kwargs):
-    # Invólucro do autor da envoltória (motor/autores/tubulao_sem_base/armadura_fuste_envoltoria).
+    # Invólucro do autor da envoltória (motor/autores/tubulao/armadura_fuste_envoltoria).
     return calc_tub_armadura_fuste_envoltoria(_pacote_n1(*args, **kwargs))["campos"]
 
 
 def dimensionar_n2(geometria, materiais, todas_cargas, armaduras):
-    # Invólucro do autor de estribos (motor/autores/tubulao_sem_base/estribos_n2): devolve os campos de sempre.
+    # Invólucro do autor de estribos (motor/autores/tubulao/estribos_n2): devolve os campos de sempre.
     pacote = {"geometria": _dados(geometria), "materiais": _dados(materiais), "cargas_compressao": [_dados(c) for c in todas_cargas],
               "cargas_tracao": [], "armaduras": _dados(armaduras)}
     return calc_tub_estribos_n2(pacote)["campos"]

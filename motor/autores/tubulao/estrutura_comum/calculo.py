@@ -1,4 +1,4 @@
-# Helpers comuns da estrutura do tubulão sem base (N1 e N2): recortados sem alteração de motor/tubulao_sem_base.py.
+# Helpers comuns da estrutura dos tubulões com e sem base (N1 e N2): recortados sem alteração de motor/tubulao_sem_base.py.
 # Na página, este arquivo é juntado ao motor antes dele; rodando em Python, o motor o carrega com exec. Não registra autor.
 import math
 import numpy as np
