@@ -1228,8 +1228,9 @@ label{justify-content:space-between}
             <div style="display:flex;flex-direction:column;gap:14px">
               <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:4px">SOLO</span><sc-for list="{{ soloChips }}" as="c"><button sc-camel-on-click="{{ c.onClick }}" style="height:32px;min-width:44px;padding:0 12px;border-radius:8px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.c }};font:600 13px 'JetBrains Mono',monospace">{{ c.t }}</button></sc-for></div>
               <sc-if value="{{ semSolosOk }}"><div style="padding:14px 16px;border:1px dashed var(--ax-borda-forte);border-radius:12px;font:500 13px 'Inter',sans-serif;color:var(--ax-texto2)">Nenhum solo foi calculado — veja os erros acima.</div></sc-if>
+              <sc-if value="{{ temEst }}"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-top:4px">VERIFICAÇÕES GEOTÉCNICAS</span></sc-if>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
-                <sc-for list="{{ autGrupos }}" as="g">
+                <sc-for list="{{ autGeo }}" as="g">
                   <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-left:4px solid {{ g.cor }};border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
                       <div style="display:flex;flex-direction:column;gap:2px">
@@ -1250,6 +1251,31 @@ label{justify-content:space-between}
                   </section>
                 </sc-for>
               </div>
+              <sc-if value="{{ temEst }}">
+                <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-top:10px">DIMENSIONAMENTO ESTRUTURAL</span>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+                  <sc-for list="{{ autEst }}" as="g">
+                    <section style="background:var(--ax-cab);border:1px solid var(--ax-borda);border-left:4px solid {{ g.cor }};border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:8px">
+                      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+                        <div style="display:flex;flex-direction:column;gap:2px">
+                          <span style="font:600 13.5px 'Inter',sans-serif;color:var(--ax-texto)">{{ g.nome }}</span>
+                          <span style="font:400 12px 'Inter',sans-serif;color:var(--ax-texto2)">{{ g.relNome }}</span>
+                        </div>
+                        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                          <sc-if value="{{ g.temFs }}"><span style="font:600 18px/1 'JetBrains Mono',monospace;color:{{ g.cor }}">{{ g.relFs }}</span></sc-if>
+                          <span style="padding:2px 10px;border-radius:9999px;background:{{ g.badgeBg }};color:{{ g.cor }};font:600 11px 'Inter',sans-serif">{{ g.relSt }}</span>
+                        </div>
+                      </div>
+                      <sc-if value="{{ g.temInfo }}"><span style="font:400 11.5px 'JetBrains Mono',monospace;color:var(--ax-texto2)">{{ g.relInfo }}</span></sc-if>
+                      <div style="display:flex;flex-wrap:wrap;gap:6px">
+                        <sc-for list="{{ g.autores }}" as="a">
+                          <button sc-camel-on-click="{{ a.onVer }}" title="{{ a.dica }}" style="display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:9999px;border:1px {{ a.pillBorda }} {{ a.pillBd }};background:{{ a.pillBg }};color:{{ a.pillC }};font:500 12px 'Inter',sans-serif;cursor:{{ a.cursor }}">{{ a.nome }}<span style="font:600 11.5px 'JetBrains Mono',monospace;color:{{ a.stC }}">{{ a.fsCurto }}</span></button>
+                        </sc-for>
+                      </div>
+                    </section>
+                  </sc-for>
+                </div>
+              </sc-if>
             </div>
           </sc-if>
 
@@ -2333,10 +2359,11 @@ class Component extends DCLogic {
     return (ok.find(a => a.id === esc) || ok[0] || {}).id;
   }
   autoresVals(run, solo, aba) {
-    if (aba !== 'autores' && aba !== 'calc' && this.state.dimNivel !== 'autor') return { autGrupos: [], calc: null, temCalc: false, semCalc: true };
+    if (aba !== 'autores' && aba !== 'calc' && this.state.dimNivel !== 'autor') return { autGrupos: [], autGeo: [], autEst: [], temEst: false, calc: null, temCalc: false, semCalc: true };
     const ft = run.ft || 'tsb', r = this.linhaTb((run.res.resultados || {})[solo] || {}), f = this.fmt.bind(this), cat = this.autoresCat(ft, run);
     const det = this.state.autorDet || {};
-    const autGrupos = cat.map(e => ({ nome: e.nome, autores: e.autores.map(a => {
+    const ESTRUT = ['armadura_fuste', 'estribos', 'armadura_base', 'puncao'];   // dimensionamento estrutural: bloco à parte na aba
+    const autGrupos = cat.map(e => ({ nome: e.nome, estrutural: ESTRUT.indexOf(e.id) >= 0, autores: e.autores.map(a => {
       const v = a.ok && a.valor ? a.valor(r) : null, rel = a.ok && this.autorRel(ft, e.id, run) === a.id, semRel = a.pend === 'informativo' || a.relatorio === false;
       const st = v ? ((v.st === 'INFO' || v.st === 'NA') ? v.info : (v.st === 'ATENDE' ? 'atende' : v.st ? 'não atende' : '—') + (v.info ? ' · ' + v.info : '')) + (a.pend === 'validar' && v.st !== 'NA' ? ' · método novo, validar' : '') : 'aguardando código' + (a.pend && a.pend !== 'aguardando' ? ' · ' + a.pend : '');
       return { nome: a.nome, fs: v && v.fs != null && isFinite(v.fs) ? f(v.fs, 2) : '—', hip: v && v.hip ? String(v.hip) : '', st,
@@ -2371,6 +2398,7 @@ class Component extends DCLogic {
       g.badgeBg = atende ? 'var(--ax-sucesso-suave)' : naoAt ? 'var(--ax-erro-suave)' : 'var(--ax-cab)';
       g.relNome = rel ? 'no relatório: ' + rel.nome + (rel.hip ? ' · hipótese ' + rel.hip : '') : '';
       g.relFs = rel && rel.fs !== '—' ? 'FS ' + rel.fs : '—';
+      g.temFs = g.relFs !== '—';
       g.relSt = atende ? 'atende' : naoAt ? 'não atende' : 'sem resultado';
       const extra = rel ? rel.st.replace(/^(não atende|atende)( · )?/, '').replace(/ · método novo, validar$/, '') : '';
       g.relInfo = extra; g.temInfo = !!extra;
@@ -2386,7 +2414,8 @@ class Component extends DCLogic {
         x.dica = x.ok ? x.st + ' — clique para ver o cálculo' : x.st;
       });
     });
-    return { autGrupos, calc, temCalc: !!calc, semCalc: !calc };
+    const autGeo = autGrupos.filter(g => !g.estrutural), autEst = autGrupos.filter(g => g.estrutural);
+    return { autGrupos, autGeo, autEst, temEst: autEst.length > 0, calc, temCalc: !!calc, semCalc: !calc };
   }
   autoresRelNomes(run) {
     const ft = run.ft || 'tsb';
