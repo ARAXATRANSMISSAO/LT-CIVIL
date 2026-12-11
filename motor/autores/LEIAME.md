@@ -2,23 +2,27 @@
 
 Cada pasta é um método de cálculo (autor) com código separado, como pede o fluxograma ("cada autor um código"):
 
-| Pasta | Método | Situação |
-|---|---|---|
-| `sapata/compressao_terzaghi` | Compressão da sapata · Terzaghi e critério empírico | validado (planilha) |
-| `sapata/arrancamento_biarez` | Arrancamento da sapata · Biarez (Grenoble) | validado (planilha) |
-| `sapata/tombamento_sapata` | Tombamento da sapata · método da planilha (P3) | validado (planilha) |
-| `sapata/deslizamento_sapata` | Deslizamento da sapata · método da planilha (P3) | validado (planilha) |
-| `tubulao_sem_base/compressao_terzaghi` | Compressão do tubulão sem base · Terzaghi | validado (planilha) |
-| `tubulao_sem_base/arrancamento_biarez` | Arrancamento do tubulão sem base · Biarez | validado (planilha) |
-| `tubulao_sem_base/tombamento_broms_planilha` | Tombamento do tubulão sem base · Broms (planilha ARAXA) | validado (planilha) |
-| `tubulao_com_base/compressao_terzaghi` | Compressão do tubulão com base · Terzaghi | validado (planilha) |
-| `tubulao_com_base/arrancamento_biarez` | Arrancamento do tubulão com base · Biarez (modelo TB) | validado (planilha) |
-| `tubulao_com_base/tombamento_broms_planilha` | Tombamento do tubulão com base · Broms (planilha ARAXA) | validado (planilha) |
-| `tombamento_cap15/broms_livro` | Tombamento dos tubulões · Broms (Velloso e Lopes) | método novo, validar |
-| `tombamento_cap15/winkler` | Tombamento dos tubulões · Winkler (≤ 25 mm) | método novo, validar |
-| `tombamento_cap15/comum` | Tabelas de solo e auxiliares do cap. 15 | — |
+| Pasta | Esforço | Método | Situação |
+|---|---|---|---|
+| `sapata/compressao_terzaghi` | compressão | Compressão da sapata · Terzaghi e critério empírico | validado (planilha) |
+| `sapata/arrancamento_biarez` | arrancamento | Arrancamento da sapata · Biarez (Grenoble) | validado (planilha) |
+| `sapata/tombamento_sapata` | tombamento | Tombamento da sapata · método da planilha (P3) | validado (planilha) |
+| `sapata/deslizamento_sapata` | deslizamento | Deslizamento da sapata · método da planilha (P3) | validado (planilha) |
+| `tubulao_sem_base/compressao_terzaghi` | compressão | Compressão do tubulão sem base · Terzaghi | validado (planilha) |
+| `tubulao_sem_base/arrancamento_biarez` | arrancamento | Arrancamento do tubulão sem base · Biarez | validado (planilha) |
+| `tubulao_sem_base/tombamento_broms_planilha` | tombamento | Tombamento do tubulão sem base · Broms (planilha ARAXA) | validado (planilha) |
+| `tubulao_sem_base/estribos_n2` | estribos | Estribos (N2) do tubulão sem base · NBR 6118, cisalhamento (modelo I) | validado (planilha) |
+| `tubulao_sem_base/armadura_fuste_envoltoria` | armadura do fuste | Armadura do fuste (N1) do tubulão sem base · envoltória, NBR 6118 | validado (planilha) |
+| `tubulao_sem_base/armadura_fuste_abaco` | armadura do fuste | Armadura do fuste (N1) do tubulão sem base · ábaco | informativo |
+| `tubulao_sem_base/estrutura_comum` | — | Helpers da estrutura (momento no fuste, ábacos); não registra autor | — |
+| `tubulao_com_base/compressao_terzaghi` | compressão | Compressão do tubulão com base · Terzaghi | validado (planilha) |
+| `tubulao_com_base/arrancamento_biarez` | arrancamento | Arrancamento do tubulão com base · Biarez (modelo TB) | validado (planilha) |
+| `tubulao_com_base/tombamento_broms_planilha` | tombamento | Tombamento do tubulão com base · Broms (planilha ARAXA) | validado (planilha) |
+| `tombamento_cap15/broms_livro` | tombamento | Tombamento dos tubulões · Broms (Velloso e Lopes) | método novo, validar |
+| `tombamento_cap15/winkler` | tombamento | Tombamento dos tubulões · Winkler (≤ 25 mm) | método novo, validar |
+| `tombamento_cap15/comum` | — | Tabelas de solo e auxiliares do cap. 15 | — |
 
-Em cada pasta: `calculo.py` (o código do método), `LEIAME.md` (expressões e fonte), `exemplo*.json` (entrada),
+Em cada pasta: `calculo.py` (o código do método), `LEIAME.md` (expressões e fonte), `exemplo*.json` (entrada), `pacote.json` (entrada do autor, ver Contrato),
 `esperado.json` (resultado aceito) e `validar.py`:
 
 ```
@@ -27,3 +31,31 @@ python -X utf8 motor/autores/<pasta>/validar.py --gravar  # grava os valores atu
 ```
 
 Depois de alterar um `calculo.py`, rode `python -X utf8 motor/embutir.py` para atualizar a cópia dentro do index.html.
+
+## Contrato
+
+O autor é uma função `calc_*(pacote) -> dict`, registrada com `registrar(meta, fn)` (`_base.py`). O `pacote` é um JSON
+com tudo o que o autor lê, montado pelo motor do tipo para cada solo:
+
+- `solo`, `geometria`, `materiais`, `armaduras`: dados da entrada, com os valores derivados;
+- `cargas_compressao`, `cargas_tracao`: as cargas por hipótese;
+- `fatores`: fatores do solo (Kp, Nq, ...);
+- `opcoes`: excentricidades, lançamento Mx/My, método da N1;
+- `estrutural`: dados que só existem depois da estrutura (`bitola_estribo_mm` da N2; `Mu_n1_kgfm` da N1).
+  Os autores que precisam deles rodam depois da N1.
+
+O resultado tem: `fs` (número ou nulo), `atende` (`ATENDE`, `NÃO ATENDE` ou `NA`), `hipotese` (a que governa),
+`hipoteses` (lista com nome, fs e atende de cada uma), `detalhe` (valores intermediários), `passos` (a memória de
+cálculo em texto) e `campos` (chaves que vão para a linha de resultado quando o autor é o padrão). Opcionais:
+`nao_aplica` (motivo de o método não valer para o caso), `erro` (o autor falhou; o motor não cai) e `informacao`.
+
+Rodar um autor sozinho, com o `pacote.json` da pasta (nas pastas do cap. 15, `pacote_tubulao_sem_base.json`),
+imprime `{id: resultado}`:
+
+```
+python -X utf8 motor/autores/_base.py motor/autores/<tipo>/<pasta>/calculo.py motor/autores/<tipo>/<pasta>/pacote.json
+```
+
+Os helpers das pastas irmãs `estrutura_comum` e `comum` são carregados antes do autor. Os `pacote.json` das pastas do
+tubulão sem base foram gerados do 1º solo do exemplo (`arrancamento_biarez/exemplo.json`) com `"modo": "pacotes"`,
+e o `estrutural` vem do cálculo completo desse solo.

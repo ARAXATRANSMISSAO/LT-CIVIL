@@ -17,7 +17,6 @@ def calc_tsb_armadura_fuste_abaco(pacote):
         md = momento_no_fuste(carga, solo, geometria, materiais, fatores["Kp"], excentricidade_vertical_mm, excentricidade_horizontal_mm)
         casos_c.append((carga.hipotese, nd, md))
     caso_c = max(casos_c, key=lambda x: x[2])
-    print(f"Solo {solo.nome} | Hipótese {caso_c[0]} | Momento crítico de compressão = {caso_c[2]} kgf.m")
     casos_t = []
     for carga in cargas_tracao:
         nd = arred_excel(carga.vertical_kgf * materiais.coef_estrutural, 0)

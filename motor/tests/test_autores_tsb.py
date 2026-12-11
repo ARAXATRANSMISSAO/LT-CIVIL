@@ -266,3 +266,35 @@ def test_erro_do_padrao_mantem_texto_original():
     with pytest.raises(mod.ErroAutor) as ex:
         mod.rodar_autores("teste", {})
     assert str(ex.value) == "ValueError: Nenhuma combinação X"
+
+
+PASTAS_ISOLADAS = [
+    ("tubulao_sem_base/compressao_terzaghi", "pacote.json"),
+    ("tubulao_sem_base/tombamento_broms_planilha", "pacote.json"),
+    ("tubulao_sem_base/arrancamento_biarez", "pacote.json"),
+    ("tubulao_sem_base/estribos_n2", "pacote.json"),
+    ("tubulao_sem_base/armadura_fuste_envoltoria", "pacote.json"),
+    ("tubulao_sem_base/armadura_fuste_abaco", "pacote.json"),
+    ("tombamento_cap15/broms_livro", "pacote_tubulao_sem_base.json"),
+    ("tombamento_cap15/winkler", "pacote_tubulao_sem_base.json"),
+]
+
+
+@pytest.mark.parametrize("pasta,arquivo", PASTAS_ISOLADAS)
+def test_rodar_isolado(pasta, arquivo):
+    """O autor roda sozinho com o pacote.json da pasta e dá os mesmos campos da saída completa do motor."""
+    from conftest import rodar_tsb
+    base = MOTOR / "autores" / pasta
+    ns = {}
+    caminho_base = MOTOR / "autores" / "_base.py"
+    exec(compile(caminho_base.read_text(encoding="utf-8"), str(caminho_base), "exec"), ns)
+    with contextlib.redirect_stdout(io.StringIO()):
+        isolado = ns["rodar_isolado"](str(base / "calculo.py"), str(base / arquivo))
+        completo = rodar_tsb(EXEMPLO)
+    solo = json.loads((base / arquivo).read_text(encoding="utf-8"))["solo"]["nome"]
+    autores = completo["resultados"][solo]["autores"]
+    todos = {i: r for esf in autores.values() for i, r in esf.items()}
+    assert isolado
+    for id_, r in isolado.items():
+        assert "erro" not in r, r
+        assert r["campos"] == todos[id_]["campos"], id_

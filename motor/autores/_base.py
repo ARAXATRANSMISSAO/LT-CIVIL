@@ -85,10 +85,30 @@ def rodar_isolado(caminho_calculo, caminho_pacote):
         while not os.path.exists(os.path.join(pasta, "_base.py")) and os.path.dirname(pasta) != pasta:
             pasta = os.path.dirname(pasta)
         aqui = os.path.join(pasta, "_base.py")
+    # helpers das pastas irmãs (estrutura_comum, comum), quando existem, entram antes do autor
+    tipo = os.path.dirname(os.path.dirname(os.path.abspath(caminho_calculo)))
+    ajudas = [c for c in (os.path.join(tipo, n, "calculo.py") for n in ("estrutura_comum", "comum")) if os.path.exists(c)]
     ns = {}
-    for caminho in (aqui, caminho_calculo):
+    for caminho in [aqui] + ajudas + [caminho_calculo]:
         with open(caminho, encoding="utf-8") as f:
             exec(compile(f.read(), caminho, "exec"), ns)
     with open(caminho_pacote, encoding="utf-8") as f:
         pacote = json.load(f)
     return {m["id"]: ns["executar"](m, pacote) for m in ns["REGISTRO"]}
+
+
+def _linha_de_comando():
+    import sys
+    return len(sys.argv) > 0 and sys.argv[0].replace("\\", "/").endswith("autores/_base.py") and __name__ == "__main__"
+
+
+if _linha_de_comando():  # só quando este arquivo é o script (na página e nos motores, __main__ é outro)
+    # python -X utf8 motor/autores/_base.py <pasta>/calculo.py <pasta>/pacote.json  ->  imprime {id: resultado}
+    import json
+    import sys
+    if len(sys.argv) != 3:
+        sys.exit("uso: python -X utf8 motor/autores/_base.py <pasta>/calculo.py <pasta>/pacote.json")
+    _res = rodar_isolado(sys.argv[1], sys.argv[2])
+    for _r in _res.values():
+        _r.pop("fn", None)
+    print(json.dumps(_res, ensure_ascii=False, indent=1, default=float))
