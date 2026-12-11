@@ -174,3 +174,42 @@ def test_wrappers_n1_n2_tcb_mantem_assinatura():
         d = mod.dimensionar_n1(*args)
         n2 = mod.dimensionar_n2(geo, mat, cc + ct, arm)
     assert "omega" in a and "mxmy_n1" in v and d == v and "cisalhamento" in n2
+
+
+PASTAS_ISOLADAS_TCB = [
+    ("tubulao_com_base/compressao_terzaghi", "pacote.json"),
+    ("tubulao_com_base/tombamento_broms_planilha", "pacote.json"),
+    ("tubulao_com_base/arrancamento_biarez", "pacote.json"),
+    ("tubulao_com_base/armadura_fuste_abaco", "pacote.json"),
+    ("tubulao/estribos_n2", "pacote_tubulao_com_base.json"),
+    ("tubulao/armadura_fuste_envoltoria", "pacote_tubulao_com_base.json"),
+    ("tombamento_cap15/broms_livro", "pacote_tubulao_com_base.json"),
+    ("tombamento_cap15/winkler", "pacote_tubulao_com_base.json"),
+]
+
+
+@pytest.mark.parametrize("pasta,arquivo", PASTAS_ISOLADAS_TCB)
+def test_rodar_isolado_tcb(pasta, arquivo):
+    """O autor roda sozinho com o pacote da pasta e dá o mesmo resultado da saída completa do motor com base."""
+    from conftest import comparar, rodar_motor
+    base = MOTOR / "autores" / pasta
+    ns = {}
+    caminho_base = MOTOR / "autores" / "_base.py"
+    exec(compile(caminho_base.read_text(encoding="utf-8"), str(caminho_base), "exec"), ns)
+    with contextlib.redirect_stdout(io.StringIO()):
+        isolado = ns["rodar_isolado"](str(base / "calculo.py"), str(base / arquivo))
+        completo = rodar_motor("tubulao_com_base", PRIMEIRO)
+    pacote = json.loads((base / arquivo).read_text(encoding="utf-8"))
+    assert pacote["tipo_fundacao"] == "tubulao_com_base"
+    linha = completo["resultados"][pacote["solo"]["nome"]]
+    todos = {i: r for esf in linha["autores"].values() for i, r in esf.items()}
+    assert isolado and not any(i.startswith("tsb.") for i in isolado)
+    for id_, r in isolado.items():
+        assert "erro" not in r, r
+        c = todos[id_]
+        for k in ("fs", "atende", "hipotese", "nao_aplica", "informacao", "passos"):
+            assert r.get(k) == c.get(k), (id_, k)
+        assert "campos" not in c and set(c.get("detalhe", {})) <= set(r.get("detalhe", {})), id_
+        assert comparar({k: r["detalhe"][k] for k in c.get("detalhe", {})}, c.get("detalhe", {})) == [], id_
+        if c["autor"]["padrao"]:
+            assert comparar({k: linha[k] for k in r["campos"]}, r["campos"], ignorar={"transpasse_cm"}) == [], id_

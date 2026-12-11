@@ -1,0 +1,132 @@
+{
+ "tipo_fundacao": "tubulao_com_base",
+ "solo": {
+  "nome": "I",
+  "gamma_kgf_m3": 1700,
+  "phi_graus": 30,
+  "coesao_kgf_m2": 0,
+  "aderencia_kgf_cm2": 0.3,
+  "submerso": false,
+  "ordem": 0
+ },
+ "fatores": {
+  "tan_phi": 0.57735,
+  "Nq": 18.401107,
+  "Nc": 30.139615,
+  "Ngamma": 22.402458,
+  "Sq": 1.57735,
+  "Sc": 1.610529,
+  "Sgamma": 0.6,
+  "Kp": 3.0
+ },
+ "geometria": {
+  "diametro_m": 1.0,
+  "comprimento_enterrado_m": 4,
+  "afloramento_min_m": 0.3,
+  "afloramento_max_m": 1.8,
+  "diametro_base_m": 2.0,
+  "altura_rodape_m": 0.2,
+  "angulo_base_graus": 60,
+  "altura_alargamento_m": 0.7000000000000001,
+  "comprimento_fuste_m": 3.0999999999999996,
+  "comprimento_equivalente_m": 3.4499999999999997,
+  "area_base_m2": 3.141592653589793,
+  "altura_min_m": 4.3,
+  "altura_max_m": 5.8,
+  "area_m2": 0.7853981633974483
+ },
+ "materiais": {
+  "fck_mpa": 25,
+  "fyk_mpa": 500,
+  "gamma_aco": 1.15,
+  "gamma_concreto": 2.2,
+  "peso_especifico_concreto_kgf_m3": 2500,
+  "peso_especifico_aco_kgf_m3": 7850,
+  "cobrimento_cm": 5,
+  "coef_geotecnico": 1.1,
+  "coef_estrutural": 1.1,
+  "fyd_mpa": 434.78,
+  "fcd_mpa": 11.364,
+  "fctk_inf_mpa": 1.795,
+  "alfa_v2": 0.9,
+  "fbd_mpa": 1.836
+ },
+ "cargas_compressao": [
+  {
+   "hipotese": "1",
+   "vertical_kgf": 20500,
+   "transversal_kgf": 1800,
+   "longitudinal_kgf": 2740,
+   "tipo_carga": "vento",
+   "horizontal_kgf": 3278.4
+  },
+  {
+   "hipotese": "2",
+   "vertical_kgf": 20480,
+   "transversal_kgf": 3160,
+   "longitudinal_kgf": 1380,
+   "tipo_carga": "vento",
+   "horizontal_kgf": 3448.2
+  }
+ ],
+ "cargas_tracao": [
+  {
+   "hipotese": "1",
+   "vertical_kgf": 16170,
+   "transversal_kgf": 2730,
+   "longitudinal_kgf": 960,
+   "tipo_carga": "vento",
+   "horizontal_kgf": 2893.9
+  },
+  {
+   "hipotese": "2T",
+   "vertical_kgf": 13620,
+   "transversal_kgf": 3210,
+   "longitudinal_kgf": 230,
+   "tipo_carga": "vento",
+   "horizontal_kgf": 3218.3
+  }
+ ],
+ "armaduras": {
+  "bitolas_longitudinais_disponiveis_mm": [
+   10,
+   12.5,
+   16,
+   20,
+   25
+  ],
+  "bitolas_estribos_disponiveis_mm": [
+   6.3,
+   8
+  ],
+  "espacamento_longitudinal_min_cm": 7,
+  "espacamento_longitudinal_ideal_min_cm": 10,
+  "espacamento_longitudinal_ideal_max_cm": 12,
+  "espacamento_longitudinal_max_cm": 15,
+  "taxa_minima_longitudinal": 0.004,
+  "espacamentos_estribo_permitidos_cm": [
+   10.0,
+   15.0
+  ],
+  "alfa_gancho": 1.0
+ },
+ "pesos": {
+  "volume_escavacao_m3": 4.34586983746588,
+  "volume_concreto_min_m3": 4.581489286485114,
+  "volume_concreto_max_m3": 5.759586531581287,
+  "peso_proprio_min_kgf": 11453.723216212786,
+  "peso_proprio_max_kgf": 14398.966328953218
+ },
+ "opcoes": {
+  "excentricidade_vertical_mm": 13.295000000000002,
+  "excentricidade_horizontal_mm": 0.0,
+  "lancamento_mxmy": "eixo",
+  "metodo_n1": "envoltoria",
+  "profundidade_tensao_admissivel": "fuste",
+  "acrescimo_nivelamento_n1_m": 0.0
+ },
+ "estrutural": {
+  "bitola_estribo_mm": 6.3,
+  "Mu_n1_kgfm": 48973.45164052114
+ }
+}

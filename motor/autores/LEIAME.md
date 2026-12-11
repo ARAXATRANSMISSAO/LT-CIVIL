@@ -2,27 +2,30 @@
 
 Cada pasta é um método de cálculo (autor) com código separado, como pede o fluxograma ("cada autor um código"):
 
-| Pasta | Esforço | Método | Situação |
-|---|---|---|---|
-| `sapata/compressao_terzaghi` | compressão | Compressão da sapata · Terzaghi e critério empírico | validado (planilha) |
-| `sapata/arrancamento_biarez` | arrancamento | Arrancamento da sapata · Biarez (Grenoble) | validado (planilha) |
-| `sapata/tombamento_sapata` | tombamento | Tombamento da sapata · método da planilha (P3) | validado (planilha) |
-| `sapata/deslizamento_sapata` | deslizamento | Deslizamento da sapata · método da planilha (P3) | validado (planilha) |
-| `tubulao_sem_base/compressao_terzaghi` | compressão | Compressão do tubulão sem base · Terzaghi | validado (planilha) |
-| `tubulao_sem_base/arrancamento_biarez` | arrancamento | Arrancamento do tubulão sem base · Biarez | validado (planilha) |
-| `tubulao_sem_base/tombamento_broms_planilha` | tombamento | Tombamento do tubulão sem base · Broms (planilha ARAXA) | validado (planilha) |
-| `tubulao/estribos_n2` | estribos | Estribos (N2) dos tubulões (sem e com base) · NBR 6118, cisalhamento (modelo I) | validado (planilha) |
-| `tubulao/armadura_fuste_envoltoria` | armadura do fuste | Armadura do fuste (N1) dos tubulões · envoltória, NBR 6118 | validado (planilha) |
-| `tubulao_sem_base/armadura_fuste_abaco` | armadura do fuste | Armadura do fuste (N1) do tubulão sem base · ábaco | informativo |
-| `tubulao/estrutura_comum` | — | Helpers da estrutura dos tubulões (momento no fuste, ábacos); não registra autor | — |
-| `tubulao_com_base/compressao_terzaghi` | compressão | Compressão do tubulão com base · Terzaghi | validado (planilha) |
-| `tubulao_com_base/arrancamento_biarez` | arrancamento | Arrancamento do tubulão com base · Biarez (modelo TB) | validado (planilha) |
-| `tubulao_com_base/tombamento_broms_planilha` | tombamento | Tombamento do tubulão com base · Broms (planilha ARAXA) | validado (planilha) |
-| `tombamento_cap15/broms_livro` | tombamento | Tombamento dos tubulões · Broms (Velloso e Lopes) | método novo, validar |
-| `tombamento_cap15/winkler` | tombamento | Tombamento dos tubulões · Winkler (≤ 25 mm) | método novo, validar |
-| `tombamento_cap15/comum` | — | Tabelas de solo e auxiliares do cap. 15 | — |
+| Pasta | Esforço | Método | Serve a | Situação |
+|---|---|---|---|---|
+| `sapata/compressao_terzaghi` | compressão | Compressão da sapata · Terzaghi e critério empírico | sapata | validado (planilha) |
+| `sapata/arrancamento_biarez` | arrancamento | Arrancamento da sapata · Biarez (Grenoble) | sapata | validado (planilha) |
+| `sapata/tombamento_sapata` | tombamento | Tombamento da sapata · método da planilha (P3) | sapata | validado (planilha) |
+| `sapata/deslizamento_sapata` | deslizamento | Deslizamento da sapata · método da planilha (P3) | sapata | validado (planilha) |
+| `tubulao_sem_base/compressao_terzaghi` | compressão | Compressão · Terzaghi | tubulão sem base | validado (planilha) |
+| `tubulao_sem_base/arrancamento_biarez` | arrancamento | Arrancamento · Biarez | tubulão sem base | validado (planilha) |
+| `tubulao_sem_base/tombamento_broms_planilha` | tombamento | Tombamento · Broms (planilha ARAXA) | tubulão sem base | validado (planilha) |
+| `tubulao_sem_base/armadura_fuste_abaco` | armadura do fuste | Armadura do fuste (N1) · ábaco | tubulão sem base | informativo |
+| `tubulao_com_base/compressao_terzaghi` | compressão | Compressão · Terzaghi | tubulão com base | validado (planilha) |
+| `tubulao_com_base/arrancamento_biarez` | arrancamento | Arrancamento · Biarez (modelo TB) | tubulão com base | validado (planilha) |
+| `tubulao_com_base/tombamento_broms_planilha` | tombamento | Tombamento · Broms (planilha ARAXA) | tubulão com base | validado (planilha) |
+| `tubulao_com_base/armadura_fuste_abaco` | armadura do fuste | Armadura do fuste (N1) · ábaco | tubulão com base | informativo |
+| `tubulao/estribos_n2` | estribos | Estribos (N2) · NBR 6118, cisalhamento (modelo I) | tubulão sem base e com base | validado (planilha) |
+| `tubulao/armadura_fuste_envoltoria` | armadura do fuste | Armadura do fuste (N1) · envoltória, NBR 6118 | tubulão sem base e com base | validado (planilha) |
+| `tubulao/estrutura_comum` | — | Helpers da estrutura dos tubulões (momento no fuste, ábacos); não registra autor | tubulão sem base e com base | — |
+| `tombamento_cap15/broms_livro` | tombamento | Tombamento · Broms (Velloso e Lopes) | tubulão sem base e com base | método novo, validar |
+| `tombamento_cap15/winkler` | tombamento | Tombamento · Winkler (≤ 25 mm) | tubulão sem base e com base | método novo, validar |
+| `tombamento_cap15/comum` | — | Tabelas de solo e auxiliares do cap. 15 | tubulão sem base e com base | — |
 
-Em cada pasta: `calculo.py` (o código do método), `LEIAME.md` (expressões e fonte), `exemplo*.json` (entrada), `pacote.json` (entrada do autor, ver Contrato),
+O ábaco de cada tubulão (`tubulao_sem_base/armadura_fuste_abaco`, `tubulao_com_base/armadura_fuste_abaco`) é informativo; a armadura do fuste que vale é a da envoltória.
+
+Em cada pasta: `calculo.py` (o código do método), `LEIAME.md` (expressões e fonte), `exemplo*.json` (entrada), `pacote.json` (entrada do autor, ver Contrato; nas pastas compartilhadas `tubulao/*` e `tombamento_cap15/*` há um por tipo: `pacote_tubulao_sem_base.json` e `pacote_tubulao_com_base.json`),
 `esperado.json` (resultado aceito) e `validar.py`:
 
 ```
@@ -54,13 +57,13 @@ padrão já está na linha do solo) e o `detalhe` da N1 sai sem as listas grande
 `alternativas_n1`, `envoltoria_n1`): a saída vai para o salvamento automático da tela. A chave antiga
 `autores_tombamento` não sai mais no tubulão sem base; a tela a remonta de `autores.tombamento` (`linhaTb`).
 
-Rodar um autor sozinho, com o `pacote.json` da pasta (nas pastas do cap. 15, `pacote_tubulao_sem_base.json`),
+Rodar um autor sozinho, com o `pacote.json` da pasta (nas pastas compartilhadas, o `pacote_<tipo>.json`; o autor roda só para o `tipo_fundacao` do pacote),
 imprime `{id: resultado}`:
 
 ```
 python -X utf8 motor/autores/_base.py motor/autores/<tipo>/<pasta>/calculo.py motor/autores/<tipo>/<pasta>/pacote.json
 ```
 
-Os helpers das pastas irmãs `estrutura_comum` e `comum` (e `../tubulao/estrutura_comum`) são carregados antes do autor. `_maestro.py` (`rodar_autores(tipo, ...)`, `padrao`, `_guardar_autores`) é o maestro genérico, carregado logo depois de `_base.py`. Os `pacote.json` das pastas do
-tubulão sem base foram gerados do 1º solo do exemplo (`arrancamento_biarez/exemplo.json`) com `"modo": "pacotes"`,
+Os helpers das pastas irmãs `estrutura_comum` e `comum` (e `../tubulao/estrutura_comum`) são carregados antes do autor. `_maestro.py` (`rodar_autores(tipo, ...)`, `padrao`, `_guardar_autores`) é o maestro genérico, carregado logo depois de `_base.py`. Os pacotes dos
+tubulões foram gerados do 1º solo do 1º exemplo (`arrancamento_biarez/exemplo.json`) com `"modo": "pacotes"`,
 e o `estrutural` vem do cálculo completo desse solo.
