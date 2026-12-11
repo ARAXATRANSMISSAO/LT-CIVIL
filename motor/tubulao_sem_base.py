@@ -6,6 +6,7 @@
 # =====================================================================
 
 
+import dataclasses
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_HALF_UP, ROUND_CEILING, ROUND_FLOOR
 import math
@@ -978,7 +979,6 @@ def _afl(e, nome):
 
 def _dados(o) -> dict:
     # dataclasses.asdict + todas as @property da classe (valores derivados que os autores usam).
-    import dataclasses
     d = dataclasses.asdict(o)
     for nome, attr in vars(type(o)).items():
         if isinstance(attr, property):
@@ -1016,8 +1016,14 @@ def rodar_autores(esforco: str, pacote: dict) -> dict:
     return resultados
 
 
-def padrao(resultados_esforco: dict) -> dict:
-    # Resultado do autor padrão (para N1, o que bate com opcoes.metodo_n1).
+def padrao(resultados_esforco: dict, opcoes: dict | None = None) -> dict | None:
+    # Resultado do autor padrão; para N1 (armadura_fuste), o que bate com opcoes.metodo_n1.
+    metodo = (opcoes or {}).get("metodo_n1")
+    if metodo:
+        for r in resultados_esforco.values():
+            a = r.get("autor", {})
+            if a.get("esforco") == "armadura_fuste" and a.get("id", "").endswith(f".armadura_fuste.{metodo}"):
+                return r
     for r in resultados_esforco.values():
         if r.get("autor", {}).get("padrao"):
             return r

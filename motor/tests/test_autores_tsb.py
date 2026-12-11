@@ -87,3 +87,15 @@ def test_rodar_autores_e_padrao():
     res = mod.rodar_autores("teste", {})
     assert res["dummy"]["fs"] == 2.0
     assert mod.padrao(res)["fs"] == 2.0
+
+
+def test_padrao_n1_segue_metodo_n1():
+    mod = carregar_motor()
+    for mid, pad in (("tsb.armadura_fuste.envoltoria", True), ("tsb.armadura_fuste.abaco", False)):
+        meta = {"id": mid, "esforco": "armadura_fuste", "tipos": ["tubulao_sem_base"], "nome": mid, "fonte": "f",
+                "situacao": "informativo", "padrao": pad, "relatorio": True, "ordem": 1 if pad else 2, "precisa": []}
+        mod.registrar(meta, lambda p, mid=mid: {"fs": None, "qual": mid})
+    res = mod.rodar_autores("armadura_fuste", {})
+    assert mod.padrao(res)["qual"].endswith("envoltoria")
+    assert mod.padrao(res, {"metodo_n1": "envoltoria"})["qual"].endswith("envoltoria")
+    assert mod.padrao(res, {"metodo_n1": "abaco"})["qual"].endswith("abaco")
