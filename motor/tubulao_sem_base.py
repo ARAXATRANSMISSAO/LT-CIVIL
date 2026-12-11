@@ -13,7 +13,7 @@ import math
 
 # Cada autor (método) fica num arquivo próprio em motor/autores/ (fluxograma: "cada autor um código").
 # No navegador, o programa junta esses arquivos antes deste motor; rodando direto em Python, são carregados aqui.
-PARTES = ['autores/_base.py', 'autores/tubulao_sem_base/estrutura_comum/calculo.py', 'autores/tubulao_sem_base/compressao_terzaghi/calculo.py', 'autores/tubulao_sem_base/tombamento_broms_planilha/calculo.py', 'autores/tubulao_sem_base/arrancamento_biarez/calculo.py', 'autores/tubulao_sem_base/estribos_n2/calculo.py', 'autores/tubulao_sem_base/armadura_fuste_envoltoria/calculo.py', 'autores/tubulao_sem_base/armadura_fuste_abaco/calculo.py', 'autores/tombamento_cap15/comum/calculo.py', 'autores/tombamento_cap15/broms_livro/calculo.py', 'autores/tombamento_cap15/winkler/calculo.py', 'busca/tubulao.py']
+PARTES = ['autores/_base.py', 'autores/_maestro.py', 'autores/tubulao/estrutura_comum/calculo.py', 'autores/tubulao_sem_base/compressao_terzaghi/calculo.py', 'autores/tubulao_sem_base/tombamento_broms_planilha/calculo.py', 'autores/tubulao_sem_base/arrancamento_biarez/calculo.py', 'autores/tubulao/estribos_n2/calculo.py', 'autores/tubulao/armadura_fuste_envoltoria/calculo.py', 'autores/tubulao_sem_base/armadura_fuste_abaco/calculo.py', 'autores/tombamento_cap15/comum/calculo.py', 'autores/tombamento_cap15/broms_livro/calculo.py', 'autores/tombamento_cap15/winkler/calculo.py', 'busca/tubulao.py']
 if 'PARTES_CARREGADAS' not in globals():
     import os as _os
     for _p in PARTES:
@@ -205,14 +205,14 @@ def dimensionar_n1_abaco(*args, **kwargs):
 
 def dimensionar_n1_envoltoria(*args, **kwargs):
     # Invólucro do autor da envoltória (motor/autores/tubulao_sem_base/armadura_fuste_envoltoria).
-    return calc_tsb_armadura_fuste_envoltoria(_pacote_n1(*args, **kwargs))["campos"]
+    return calc_tub_armadura_fuste_envoltoria(_pacote_n1(*args, **kwargs))["campos"]
 
 
 def dimensionar_n2(geometria, materiais, todas_cargas, armaduras):
     # Invólucro do autor de estribos (motor/autores/tubulao_sem_base/estribos_n2): devolve os campos de sempre.
     pacote = {"geometria": _dados(geometria), "materiais": _dados(materiais), "cargas_compressao": [_dados(c) for c in todas_cargas],
               "cargas_tracao": [], "armaduras": _dados(armaduras)}
-    return calc_tsb_estribos_n2(pacote)["campos"]
+    return calc_tub_estribos_n2(pacote)["campos"]
 
 
 
@@ -309,15 +309,6 @@ def _afl(e, nome):
     return a.get(nome, []) if isinstance(a, dict) else a
 
 
-def _dados(o) -> dict:
-    # dataclasses.asdict + todas as @property da classe (valores derivados que os autores usam).
-    d = dataclasses.asdict(o)
-    for nome, attr in vars(type(o)).items():
-        if isinstance(attr, property):
-            d[nome] = getattr(o, nome)
-    return d
-
-
 def montar_pacote(solo, geometria, materiais, fatores, cargas_compressao, cargas_tracao, armaduras, ordem, opcoes,
                   estrutural=None) -> dict:
     # Entrada única (JSON-able) de todos os autores de um solo.
@@ -335,39 +326,6 @@ def montar_pacote(solo, geometria, materiais, fatores, cargas_compressao, cargas
                                           "lancamento_mxmy", "metodo_n1")},
         "estrutural": dict(estrutural or {}),
     }
-
-
-class ErroAutor(RuntimeError):
-    # Erro do autor padrão: carrega o texto original ("Tipo: mensagem") para sair em erros[solo] sem prefixo extra.
-    pass
-
-
-def rodar_autores(esforco: str, pacote: dict, pos_n1: bool | None = None) -> dict:
-    # {id: resultado} dos autores registrados do esforço; erro do autor padrão (o que padrao() escolhe) aborta o solo.
-    # pos_n1=False roda só os que não precisam de dado estrutural; True, só os que precisam (depois da N1).
-    resultados = {}
-    for meta in autores_de("tubulao_sem_base", esforco):
-        if pos_n1 is not None and bool(meta.get("precisa")) != pos_n1:
-            continue
-        resultados[meta["id"]] = executar(meta, pacote)
-    escolhido = padrao(resultados, pacote.get("opcoes"))
-    if escolhido and escolhido.get("erro"):
-        raise ErroAutor(escolhido["erro"])
-    return resultados
-
-
-def padrao(resultados_esforco: dict, opcoes: dict | None = None) -> dict | None:
-    # Resultado do autor padrão; para N1 (armadura_fuste), o que bate com opcoes.metodo_n1.
-    metodo = (opcoes or {}).get("metodo_n1")
-    if metodo:
-        for r in resultados_esforco.values():
-            a = r.get("autor", {})
-            if a.get("esforco") == "armadura_fuste" and a.get("id", "").endswith(f".armadura_fuste.{metodo}"):
-                return r
-    for r in resultados_esforco.values():
-        if r.get("autor", {}).get("padrao"):
-            return r
-    return None
 
 
 def _pacote_geotecnico(solo, geometria, materiais, fatores, cargas_compressao, cargas_tracao, q0_kgf_m2=0.0):
@@ -389,22 +347,6 @@ def verificar_tombamento(solo, geometria, materiais, fatores, todas_cargas):
 
 def verificar_arrancamento_grenoble(solo, geometria, materiais, cargas_tracao, q0_kgf_m2=0.0):
     return calc_tsb_arrancamento_biarez(_pacote_geotecnico(solo, geometria, materiais, {}, [], cargas_tracao, q0_kgf_m2))["campos"]
-
-
-# Chaves grandes do detalhe da N1 que a linha do solo já guarda: ficam só na linha (a saída vai para o autosave da tela).
-_DETALHE_PESADO = ("mxmy_n1", "alternativas_n1", "envoltoria_n1")
-
-
-def _guardar_autores(autores):
-    # Resultado dos autores como vai na saída: sem `campos` (já copiados para a linha pelo padrão) e com o
-    # detalhe da N1 sem as listas grandes. Usar só depois de todo linha.update(...["campos"]).
-    for esf, res in autores.items():
-        for r in res.values():
-            r.pop("campos", None)
-            d = r.get("detalhe")
-            if esf == "armadura_fuste" and isinstance(d, dict):
-                r["detalhe"] = {k: v for k, v in d.items() if k not in _DETALHE_PESADO}
-    return autores
 
 
 def rodar(entrada_json):
@@ -449,21 +391,21 @@ def rodar(entrada_json):
                       "lancamento_mxmy": LANCAMENTO_MXMY, "metodo_n1": METODO_N1}
             pacote = montar_pacote(solo, geometria, MATERIAIS, fatores, CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS,
                                    ORDEM_SOLOS[solo.nome], opcoes)
-            linha["autores"] = {esf: rodar_autores(esf, pacote, pos_n1=False) for esf in ("compressao", "tombamento", "arrancamento")}
+            linha["autores"] = {esf: rodar_autores("tubulao_sem_base", esf, pacote, pos_n1=False) for esf in ("compressao", "tombamento", "arrancamento")}
             for esf in ("compressao", "tombamento", "arrancamento"):
                 linha.update(padrao(linha["autores"][esf], opcoes)["campos"])
-            linha["autores"]["estribos"] = rodar_autores("estribos", pacote, pos_n1=False)
+            linha["autores"]["estribos"] = rodar_autores("tubulao_sem_base", "estribos", pacote, pos_n1=False)
             r2 = padrao(linha["autores"]["estribos"])["campos"]
             # N1 (armadura do fuste): os dois autores rodam; o campo da linha vem do que padrao() escolhe (metodo_n1)
             pacote_n1 = dict(pacote, estrutural={"bitola_estribo_mm": r2["bitola_estribo_adotada_mm"]})
-            linha["autores"]["armadura_fuste"] = rodar_autores("armadura_fuste", pacote_n1)
+            linha["autores"]["armadura_fuste"] = rodar_autores("tubulao_sem_base", "armadura_fuste", pacote_n1)
             linha.update(padrao(linha["autores"]["armadura_fuste"], opcoes)["campos"])
             linha.update(r2)
             linha["fatores"] = fatores
             # autores que dependem da N1 (Broms do livro precisa do Mu do fuste) rodam depois dela
             pacote_n1 = dict(pacote, estrutural={"bitola_estribo_mm": r2["bitola_estribo_adotada_mm"], "Mu_n1_kgfm": linha.get("MRd_n1_kgfm")})
             for esf in ("compressao", "tombamento", "arrancamento"):
-                linha["autores"][esf].update(rodar_autores(esf, pacote_n1, pos_n1=True))
+                linha["autores"][esf].update(rodar_autores("tubulao_sem_base", esf, pacote_n1, pos_n1=True))
                 linha["autores"][esf] = dict(sorted(linha["autores"][esf].items(), key=lambda kv: kv[1]["autor"]["ordem"]))
             # a tela remonta o formato antigo do tombamento (autores_tombamento) a partir de autores.tombamento (linhaTb)
             _guardar_autores(linha["autores"])

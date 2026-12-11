@@ -78,24 +78,24 @@ def test_rodar_autores_erro_do_padrao_vira_runtimeerror():
         raise ValueError("boom")
     _registrar_dummy(mod, ruim)
     with pytest.raises(RuntimeError, match="boom"):
-        mod.rodar_autores("teste", {})
+        mod.rodar_autores("tubulao_sem_base", "teste", {})
 
 
 def test_rodar_autores_e_padrao():
     mod = carregar_motor()
     _registrar_dummy(mod, lambda p: {"fs": 2.0})
-    res = mod.rodar_autores("teste", {})
+    res = mod.rodar_autores("tubulao_sem_base", "teste", {})
     assert res["dummy"]["fs"] == 2.0
     assert mod.padrao(res)["fs"] == 2.0
 
 
 def test_padrao_n1_segue_metodo_n1():
     mod = carregar_motor()
-    for mid, pad in (("tsb.armadura_fuste.envoltoria", True), ("tsb.armadura_fuste.abaco", False)):
+    for mid, pad in (("tub.armadura_fuste.envoltoria", True), ("tsb.armadura_fuste.abaco", False)):
         meta = {"id": mid, "esforco": "armadura_fuste", "tipos": ["tubulao_sem_base"], "nome": mid, "fonte": "f",
                 "situacao": "informativo", "padrao": pad, "relatorio": True, "ordem": 1 if pad else 2, "precisa": []}
         mod.registrar(meta, lambda p, mid=mid: {"fs": None, "qual": mid})
-    res = mod.rodar_autores("armadura_fuste", {})
+    res = mod.rodar_autores("tubulao_sem_base", "armadura_fuste", {})
     assert mod.padrao(res)["qual"].endswith("envoltoria")
     assert mod.padrao(res, {"metodo_n1": "envoltoria"})["qual"].endswith("envoltoria")
     assert mod.padrao(res, {"metodo_n1": "abaco"})["qual"].endswith("abaco")
@@ -201,12 +201,12 @@ def test_estribos_igual_ao_antigo():
     mod = carregar_motor()
     golden = json.loads(GOLDEN_EXEMPLO.read_text(encoding="utf-8"))["resultados"]
     for solo, p in pacotes(entrada()).items():
-        r = mod.calc_tsb_estribos_n2(p)
+        r = mod.calc_tub_estribos_n2(p)
         antigo = golden[solo]
         assert r["campos"] == {k: antigo[k] for k in r["campos"]}
         assert "cisalhamento" in r["campos"] and r["fs"] is None
         assert r["atende"] == ("ATENDE" if antigo["cisalhamento"] == "ATENDE" else "NÃO ATENDE")
-    assert {m["id"] for m in mod.autores_de("tubulao_sem_base", "estribos")} == {"tsb.estribos.n2"}
+    assert {m["id"] for m in mod.autores_de("tubulao_sem_base", "estribos")} == {"tub.estribos.n2"}
 
 
 # ---- Task 7: armadura do fuste (N1) ----
@@ -218,7 +218,7 @@ def test_n1_envoltoria_igual_ao_antigo():
     for solo, p in pacotes(e).items():
         p["estrutural"] = {"bitola_estribo_mm": golden[solo]["bitola_estribo_adotada_mm"]}
         with contextlib.redirect_stdout(io.StringIO()):
-            r = mod.calc_tsb_armadura_fuste_envoltoria(p)
+            r = mod.calc_tub_armadura_fuste_envoltoria(p)
         antigo = golden[solo]
         # transpasse_cm é padronizado entre solos depois (_padronizar_transpasse), por isso fica de fora
         assert comparar(r["campos"], {k: antigo[k] for k in r["campos"]}, ignorar={"transpasse_cm"}) == []
@@ -238,7 +238,7 @@ def test_n1_atende_segue_faixa_e_utilizacao():
                                  "espacamento_longitudinal_ideal_min_cm": 31.0, "espacamento_longitudinal_ideal_max_cm": 32.0,
                                  "espacamento_longitudinal_max_cm": 33.0})
     with contextlib.redirect_stdout(io.StringIO()):
-        for fn in (mod.calc_tsb_armadura_fuste_envoltoria, mod.calc_tsb_armadura_fuste_abaco):
+        for fn in (mod.calc_tub_armadura_fuste_envoltoria, mod.calc_tsb_armadura_fuste_abaco):
             ok = fn(p)
             assert ok["campos"]["faixa_espacamento_n1"] != "REVER" and ok["atende"] == "ATENDE"
             rv = fn(p_rever)
@@ -254,13 +254,13 @@ def test_n1_abaco_calculado_sempre():
         assert "erro" not in a["tsb.armadura_fuste.abaco"]
         assert a["tsb.armadura_fuste.abaco"]["informacao"] == "informativo — conferência com a planilha"
         assert a["tsb.armadura_fuste.abaco"]["autor"]["padrao"] is False
-        assert a["tsb.armadura_fuste.envoltoria"]["autor"]["padrao"] is True
-        assert list(a) == ["tsb.armadura_fuste.envoltoria", "tsb.armadura_fuste.abaco"]
+        assert a["tub.armadura_fuste.envoltoria"]["autor"]["padrao"] is True
+        assert list(a) == ["tub.armadura_fuste.envoltoria", "tsb.armadura_fuste.abaco"]
         # o padrão (envoltória) governa a linha
-        assert linha["metodo_n1"] == a["tsb.armadura_fuste.envoltoria"]["detalhe"]["metodo_n1"]
+        assert linha["metodo_n1"] == a["tub.armadura_fuste.envoltoria"]["detalhe"]["metodo_n1"]
         # a saída não leva campos (já na linha) nem as listas grandes da N1 no detalhe (só na linha)
         assert all("campos" not in x for esf in linha["autores"].values() for x in esf.values())
-        assert not {"mxmy_n1", "alternativas_n1", "envoltoria_n1"} & set(a["tsb.armadura_fuste.envoltoria"]["detalhe"])
+        assert not {"mxmy_n1", "alternativas_n1", "envoltoria_n1"} & set(a["tub.armadura_fuste.envoltoria"]["detalhe"])
         assert {"mxmy_n1", "alternativas_n1", "envoltoria_n1"} <= set(linha)
 
 
@@ -298,7 +298,7 @@ def test_erro_do_padrao_mantem_texto_original():
         raise ValueError("Nenhuma combinação X")
     _registrar_dummy(mod, ruim)
     with pytest.raises(mod.ErroAutor) as ex:
-        mod.rodar_autores("teste", {})
+        mod.rodar_autores("tubulao_sem_base", "teste", {})
     assert str(ex.value) == "ValueError: Nenhuma combinação X"
 
 
@@ -306,8 +306,8 @@ PASTAS_ISOLADAS = [
     ("tubulao_sem_base/compressao_terzaghi", "pacote.json"),
     ("tubulao_sem_base/tombamento_broms_planilha", "pacote.json"),
     ("tubulao_sem_base/arrancamento_biarez", "pacote.json"),
-    ("tubulao_sem_base/estribos_n2", "pacote.json"),
-    ("tubulao_sem_base/armadura_fuste_envoltoria", "pacote.json"),
+    ("tubulao/estribos_n2", "pacote.json"),
+    ("tubulao/armadura_fuste_envoltoria", "pacote.json"),
     ("tubulao_sem_base/armadura_fuste_abaco", "pacote.json"),
     ("tombamento_cap15/broms_livro", "pacote_tubulao_sem_base.json"),
     ("tombamento_cap15/winkler", "pacote_tubulao_sem_base.json"),

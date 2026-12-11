@@ -87,7 +87,12 @@ def rodar_isolado(caminho_calculo, caminho_pacote):
         aqui = os.path.join(pasta, "_base.py")
     # helpers das pastas irmãs (estrutura_comum, comum), quando existem, entram antes do autor
     tipo = os.path.dirname(os.path.dirname(os.path.abspath(caminho_calculo)))
+    # (a estrutura_comum dos tubulões fica em ../tubulao/, vale para os dois tipos)
     ajudas = [c for c in (os.path.join(tipo, n, "calculo.py") for n in ("estrutura_comum", "comum")) if os.path.exists(c)]
+    if not any(os.path.basename(os.path.dirname(c)) == "estrutura_comum" for c in ajudas):
+        c = os.path.join(os.path.dirname(tipo), "tubulao", "estrutura_comum", "calculo.py")
+        if os.path.exists(c):
+            ajudas.insert(0, c)
     ns = {}
     for caminho in [aqui] + ajudas + [caminho_calculo]:
         with open(caminho, encoding="utf-8") as f:

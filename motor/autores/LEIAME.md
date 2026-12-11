@@ -11,10 +11,10 @@ Cada pasta é um método de cálculo (autor) com código separado, como pede o f
 | `tubulao_sem_base/compressao_terzaghi` | compressão | Compressão do tubulão sem base · Terzaghi | validado (planilha) |
 | `tubulao_sem_base/arrancamento_biarez` | arrancamento | Arrancamento do tubulão sem base · Biarez | validado (planilha) |
 | `tubulao_sem_base/tombamento_broms_planilha` | tombamento | Tombamento do tubulão sem base · Broms (planilha ARAXA) | validado (planilha) |
-| `tubulao_sem_base/estribos_n2` | estribos | Estribos (N2) do tubulão sem base · NBR 6118, cisalhamento (modelo I) | validado (planilha) |
-| `tubulao_sem_base/armadura_fuste_envoltoria` | armadura do fuste | Armadura do fuste (N1) do tubulão sem base · envoltória, NBR 6118 | validado (planilha) |
+| `tubulao/estribos_n2` | estribos | Estribos (N2) dos tubulões (sem e com base) · NBR 6118, cisalhamento (modelo I) | validado (planilha) |
+| `tubulao/armadura_fuste_envoltoria` | armadura do fuste | Armadura do fuste (N1) dos tubulões · envoltória, NBR 6118 | validado (planilha) |
 | `tubulao_sem_base/armadura_fuste_abaco` | armadura do fuste | Armadura do fuste (N1) do tubulão sem base · ábaco | informativo |
-| `tubulao_sem_base/estrutura_comum` | — | Helpers da estrutura (momento no fuste, ábacos); não registra autor | — |
+| `tubulao/estrutura_comum` | — | Helpers da estrutura dos tubulões (momento no fuste, ábacos); não registra autor | — |
 | `tubulao_com_base/compressao_terzaghi` | compressão | Compressão do tubulão com base · Terzaghi | validado (planilha) |
 | `tubulao_com_base/arrancamento_biarez` | arrancamento | Arrancamento do tubulão com base · Biarez (modelo TB) | validado (planilha) |
 | `tubulao_com_base/tombamento_broms_planilha` | tombamento | Tombamento do tubulão com base · Broms (planilha ARAXA) | validado (planilha) |
@@ -61,6 +61,6 @@ imprime `{id: resultado}`:
 python -X utf8 motor/autores/_base.py motor/autores/<tipo>/<pasta>/calculo.py motor/autores/<tipo>/<pasta>/pacote.json
 ```
 
-Os helpers das pastas irmãs `estrutura_comum` e `comum` são carregados antes do autor. Os `pacote.json` das pastas do
+Os helpers das pastas irmãs `estrutura_comum` e `comum` (e `../tubulao/estrutura_comum`) são carregados antes do autor. `_maestro.py` (`rodar_autores(tipo, ...)`, `padrao`, `_guardar_autores`) é o maestro genérico, carregado logo depois de `_base.py`. Os `pacote.json` das pastas do
 tubulão sem base foram gerados do 1º solo do exemplo (`arrancamento_biarez/exemplo.json`) com `"modo": "pacotes"`,
 e o `estrutural` vem do cálculo completo desse solo.

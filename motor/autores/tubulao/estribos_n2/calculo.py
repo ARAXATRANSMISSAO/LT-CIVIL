@@ -1,10 +1,10 @@
 # Motor de autor (cada autor um código). Na página, este arquivo é juntado ao motor do tipo de fundação antes dele;
-# rodando em Python, o motor o carrega com exec. Para validar: python -X utf8 motor/autores/tubulao_sem_base/estribos_n2/validar.py
+# rodando em Python, o motor o carrega com exec. Para validar: python -X utf8 motor/autores/tubulao/estribos_n2/validar.py
 # Tubulão sem base · estribos (N2) · cisalhamento do fuste
 import math
 
 
-def calc_tsb_estribos_n2(pacote):
+def calc_tub_estribos_n2(pacote):
     geometria, materiais, armaduras = obj(pacote["geometria"]), obj(pacote["materiais"]), obj(pacote["armaduras"])
     todas_cargas = obj(pacote["cargas_compressao"]) + obj(pacote["cargas_tracao"])
     vd = arred_excel(materiais.coef_estrutural * max(c.horizontal_kgf for c in todas_cargas), 1)
@@ -82,6 +82,6 @@ def calc_tsb_estribos_n2(pacote):
                        "Vrd3 = Vc + Vsw"],
             "campos": campos}
 
-registrar({"id": "tsb.estribos.n2", "esforco": "estribos", "tipos": ["tubulao_sem_base"], "nome": "Estribos (N2)",
+registrar({"id": "tub.estribos.n2", "esforco": "estribos", "tipos": ["tubulao_sem_base", "tubulao_com_base"], "nome": "Estribos (N2)",
            "fonte": "NBR 6118 — cisalhamento (modelo I); planilha de referência do tubulão", "situacao": "validado (planilha)",
-           "padrao": True, "relatorio": True, "ordem": 10, "precisa": []}, calc_tsb_estribos_n2)
+           "padrao": True, "relatorio": True, "ordem": 10, "precisa": []}, calc_tub_estribos_n2)

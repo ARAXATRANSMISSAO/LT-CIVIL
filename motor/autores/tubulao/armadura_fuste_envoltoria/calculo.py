@@ -1,11 +1,11 @@
 # Motor de autor (cada autor um código). Na página, este arquivo é juntado ao motor do tipo de fundação antes dele;
-# rodando em Python, o motor o carrega com exec. Para validar: python -X utf8 motor/autores/tubulao_sem_base/armadura_fuste_envoltoria/validar.py
+# rodando em Python, o motor o carrega com exec. Para validar: python -X utf8 motor/autores/tubulao/armadura_fuste_envoltoria/validar.py
 # Tubulão sem base · armadura do fuste (N1) · envoltória N×M (NBR 6118)
 import math
 import numpy as np
 
 
-def calc_tsb_armadura_fuste_envoltoria(pacote):
+def calc_tub_armadura_fuste_envoltoria(pacote):
     solo, geometria, materiais = obj(pacote["solo"]), obj(pacote["geometria"]), obj(pacote["materiais"])
     armaduras, fatores = obj(pacote["armaduras"]), pacote["fatores"]
     cargas_compressao, cargas_tracao = obj(pacote["cargas_compressao"]), obj(pacote["cargas_tracao"])
@@ -127,6 +127,6 @@ def calc_tsb_armadura_fuste_envoltoria(pacote):
             "passos": PASSOS,
             "campos": campos}
 
-registrar({"id": "tsb.armadura_fuste.envoltoria", "esforco": "armadura_fuste", "tipos": ["tubulao_sem_base"], "nome": "Envoltória (NBR 6118)",
+registrar({"id": "tub.armadura_fuste.envoltoria", "esforco": "armadura_fuste", "tipos": ["tubulao_sem_base", "tubulao_com_base"], "nome": "Envoltória (NBR 6118)",
            "fonte": "NBR 6118 — compatibilidade de deformações (17.2); planilha de referência do tubulão", "situacao": "validado (planilha)",
-           "padrao": True, "relatorio": True, "ordem": 10, "precisa": ["bitola_estribo_mm"]}, calc_tsb_armadura_fuste_envoltoria)
+           "padrao": True, "relatorio": True, "ordem": 10, "precisa": ["bitola_estribo_mm"]}, calc_tub_armadura_fuste_envoltoria)

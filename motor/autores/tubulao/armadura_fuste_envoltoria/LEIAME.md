@@ -14,8 +14,8 @@
 ## Validação
 
 ```
-python -X utf8 motor/autores/tubulao_sem_base/armadura_fuste_envoltoria/validar.py           # mostra os valores e confere com esperado.json
-python -X utf8 motor/autores/tubulao_sem_base/armadura_fuste_envoltoria/validar.py --gravar  # grava os valores atuais como esperado
+python -X utf8 motor/autores/tubulao/armadura_fuste_envoltoria/validar.py           # mostra os valores e confere com esperado.json
+python -X utf8 motor/autores/tubulao/armadura_fuste_envoltoria/validar.py --gravar  # grava os valores atuais como esperado
 ```
 
 Usa o exemplo da pasta `arrancamento_biarez/`; `esperado.json` guarda o resultado aceito deste autor.
