@@ -1796,7 +1796,7 @@ class Component extends DCLogic {
       return h('div', { key: nome, style: { display: 'flex', flexDirection: 'column', gap: 4, flex: grande ? '1 1 100%' : undefined } },
         h('span', { style: { font: "600 12px 'IBM Plex Sans',sans-serif" } }, 'Solo ' + nome),
         h('span', { style: { font: "12px 'IBM Plex Mono',monospace", color: '#5d6166' } }, d.txt + (d.util != null ? ' · Md/MRd = ' + this.fmt(d.util, 2) : '')),
-        h('svg', { 'data-graf': 1, width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, style: { maxWidth: grande ? 'none' : '100%', width: grande ? '100%' : undefined, height: 'auto', fontFamily: "'IBM Plex Sans', sans-serif" } }, els));
+        h('svg', { 'data-graf': 1, width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, style: { maxWidth: grande ? 'none' : '100%', width: grande ? '100%' : undefined, maxHeight: grande ? '62vh' : undefined, height: 'auto', fontFamily: "'IBM Plex Sans', sans-serif" } }, els));
     };
     const leg = (cor, t) => h('span', { key: t, style: { display: 'inline-flex', alignItems: 'center', gap: 5 } }, h('span', { style: { width: 9, height: 9, borderRadius: 5, background: cor } }), t);
     return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
@@ -1862,9 +1862,9 @@ class Component extends DCLogic {
       const nd = t => { const c = conts.find(x => x.tipo === t); return c ? t + ' ' + tf(c.Nd_kgf) + ' tf' : null; };
       return h('div', { key: nome, style: { display: 'flex', flexDirection: 'column', gap: 4, flex: grande ? '1 1 100%' : undefined } },
         h('span', { style: { font: "600 12px 'IBM Plex Sans',sans-serif" } }, 'Solo ' + nome),
-        h('span', { style: { font: "12px 'IBM Plex Mono',monospace", color: '#5d6166' } }, 'Nd: ' + [nd('compressão'), nd('tração')].filter(Boolean).join(' · ')),
+        grande ? null : h('span', { style: { font: "12px 'IBM Plex Mono',monospace", color: '#5d6166' } }, 'Nd: ' + [nd('compressão'), nd('tração')].filter(Boolean).join(' · ')),   // na janela ampliada, o Nd está na tabela
         cm ? h('span', { style: { font: "12px 'IBM Plex Mono',monospace", color: '#5d6166' } }, 'M1d,mín = ' + this.fmt(cm.m1d_min_xx, 0) + ' kgf·m' + (cm.m1d_min_2a_xx > cm.m1d_min_xx * 1.001 ? ' · com 2ª ordem = ' + this.fmt(cm.m1d_min_2a_xx, 0) + ' kgf·m' : ' · sem 2ª ordem (λ ≤ λ1)')) : null,
-        h('svg', { 'data-graf': 1, width: S + 12, height: S, viewBox: '0 0 ' + (S + 12) + ' ' + S, style: { maxWidth: grande ? 'none' : '100%', width: grande ? '100%' : undefined, height: 'auto', fontFamily: "'IBM Plex Sans', sans-serif" } }, els));
+        h('svg', { 'data-graf': 1, width: S + 12, height: S, viewBox: '0 0 ' + (S + 12) + ' ' + S, style: { maxWidth: grande ? 'none' : '100%', width: grande ? '100%' : undefined, maxHeight: grande ? '62vh' : undefined, height: 'auto', fontFamily: "'IBM Plex Sans', sans-serif" } }, els));
     };
     const leg = (el, t) => h('span', { key: t, style: { display: 'inline-flex', alignItems: 'center', gap: 6 } }, el, t);
     const linha = (cor, tr) => h('svg', { width: 22, height: 8 }, h('line', { x1: 1, x2: 21, y1: 4, y2: 4, stroke: cor, strokeWidth: 1.8, strokeDasharray: tr ? '4 3' : null }));
