@@ -1788,7 +1788,8 @@ class Component extends DCLogic {
         h('line', { key: 'gn' + i, x1: L, x2: W - R, y1: Y(n), y2: Y(n), stroke: i === 0 ? 'rgba(29,31,33,.35)' : 'rgba(29,31,33,.08)' }),
         h('text', { key: 'tn' + i, x: L - 6, y: Y(n) + 3, fontSize: 10, textAnchor: 'end', fill: '#5d6166' }, tf(n)));
       els.push(h('polygon', { key: 'env', clipPath: 'url(#' + cid + ')', points: d.env.map(p => X(Math.max(p[1], 0)) + ',' + Y(p[0])).join(' '),
-        fill: 'oklch(0.5 0.12 245 / 0.08)', stroke: 'oklch(0.45 0.12 245)', strokeWidth: 1.6, strokeLinejoin: 'round', 'data-dica': 'Envoltória resistente com as barras adotadas' }));
+        fill: 'oklch(0.5 0.12 245 / 0.08)', stroke: 'oklch(0.45 0.12 245)', strokeWidth: 1.6, strokeLinejoin: 'round', pointerEvents: 'none' }),
+        h('polygon', { key: 'envf', clipPath: 'url(#' + cid + ')', points: d.env.map(p => X(Math.max(p[1], 0)) + ',' + Y(p[0])).join(' '), fill: 'none', stroke: 'transparent', strokeWidth: 10, pointerEvents: 'stroke', 'data-dica': 'Envoltória resistente com as barras adotadas' }));
       d.casos.forEach((c, i) => els.push(h('circle', { key: 'c' + i, clipPath: 'url(#' + cid + ')', cx: X(c.M), cy: Y(c.N), r: 3.8, fill: cores[c.tipo] || '#333', stroke: '#fffefb', strokeWidth: 1, 'data-dica': 'Hipótese ' + c.hip + ' · ' + c.tipo })));
       els.push(h('text', { key: 'xl', x: (L + W - R) / 2, y: H - 8, fontSize: 10.5, textAnchor: 'middle', fill: '#4a4e53' }, 'Md (tf·m)'));
       els.push(h('text', { key: 'yl', x: 11, y: (T + H - B) / 2, fontSize: 10.5, textAnchor: 'middle', fill: '#4a4e53', transform: 'rotate(-90 11 ' + (T + H - B) / 2 + ')' }, 'Nd (tf) · compressão +'));
@@ -1838,13 +1839,20 @@ class Component extends DCLogic {
         if (i) els.push(h('text', { key: 'ty' + i, x: X0 - 4, y: Y(m) + 3, fontSize: 9.5, textAnchor: 'end', fill: '#6b6f74' }, tf(m)));
       }
       const cp = 'url(#' + cid + ')';
+      const faixa = (key, props, dica) => h(props.tag, Object.assign({}, props.geo, { key, clipPath: cp, fill: 'none', stroke: 'transparent', strokeWidth: 10, pointerEvents: 'stroke', 'data-dica': dica }));
+      const nomeMRd = t => 'MRd no Nd de ' + t;
+      const mrd = c => Math.max(...c.pontos.map(q => Math.hypot(q[0], q[1])));   // valor que define a envoltória resistente (seção circular: ~constante)
       conts.forEach((c, i) => els.push(h('polygon', { key: 'ct' + i, clipPath: cp, points: c.pontos.map(p => X(p[0]) + ',' + Y(p[1])).join(' '),
-        fill: c.tipo === 'compressão' ? 'oklch(0.55 0.13 155 / 0.06)' : 'none', stroke: cores[c.tipo], strokeWidth: 1.7, strokeLinejoin: 'round', 'data-dica': 'Envoltória resistente (MRd) · ' + c.tipo + ' · hipótese ' + c.hipotese })));
+        fill: c.tipo === 'compressão' ? 'oklch(0.55 0.13 155 / 0.06)' : 'none', stroke: cores[c.tipo], strokeWidth: 1.7, strokeLinejoin: 'round', pointerEvents: 'none' })));
+      conts.forEach((c, i) => els.push(faixa('ctf' + i, { tag: 'polygon', geo: { points: c.pontos.map(p => X(p[0]) + ',' + Y(p[1])).join(' ') } },
+        nomeMRd(c.tipo) + ' (Nd = ' + tf(c.Nd_kgf) + ' tf) · MRd = ' + this.fmt(mrd(c), 0) + ' kgf·m')));
       const cm = conts.find(c => c.m1d_min_xx);
       if (cm && cm.m1d_min_2a_xx > cm.m1d_min_xx * 1.001)
-        els.push(h('ellipse', { key: 'min2', clipPath: cp, cx: X(0), cy: Y(0), rx: cm.m1d_min_2a_xx * kx, ry: cm.m1d_min_2a_yy * ky, fill: 'none', stroke: cMin, strokeWidth: 1.4, strokeDasharray: '1.5 2.5', strokeLinecap: 'round', 'data-dica': 'Envoltória mínima com 2ª ordem' }));
+        els.push(h('ellipse', { key: 'min2', clipPath: cp, cx: X(0), cy: Y(0), rx: cm.m1d_min_2a_xx * kx, ry: cm.m1d_min_2a_yy * ky, fill: 'none', stroke: cMin, strokeWidth: 1.4, strokeDasharray: '1.5 2.5', strokeLinecap: 'round', pointerEvents: 'none' }),
+          faixa('min2f', { tag: 'ellipse', geo: { cx: X(0), cy: Y(0), rx: cm.m1d_min_2a_xx * kx, ry: cm.m1d_min_2a_yy * ky } }, 'Envoltória mínima com 2ª ordem · ' + this.fmt(cm.m1d_min_2a_xx, 0) + ' kgf·m'));
       if (cm) {
-        els.push(h('ellipse', { key: 'min', clipPath: cp, cx: X(0), cy: Y(0), rx: cm.m1d_min_xx * kx, ry: cm.m1d_min_yy * ky, fill: 'none', stroke: cMin, strokeWidth: 1.3, strokeDasharray: '4 3', 'data-dica': 'Envoltória mínima de 1ª ordem (M1d,mín)' }));
+        els.push(h('ellipse', { key: 'min', clipPath: cp, cx: X(0), cy: Y(0), rx: cm.m1d_min_xx * kx, ry: cm.m1d_min_yy * ky, fill: 'none', stroke: cMin, strokeWidth: 1.3, strokeDasharray: '4 3', pointerEvents: 'none' }),
+          faixa('minf', { tag: 'ellipse', geo: { cx: X(0), cy: Y(0), rx: cm.m1d_min_xx * kx, ry: cm.m1d_min_yy * ky } }, 'Envoltória mínima de 1ª ordem · M1d,mín = ' + this.fmt(cm.m1d_min_xx, 0) + ' kgf·m'));
         if (cm.m1d_min_xx * kx > 8) [[cm.m1d_min_xx, 0], [-cm.m1d_min_xx, 0], [0, cm.m1d_min_yy], [0, -cm.m1d_min_yy]].forEach((p, i) =>
           els.push(h('circle', { key: 'mp' + i, clipPath: cp, cx: X(p[0]), cy: Y(p[1]), r: 2.4, fill: cMin })));
       }
@@ -1864,6 +1872,7 @@ class Component extends DCLogic {
         h('span', { style: { font: "600 12px 'IBM Plex Sans',sans-serif" } }, 'Solo ' + nome),
         grande ? null : h('span', { style: { font: "12px 'IBM Plex Mono',monospace", color: '#5d6166' } }, 'Nd: ' + [nd('compressão'), nd('tração')].filter(Boolean).join(' · ')),   // na janela ampliada, o Nd está na tabela
         cm ? h('span', { style: { font: "12px 'IBM Plex Mono',monospace", color: '#5d6166' } }, 'M1d,mín = ' + this.fmt(cm.m1d_min_xx, 0) + ' kgf·m' + (cm.m1d_min_2a_xx > cm.m1d_min_xx * 1.001 ? ' · com 2ª ordem = ' + this.fmt(cm.m1d_min_2a_xx, 0) + ' kgf·m' : ' · sem 2ª ordem (λ ≤ λ1)')) : null,
+        grande ? h('span', { style: { font: "12px 'IBM Plex Mono',monospace", color: '#5d6166' } }, conts.map(c => nomeMRd(c.tipo) + ' (' + tf(c.Nd_kgf) + ' tf) = ' + this.fmt(mrd(c), 0) + ' kgf·m').join(' · ')) : null,
         h('svg', { 'data-graf': 1, width: S + 12, height: S, viewBox: '0 0 ' + (S + 12) + ' ' + S, style: { maxWidth: grande ? 'none' : '100%', width: grande ? '100%' : undefined, maxHeight: grande ? '62vh' : undefined, height: 'auto', fontFamily: "'IBM Plex Sans', sans-serif" } }, els));
     };
     const leg = (el, t) => h('span', { key: t, style: { display: 'inline-flex', alignItems: 'center', gap: 6 } }, el, t);
