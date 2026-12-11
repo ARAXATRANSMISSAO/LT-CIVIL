@@ -80,7 +80,7 @@ def test_rodar_expoe_autores():
     from conftest import rodar_motor
     r = rodar_motor("tubulao_com_base", PRIMEIRO)
     for linha in r["resultados"].values():
-        assert set(linha["autores"]) == {"compressao", "tombamento", "arrancamento"}
+        assert set(linha["autores"]) == {"compressao", "tombamento", "arrancamento", "estribos", "armadura_fuste"}
         assert "tcb.compressao.terzaghi" in linha["autores"]["compressao"]
         assert all("campos" not in x for esf in linha["autores"].values() for x in esf.values())
 
@@ -115,3 +115,62 @@ def test_autores_cap15_tcb_igual_ao_golden(caso):
         assert "autores_tombamento" not in linha
         assert comparar(_formato_antigo(aut), {k: g[s]["autores_tombamento"][k] for k in ("broms_livro", "winkler_arenoso", "winkler_argiloso")}) == []
         assert aut["tcb.tombamento.broms_livro"]["autor"]["padrao"] is False
+
+
+# ---- Task 5: estrutura (N2, N1 envoltória e ábaco próprio) ----
+@pytest.mark.parametrize("caso", list(CASOS))
+def test_n1_n2_igual_ao_golden_tcb(caso):
+    from conftest import comparar, rodar_motor
+    alt, nome_golden = CASOS[caso]
+    if caso == "padrao":
+        nome_golden = next(iter(EXEMPLOS))
+    g = json.loads((GOLDEN / f"tcb_{nome_golden}.json").read_text(encoding="utf-8"))["resultados"]
+    r = rodar_motor("tubulao_com_base", PRIMEIRO, alt)
+    assert r["resultados"] and not r["erros"]
+    for s, linha in r["resultados"].items():
+        chaves = [k for k in g[s] if k not in ("autores", "autores_tombamento")]
+        assert comparar({k: linha[k] for k in chaves}, {k: g[s][k] for k in chaves}) == []
+
+
+def test_n1_abaco_calculado_sempre_tcb():
+    from conftest import rodar_motor
+    r = rodar_motor("tubulao_com_base", PRIMEIRO)
+    assert not r["erros"]
+    for linha in r["resultados"].values():
+        a = linha["autores"]["armadura_fuste"]
+        assert "erro" not in a["tcb.armadura_fuste.abaco"]
+        assert a["tcb.armadura_fuste.abaco"]["informacao"] == "informativo — conferência com a planilha"
+        assert a["tcb.armadura_fuste.abaco"]["autor"]["padrao"] is False
+        assert a["tub.armadura_fuste.envoltoria"]["autor"]["padrao"] is True
+        assert list(a) == ["tub.armadura_fuste.envoltoria", "tcb.armadura_fuste.abaco"]
+        assert "estribos" in linha["autores"] and "tub.estribos.n2" in linha["autores"]["estribos"]
+        assert all("campos" not in x for esf in linha["autores"].values() for x in esf.values())
+
+
+def test_metodo_abaco_usa_campos_do_abaco_tcb():
+    from conftest import comparar, rodar_motor
+    alt, nome_golden = CASOS["abaco"]
+    r = rodar_motor("tubulao_com_base", PRIMEIRO, alt)
+    g = json.loads((GOLDEN / f"tcb_{nome_golden}.json").read_text(encoding="utf-8"))["resultados"]
+    for s, linha in r["resultados"].items():
+        campos = linha["autores"]["armadura_fuste"]["tcb.armadura_fuste.abaco"]["detalhe"]
+        assert comparar(campos, {k: g[s][k] for k in campos}, ignorar={"transpasse_cm"}) == []
+        assert comparar({k: linha[k] for k in campos}, campos, ignorar={"transpasse_cm"}) == []
+
+
+def test_wrappers_n1_n2_tcb_mantem_assinatura():
+    mod = carregar_motor()
+    e = json.loads(PRIMEIRO.read_text(encoding="utf-8"))
+    nome = e["solos"][0]["nome"]
+    p = pacotes()[nome]
+    solo = next(mod.Solo(**{k: v for k, v in d.items() if k != "ordem"}) for d in e["solos"] if d["nome"] == nome)
+    geo = mod.Geometria(**{k: v for k, v in e["geometrias"][nome].items() if k != "profundidade_tensao_admissivel"})
+    mat, arm = mod.Materiais(**e["materiais"]), mod.Armaduras(**e["armaduras"])
+    cc, ct = [mod.Carga(**c) for c in e["cargas_compressao"]], [mod.Carga(**c) for c in e["cargas_tracao"]]
+    args = (solo, geo, mat, p["fatores"], cc, ct, arm, 8.0, p["opcoes"]["excentricidade_vertical_mm"], 0.0)
+    with contextlib.redirect_stdout(io.StringIO()):
+        a = mod.dimensionar_n1_abaco(*args)
+        v = mod.dimensionar_n1_envoltoria(*args)
+        d = mod.dimensionar_n1(*args)
+        n2 = mod.dimensionar_n2(geo, mat, cc + ct, arm)
+    assert "omega" in a and "mxmy_n1" in v and d == v and "cisalhamento" in n2

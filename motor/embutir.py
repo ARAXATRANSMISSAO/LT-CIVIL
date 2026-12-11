@@ -46,9 +46,13 @@ PARTES = {
     "tubulao_com_base.py": [
         "autores/_base.py",
         "autores/_maestro.py",
+        "autores/tubulao/estrutura_comum/calculo.py",
         "autores/tubulao_com_base/compressao_terzaghi/calculo.py",
         "autores/tubulao_com_base/tombamento_broms_planilha/calculo.py",
         "autores/tubulao_com_base/arrancamento_biarez/calculo.py",
+        "autores/tubulao/estribos_n2/calculo.py",
+        "autores/tubulao/armadura_fuste_envoltoria/calculo.py",
+        "autores/tubulao_com_base/armadura_fuste_abaco/calculo.py",
         "autores/tombamento_cap15/comum/calculo.py",
         "autores/tombamento_cap15/broms_livro/calculo.py",
         "autores/tombamento_cap15/winkler/calculo.py",

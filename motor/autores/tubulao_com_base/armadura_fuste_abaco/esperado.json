@@ -1,0 +1,52 @@
+{
+ "tubulao_com_base": {
+  "I": {
+   "hipotese_compressao_n1": "2",
+   "hipotese_tracao_n1": "2T",
+   "nu": 0.015510280141623704,
+   "mu": 0.007977721183510363,
+   "omega": 0.04742116487566515,
+   "rho_percentual": 0.106,
+   "As_calculada_cm2": 8.33,
+   "As_minima_cm2": 31.42,
+   "As_requerida_cm2": 31.42,
+   "As_adotada_cm2": 31.91,
+   "bitola_longitudinal_mm": 12.5,
+   "quantidade_barras": 26,
+   "espacamento_longitudinal_cm": 10.6,
+   "transpasse_cm": 40
+  },
+  "II": {
+   "hipotese_compressao_n1": "2",
+   "hipotese_tracao_n1": "2T",
+   "nu": 0.015510280141623704,
+   "mu": 0.008046048408803859,
+   "omega": 0.047694473776839136,
+   "rho_percentual": 0.106,
+   "As_calculada_cm2": 8.33,
+   "As_minima_cm2": 31.42,
+   "As_requerida_cm2": 31.42,
+   "As_adotada_cm2": 31.91,
+   "bitola_longitudinal_mm": 12.5,
+   "quantidade_barras": 26,
+   "espacamento_longitudinal_cm": 10.6,
+   "transpasse_cm": 40
+  },
+  "III": {
+   "hipotese_compressao_n1": "2",
+   "hipotese_tracao_n1": "2T",
+   "nu": 0.015510280141623704,
+   "mu": 0.008354556183613889,
+   "omega": 0.048928504876079255,
+   "rho_percentual": 0.109,
+   "As_calculada_cm2": 8.57,
+   "As_minima_cm2": 31.42,
+   "As_requerida_cm2": 31.42,
+   "As_adotada_cm2": 31.91,
+   "bitola_longitudinal_mm": 12.5,
+   "quantidade_barras": 26,
+   "espacamento_longitudinal_cm": 10.6,
+   "transpasse_cm": 40
+  }
+ }
+}
