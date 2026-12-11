@@ -1110,6 +1110,27 @@ label{justify-content:space-between}
           </sc-if>
 
           <sc-if value="{{ abaTabelas }}">
+            <sc-if value="{{ armVisual }}">
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px">
+                <sc-for list="{{ armCards }}" as="k">
+                  <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-top:4px solid {{ k.borda }};border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+                    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 14px 'Inter',sans-serif;color:var(--ax-texto)">{{ k.solo }}</span><span style="font:400 11.5px 'JetBrains Mono',monospace;color:var(--ax-texto3)">{{ k.transp }}</span></div>
+                    <sc-if value="{{ k.temPlanta }}"><div style="background:#fff;border:1px solid var(--ax-borda);border-radius:8px;padding:6px;display:flex;justify-content:center">{{ k.planta }}</div></sc-if>
+                    <div style="display:flex;flex-direction:column;gap:4px">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em">N1</span><span style="padding:2px 10px;border-radius:9999px;background:{{ k.n1Bg }};color:{{ k.n1C }};font:600 11px 'Inter',sans-serif">{{ k.n1St }}</span></div>
+                      <span style="font:600 20px/1.1 'JetBrains Mono',monospace;color:var(--ax-texto)">{{ k.n1 }}</span>
+                      <span style="font:400 11.5px 'JetBrains Mono',monospace;color:var(--ax-texto2)">{{ k.n1Sub }}</span>
+                      <div style="display:flex;align-items:center;gap:8px;margin-top:2px"><span style="font:400 11px 'Inter',sans-serif;color:var(--ax-texto2);white-space:nowrap">Md/MRd</span><div style="flex:1;height:8px;border-radius:9999px;background:var(--ax-cab);overflow:hidden"><div style="width:{{ k.uPct }};height:100%;background:{{ k.uCor }}"></div></div><span style="font:600 12px 'JetBrains Mono',monospace;color:{{ k.uCor }}">{{ k.uTxt }}</span></div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--ax-borda);padding-top:8px">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em">N2</span><span style="padding:2px 10px;border-radius:9999px;background:{{ k.n2Bg }};color:{{ k.n2C }};font:600 11px 'Inter',sans-serif">{{ k.n2St }}</span></div>
+                      <span style="font:600 16px/1.1 'JetBrains Mono',monospace;color:var(--ax-texto)">{{ k.n2 }} <span style="font:400 11.5px 'JetBrains Mono',monospace;color:var(--ax-texto2)">{{ k.n2Sub }}</span></span>
+                    </div>
+                  </section>
+                </sc-for>
+              </div>
+              <div><button sc-camel-on-click="{{ onArmDet }}" style="height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--ax-borda-forte);background:var(--ax-card);color:var(--ax-texto);font:500 12.5px 'Inter',sans-serif;cursor:pointer">{{ armDetT }}</button></div>
+            </sc-if>
             <sc-if value="{{ temEnvoltoria }}">
               <div style="display:flex;flex-direction:column;gap:8px">
                 <div style="font:600 13px 'Inter',sans-serif">Envoltória resistente N × M — armadura longitudinal N1</div>
@@ -2806,6 +2827,26 @@ class Component extends DCLogic {
     } else els.push(...cotaH('D', -d / 2, d / 2, Y(-L) + fs * 1.6, 'D = ' + this.fmt(d / 1000, 2) + ' m', true));
     return h('svg', { viewBox: xmin + ' 0 ' + W + ' ' + H, style: { height: K.PX, width: 'auto', maxWidth: '100%', display: 'block' } }, els);
   }
+  // aba Armaduras (tubulões): um cartão por solo com a seção desenhada, N1, utilização Md/MRd e N2
+  armCards(run) {
+    const f = this.fmt.bind(this), res = run.res || {}, OK = 'var(--ax-sucesso)', AV = 'var(--ax-aviso)', ER = 'var(--ax-erro)';
+    return (res.solos || []).filter(n => (res.resultados || {})[n]).map(n => {
+      const r = res.resultados[n], u = +r.utilizacao_n1, temU = isFinite(u);
+      const uCor = !temU ? 'var(--ax-texto3)' : u > 1 ? ER : u > 0.9 ? AV : OK;
+      const fx = r.faixa_espacamento_n1, n1Ok = fx !== 'REVER' && !(temU && u > 1), n2Ok = r.cisalhamento !== 'REVER';
+      let planta = null; try { planta = this.planta(run, n); } catch (e) { planta = null; }
+      return { solo: 'Solo ' + n, planta, temPlanta: !!planta,
+        n1: r.quantidade_barras != null && r.bitola_longitudinal_mm != null ? r.quantidade_barras + ' Ø' + f(r.bitola_longitudinal_mm, 1) : '—',
+        n1Sub: 'As ' + f(r.As_adotada_cm2, 2) + ' cm² · espaç. ' + f(r.espacamento_longitudinal_cm, 1) + ' cm' + (fx ? ' · ' + String(fx).toLowerCase() : ''),
+        uTxt: temU ? f(u, 2) : '—', uPct: (temU ? Math.max(0, Math.min(u, 1)) * 100 : 0).toFixed(0) + '%', uCor,
+        n2: r.bitola_estribo_adotada_mm != null ? 'Ø' + f(r.bitola_estribo_adotada_mm, 1) + ' c/' + f(r.espacamento_estribo_adotado_cm, 0) : '—',
+        n2Sub: r.fs_cisalhamento != null ? 'FS ' + f(r.fs_cisalhamento, 2) : '',
+        transp: r.transpasse_cm != null ? 'transpasse ' + f(r.transpasse_cm, 0) + ' cm' : '',
+        n1St: n1Ok ? 'atende' : 'não atende', n1C: n1Ok ? OK : ER, n1Bg: n1Ok ? 'var(--ax-sucesso-suave)' : 'var(--ax-erro-suave)',
+        n2St: n2Ok ? 'atende' : 'não atende', n2C: n2Ok ? OK : ER, n2Bg: n2Ok ? 'var(--ax-sucesso-suave)' : 'var(--ax-erro-suave)',
+        borda: n1Ok && n2Ok ? OK : ER };
+    });
+  }
   planta(run, nome) {
     if (run.ft === 'sap') return this.plantaSap(run, nome);
     const st = run.res.stub, geo = run.entrada.geometrias[nome], r = (run.res.resultados || {})[nome] || {};
@@ -3096,7 +3137,11 @@ class Component extends DCLogic {
         resumoFrase: nOk === rs.length ? 'Todas as verificações atendem em todos os solos.' : 'Revisar: ' + rs.filter(r => r.geral !== 'ATENDE').map(r => 'solo ' + r.solo).join(', ') + '.',
         resumoHead: run.ft === 'sap' ? ['Solo', 'Situação', 'Compressão', 'Deslizamento', 'Arrancamento', 'Tombamento', 'Punção', 'Fuste N1 · N2', 'Base N3 · N4'] : ['Solo', 'Situação', 'Compressão', 'Tombamento', 'Arrancamento', 'Cisalhamento', 'N1 longitudinal', 'N2 estribos', 'Transpasse'],
         resumoRows: rs.map(r => ({ solo: r.solo, geral: r.geral, gC: this.cor(r.geral), gBg: r.geral === 'ATENDE' ? 'var(--ax-sucesso-suave)' : 'var(--ax-erro-suave)', cells: r.cells })),
-        tabelas: (aba === 'arm' ? d.arm : d.verif).map(([t, c, ref]) => Object.assign(this.tabelaT(run, t, c), ref ? { tituloC: 'var(--ax-texto2)' } : {})).concat(run.ft === 'sap' ? this.tabelasHipSap(run, aba, soloVis) : []),
+        armVisual: aba === 'arm' && run.ft !== 'sap',
+        armCards: aba === 'arm' && run.ft !== 'sap' ? this.armCards(run) : [],
+        armDetT: s.armDet ? 'Fechar cálculo detalhado' : 'Abrir cálculo detalhado',
+        onArmDet: () => this.setState({ armDet: !this.state.armDet }),
+        tabelas: (aba === 'arm' && run.ft !== 'sap' && !s.armDet ? [] : (aba === 'arm' ? d.arm : d.verif)).map(([t, c, ref]) => Object.assign(this.tabelaT(run, t, c), ref ? { tituloC: 'var(--ax-texto2)' } : {})).concat(run.ft === 'sap' ? this.tabelasHipSap(run, aba, soloVis) : []),
         chipsTab: run.ft === 'sap',
         quantExtras: run.ft === 'sap' && (run.res.tabelas || {})[soloVis] ? [this.tabelaH('Ferro da base — nas duas direções', run.res.tabelas[soloVis].ferro_base, [['marca', 'Marca'], ['quantidade', 'Qtd.', 0], ['comprimento_m', 'Compr. (m)', 2], ['phi_mm', 'Ø (mm)', 1], ['peso_kg', 'Peso (kgf)', 1]])] : [],
         soloChips: solosOk.map(n => ({ t: n, onClick: () => this.setState({ soloVis: n }), bg: n === soloVis ? 'var(--ax-primaria)' : 'var(--ax-card)', c: n === soloVis ? '#fff' : 'var(--ax-texto)', bd: n === soloVis ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)' })),
