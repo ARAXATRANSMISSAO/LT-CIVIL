@@ -1030,6 +1030,27 @@ def padrao(resultados_esforco: dict, opcoes: dict | None = None) -> dict | None:
     return None
 
 
+def _pacote_geotecnico(solo, geometria, materiais, fatores, cargas_compressao, cargas_tracao, q0_kgf_m2=0.0):
+    # Pacote enxuto (só o que os autores de compressão/tombamento/arrancamento leem) para os invólucros abaixo,
+    # usados pela busca de dimensão ótima; não recalcula fatores nem pesos além do necessário.
+    return {"tipo_fundacao": "tubulao_sem_base", "solo": _dados(solo), "fatores": dict(fatores),
+            "geometria": _dados(geometria), "materiais": _dados(materiais),
+            "cargas_compressao": [_dados(c) for c in cargas_compressao], "cargas_tracao": [_dados(c) for c in cargas_tracao],
+            "pesos": pesos_tubulao(geometria, materiais), "opcoes": {"q0_kgf_m2": q0_kgf_m2}}
+
+
+def verificar_compressao(solo, geometria, materiais, fatores, cargas_compressao):
+    return calc_tsb_compressao_terzaghi(_pacote_geotecnico(solo, geometria, materiais, fatores, cargas_compressao, []))["campos"]
+
+
+def verificar_tombamento(solo, geometria, materiais, fatores, todas_cargas):
+    return calc_tsb_tombamento_broms_planilha(_pacote_geotecnico(solo, geometria, materiais, fatores, todas_cargas, []))["campos"]
+
+
+def verificar_arrancamento_grenoble(solo, geometria, materiais, cargas_tracao, q0_kgf_m2=0.0):
+    return calc_tsb_arrancamento_biarez(_pacote_geotecnico(solo, geometria, materiais, {}, [], cargas_tracao, q0_kgf_m2))["campos"]
+
+
 def rodar(entrada_json):
     global NOME_TORRE, TIPO_DE_FUNDACAO, STUB_CALCULADO, EXCENTRICIDADE_VERTICAL_MM, EXCENTRICIDADE_HORIZONTAL_MM
     global MATERIAIS, SOLOS, GEOMETRIAS, CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS, METODO_N1
@@ -1067,9 +1088,14 @@ def rodar(entrada_json):
             geometria = GEOMETRIAS[solo.nome]
             fatores = fatores_solo(solo, ORDEM_SOLOS[solo.nome])
             linha = {"solo": solo.nome, "D_m": geometria.diametro_m, "L_enterrado_m": geometria.comprimento_enterrado_m}
-            linha.update(verificar_compressao(solo, geometria, MATERIAIS, fatores, CARGAS_COMPRESSAO))
-            linha.update(verificar_tombamento(solo, geometria, MATERIAIS, fatores, todas_cargas))
-            linha.update(verificar_arrancamento_grenoble(solo, geometria, MATERIAIS, CARGAS_TRACAO))
+            opcoes = {"excentricidade_vertical_mm": EXCENTRICIDADE_VERTICAL_MM,
+                      "excentricidade_horizontal_mm": EXCENTRICIDADE_HORIZONTAL_MM,
+                      "lancamento_mxmy": LANCAMENTO_MXMY, "metodo_n1": METODO_N1}
+            pacote = montar_pacote(solo, geometria, MATERIAIS, fatores, CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS,
+                                   ORDEM_SOLOS[solo.nome], opcoes)
+            linha["autores"] = {esf: rodar_autores(esf, pacote) for esf in ("compressao", "tombamento", "arrancamento")}
+            for esf in ("compressao", "tombamento", "arrancamento"):
+                linha.update(padrao(linha["autores"][esf], opcoes)["campos"])
             r2 = dimensionar_n2(geometria, MATERIAIS, todas_cargas, ARMADURAS)
             r1 = dimensionar_n1(solo, geometria, MATERIAIS, fatores, CARGAS_COMPRESSAO, CARGAS_TRACAO, ARMADURAS,
                                 r2["bitola_estribo_adotada_mm"], EXCENTRICIDADE_VERTICAL_MM, EXCENTRICIDADE_HORIZONTAL_MM)

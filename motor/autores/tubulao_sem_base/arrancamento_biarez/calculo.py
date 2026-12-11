@@ -4,7 +4,10 @@
 import math
 
 
-def verificar_arrancamento_grenoble(solo, geometria, materiais, cargas_tracao, q0_kgf_m2=0.0):
+def calc_tsb_arrancamento_biarez(pacote):
+    solo, geometria, materiais = obj(pacote["solo"]), obj(pacote["geometria"]), obj(pacote["materiais"])
+    cargas_tracao = obj(pacote["cargas_tracao"])
+    q0_kgf_m2 = pacote.get("opcoes", {}).get("q0_kgf_m2", 0.0)
     phi = solo.phi_graus
     d_sobre_r = arred_excel(geometria.comprimento_enterrado_m / (geometria.diametro_m / 2), 3)
     alfa = -phi / 8
@@ -44,5 +47,13 @@ def verificar_arrancamento_grenoble(solo, geometria, materiais, cargas_tracao, q
                "q0_kgf_m2": q0_kgf_m2, "D_sobre_R": d_sobre_r, "alfa_graus": alfa, "m_graus": m, "f_sobre_h": f_sobre_h, "Mc": mc, "Mq": mq, "Mphi_gamma": m_phi_gamma,
                "T_max_kgf": max(c.vertical_kgf for c in cargas_tracao), "gamma_f": materiais.coef_geotecnico, "Td_kgf": td,
                "gamma_concreto_efetivo_kgf_m3": peso_especifico_efetivo, "area_m2": geometria.area_m2, "altura_min_m": geometria.altura_min_m, "Pp_min_kgf": pp_min, "Qrt_kgf": qrt}
-    return {"tracao_solicitante_kgf": td, "resistencia_arrancamento_kgf": qrt, "fs_arrancamento": fs, "arrancamento": "ATENDE" if qrt >= td else "REVER",
+    campos = {"tracao_solicitante_kgf": td, "resistencia_arrancamento_kgf": qrt, "fs_arrancamento": fs, "arrancamento": "ATENDE" if qrt >= td else "REVER",
             "detalhe_arrancamento": detalhe}
+    atende = "ATENDE" if campos["arrancamento"] == "ATENDE" else "NÃO ATENDE"
+    fs = campos["fs_arrancamento"]
+    return {"fs": fs, "atende": atende, "hipotese": "Biarez (Grenoble)", "hipoteses": [{"nome": "Biarez (Grenoble)", "fs": fs, "atende": atende}],
+            "detalhe": detalhe, "passos": ["Qrt = π·D·L·(c·Mc + γ·L·Mφγ + q0·Mq) + Pp,mín", "FS = Qrt / (γf·T)"], "campos": campos}
+
+registrar({"id": "tsb.arrancamento.biarez", "esforco": "arrancamento", "tipos": ["tubulao_sem_base"], "nome": "Biarez (Grenoble)",
+           "fonte": "Biarez e Barraud; planilha de referência do tubulão", "situacao": "validado (planilha)", "padrao": True,
+           "relatorio": True, "ordem": 10, "precisa": []}, calc_tsb_arrancamento_biarez)

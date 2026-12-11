@@ -99,3 +99,50 @@ def test_padrao_n1_segue_metodo_n1():
     assert mod.padrao(res)["qual"].endswith("envoltoria")
     assert mod.padrao(res, {"metodo_n1": "envoltoria"})["qual"].endswith("envoltoria")
     assert mod.padrao(res, {"metodo_n1": "abaco"})["qual"].endswith("abaco")
+
+
+GOLDEN_EXEMPLO = MOTOR / "tests" / "golden" / "tsb_arrancamento_biarez.json"
+CALCS = {"compressao": ("calc_tsb_compressao_terzaghi", "compressao"),
+         "tombamento": ("calc_tsb_tombamento_broms_planilha", "tombamento"),
+         "arrancamento": ("calc_tsb_arrancamento_biarez", "arrancamento")}
+
+
+@pytest.mark.parametrize("esforco", list(CALCS))
+def test_autor_igual_ao_antigo(esforco):
+    mod = carregar_motor()
+    golden = json.loads(GOLDEN_EXEMPLO.read_text(encoding="utf-8"))["resultados"]
+    pac = pacotes(entrada())
+    nome_fn, chave_status = CALCS[esforco]
+    for solo, p in pac.items():
+        r = getattr(mod, nome_fn)(p)
+        antigo = golden[solo]
+        assert r["campos"] == {k: antigo[k] for k in r["campos"]}
+        assert chave_status in r["campos"]
+        assert (r["atende"] == "ATENDE") == (antigo[chave_status] == "ATENDE")
+        assert r["atende"] in ("ATENDE", "NÃO ATENDE")
+        assert r["hipoteses"] and r["passos"] and isinstance(r["detalhe"], dict)
+    assert {m["id"] for m in mod.autores_de("tubulao_sem_base", esforco)} == {
+        {"compressao": "tsb.compressao.terzaghi", "tombamento": "tsb.tombamento.broms_planilha",
+         "arrancamento": "tsb.arrancamento.biarez"}[esforco]}
+
+
+def test_fs_dos_autores():
+    mod = carregar_motor()
+    for p in pacotes(entrada()).values():
+        _checar_fs(mod, p)
+
+
+def _checar_fs(mod, p):
+    c = mod.calc_tsb_compressao_terzaghi(p)["campos"]
+    esperado = c["sigma_admissivel_kgf_cm2"] / c["sigma_solicitante_kgf_cm2"] if c["sigma_solicitante_kgf_cm2"] > 0 else None
+    assert mod.calc_tsb_compressao_terzaghi(p)["fs"] == esperado
+    assert mod.calc_tsb_tombamento_broms_planilha(p)["fs"] == mod.calc_tsb_tombamento_broms_planilha(p)["campos"]["fs_tombamento"]
+    assert mod.calc_tsb_arrancamento_biarez(p)["fs"] == mod.calc_tsb_arrancamento_biarez(p)["campos"]["fs_arrancamento"]
+
+
+def test_rodar_expoe_autores():
+    from conftest import rodar_tsb
+    r = rodar_tsb(EXEMPLO)
+    linha = next(iter(r["resultados"].values()))
+    assert set(linha["autores"]) == {"compressao", "tombamento", "arrancamento"}
+    assert "tsb.compressao.terzaghi" in linha["autores"]["compressao"]

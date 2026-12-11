@@ -29,6 +29,7 @@ PARTES = {
         "autores/sapata/tombamento_sapata/calculo.py"
     ],
     "tubulao_sem_base.py": [
+        "autores/_base.py",
         "autores/tubulao_sem_base/compressao_terzaghi/calculo.py",
         "autores/tubulao_sem_base/tombamento_broms_planilha/calculo.py",
         "autores/tubulao_sem_base/arrancamento_biarez/calculo.py",
