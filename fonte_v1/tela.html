@@ -1576,8 +1576,21 @@ class Component extends DCLogic {
       else if (k === 'o') { e.preventDefault(); this.abrirProjeto(); }
     };
     window.addEventListener('keydown', this._atalho);
+    // botão "voltar" do navegador/mouse (e Alt+←): cada nível da navegação vira um passo do histórico
+    this._nav = st => (st.tela || '') + '|' + (st.tela === 'fundacoes' ? (st.dimNivel || 'tipos') : '');
+    this._navUlt = this._nav(this.state);
+    try { history.replaceState({ nav: { tela: this.state.tela, dimNivel: this.state.dimNivel || 'tipos' } }, ''); } catch (e) {}
+    this._voltar = e => { const n = e.state && e.state.nav; if (!n) return; this._navUlt = this._nav(n); this.setState({ tela: n.tela, dimNivel: n.dimNivel }); };
+    window.addEventListener('popstate', this._voltar);
   }
-  componentWillUnmount() { window.removeEventListener('keydown', this._atalho); }
+  componentWillUnmount() { window.removeEventListener('keydown', this._atalho); window.removeEventListener('popstate', this._voltar); }
+  // registra um passo no histórico quando o nível da navegação muda (chamado a cada desenho da tela)
+  navHistorico() {
+    if (!this._nav) return;
+    const k = this._nav(this.state); if (k === this._navUlt) return;
+    this._navUlt = k;
+    try { history.pushState({ nav: { tela: this.state.tela, dimNivel: this.state.dimNivel || 'tipos' } }, ''); } catch (e) {}
+  }
 
   // ---------- projeto em arquivo (.json) ----------
   dadosProjeto() {
@@ -3061,6 +3074,7 @@ class Component extends DCLogic {
   }
   renderVals0() {
     this.componentDidUpdate();
+    this.navHistorico();
     const tema = this.temaAtual();
     document.documentElement.setAttribute('data-theme', tema === 'escuro' ? 'dark' : 'light');
     const s = this.state, T = this.torre(), ti = this.tIdx(), F = this.fundAtual(), f = this.fmt.bind(this);
