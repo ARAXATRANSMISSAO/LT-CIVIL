@@ -4,13 +4,15 @@ Este arquivo é carregado junto com o motor (lista PARTES de motor/tubulao_sem_b
 as classes e os autores dele (Geometria, Solo, Materiais, Carga, verificar_compressao, verificar_tombamento,
 verificar_arrancamento_grenoble, rodar).
 
-Por solo, percorre as geometrias da grade em ordem de escolha — menor L enterrado, depois menor D (e menor Db no tubulão
-com base) — e:
-  1. faz a geotecnia (compressão, tombamento e arrancamento pelos autores do relatório), que é rápida;
-  2. na primeira que passa, roda o cálculo completo (o mesmo `rodar`, com armaduras N1/N2 e cisalhamento);
-     se o cálculo completo atende, é a adotada; senão segue para a próxima.
-Depois da adotada, lista até 4 alternativas com outros diâmetros (só geotecnia; o cálculo completo sai ao usá-las).
-Se nada atende, devolve o motivo na maior geometria da grade.
+Critério ARAXA de geometria ótima: a área de aço calculada (As,calc) próxima da mínima (As,mín), com o menor diâmetro
+possível. Por solo:
+  1. para cada diâmetro D, do menor para o maior, acha a geometria de menor profundidade (L, e menor Db no tubulão com
+     base) que atende tudo: geotecnia rápida pelos autores do relatório e, na primeira que passa, o cálculo completo
+     (o mesmo `rodar`: armaduras N1/N2 e cisalhamento);
+  2. adotada = o menor D em que As,calc ≤ As,mín (a armadura mínima governa: não sobra aço);
+     se nenhum D chega lá, o D com As,calc / As,mín mais perto de 1;
+  3. os outros diâmetros que atendem ficam como alternativas, também com o cálculo completo.
+Se nenhum diâmetro atende, devolve o motivo na maior geometria da grade.
 """
 import copy as _copy
 import json as _json
@@ -19,7 +21,7 @@ import math as _math
 GRADE_TUBULAO = {"D": [0.6, 0.8, 1.0, 1.2], "L_min": 2.0, "L_max": 12.0, "L_passo": 0.5,
                  "Db_folga_min": 0.5, "Db_max": 3.0, "Db_passo": 0.5}
 VERIFICACOES_GEO = ("compressao", "tombamento", "arrancamento")
-MAX_ALTERNATIVAS = 4
+FALHAS_COMPLETAS_POR_D = 3   # falhas seguidas no cálculo completo (armadura) antes de desistir do diâmetro
 
 
 def _passos_busca(ini, fim, passo):
@@ -77,7 +79,9 @@ def _completa(e, solo_nome, g, prof_tensao):
     reprov = [k for k in ("compressao", "tombamento", "arrancamento", "cisalhamento") if r.get(k) != "ATENDE"]
     if r.get("faixa_espacamento_n1") == "REVER":
         reprov.append("espacamento_n1")
-    return {"atende": not reprov, "reprovadas": reprov,
+    asc, amin = r.get("As_calculada_cm2"), r.get("As_minima_cm2")
+    return {"atende": not reprov, "reprovadas": reprov, "As_calculada_cm2": asc, "As_minima_cm2": amin,
+            "razao_As": (asc / amin) if asc is not None and amin else None,
             "n1": "%s Ø %s" % (r.get("quantidade_barras"), r.get("bitola_longitudinal_mm")),
             "n2": "Ø %s c/%s" % (r.get("bitola_estribo_adotada_mm"), r.get("espacamento_estribo_adotado_cm")),
             "fs": {"compressao": (r["sigma_admissivel_kgf_cm2"] / r["sigma_solicitante_kgf_cm2"]) if r.get("sigma_solicitante_kgf_cm2", 0) > 0 else None,
@@ -91,45 +95,53 @@ def _volume(g):
     return geo.area_m2 * (g["comprimento_enterrado_m"] + g["afloramento_max_m"])
 
 
-def _buscar_solo(e, solo, fatores, base, mat, cc, ct, grade):
-    todas = list(_geometrias_busca(base, grade))
-    prof_tensao = base.get("profundidade_tensao_admissivel", "fuste")
-    adotada, alternativas, vistos, completas = None, [], set(), 0
-    diametros = {g["diametro_m"] for g in todas}
-    for g in todas:
+def _melhor_do_diametro(e, solo, fatores, mat, cc, ct, geos, prof_tensao):
+    """Menor profundidade (e menor Db) que atende tudo, para um diâmetro. Devolve (opção ou None, último motivo)."""
+    falhas, motivo = 0, None
+    for g in geos:
         try:
             rg = _geotecnia(solo, g, fatores, mat, cc, ct)
         except Exception:
             continue
         if not rg["atende"]:
+            motivo = "geotecnia: " + ", ".join(rg["reprovadas"])
             continue
-        if adotada is None:
-            rc = _completa(e, solo.nome, g, prof_tensao)
-            completas += 1
-            if rc["atende"]:
-                adotada = {"geometria": g, "volume_m3": _volume(g), "geotecnia": rg, "completa": rc}
-                vistos.add(g["diametro_m"])
-        elif g["diametro_m"] not in vistos:
-            alternativas.append({"geometria": g, "volume_m3": _volume(g), "geotecnia": rg})
-            vistos.add(g["diametro_m"])
-        if adotada is not None and (len(alternativas) >= MAX_ALTERNATIVAS or vistos >= diametros):
-            break
-    if adotada is not None:
-        return {"adotada": adotada, "alternativas": alternativas, "motivo": None, "testadas_completas": completas}
-    if not todas:
-        return {"adotada": None, "alternativas": [], "motivo": {"texto": "Nenhuma geometria válida na grade."}}
-    # o motivo vem da maior geometria da grade
-    g = todas[-1]
-    try:
-        rg = _geotecnia(solo, g, fatores, mat, cc, ct)
-    except Exception as ex:
-        return {"adotada": None, "alternativas": [], "motivo": {"texto": str(ex), "geometria": g}}
-    if rg["atende"]:
         rc = _completa(e, solo.nome, g, prof_tensao)
-        txt = rc.get("erro") or ("não atende: " + ", ".join(rc.get("reprovadas", [])))
-        return {"adotada": None, "alternativas": [], "motivo": {"texto": "Na maior geometria da grade, o cálculo completo " + txt, "geometria": g}}
-    sug = " Tente o tubulão com base." if not _tem_base() and set(rg["reprovadas"]) & {"compressao", "arrancamento"} else ""
-    return {"adotada": None, "alternativas": [], "motivo": {"texto": "Na maior geometria da grade não atende: " + ", ".join(rg["reprovadas"]) + "." + sug, "geometria": g}}
+        if rc["atende"]:
+            return {"geometria": g, "volume_m3": _volume(g), "geotecnia": rg, "completa": rc}, None
+        motivo = rc.get("erro") or ("cálculo completo: " + ", ".join(rc.get("reprovadas", [])))
+        falhas += 1
+        if falhas >= FALHAS_COMPLETAS_POR_D:
+            break
+    return None, motivo
+
+
+def _buscar_solo(e, solo, fatores, base, mat, cc, ct, grade):
+    todas = list(_geometrias_busca(base, grade))
+    prof_tensao = base.get("profundidade_tensao_admissivel", "fuste")
+    opcoes, motivos = [], {}
+    for D in sorted(grade["D"]):
+        op, mot = _melhor_do_diametro(e, solo, fatores, mat, cc, ct, [g for g in todas if g["diametro_m"] == D], prof_tensao)
+        if op is not None:
+            opcoes.append(op)
+        else:
+            motivos[D] = mot or "nenhuma geometria válida na grade"
+    if not opcoes:
+        if not todas:
+            return {"adotada": None, "alternativas": [], "motivo": {"texto": "Nenhuma geometria válida na grade."}}
+        sug = " Tente o tubulão com base." if not _tem_base() and any("compressao" in str(m) or "arrancamento" in str(m) for m in motivos.values()) else ""
+        txt = "; ".join("D %s m: %s" % (str(D).replace(".", ","), m) for D, m in motivos.items())
+        return {"adotada": None, "alternativas": [], "motivo": {"texto": "Nenhum diâmetro atende até L = %s m. %s.%s" % (str(grade["L_max"]).replace(".", ","), txt, sug)}}
+    # critério: menor D com As,calc ≤ As,mín; senão o de As,calc/As,mín mais perto de 1
+    def razao(op):
+        x = op["completa"].get("razao_As")
+        return x if x is not None else float("inf")
+    no_minimo = [op for op in opcoes if razao(op) <= 1.0 + 1e-9]
+    adotada = no_minimo[0] if no_minimo else min(opcoes, key=lambda op: abs(razao(op) - 1.0))
+    adotada["criterio"] = "As,calc ≤ As,mín no menor diâmetro" if no_minimo else "nenhum diâmetro chega à armadura mínima: As,calc mais próxima de As,mín"
+    alternativas = [op for op in opcoes if op is not adotada]
+    return {"adotada": adotada, "alternativas": alternativas, "motivo": None,
+            "sem_solucao": {str(D): m for D, m in motivos.items()}}
 
 
 def buscar_dimensao_otima(e):

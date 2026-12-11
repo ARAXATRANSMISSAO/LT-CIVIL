@@ -911,7 +911,7 @@ label{justify-content:space-between}
         <sc-if value="{{ temOtima }}">
         <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-left:4px solid var(--ax-primaria);border-radius:12px;overflow:hidden">
           <div style="padding:11px 14px;border-bottom:1px solid var(--ax-borda);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
-            <span style="font:600 13px 'Inter',sans-serif">Dimensão ótima <span style="font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2)">menor profundidade que atende, depois menor diâmetro</span></span>
+            <span style="font:600 13px 'Inter',sans-serif">Dimensão ótima <span style="font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2)">As calculada próxima da mínima, com o menor diâmetro</span></span>
             <span style="display:flex;gap:8px;align-items:center">
               <sc-if value="{{ otimaTemAdot }}"><button sc-camel-on-click="{{ onOtimaTodas }}" style="height:28px;padding:0 12px;border:0;border-radius:8px;background:var(--ax-primaria);color:#fff;font:600 12px 'Inter',sans-serif">Usar todas as adotadas</button></sc-if>
               <button sc-camel-on-click="{{ onOtimaFechar }}" title="Fechar" style="height:28px;width:28px;border:1px solid var(--ax-borda-forte);border-radius:8px;background:var(--ax-card);color:var(--ax-texto2);font:500 14px/1 'Inter',sans-serif">×</button>
@@ -929,9 +929,12 @@ label{justify-content:space-between}
                   <span style="font:500 12px 'JetBrains Mono',monospace;color:var(--ax-texto2)">{{ ol.adotVol }}</span>
                   <button sc-camel-on-click="{{ ol.onUsar }}" style="margin-left:auto;height:28px;padding:0 12px;border:1px solid var(--ax-primaria);border-radius:8px;background:var(--ax-card);color:var(--ax-primaria-texto);font:600 12px 'Inter',sans-serif">{{ ol.adotUsarT }}</button>
                 </div>
+                <span style="font:600 12.5px 'JetBrains Mono',monospace;color:var(--ax-primaria-texto)">{{ ol.adotAs }}</span>
                 <span style="font:400 12px 'JetBrains Mono',monospace;color:var(--ax-texto2)">{{ ol.adotFs }} · {{ ol.adotArm }}</span>
+                <span style="font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto3)">{{ ol.adotCrit }}</span>
                 </sc-if>
                 <sc-if value="{{ ol.semAdot }}"><span style="font:500 12.5px 'Inter',sans-serif;color:var(--ax-erro)">{{ ol.motivo }}</span></sc-if>
+                <sc-if value="{{ ol.temSemSol }}"><span style="font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto3)">{{ ol.semSol }}</span></sc-if>
                 <sc-if value="{{ ol.temAlts }}">
                 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
                   <span style="font:500 11px 'Inter',sans-serif;color:var(--ax-texto2);margin-right:2px">Alternativas</span>
@@ -942,7 +945,7 @@ label{justify-content:space-between}
             </div>
           </sc-for>
           <sc-if value="{{ temOtimaErros }}"><div style="padding:10px 14px;font:400 12px/1.5 'Inter',sans-serif;color:var(--ax-erro)"><sc-for list="{{ otimaErros }}" as="oe"><div>{{ oe }}</div></sc-for></div></sc-if>
-          <div style="padding:8px 14px 10px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3);text-wrap:pretty">A adotada passou pelo cálculo completo (geotecnia, N1, N2 e cisalhamento). As alternativas têm só a geotecnia verificada: ao usar uma, clique em Calcular para conferir as armaduras. Grade: L de 2 a 12 m (passo 0,5), D 0,6 · 0,8 · 1,0 · 1,2 m{{ otimaGradeDb }}.</div>
+          <div style="padding:8px 14px 10px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3);text-wrap:pretty">Para cada diâmetro, a menor profundidade que atende no cálculo completo (geotecnia, N1, N2 e cisalhamento). Adotada: o menor diâmetro com As calculada ≤ As mínima (a mínima governa, sem sobra de aço); se nenhum chegar lá, o de As calculada mais próxima da mínima. Os demais diâmetros ficam como alternativas. Grade: L de 2 a 12 m (passo 0,5), D 0,6 · 0,8 · 1,0 · 1,2 m{{ otimaGradeDb }}.</div>
         </section>
         </sc-if>
 
@@ -2548,13 +2551,15 @@ class Component extends DCLogic {
       const vols = [ad].concat(alts).filter(Boolean).map(x => x.volume_m3), vmin = vols.length ? Math.min.apply(null, vols) : null;
       const fsC = ad ? ad.completa.fs : {}, fsTxt = ['compressao', 'tombamento', 'arrancamento'].filter(k => fsC[k] != null).map(k => ({ compressao: 'comp.', tombamento: 'tomb.', arrancamento: 'arr.' })[k] + ' ' + f(fsC[k], 2)).join(' · ');
       const usar = g => () => this.usarGeos([[nome, g]]);
-      return { nome, temAdot: !!ad, semAdot: !ad, motivo: b.motivo ? b.motivo.texto : '',
-        adotTxt: ad ? geoTxt(ad.geometria) : '', adotVol: ad ? f(ad.volume_m3, 2) + ' m³' + (ad.volume_m3 === vmin && alts.length ? ' · menor volume' : '') : '',
+      const asTxt = c => c && c.As_minima_cm2 ? 'As ' + f(c.As_calculada_cm2, 2) + ' / mín ' + f(c.As_minima_cm2, 2) + ' cm² (' + f(c.razao_As, 2) + ')' : '';
+      const semSol = Object.keys(b.sem_solucao || {}).map(D => 'D ' + f(+D, 2) + ': ' + b.sem_solucao[D]).join(' · ');
+      return { nome, temAdot: !!ad, semAdot: !ad, motivo: b.motivo ? b.motivo.texto : '', temSemSol: !!semSol, semSol: semSol ? 'Sem solução na grade · ' + semSol : '',
+        adotTxt: ad ? geoTxt(ad.geometria) : '', adotVol: ad ? f(ad.volume_m3, 2) + ' m³' : '', adotAs: ad ? asTxt(ad.completa) : '', adotCrit: ad ? ad.criterio || '' : '',
         adotFs: ad ? 'FS ' + fsTxt : '', adotArm: ad ? 'N1 ' + String(ad.completa.n1).replace('.', ',') + ' · N2 ' + String(ad.completa.n2).replace(/\./g, ',') : '',
         adotUsada: ad ? igual(ad.geometria, nome) : false, adotUsarT: ad && igual(ad.geometria, nome) ? 'Em uso' : 'Usar', onUsar: ad ? usar(ad.geometria) : () => {},
         temAlts: alts.length > 0,
-        alts: alts.map(x => { const em = igual(x.geometria, nome), menor = x.volume_m3 === vmin; return { t: geoTxt(x.geometria) + ' · ' + f(x.volume_m3, 2) + ' m³' + (menor ? ' · menor volume' : ''), onUsar: usar(x.geometria),
-          bd: em ? 'var(--ax-primaria)' : menor ? 'var(--ax-primaria-texto)' : 'var(--ax-borda-forte)', bg: em ? 'var(--ax-primaria-suave)' : 'var(--ax-card)', dica: em ? 'Em uso na tabela' : 'Só geotecnia verificada: calcule para conferir armaduras' }; }) };
+        alts: alts.map(x => { const em = igual(x.geometria, nome), c = x.completa || {}; return { t: geoTxt(x.geometria) + ' · As/mín ' + f(c.razao_As, 2) + ' · ' + f(x.volume_m3, 2) + ' m³', onUsar: usar(x.geometria),
+          bd: em ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)', bg: em ? 'var(--ax-primaria-suave)' : 'var(--ax-card)', dica: (em ? 'Em uso na tabela · ' : '') + asTxt(c) + ' · N1 ' + String(c.n1 || '').replace('.', ',') }; }) };
     });
     const erros = o ? Object.keys(o.erros || {}).map(k => 'Solo ' + k + ': ' + o.erros[k]) : [];
     const adotadas = !o ? [] : Object.keys(o.res).filter(n => o.res[n].adotada).map(n => [n, o.res[n].adotada.geometria]);
