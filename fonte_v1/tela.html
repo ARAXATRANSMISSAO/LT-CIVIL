@@ -2214,19 +2214,25 @@ class Component extends DCLogic {
     const UN = { kgf_m3: 'kgf/m³', kgf_m2: 'kgf/m²', kgf_cm2: 'kgf/cm²', kgfm2: 'kgf·m²', kgfm: 'kgf·m', kgf: 'kgf', kg_m: 'kg/m', cm2: 'cm²', m2: 'm²', mm: 'mm', cm: 'cm', m: 'm', graus: '°', percentual: '%' };
     const rot = k => { const m = /_(kgf_m3|kgf_m2|kgf_cm2|kgfm2|kgfm|kgf|kg_m|cm2|m2|mm|cm|m|graus|percentual)$/.exec(k); return m ? k.slice(0, m.index).replace(/_/g, ' ') + ' (' + UN[m[1]] + ')' : k.replace(/_/g, ' '); };
     const res = (r, esf, id) => (((r || {}).autores || {})[esf] || {})[id] || {};
+    // N1 do autor padrão (o que governa a linha): valores da linha do solo, que runEfetivo atualiza com as barras escolhidas
+    const detN1 = (x, esf, r, gov) => { const d = x.detalhe || {}; if (esf !== 'armadura_fuste' || !gov) return d;
+      const o = Object.assign({}, d); Object.keys(d).forEach(k => { if (r[k] !== undefined) o[k] = r[k]; }); return o; };
     // resumo curto do cartão (N1: barras e transpasse da linha do solo, padronizado entre solos; N2: estribo adotado)
     const resumo = (esf, d, r) => {
       if (esf === 'armadura_fuste') return [d.quantidade_barras != null && d.bitola_longitudinal_mm != null ? d.quantidade_barras + ' Ø' + f(d.bitola_longitudinal_mm, 1) : '', d.As_adotada_cm2 != null ? 'As ' + f(d.As_adotada_cm2, 2) + ' cm²' : '', r.transpasse_cm != null ? 'transpasse ' + f(r.transpasse_cm, 0) + ' cm' : ''].filter(Boolean).join(' · ');
       if (esf === 'estribos') return d.bitola_estribo_adotada_mm != null ? 'Ø' + f(d.bitola_estribo_adotada_mm, 1) + ' c/' + f(d.espacamento_estribo_adotado_cm, 0) + ' cm' : '';
       return '';
     };
-    const valorPadrao = (x, esf, nome, inf, r) => {
-      const d = x.detalhe || {}, st = inf ? 'INFO' : x.atende === 'ATENDE' ? 'ATENDE' : x.atende === 'NÃO ATENDE' ? 'REVER' : 'NA';
+    const valorPadrao = (x, esf, nome, inf, r, gov) => {
+      const d = detN1(x, esf, r, gov);
+      // N1 padrão: atende segue a linha (barras escolhidas) — espaçamento REVER ou Md/MRd > 1 não atende, como no motor
+      const at = esf === 'armadura_fuste' && gov ? (d.faixa_espacamento_n1 === 'REVER' || d.utilizacao_n1 > 1 ? 'NÃO ATENDE' : 'ATENDE') : x.atende;
+      const st = inf ? 'INFO' : at === 'ATENDE' ? 'ATENDE' : at === 'NÃO ATENDE' ? 'REVER' : 'NA';
       const info = x.informacao || resumo(esf, d, r) || (st === 'NA' ? 'não se aplica' : '');
       return { fs: x.fs, hip: x.hipotese != null && String(x.hipotese) !== nome ? x.hipotese : '', st, info };
     };
-    const detalhePadrao = (x, esf, r) => {
-      const d = x.detalhe || {}, ks = Object.keys(d);
+    const detalhePadrao = (x, esf, r, gov) => {
+      const d = detN1(x, esf, r, gov), ks = Object.keys(d);
       const params = (x.informacao ? [['Observação', x.informacao]] : []).concat(ks.filter(k => esc(d[k]) && !(esf === 'armadura_fuste' && k === 'transpasse_cm')).map(k => [rot(k), val(d[k])]));
       if (esf === 'armadura_fuste' && r.transpasse_cm != null) params.push(['transpasse (padronizado entre solos)', f(r.transpasse_cm, 0) + ' cm']);
       const kt = ks.find(k => Array.isArray(d[k]) && d[k].length && d[k].every(o => o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).every(c => esc(o[c]))));
@@ -2236,14 +2242,14 @@ class Component extends DCLogic {
     const semCalc = x => (x.erro ? { formulas: ['Erro no cálculo deste autor: ' + x.erro], params: [], head: [], rows: [] } : { formulas: ['Não se aplica a este solo: ' + x.nao_aplica], params: [], head: [], rows: [] });
     return ESF.map(([esf, nomeEsf]) => {
       const calc = Object.keys(lin.autores[esf] || {}).map(id => {
-        const meta = (lin.autores[esf][id] || {}).autor || {}, k = this.autorCurto(id), velho = ant[esf + '/' + k], pend = PEND(meta.situacao) || (velho && /^P\d/.test(velho.pend) ? velho.pend : ''), inf = pend === 'informativo';
+        const meta = (lin.autores[esf][id] || {}).autor || {}, gov = meta.padrao === true, k = this.autorCurto(id), velho = ant[esf + '/' + k], pend = PEND(meta.situacao) || (velho && /^P\d/.test(velho.pend) ? velho.pend : ''), inf = pend === 'informativo';
         const valor = r => { const x = res(r, esf, id);
-          if (x.erro) return { fs: null, hip: '', st: 'NA', info: 'erro: ' + x.erro };
+          if (x.erro) return { fs: null, hip: '', st: 'NA', erro: true, info: 'erro: ' + x.erro };
           if (x.nao_aplica) return { fs: null, hip: '', st: 'NA', info: 'não se aplica: ' + x.nao_aplica };
-          return velho && velho.valor && !inf ? velho.valor(r) : valorPadrao(x, esf, meta.nome || '', inf, r); };
+          return velho && velho.valor && !inf ? velho.valor(r) : valorPadrao(x, esf, meta.nome || '', inf, r, gov); };
         const detalhe = (run, solo, r) => { const x = res(r, esf, id);
           if (x.erro || x.nao_aplica) return /^winkler/.test(k) && x.nao_aplica && velho ? velho.detalhe(run, solo, r) : semCalc(x);
-          return velho ? velho.detalhe(run, solo, r) : detalhePadrao(x, esf, r); };
+          return velho ? velho.detalhe(run, solo, r) : detalhePadrao(x, esf, r, gov); };
         return { id: k, nome: meta.nome || k, fonte: meta.fonte || '', ok: true, pend, relatorio: meta.relatorio !== false && !inf, valor, detalhe, ordem: meta.ordem != null ? meta.ordem : 99 };
       });
       const agu = (AGUARDANDO[esf] || []).filter(([id]) => !calc.some(a => a.id === id)).map(([id, nome, pend, ordem]) => ({ id, nome, ok: false, pend, relatorio: false, ordem }));
@@ -2260,7 +2266,7 @@ class Component extends DCLogic {
     // autores do tombamento do cap. 15 (Velloso e Lopes), calculados pelo motor do tubulão (motor/autores/tombamento_*.py)
     const tb = r => r.autores_tombamento || {};
     const CLS = { areia_fofa: 'areia fofa', areia_media: 'areia medianamente compacta', areia_compacta: 'areia compacta', argila_mole: 'argila mole', argila_rija: 'argila rija', argila_muito_rija: 'argila muito rija', argila_dura: 'argila dura' };
-    const wk = (r, k) => { const x = tb(r)[k] || {}; return x.nao_aplica ? { fs: null, hip: '', st: 'NA', info: 'não se aplica: ' + x.nao_aplica } : x.erro ? { fs: null, hip: '', st: 'NA', info: x.erro } : { fs: null, hip: x.hipotese, st: x.atende ? 'ATENDE' : 'REVER', info: 'y máx ' + f(x.y_max_mm, 1) + (x.atende ? ' ≤ ' : ' > ') + f(x.y_limite_mm, 0) + ' mm · Mmáx ' + f(x.M_max_kgfm, 0) + ' kgf·m' }; };
+    const wk = (r, k) => { const x = tb(r)[k] || {}; return x.nao_aplica ? { fs: null, hip: '', st: 'NA', info: 'não se aplica: ' + x.nao_aplica } : x.erro ? { fs: null, hip: '', st: 'NA', erro: true, info: 'erro: ' + x.erro } : { fs: null, hip: x.hipotese, st: x.atende ? 'ATENDE' : 'REVER', info: 'y máx ' + f(x.y_max_mm, 1) + (x.atende ? ' ≤ ' : ' > ') + f(x.y_limite_mm, 0) + ' mm · Mmáx ' + f(x.M_max_kgfm, 0) + ' kgf·m' }; };
     const wkDet = (r, k) => { const x = tb(r)[k] || {};
       if (x.nao_aplica || x.erro) return { formulas: ['Não se aplica a este solo: ' + (x.nao_aplica || x.erro)], params: [], head: [], rows: [] };
       return { formulas: ['Fuste como viga elástica (EI = Eci·π·D⁴/64, Eci = 5600·√fck) sobre molas a cada metro abaixo do terreno; topo e ponta livres; carga H no topo do concreto (G máx acima do terreno)',
@@ -2311,7 +2317,7 @@ class Component extends DCLogic {
         A('broms', 'Broms (planilha ARAXA)', true, '', r => ({ fs: r.fs_tombamento, hip: '', st: r.tombamento }), (run, solo, r) => ({
           formulas: ['Md = γf·Hmáx·(L + Gmáx)', 'Mr = ½·D·γ·L³·Kp', 'FS = Mr / Md ≥ 1,0'],
           params: [['Momento solicitante Md', f(r.momento_solicitante_kgfm, 0) + ' kgf·m'], ['Momento resistente Mr', f(r.momento_resistente_kgfm, 0) + ' kgf·m']], head: [], rows: [] })),
-        A('broms_livro', 'Broms (Velloso e Lopes)', true, 'validar', r => { const x = tb(r).broms_livro || {}; return x.erro ? { fs: null, hip: '', st: 'NA', info: x.erro } : { fs: x.fs, hip: x.hipotese, info: x.caso ? 'estaca ' + x.caso : '', st: x.fs == null ? '' : x.fs >= 1 ? 'ATENDE' : 'REVER' }; }, (run, solo, r) => { const x = tb(r).broms_livro || {};
+        A('broms_livro', 'Broms (Velloso e Lopes)', true, 'validar', r => { const x = tb(r).broms_livro || {}; return x.erro ? { fs: null, hip: '', st: 'NA', erro: true, info: 'erro: ' + x.erro } : { fs: x.fs, hip: x.hipotese, info: x.caso ? 'estaca ' + x.caso : '', st: x.fs == null ? '' : x.fs >= 1 ? 'ATENDE' : 'REVER' }; }, (run, solo, r) => { const x = tb(r).broms_livro || {};
           return { formulas: ['Estaca curta (ruptura do solo) · areia: Hu = 0,5·γ′·B·L³·Kp / (e + L)   (Eq. 15.77)', 'Estaca longa (rótula no fuste) · areia: Hu·(e + 0,55·√(Hu/(γ′·B·Kp))) = Mu   (Eqs. 15.78 e 15.79)',
                        'Argila (Su = c): Hu·(e + 1,5B + 0,5·z0) = 2,25·B·Su·(L − 1,5B − z0)², z0 = Hu/(9·Su·B)   (Eqs. 15.83 a 15.86)', 'Vale o menor Hu (curta ou longa); com c e φ, o menor entre areia e argila. FS = Hu / H, H = γf·√(T² + L²)', 'Topo livre; e = G máx; γ′ = γ − 1000 kgf/m³ quando submerso; B = D do fuste'],
             params: [['Caso que governa', x.caso ? 'estaca ' + x.caso : '—'], ['Modelo de solo', x.modelo_solo || '—'], ['Hu', f(x.Hu_kgf, 0) + ' kgf'], ['H (γf·resultante)', f(x.H_kgf, 0) + ' kgf'], ['Hu curta', f(x.Hu_curta_kgf, 0) + ' kgf'], ['Hu longa', x.Hu_longa_kgf == null ? '—' : f(x.Hu_longa_kgf, 0) + ' kgf'], ['Mu (armadura N1)', x.Mu_kgfm == null ? '—' : f(x.Mu_kgfm, 0) + ' kgf·m'], ['γ′', f(x.gamma_efetivo_kgf_m3, 0) + ' kgf/m³'], ['e', f(x.e_m, 2) + ' m']], head: [], rows: [] }; }),
@@ -2335,7 +2341,7 @@ class Component extends DCLogic {
       const st = v ? ((v.st === 'INFO' || v.st === 'NA') ? v.info : (v.st === 'ATENDE' ? 'atende' : v.st ? 'não atende' : '—') + (v.info ? ' · ' + v.info : '')) + (a.pend === 'validar' && v.st !== 'NA' ? ' · método novo, validar' : '') : 'aguardando código' + (a.pend && a.pend !== 'aguardando' ? ' · ' + a.pend : '');
       return { nome: a.nome, fs: v && v.fs != null && isFinite(v.fs) ? f(v.fs, 2) : '—', hip: v && v.hip ? String(v.hip) : '', st,
         stC: !v || v.st === 'INFO' || v.st === 'NA' || !v.st ? 'var(--ax-texto2)' : v.st === 'ATENDE' ? 'var(--ax-sucesso)' : 'var(--ax-erro)', op: a.ok ? '1' : '.55', ok: a.ok, naoOk: !a.ok,
-        relT: semRel ? 'informativo' : v && v.st === 'NA' ? 'não se aplica' : rel ? 'No relatório' : 'Usar no relatório', relBg: rel ? 'var(--ax-primaria)' : 'var(--ax-card)', relC: rel ? '#fff' : semRel ? 'var(--ax-texto3)' : 'var(--ax-texto)',
+        relT: semRel ? 'informativo' : v && v.st === 'NA' ? (v.erro ? 'erro' : 'não se aplica') : rel ? 'No relatório' : 'Usar no relatório', relBg: rel ? 'var(--ax-primaria)' : 'var(--ax-card)', relC: rel ? '#fff' : semRel ? 'var(--ax-texto3)' : 'var(--ax-texto)',
         onRel: () => { if (a.ok && !semRel && !(v && v.st === 'NA')) this.updFund(['autoresRel', ft, e.id], a.id); },
         onVer: () => { if (a.ok) this.setState({ autorDet: { esf: e.id, autor: a.id }, dimNivel: 'autor' }); } };
     }) }));

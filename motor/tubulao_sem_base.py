@@ -391,15 +391,20 @@ def verificar_arrancamento_grenoble(solo, geometria, materiais, cargas_tracao, q
     return calc_tsb_arrancamento_biarez(_pacote_geotecnico(solo, geometria, materiais, {}, [], cargas_tracao, q0_kgf_m2))["campos"]
 
 
-def _autores_tombamento_compat(autores):
-    # {broms_livro|winkler_arenoso|winkler_argiloso: detalhe antigo | {"nao_aplica"} | {"erro"}}
-    out = {}
-    for nome in ("broms_livro", "winkler_arenoso", "winkler_argiloso"):
-        r = autores.get(f"tsb.tombamento.{nome}")
-        if r is None:
-            continue
-        out[nome] = ({"erro": r["erro"]} if r.get("erro") else {"nao_aplica": r["nao_aplica"]} if r.get("nao_aplica") else r["detalhe"])
-    return out
+# Chaves grandes do detalhe da N1 que a linha do solo já guarda: ficam só na linha (a saída vai para o autosave da tela).
+_DETALHE_PESADO = ("mxmy_n1", "alternativas_n1", "envoltoria_n1")
+
+
+def _guardar_autores(autores):
+    # Resultado dos autores como vai na saída: sem `campos` (já copiados para a linha pelo padrão) e com o
+    # detalhe da N1 sem as listas grandes. Usar só depois de todo linha.update(...["campos"]).
+    for esf, res in autores.items():
+        for r in res.values():
+            r.pop("campos", None)
+            d = r.get("detalhe")
+            if esf == "armadura_fuste" and isinstance(d, dict):
+                r["detalhe"] = {k: v for k, v in d.items() if k not in _DETALHE_PESADO}
+    return autores
 
 
 def rodar(entrada_json):
@@ -460,8 +465,8 @@ def rodar(entrada_json):
             for esf in ("compressao", "tombamento", "arrancamento"):
                 linha["autores"][esf].update(rodar_autores(esf, pacote_n1, pos_n1=True))
                 linha["autores"][esf] = dict(sorted(linha["autores"][esf].items(), key=lambda kv: kv[1]["autor"]["ordem"]))
-            # compatibilidade: a tela ainda lê autores_tombamento (sai na Task 9); formato antigo, montado dos autores novos
-            linha["autores_tombamento"] = _autores_tombamento_compat(linha["autores"]["tombamento"])
+            # a tela remonta o formato antigo do tombamento (autores_tombamento) a partir de autores.tombamento (linhaTb)
+            _guardar_autores(linha["autores"])
             resultados[solo.nome] = linha
             quantitativos[solo.nome] = _quantitativos(solo.nome, linha, _afl(e, solo.nome), TIPO_DE_FUNDACAO)
         except ErroAutor as ex:

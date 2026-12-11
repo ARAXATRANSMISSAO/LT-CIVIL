@@ -98,8 +98,9 @@ def rodar_isolado(caminho_calculo, caminho_pacote):
 
 
 def _linha_de_comando():
+    import os
     import sys
-    return len(sys.argv) > 0 and sys.argv[0].replace("\\", "/").endswith("autores/_base.py") and __name__ == "__main__"
+    return len(sys.argv) > 0 and os.path.basename(sys.argv[0]) == "_base.py" and __name__ == "__main__"
 
 
 if _linha_de_comando():  # só quando este arquivo é o script (na página e nos motores, __main__ é outro)

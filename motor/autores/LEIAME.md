@@ -49,6 +49,11 @@ O resultado tem: `fs` (número ou nulo), `atende` (`ATENDE`, `NÃO ATENDE` ou `N
 cálculo em texto) e `campos` (chaves que vão para a linha de resultado quando o autor é o padrão). Opcionais:
 `nao_aplica` (motivo de o método não valer para o caso), `erro` (o autor falhou; o motor não cai) e `informacao`.
 
+Na saída do motor do tubulão sem base (`resultados[solo].autores[esforço][id]`) o `campos` não é gravado (o do autor
+padrão já está na linha do solo) e o `detalhe` da N1 sai sem as listas grandes que a linha já tem (`mxmy_n1`,
+`alternativas_n1`, `envoltoria_n1`): a saída vai para o salvamento automático da tela. A chave antiga
+`autores_tombamento` não sai mais no tubulão sem base; a tela a remonta de `autores.tombamento` (`linhaTb`).
+
 Rodar um autor sozinho, com o `pacote.json` da pasta (nas pastas do cap. 15, `pacote_tubulao_sem_base.json`),
 imprime `{id: resultado}`:
 

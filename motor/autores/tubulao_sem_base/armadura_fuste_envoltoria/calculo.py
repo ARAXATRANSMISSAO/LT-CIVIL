@@ -119,8 +119,10 @@ def calc_tsb_armadura_fuste_envoltoria(pacote):
     }
     PASSOS = ["Casos N×M (compressão e tração) com 2ª ordem quando aplicável", "As por caso pela envoltória (NBR 6118), governa o maior", "As,req = máx(As, As,mín); bitola e quantidade pelo critério da planilha", "Verificação MRd na pior solicitação; transpasse"]
 
-    return {"fs": None, "atende": "ATENDE", "hipotese": campos["hipotese_tracao_n1"],
-            "hipoteses": [{"nome": campos["hipotese_tracao_n1"], "fs": None, "atende": "ATENDE"}],
+    # não atende com espaçamento fora da faixa (classificação REVER) ou Md/MRd > 1
+    atende = "NÃO ATENDE" if campos["faixa_espacamento_n1"] == "REVER" or campos["utilizacao_n1"] > 1 else "ATENDE"
+    return {"fs": None, "atende": atende, "hipotese": campos["hipotese_tracao_n1"],
+            "hipoteses": [{"nome": campos["hipotese_tracao_n1"], "fs": None, "atende": atende}],
             "detalhe": campos,
             "passos": PASSOS,
             "campos": campos}

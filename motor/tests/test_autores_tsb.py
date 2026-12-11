@@ -166,10 +166,20 @@ def test_autores_cap15_registrados_e_compat_igual_ao_golden(exemplo):
         aut = linha["autores"]["tombamento"]
         assert list(aut)[0] == "tsb.tombamento.broms_planilha"
         assert {"tsb.tombamento.broms_livro", "tsb.tombamento.winkler_arenoso", "tsb.tombamento.winkler_argiloso"} <= set(aut)
-        assert comparar(linha["autores_tombamento"], gr[s]["autores_tombamento"]) == []
+        # a chave antiga saiu da saída; a tela a remonta de autores.tombamento (linhaTb) e deve dar o mesmo do golden
+        assert "autores_tombamento" not in linha
+        assert comparar(_formato_antigo(aut), gr[s]["autores_tombamento"]) == []
         bl = aut["tsb.tombamento.broms_livro"]
-        assert bl["detalhe"] == linha["autores_tombamento"]["broms_livro"]
         assert bl["atende"] == ("ATENDE" if bl["fs"] >= 1 else "NÃO ATENDE") and bl["autor"]["padrao"] is False
+
+
+def _formato_antigo(aut):
+    # o que linhaTb (tela.html) remonta: {broms_livro|winkler_*: detalhe | {nao_aplica} | {erro}}
+    out = {}
+    for nome in ("broms_livro", "winkler_arenoso", "winkler_argiloso"):
+        x = aut[f"tsb.tombamento.{nome}"]
+        out[nome] = {"erro": x["erro"]} if x.get("erro") else {"nao_aplica": x["nao_aplica"]} if x.get("nao_aplica") else x["detalhe"]
+    return out
 
 
 def test_winkler_nao_aplica_sem_coesao():
@@ -216,6 +226,26 @@ def test_n1_envoltoria_igual_ao_antigo():
         assert r["atende"] == "ATENDE" and r["hipoteses"] and r["passos"] and isinstance(r["detalhe"], dict)
 
 
+def test_n1_atende_segue_faixa_e_utilizacao():
+    # NÃO ATENDE com espaçamento REVER (como na aba Armaduras) ou Md/MRd > 1 (envoltória)
+    mod = carregar_motor()
+    golden = json.loads(GOLDEN_EXEMPLO.read_text(encoding="utf-8"))["resultados"]
+    solo, p = next(iter(pacotes(entrada()).items()))
+    p["estrutural"] = {"bitola_estribo_mm": golden[solo]["bitola_estribo_adotada_mm"]}
+    # bitolas e espaçamentos que forçam a faixa REVER: só barras finas e espaçamento máximo pequeno
+    p_rever = json.loads(json.dumps(p))
+    p_rever["armaduras"].update({"bitolas_longitudinais_disponiveis_mm": [32.0], "espacamento_longitudinal_min_cm": 30.0,
+                                 "espacamento_longitudinal_ideal_min_cm": 31.0, "espacamento_longitudinal_ideal_max_cm": 32.0,
+                                 "espacamento_longitudinal_max_cm": 33.0})
+    with contextlib.redirect_stdout(io.StringIO()):
+        for fn in (mod.calc_tsb_armadura_fuste_envoltoria, mod.calc_tsb_armadura_fuste_abaco):
+            ok = fn(p)
+            assert ok["campos"]["faixa_espacamento_n1"] != "REVER" and ok["atende"] == "ATENDE"
+            rv = fn(p_rever)
+            assert rv["campos"]["faixa_espacamento_n1"] == "REVER", rv["campos"]["faixa_espacamento_n1"]
+            assert rv["atende"] == "NÃO ATENDE" and rv["hipoteses"][0]["atende"] == "NÃO ATENDE"
+
+
 def test_n1_abaco_calculado_sempre():
     from conftest import rodar_tsb
     r = rodar_tsb(EXEMPLO)
@@ -227,7 +257,11 @@ def test_n1_abaco_calculado_sempre():
         assert a["tsb.armadura_fuste.envoltoria"]["autor"]["padrao"] is True
         assert list(a) == ["tsb.armadura_fuste.envoltoria", "tsb.armadura_fuste.abaco"]
         # o padrão (envoltória) governa a linha
-        assert linha["metodo_n1"] == a["tsb.armadura_fuste.envoltoria"]["campos"]["metodo_n1"]
+        assert linha["metodo_n1"] == a["tsb.armadura_fuste.envoltoria"]["detalhe"]["metodo_n1"]
+        # a saída não leva campos (já na linha) nem as listas grandes da N1 no detalhe (só na linha)
+        assert all("campos" not in x for esf in linha["autores"].values() for x in esf.values())
+        assert not {"mxmy_n1", "alternativas_n1", "envoltoria_n1"} & set(a["tsb.armadura_fuste.envoltoria"]["detalhe"])
+        assert {"mxmy_n1", "alternativas_n1", "envoltoria_n1"} <= set(linha)
 
 
 def test_metodo_abaco_usa_campos_do_abaco():
@@ -235,7 +269,7 @@ def test_metodo_abaco_usa_campos_do_abaco():
     r = rodar_tsb(EXEMPLO, {"metodo_n1": "abaco"})
     g = json.loads((GOLDEN / "tsb_abaco.json").read_text(encoding="utf-8"))["resultados"]
     for s, linha in r["resultados"].items():
-        campos = linha["autores"]["armadura_fuste"]["tsb.armadura_fuste.abaco"]["campos"]
+        campos = linha["autores"]["armadura_fuste"]["tsb.armadura_fuste.abaco"]["detalhe"]
         assert comparar(campos, {k: g[s][k] for k in campos}, ignorar={"transpasse_cm"}) == []
         assert comparar({k: linha[k] for k in campos}, campos, ignorar={"transpasse_cm"}) == []
         assert "metodo_n1" not in linha
@@ -282,8 +316,8 @@ PASTAS_ISOLADAS = [
 
 @pytest.mark.parametrize("pasta,arquivo", PASTAS_ISOLADAS)
 def test_rodar_isolado(pasta, arquivo):
-    """O autor roda sozinho com o pacote.json da pasta e dá os mesmos campos da saída completa do motor."""
-    from conftest import rodar_tsb
+    """O autor roda sozinho com o pacote.json da pasta e dá o mesmo resultado da saída completa do motor."""
+    from conftest import comparar, rodar_tsb
     base = MOTOR / "autores" / pasta
     ns = {}
     caminho_base = MOTOR / "autores" / "_base.py"
@@ -295,6 +329,40 @@ def test_rodar_isolado(pasta, arquivo):
     autores = completo["resultados"][solo]["autores"]
     todos = {i: r for esf in autores.values() for i, r in esf.items()}
     assert isolado
+    linha = completo["resultados"][solo]
     for id_, r in isolado.items():
         assert "erro" not in r, r
-        assert r["campos"] == todos[id_]["campos"], id_
+        c = todos[id_]
+        for k in ("fs", "atende", "hipotese", "nao_aplica", "informacao", "passos"):
+            assert r.get(k) == c.get(k), (id_, k)
+        # a saída completa guarda o detalhe (N1 sem as listas grandes) e não guarda campos
+        assert "campos" not in c and set(c.get("detalhe", {})) <= set(r.get("detalhe", {})), id_
+        assert comparar({k: r["detalhe"][k] for k in c.get("detalhe", {})}, c.get("detalhe", {})) == [], id_
+        # o autor padrão: seus campos estão na linha (transpasse_cm é padronizado entre solos depois)
+        if c["autor"]["padrao"]:
+            assert comparar({k: linha[k] for k in r["campos"]}, r["campos"], ignorar={"transpasse_cm"}) == [], id_
+
+
+def test_erro_de_autor_nao_padrao_nao_derruba_o_solo():
+    """Integração: um autor de tombamento não padrão que falha fica com erro; o solo e os outros autores seguem."""
+    mod = carregar_motor()
+    ref = json.loads(mod.rodar(json.dumps(entrada())))
+    meta = {"id": "tsb.tombamento.dummy_falha", "esforco": "tombamento", "tipos": ["tubulao_sem_base"], "nome": "falha",
+            "fonte": "teste", "situacao": "informativo", "padrao": False, "relatorio": False, "ordem": 99, "precisa": []}
+
+    def falha(p):
+        raise ValueError("autor quebrado")
+    mod.registrar(meta, falha)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            r = json.loads(mod.rodar(json.dumps(entrada())))
+    finally:
+        mod.REGISTRO[:] = [m for m in mod.REGISTRO if m["id"] != meta["id"]]
+    assert not r["erros"] and set(r["resultados"]) == set(ref["resultados"])
+    from conftest import comparar
+    for s, linha in r["resultados"].items():
+        tb = linha["autores"]["tombamento"]
+        assert tb["tsb.tombamento.dummy_falha"]["erro"] == "ValueError: autor quebrado"
+        assert comparar({k: v for k, v in tb.items() if k != "tsb.tombamento.dummy_falha"}, ref["resultados"][s]["autores"]["tombamento"]) == []
+        assert comparar(linha, ref["resultados"][s], ignorar={"autores"}) == []
+    assert all(m["id"] != meta["id"] for m in mod.REGISTRO)

@@ -69,8 +69,10 @@ def calc_tsb_armadura_fuste_abaco(pacote):
     }
     PASSOS = ["Nd = γ·N; Md do momento no fuste (cargas de tração)", "ν = Nd/(0,85·fcd·A), μ = ν·e/D", "ω pelo ábaco (interpolação)", "As = ω·0,85·fcd/fyd·A; As,req = máx(As, As,mín)", "bitola e quantidade pelo critério da planilha; transpasse"]
 
-    return {"fs": None, "atende": "ATENDE", "hipotese": campos["hipotese_tracao_n1"],
-            "hipoteses": [{"nome": campos["hipotese_tracao_n1"], "fs": None, "atende": "ATENDE"}],
+    # não atende com espaçamento fora da faixa (classificação REVER); o ábaco não verifica MRd
+    atende = "NÃO ATENDE" if campos["faixa_espacamento_n1"] == "REVER" else "ATENDE"
+    return {"fs": None, "atende": atende, "hipotese": campos["hipotese_tracao_n1"],
+            "hipoteses": [{"nome": campos["hipotese_tracao_n1"], "fs": None, "atende": atende}],
             "detalhe": campos,
             "passos": PASSOS,
             "campos": campos,
