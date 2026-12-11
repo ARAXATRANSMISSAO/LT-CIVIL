@@ -82,7 +82,7 @@ def winkler(solo, geometria, materiais, todas_cargas, natureza) -> dict:
             "perfil": perfil}
 
 
-def _calc_tsb_winkler(pacote, natureza):
+def _calc_winkler(pacote, natureza):
     solo, geometria, materiais = obj(pacote["solo"]), obj(pacote["geometria"]), obj(pacote["materiais"])
     if natureza == "argiloso" and solo.coesao_kgf_m2 <= 0:
         return {"fs": None, "atende": "NA", "nao_aplica": "solo sem coesão (c = 0)", "campos": {}}
@@ -98,19 +98,19 @@ def _calc_tsb_winkler(pacote, natureza):
 
 
 def calc_tsb_tombamento_winkler_arenoso(pacote):
-    return _calc_tsb_winkler(pacote, "arenoso")
+    return _calc_winkler(pacote, "arenoso")
 
 
 def calc_tsb_tombamento_winkler_argiloso(pacote):
-    return _calc_tsb_winkler(pacote, "argiloso")
+    return _calc_winkler(pacote, "argiloso")
 
 
 def calc_tcb_tombamento_winkler_arenoso(pacote):
-    return _calc_tsb_winkler(pacote, "arenoso")
+    return _calc_winkler(pacote, "arenoso")
 
 
 def calc_tcb_tombamento_winkler_argiloso(pacote):
-    return _calc_tsb_winkler(pacote, "argiloso")
+    return _calc_winkler(pacote, "argiloso")
 
 if "registrar" in globals():
     for _t, _tipo in (("tsb", "tubulao_sem_base"), ("tcb", "tubulao_com_base")):

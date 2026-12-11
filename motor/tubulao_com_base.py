@@ -224,7 +224,7 @@ def _pacote_n1(solo, geometria, materiais, fatores, cargas_compressao, cargas_tr
                excentricidade_vertical_mm, excentricidade_horizontal_mm):
     opcoes = {"excentricidade_vertical_mm": excentricidade_vertical_mm, "excentricidade_horizontal_mm": excentricidade_horizontal_mm,
               "lancamento_mxmy": LANCAMENTO_MXMY, "metodo_n1": METODO_N1,
-              "profundidade_tensao_admissivel": "fuste", "acrescimo_nivelamento_n1_m": ACRESCIMO_NIVELAMENTO_N1_M}
+              "profundidade_tensao_admissivel": PROFUNDIDADE_TENSAO_ADMISSIVEL.get(solo.nome, "fuste"), "acrescimo_nivelamento_n1_m": ACRESCIMO_NIVELAMENTO_N1_M}
     return montar_pacote(solo, geometria, materiais, fatores, cargas_compressao, cargas_tracao, armaduras, 0, opcoes,
                          {"bitola_estribo_mm": bitola_estribo_mm})
 
