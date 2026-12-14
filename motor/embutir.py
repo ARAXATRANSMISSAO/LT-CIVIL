@@ -20,6 +20,7 @@ MOTORES = {
     "sapata.py": "MOTOR_SAPATA",
     "desenho_dxf.py": "MOTOR_DESENHO_DXF",
 }
+UUID_TIPIF = "7a1d0c55-71f0-4c1e-9b1a-71b0a1f1e0aa"
 # mesma lista de MOTORES.partes na tela (fonte_v1/tela.html)
 PARTES = {
     "sapata.py": [
@@ -94,6 +95,14 @@ def main():
     with open(os.path.join(RAIZ, "modelo", "dxf.js"), encoding="utf-8") as f:
         manifesto[chave]["data"] = base64.b64encode(gzip.compress(f.read().encode("utf-8"), mtime=0)).decode()
     print(f"dxf.js -> {chave}")
+    # motor auxiliar da tipificação da LT: entrada própria (criada se não existir)
+    arq = "tipificacao_lt.py"
+    with open(os.path.join(RAIZ, "motor", arq), encoding="utf-8") as f:
+        codigo = f.read()
+    js = f"// Gerado a partir de {arq} — não editar à mão\nwindow.MOTOR_TIPIFICACAO_LT = {json.dumps(codigo, ensure_ascii=False)};\n"
+    manifesto.setdefault(UUID_TIPIF, {"mime": "application/javascript", "compressed": True})
+    manifesto[UUID_TIPIF]["data"] = base64.b64encode(gzip.compress(js.encode("utf-8"), mtime=0)).decode()
+    print(f"{arq} -> {UUID_TIPIF}")
     linhas[i] = json.dumps(manifesto)
     with open(caminho, "w", encoding="utf-8") as f:
         f.write("\n".join(linhas))

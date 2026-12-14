@@ -19,6 +19,7 @@
 <script src="8a67a859-f7b5-4aaa-8ce1-7b3bcf0e78d7"></script>
 <script src="5ee30790-5e48-4d28-b1b3-a0a8d94a812a"></script>
 <script src="4948b12c-9c1e-46c2-ade6-80cc21844f5c"></script>
+<script src="7a1d0c55-71f0-4c1e-9b1a-71b0a1f1e0aa"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2165,7 +2166,7 @@ class Component extends DCLogic {
   async initPy() {
     if (this._worker) { try { this._worker.terminate(); } catch (e) {} }
     this._pend = {}; this.motores = {};
-    this.setState({ py: 'carregando', pyMsg: 'Iniciando o Python…', motOk: {}, dxfOk: false, dxfErro: '' });
+    this.setState({ py: 'carregando', pyMsg: 'Iniciando o Python…', motOk: {}, dxfOk: false, dxfErro: '', tipifOk: false, tipifErro: '' });
     try {
       const M = this.MOTORES, lista = [];
       const ordem = Object.keys(M).filter(k => !M[k].lazy).concat(Object.keys(M).filter(k => M[k].lazy));
@@ -2176,15 +2177,21 @@ class Component extends DCLogic {
         const init = 'import micropip\nerro = None\nfor alvo in ' + JSON.stringify(alvos) + ':\n    try:\n        await micropip.install(alvo)\n        erro = None\n        break\n    except Exception as e:\n        erro = e\nif erro:\n    raise erro\n';
         lista.push({ k: 'dxf', nome: 'Desenho DXF', pkgs: ['micropip'], init, code: await this.lerMotor('desenho_dxf.py', 'MOTOR_DESENHO_DXF') });
       } catch (e) { this.setState({ dxfErro: String((e && e.message) || e) }); }
+      try {                                                   // tipificação da LT (openpyxl): motor auxiliar, não aparece nas abas de fundação
+        const initT = 'import micropip\ntry:\n    import pyodide_js\n    await pyodide_js.loadPackage("openpyxl")\n    import openpyxl\nexcept Exception:\n    await micropip.install("openpyxl")\n';
+        lista.push({ k: 'tipif', nome: 'Tipificação da LT', pkgs: ['micropip'], init: initT, code: await this.lerMotor('tipificacao_lt.py', 'MOTOR_TIPIFICACAO_LT') });
+      } catch (e) { this.setState({ tipifErro: String((e && e.message) || e) }); }
       const src = "\nlet py = null; const mot = {};\nself.onmessage = async (ev) => {\n  const m = ev.data;\n  if (m.type === 'init') {\n    try {\n      self.postMessage({ type: 'status', msg: 'Baixando o Python (Pyodide)…' });\n      importScripts('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');\n      py = await loadPyodide();\n      self.postMessage({ type: 'status', msg: 'Carregando numpy…' });\n      await py.loadPackage('numpy');\n      for (const x of m.motores) {\n        try {\n          self.postMessage({ type: 'status', msg: 'Carregando ' + x.nome.toLowerCase() + '…' });\n          if (x.pkgs && x.pkgs.length) await py.loadPackage(x.pkgs);\n          if (x.init) await py.runPythonAsync(x.init);\n          const ns = py.globals.get('dict')();\n          py.runPython(x.code, { globals: ns });\n          mot[x.k] = ns.get('rodar');\n          self.postMessage({ type: 'motor', k: x.k });\n        } catch (e) { self.postMessage({ type: 'motorErro', k: x.k, erro: String((e && e.message) || e) }); }\n      }\n      self.postMessage({ type: 'fim' });\n    } catch (e) { self.postMessage({ type: 'erro', erro: String((e && e.message) || e) }); }\n  } else if (m.type === 'run') {\n    const log = [];\n    try {\n      py.setStdout({ batched: t => log.push(t) });\n      const out = mot[m.k](m.json);\n      self.postMessage({ type: 'res', id: m.id, out, log });\n    } catch (e) { self.postMessage({ type: 'res', id: m.id, erro: String((e && e.message) || e), log }); }\n  }\n};";
       const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
       this._worker = w;
       w.onmessage = ev => {
         const m = ev.data;
         if (m.type === 'status') this.setState({ pyMsg: m.msg });
-        else if (m.type === 'motor' && m.k === 'dxf') { this.motores.dxf = true; this.setState({ dxfOk: true, pyMsg: Object.keys(this.motores).filter(q => q !== 'dxf').length + ' de ' + ordem.length + ' motores carregados' }); }
-        else if (m.type === 'motor') { this.motores[m.k] = true; this.setState(st => ({ py: 'pronto', motOk: Object.assign({}, st.motOk, { [m.k]: true }), pyMsg: Object.keys(this.motores).filter(q => q !== 'dxf').length + ' de ' + ordem.length + ' motores carregados' })); }
-        else if (m.type === 'motorErro' && m.k === 'dxf') this.setState({ dxfErro: String(m.erro).split('\n').filter(Boolean).slice(-1)[0], pyMsg: Object.keys(this.motores).filter(q => q !== 'dxf').length + ' de ' + ordem.length + ' motores carregados' });
+        else if (m.type === 'motor' && m.k === 'tipif') { this.motores.tipif = true; this.setState({ tipifOk: true }); }
+        else if (m.type === 'motorErro' && m.k === 'tipif') this.setState({ tipifErro: String(m.erro).split('\n').filter(Boolean).slice(-1)[0] });
+        else if (m.type === 'motor' && m.k === 'dxf') { this.motores.dxf = true; this.setState({ dxfOk: true, pyMsg: Object.keys(this.motores).filter(q => q !== 'dxf' && q !== 'tipif').length + ' de ' + ordem.length + ' motores carregados' }); }
+        else if (m.type === 'motor') { this.motores[m.k] = true; this.setState(st => ({ py: 'pronto', motOk: Object.assign({}, st.motOk, { [m.k]: true }), pyMsg: Object.keys(this.motores).filter(q => q !== 'dxf' && q !== 'tipif').length + ' de ' + ordem.length + ' motores carregados' })); }
+        else if (m.type === 'motorErro' && m.k === 'dxf') this.setState({ dxfErro: String(m.erro).split('\n').filter(Boolean).slice(-1)[0], pyMsg: Object.keys(this.motores).filter(q => q !== 'dxf' && q !== 'tipif').length + ' de ' + ordem.length + ' motores carregados' });
         else if (m.type === 'motorErro') this.setState({ pyMsg: M[m.k].nome + ' indisponível: ' + String(m.erro).split('\n').filter(Boolean).slice(-1)[0] });
         else if (m.type === 'fim') this.setState({ py: Object.keys(this.motores).length ? 'pronto' : 'erro' });
         else if (m.type === 'erro') this.setState({ py: 'erro', pyMsg: /importScripts|pyodide\.js|NetworkError|Failed to fetch/i.test(String(m.erro)) ? 'Não foi possível baixar o Python (Pyodide). Verifique a conexão com a internet e tente novamente.' : String(m.erro).split('\n').filter(Boolean).slice(-1)[0] });
