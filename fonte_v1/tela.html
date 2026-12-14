@@ -1118,8 +1118,8 @@ label{justify-content:space-between}
               </div>
               <sc-if value="{{ temRecobSvg }}">
                 <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
-                  <span style="font:600 12px 'Inter',sans-serif">Corte · armadura N1 e recobrimento do stub</span>
-                  <span style="font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2);max-width:360px">Cota c: distância horizontal do ponto mais externo do stub (trecho no concreto) à face do fuste, em cada lado; a menor em vermelho.</span>
+                  <span style="font:600 12px 'Inter',sans-serif">Seção transversal · armadura N1 e recobrimento c do stub</span>
+                  <span style="font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2);max-width:360px">Cantoneira do stub no topo do concreto e na ponta (base). Cota c: distância do ponto mais externo da cantoneira à face do fuste; a menor em vermelho.</span>
                   {{ recobSvg }}
                 </div>
               </sc-if>
@@ -2038,13 +2038,14 @@ class Component extends DCLogic {
     els.push(h('line', { key: 'e2', x1: R, y1: o.quad ? R : 0, x2: R, y2: yd + t, stroke: mute, strokeWidth: 0.6, strokeDasharray: '3 3', vectorEffect: ns }));
     els.push(h('line', { key: 'dl', x1: -R, y1: yd, x2: R, y2: yd, stroke: mute, strokeWidth: 1, vectorEffect: ns }), tick('d1', -R, yd), tick('d2', R, yd));
     els.push(txt('dt', 0, yd + fs * 1.3, (o.dimNome || 'D') + ' = ' + this.fmt(o.dim / 10, 0) + ' cm', { textAnchor: 'middle' }));
-    return h('svg', { viewBox: (-W / 2) + ' ' + (-top) + ' ' + W + ' ' + H, style: { width: '100%', maxWidth: PX, display: 'block' } }, els);
+    if (o.extra) els.push(...o.extra({ h, fs, txt, tick, ns, R, mute }));
+    return h('svg', { viewBox: (-W / 2) + ' ' + (-top) + ' ' + W + ' ' + H, style: { width: '100%', maxWidth: o.maxPX || PX, display: 'block' } }, els);
   }
-  plantaSap(run, nome) {
+  plantaSap(run, nome, mais) {
     const st = run.res.stub, sp = (run.entrada.solos || []).find(x => x.nome === nome), r = (run.res.resultados || {})[nome] || {};
     if (!sp || !st) return null;
     const a = sp.a * 1000, p = (sp.Lf + sp.gmax) * 1000, px = p * Math.tan(st.alfa_long_rad || 0), py = p * Math.tan(st.alfa_trans_rad || 0);
-    return this.plantaArm({ quad: true, dim: a, dimNome: 'a', cob: ((run.entrada.materiais || {}).cob_cm || 5) * 10, phiL: r.N1_phi_mm, n: r.N1_n, esp: r.N1_esp_cm, phiT: r.N2_phi_mm, espT: r.N2_esp_cm, stub: [[0, 0, px, -py, 'oklch(0.5 0.12 245)']] });
+    return this.plantaArm(Object.assign({ quad: true, dim: a, dimNome: 'a', cob: ((run.entrada.materiais || {}).cob_cm || 5) * 10, phiL: r.N1_phi_mm, n: r.N1_n, esp: r.N1_esp_cm, phiT: r.N2_phi_mm, espT: r.N2_esp_cm, stub: [[0, 0, px, -py, 'oklch(0.5 0.12 245)']] }, mais || {}));
   }
   // ---------- N1: troca de bitola após o cálculo ----------
   // Bitola do cálculo: valores do motor. Outra bitola: quantidade pela área (⌈As necessária / As da barra⌉, mín. 6),
@@ -2985,40 +2986,47 @@ class Component extends DCLogic {
       barra: { esq: () => -rb, dir: () => rb, phi: phiL },
       contorno: TB ? [[-d / 2, g], [d / 2, g], [d / 2, -lf], [db / 2, -lf - la], [db / 2, -L], [-db / 2, -L], [-db / 2, -lf - la], [-d / 2, -lf]] : [[-d / 2, g], [d / 2, g], [d / 2, -L], [-d / 2, -L]], larg: d };
   }
-  // recobrimento do stub: menor distância horizontal entre o ponto mais externo do stub (trecho enterrado) e a face do fuste
+  // recobrimento c do stub na seção transversal: a cantoneira no nível do topo do concreto e no nível da ponta (base),
+  // deslocada do centro do fuste conforme a inclinação do stub; c = menor distância de um ponto externo da cantoneira à face
   stubRecob(run, nome) {
     const G = this.stubGeo(run, nome); if (!G) return null;
-    const [[x1, y1], [x2, y2]] = G.eixo, Lx = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / Lx * G.aba / 2, ny = (x2 - x1) / Lx * G.aba / 2;
-    const cantos = [[x1 + nx, y1 + ny], [x2 + nx, y2 + ny], [x2 - nx, y2 - ny], [x1 - nx, y1 - ny]];
-    const lado = f => cantos.map(c => ({ c, v: f(c) })).reduce((m, q) => q.v < m.v ? q : m);
-    const esq = lado(c => c[0] - G.esq(c[1])), dir = lado(c => G.dir(c[1]) - c[0]);
-    return { G, cantos, esq, dir, min: Math.min(esq.v, dir.v) };
+    const st = run.res.stub || {}, quad = run.ft === 'sap', R = G.larg / 2, aba = G.aba, esp = +((run.entrada.stub || {}).espessura_mm || st.espessura_mm || 8);
+    const aL = quad ? (st.alfa_long_rad || 0) : (st.angulo_longitudinal_graus || 0) * Math.PI / 180, aT = quad ? (st.alfa_trans_rad || 0) : (st.angulo_transversal_graus || 0) * Math.PI / 180;
+    let ux = Math.tan(aL), uy = -Math.tan(aT), nu = Math.hypot(ux, uy); if (nu < 1e-9) { ux = 1; uy = -1; nu = Math.SQRT2; } ux /= nu; uy /= nu;
+    const sx = ux >= 0 ? 1 : -1, sy = uy >= 0 ? 1 : -1;
+    const nivel = ([x, y]) => {
+      const s0 = x - (G.esq(y) + G.dir(y)) / 2, cx = s0 * ux, cy = s0 * uy, hx = cx + sx * aba / 2, hy = cy + sy * aba / 2;
+      const pts = [[hx, hy], [hx - sx * aba, hy], [hx, hy - sy * aba]];
+      const forma = [[hx, hy], [hx - sx * aba, hy], [hx - sx * aba, hy - sy * esp], [hx - sx * esp, hy - sy * esp], [hx - sx * esp, hy - sy * aba], [hx, hy - sy * aba]];
+      const cand = [].concat(...pts.map(q => quad
+        ? [{ q, v: R - q[0], f: [R, q[1]] }, { q, v: R + q[0], f: [-R, q[1]] }, { q, v: R - q[1], f: [q[0], R] }, { q, v: R + q[1], f: [q[0], -R] }]
+        : [(() => { const m = Math.hypot(q[0], q[1]) || 1; return { q, v: R - m, f: [q[0] / m * R, q[1] / m * R] }; })()]));
+      const c = cand.reduce((m, z) => z.v < m.v ? z : m);
+      return { centro: [cx, cy], forma, c };
+    };
+    const topo = nivel(G.eixo[0]), base = nivel(G.eixo[1]);
+    return { G, topo, base, min: Math.min(topo.c.v, base.c.v) };
   }
   recobLinha(run, nome) {
     const R = this.stubRecob(run, nome); if (!R) return [];
-    return [['Recobrimento do stub (c)', 'esq. ' + this.fmt(R.esq.v, 0) + ' · dir. ' + this.fmt(R.dir.v, 0) + ' mm', R.min < 0 ? 'var(--ax-erro)' : 'var(--ax-texto)']];
+    return [['Recobrimento do stub (c)', 'topo ' + this.fmt(R.topo.c.v, 0) + ' · base ' + this.fmt(R.base.c.v, 0) + ' mm', R.min < 0 ? 'var(--ax-erro)' : 'var(--ax-texto)']];
   }
   corteRecob(run, nome) {
-    const R = this.stubRecob(run, nome); if (!R) return null;
-    const G = R.G, ys = R.cantos.map(c => c[1]), top = G.topo + G.larg * 0.35, bot = Math.min(...ys) - G.larg * 0.45;
-    const K = this.corteKit(top, bot, 420), { h, H, fs, Y, txt, cotaH, ns } = K;
-    const xs = R.cantos.map(c => c[0]).concat([G.esq(bot), G.esq(G.topo), G.dir(bot), G.dir(G.topo)]);
-    const xmin = Math.min(...xs) - 2.5 * fs, xmax = Math.max(...xs) + 2.5 * fs, W = xmax - xmin;
-    const ink = '#1d1f21', bar = 'oklch(0.45 0.15 27)', grn = 'oklch(0.55 0.12 150)', acc = 'oklch(0.5 0.12 245)', f = this.fmt.bind(this);
-    const els = [h('rect', { key: 'solo', x: xmin, y: Y(0), width: W, height: Math.max(0, H - Y(0)), fill: '#ebe6dc' }),
-      h('polygon', { key: 'fuste', points: G.contorno.map(q => q[0] + ',' + Y(q[1])).join(' '), fill: '#fafaf7', stroke: ink, strokeWidth: 1.5, vectorEffect: ns }),
-      h('line', { key: 'ter', x1: xmin, y1: Y(0), x2: xmax, y2: Y(0), stroke: '#8a6d45', strokeWidth: 2, vectorEffect: ns })];
-    ['esq', 'dir'].forEach(k => { const fb = G.barra[k], y0 = G.topo - G.larg * 0.06;
-      els.push(h('line', { key: 'b' + k, x1: fb(y0), y1: Y(y0), x2: fb(bot), y2: Y(bot), stroke: bar, strokeWidth: 2.2, vectorEffect: ns })); });
-    els.push(txt('tb', G.barra.dir(bot + G.larg * 0.1) + fs * 0.3, Y(bot + G.larg * 0.1), 'N1' + (G.barra.phi ? ' Ø' + f(G.barra.phi, 1) : ''), { fill: bar, fontWeight: 600 }));
-    els.push(...this.stubFaixa(h, Y, G.eixo[0][0], G.eixo[0][1], G.eixo[1][0], G.eixo[1][1], G.aba, grn, ns, 'se'));
-    els.push(...this.stubFaixa(h, Y, G.aflor[0][0], G.aflor[0][1], G.aflor[1][0], G.aflor[1][1], G.aba, acc, ns, 'sa'));
-    [['esq', R.esq, c => [G.esq(c[1]), c[0]]], ['dir', R.dir, c => [c[0], G.dir(c[1])]]].forEach(([k, q, xs2]) => {
-      const [xa, xb2] = xs2(q.c), y = q.c[1], cor = q.v === R.min ? 'oklch(0.5 0.16 27)' : '#4a4e53';
-      els.push(h('circle', { key: 'p' + k, cx: q.c[0], cy: Y(y), r: fs * 0.22, fill: cor }));
-      els.push(...cotaH('c' + k, xa, xb2, Y(y), 'c = ' + f(q.v, 0) + ' mm').map(e => e && e.type === 'text' ? React.cloneElement(e, { fill: cor, fontWeight: 600 }) : e));
-    });
-    return h('svg', { viewBox: xmin + ' 0 ' + W + ' ' + H, style: { height: K.PX, width: 'auto', maxWidth: '100%', display: 'block' } }, els);
+    const Rr = this.stubRecob(run, nome); if (!Rr) return null;
+    const f = this.fmt.bind(this), acc = 'oklch(0.5 0.12 245)', grn = 'oklch(0.55 0.12 150)', red = 'oklch(0.5 0.16 27)';
+    const extra = ({ h, fs, txt, tick, ns, mute }) => {
+      const els = [h('line', { key: 'rsl', x1: Rr.base.centro[0], y1: Rr.base.centro[1], x2: Rr.topo.centro[0], y2: Rr.topo.centro[1], stroke: acc, strokeWidth: 1, strokeDasharray: '6 4', vectorEffect: ns })];
+      [['topo', Rr.topo, acc, 'TOPO'], ['base', Rr.base, grn, 'BASE']].forEach(([k, N, cor, rot]) => {
+        els.push(h('polygon', { key: 'rf' + k, points: N.forma.map(q => q[0] + ',' + q[1]).join(' '), fill: cor, fillOpacity: 0.35, stroke: cor, strokeWidth: 1.4, vectorEffect: ns }));
+        const c = N.c, cc = c.v === Rr.min ? red : mute;
+        els.push(h('line', { key: 'rc' + k, x1: c.q[0], y1: c.q[1], x2: c.f[0], y2: c.f[1], stroke: cc, strokeWidth: 1.2, vectorEffect: ns }), tick('rt1' + k, c.q[0], c.q[1]), tick('rt2' + k, c.f[0], c.f[1]));
+        const mx = (c.q[0] + c.f[0]) / 2, my = (c.q[1] + c.f[1]) / 2;
+        els.push(txt('rl' + k, mx + fs * 0.4, my - fs * 0.4, 'c = ' + f(c.v, 0) + ' mm', { fill: cc, fontWeight: 600 }));
+        els.push(txt('rn' + k, N.centro[0] - fs * 0.3, N.centro[1] + fs * 1.4, rot, { fill: cor, fontWeight: 700, textAnchor: 'end' }));
+      });
+      return els;
+    };
+    return this.planta(run, nome, { stub: [], extra, maxPX: 420 });
   }
   // aba Armaduras (tubulões): um cartão por solo com a seção desenhada, N1, utilização Md/MRd e N2
   armCards(run, so) {
@@ -3039,13 +3047,13 @@ class Component extends DCLogic {
         borda: n1Ok && n2Ok ? OK : ER };
     });
   }
-  planta(run, nome) {
-    if (run.ft === 'sap') return this.plantaSap(run, nome);
+  planta(run, nome, mais) {
+    if (run.ft === 'sap') return this.plantaSap(run, nome, mais);
     const st = run.res.stub, geo = run.entrada.geometrias[nome], r = (run.res.resultados || {})[nome] || {};
     if (!geo || !st) return null;
     const d = geo.diametro_m * 1000, beta = st.angulo_real_graus * Math.PI / 180, x = st.x_real_mm != null ? st.x_real_mm : st.altura_enterrada_mm * Math.tan(beta) / 2, E = st.projecao_real_mm, alt = this.n1Escolha(run, nome);
-    return this.plantaArm({ quad: false, dim: d, dimNome: 'D', cob: run.entrada.materiais.cobrimento_cm * 10, phiL: alt ? alt.bit : r.bitola_longitudinal_mm, n: alt ? alt.n : r.quantidade_barras, esp: alt ? alt.esp : r.espacamento_longitudinal_cm, phiT: r.bitola_estribo_adotada_mm, espT: r.espacamento_estribo_adotado_cm,
-      stub: [[x - (st.altura_vertical_mm > 0 ? E / st.altura_vertical_mm : Math.tan(beta)) * st.altura_enterrada_mm, 0, x, 0, 'oklch(0.55 0.12 150)'], [x, 0, x + E, 0, 'oklch(0.5 0.12 245)']] });
+    return this.plantaArm(Object.assign({ quad: false, dim: d, dimNome: 'D', cob: run.entrada.materiais.cobrimento_cm * 10, phiL: alt ? alt.bit : r.bitola_longitudinal_mm, n: alt ? alt.n : r.quantidade_barras, esp: alt ? alt.esp : r.espacamento_longitudinal_cm, phiT: r.bitola_estribo_adotada_mm, espT: r.espacamento_estribo_adotado_cm,
+      stub: [[x - (st.altura_vertical_mm > 0 ? E / st.altura_vertical_mm : Math.tan(beta)) * st.altura_enterrada_mm, 0, x, 0, 'oklch(0.55 0.12 150)'], [x, 0, x + E, 0, 'oklch(0.5 0.12 245)']] }, mais || {}));
   }
 
   // ---------- exportação ----------
