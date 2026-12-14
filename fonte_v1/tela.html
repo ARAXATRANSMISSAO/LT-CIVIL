@@ -1462,7 +1462,7 @@ label{justify-content:space-between}
         <span style="margin-left:auto;font:500 12px 'JetBrains Mono',monospace;color:var(--ax-texto2)">{{ tipifTotal }}</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--ax-borda)">
-        <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:4px">FUNDAÇÃO PRINCIPAL</span>
+        <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:4px">CÓDIGOS DA FUNDAÇÃO PRINCIPAL</span>
         <sc-for list="{{ tipifKpis }}" as="kp"><span title="{{ kp.dica }}" style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:9999px;border:1px solid {{ kp.bd }};background:{{ kp.bg }};color:{{ kp.c }};font:500 11.5px 'Inter',sans-serif"><b style="font:600 12px 'JetBrains Mono',monospace">{{ kp.n }}</b>{{ kp.t }}</span></sc-for>
       </div>
       <div style="overflow-x:auto">
@@ -1669,6 +1669,8 @@ class Component extends DCLogic {
         if (!s.mat) { const f0 = s.fund && Object.values(s.fund)[0], x = f0 && f0.materiais; if (x) m.mat = Object.assign({}, m.mat, { fck_mpa: x.fck_mpa, fyk_mpa: x.fyk_mpa, gamma_aco: x.gamma_aco, gamma_concreto_tubulao: x.gamma_concreto, peso_especifico_concreto_kgf_m3: x.peso_especifico_concreto_kgf_m3, peso_especifico_aco_kgf_m3: x.peso_especifico_aco_kgf_m3, cobrimento_cm: x.cobrimento_cm, coef_geotecnico: x.coef_geotecnico, coef_estrutural: x.coef_estrutural }); }
         m.torres = m.torres.map(t => this.normT(t));
         if (!m.tipifLT || typeof m.tipifLT !== 'object' || Array.isArray(m.tipifLT)) m.tipifLT = {};
+        // estado do Python e da tela: não vem do arquivo
+        ['tipifOk', 'tipifErro', 'dxfOk', 'dxfErro', 'tipifUi'].forEach(k => { delete m[k]; });
         return m;
       }
     } catch (e) {}
@@ -1701,7 +1703,7 @@ class Component extends DCLogic {
 
   // ---------- projeto em arquivo (.json) ----------
   dadosProjeto() {
-    const { py, pyMsg, rodando, erro, preview, motOk, projMsg, imp, sisCarga, autorDet, dimNivel, tema, otima, tipifUi, ...rest } = this.state;
+    const { py, pyMsg, rodando, erro, preview, motOk, projMsg, imp, sisCarga, autorDet, dimNivel, tema, otima, tipifUi, tipifOk, tipifErro, dxfOk, dxfErro, ...rest } = this.state;
     rest.runs = (rest.runs || []).slice(0, 15).map(r => Object.assign({}, r, { log: (r.log || []).slice(-50) }));
     return rest;
   }
@@ -1732,7 +1734,7 @@ class Component extends DCLogic {
         if (!window.confirm('Abrir "' + f.name + '"?\n\nOs dados atuais serão substituídos. Se precisar deles, salve o projeto atual antes.')) return;
         const novo = this.restaurar(s);
         if (novo.torres.length !== s.torres.length) throw new Error('não foi possível ler as estruturas do arquivo');
-        this.setState(Object.assign(novo, { preview: null, erro: null }));
+        this.setState(Object.assign(novo, { preview: null, erro: null, tipifUi: {} }));
         this.avisoProj('Projeto aberto: ' + f.name);
       } catch (e) {
         this.avisoProj('Não foi possível abrir: ' + ((e && e.message) || e));
@@ -1744,7 +1746,8 @@ class Component extends DCLogic {
     clearTimeout(this._sv);
     this._sv = setTimeout(() => {
       const rest = this.dadosProjeto();
-      try { localStorage.setItem('fundacoes_app_v1', JSON.stringify(rest)); } catch (e) {}
+      try { localStorage.setItem('fundacoes_app_v1', JSON.stringify(rest)); this._lsCheio = false; }
+      catch (e) { if (!this._lsCheio) { this._lsCheio = true; this.avisoProj('A memória do navegador está cheia: as mudanças não ficam guardadas aqui. Use “Salvar projeto”.'); } }
     }, 400);
   }
 
@@ -2370,8 +2373,13 @@ class Component extends DCLogic {
   }
   // valores da tela "Tipificação da LT" (tabela paginada de 50 em 50, busca e filtros)
   tipifVals(s, linhaPadrao) {
+    if (s.tela !== 'tipifLT') return { tipifLinhaSel: null, tipifLinhaNome: '', tipifVariasLinhas: false, tipifUmaLinha: false, tipifTemDados: false, tipifTem: false, tipifVazio: false, tipifInfo: '',
+      tipifImportar: () => {}, tipifImpOff: true, tipifImpBg: 'var(--ax-texto3)', tipifImpCursor: 'default', tipifImpLabel: '', tipifImpDica: '', tipifRemover: () => {},
+      tipifLeitor: '', tipifTemLeitor: false, tipifErroMsg: '', tipifTemErro: false, tipifAvisos: [], tipifTemAvisos: false, tipifBusca: { value: '', onChange: () => {} },
+      tipifEstSel: null, tipifSoloSel: null, tipifTipoSel: null, tipifTemFiltro: false, tipifLimpar: () => {}, tipifTotal: '', tipifKpis: [], tipifSemFiltro: false, tipifCols: '', tipifHead: [], tipifRows: [],
+      tipifPagTxt: '', tipifAnt: () => {}, tipifProx: () => {}, tipifAntOff: true, tipifProxOff: true, tipifAntC: 'var(--ax-texto3)', tipifProxC: 'var(--ax-texto3)' };
     const ui = s.tipifUi || {}, f = this.fmt.bind(this), linhas = s.linhas || [];
-    const L = linhas.find(l => l.id === ui.linhaId) || linhaPadrao || linhas[0] || { id: 'l1', nome: 'LT 1' };
+    const L = linhas.find(l => l.id === ui.linhaId) || linhaPadrao || linhas[0] || { id: 'l1', nome: 'LT 1' }, nomeL = L.nome || 'esta linha';
     const dados = (s.tipifLT || {})[L.id] || null, torres = dados && Array.isArray(dados.torres) ? dados.torres : [];
     const GR = { mastro: 'Mastro', estai: 'Estai', autoportante: '' };
     const SEL = { ok: ['var(--ax-sucesso-suave)', 'var(--ax-sucesso)', 'transparent'], nok: ['var(--ax-erro-suave)', 'var(--ax-erro)', 'transparent'], sem: ['var(--ax-cab)', 'var(--ax-texto2)', 'var(--ax-borda)'], nc: ['transparent', 'var(--ax-texto3)', 'var(--ax-borda-forte)'] };
@@ -2393,7 +2401,7 @@ class Component extends DCLogic {
     });
     const busca = String(ui.busca || '').trim().toUpperCase();
     const filtradas = lin.filter(x => (!ui.est || x.t.estrutura === ui.est) && (!ui.solo || (x.t.solo_caracteristico || '') === ui.solo) && (!ui.tipo || x.tipos.indexOf(ui.tipo) >= 0)
-      && (!busca || (String(x.t.numero) + ' ' + x.t.estrutura + ' ' + x.princ.concat(x.alt1, x.alt2).map(p => p.codigo).join(' ')).toUpperCase().indexOf(busca) >= 0));
+      && (!busca || ((x.t.numero == null ? '' : String(x.t.numero)) + ' ' + (x.t.estrutura || '') + ' ' + x.princ.concat(x.alt1, x.alt2).map(p => p.codigo).join(' ')).toUpperCase().indexOf(busca) >= 0));
     const uniq = a => Array.from(new Set(a.filter(v => v != null && v !== ''))).sort((p, q) => String(p).localeCompare(String(q), 'pt-BR', { numeric: true }));
     const TIPO = { T: 'tubulão sem base', TB: 'tubulão com base', S: 'sapata' };
     const set = p => this.tipifUiSet(Object.assign({ pag: 0 }, p));
@@ -2402,23 +2410,23 @@ class Component extends DCLogic {
     const rows = filtradas.slice(pag * POR, pag * POR + POR).map(x => {
       const t = x.t, imp = x.nsptTxt ? (/^imp/i.test(x.nsptTxt) ? ' imp.' : ' ' + x.nsptTxt) : '';
       return {
-        numero: t.numero, estrutura: t.estrutura, km: t.progressiva_m == null ? '—' : f(t.progressiva_m / 1000, 3),
+        numero: t.numero == null ? '—' : String(t.numero), estrutura: t.estrutura || '—', km: t.progressiva_m == null ? '—' : f(t.progressiva_m / 1000, 3),
         solo: t.solo_caracteristico || '—', na: t.na == null ? '—' : typeof t.na === 'number' ? f(t.na, 2) : String(t.na),
         nspt: x.nsptMax != null ? String(x.nsptMax) + imp : (x.nsptTxt || '—'),
-        nsptDica: (t.nspt || []).map(n => String(n.prof_m).replace('.', ',') + ' m: ' + n.golpes).join(' · ') || 'sem sondagem',
-        dica: ['Seq. ' + t.seq, t.extensao ? 'extensão ' + t.extensao : '', t.boletim ? 'boletim ' + t.boletim : '', t.dist_sondagem_m != null ? 'sondagem a ' + f(t.dist_sondagem_m, 0) + ' m' : '', t.solo ? 'solo ' + t.solo : ''].filter(Boolean).join(' · '),
+        nsptDica: (t.nspt || []).filter(n => n && n.prof_m != null && n.golpes != null).map(n => String(n.prof_m).replace('.', ',') + ' m: ' + n.golpes).join(' · ') || 'sem sondagem',
+        dica: [t.seq != null ? 'Seq. ' + t.seq : '', t.extensao ? 'extensão ' + t.extensao : '', t.boletim ? 'boletim ' + t.boletim : '', t.dist_sondagem_m != null ? 'sondagem a ' + f(t.dist_sondagem_m, 0) + ' m' : '', t.solo ? 'solo ' + t.solo : ''].filter(Boolean).join(' · '),
         funds: [vazio(x.princ), vazio(x.alt1), vazio(x.alt2)]
       };
     });
     const cont = { ok: 0, nok: 0, sem: 0, nc: 0 };
     lin.forEach(x => x.princ.forEach(p => { cont[p.k]++; }));
-    const kpis = [['ok', 'atendem', 'cálculo salvo atende no solo do código'], ['nok', 'não atendem', 'cálculo salvo não atende no solo do código'], ['sem', 'sem cálculo', 'tipo calculável, mas sem cálculo salvo da estrutura com esse solo'], ['nc', 'tipo não calculado', 'tipo de fundação que o programa ainda não dimensiona']]
+    const kpis = [['ok', 'atendem', 'códigos da fundação principal cujo cálculo salvo atende no solo do código'], ['nok', 'não atendem', 'códigos da fundação principal cujo cálculo salvo não atende no solo do código'], ['sem', 'sem cálculo', 'códigos de tipo calculável, sem cálculo salvo da estrutura com esse solo'], ['nc', 'tipo não calculado', 'códigos de tipo que o programa ainda não dimensiona (estaiadas contam mastro e estai)']]
       .map(([k, t, dica]) => ({ n: String(cont[k]), t, dica, bg: SEL[k][0], c: SEL[k][1], bd: SEL[k][2] }));
     const leitor = s.tipifErro ? 'Leitor da planilha indisponível: ' + s.tipifErro : s.tipifOk ? '' : s.py === 'erro' ? 'Python com erro — use “Tentar novamente” no menu para carregar o leitor da planilha.' : 'Carregando o leitor da planilha (Python)…';
     const impOff = !s.tipifOk || !!ui.rodando, primeiro = filtradas.length ? pag * POR + 1 : 0;
     return {
       tipifLinhaSel: this.sel(L.id, linhas.map(l => ({ v: l.id, t: l.nome })), v => this.tipifUiSet({ linhaId: v, pag: 0, busca: '', est: '', solo: '', tipo: '', erro: '' }), 150),
-      tipifLinhaNome: L.nome, tipifVariasLinhas: linhas.length > 1, tipifUmaLinha: linhas.length <= 1,
+      tipifLinhaNome: nomeL, tipifVariasLinhas: linhas.length > 1, tipifUmaLinha: linhas.length <= 1,
       tipifTemDados: !!dados, tipifTem: torres.length > 0, tipifVazio: !torres.length,
       tipifInfo: dados ? (dados.arquivo || 'planilha') + ' · importada em ' + (dados.importadoEm ? new Date(dados.importadoEm).toLocaleString('pt-BR') : '—') + ' · ' + torres.length + ' torres' : '',
       tipifImportar: e => this.tipifImportar(e, L.id), tipifImpOff: impOff, tipifImpBg: impOff ? 'var(--ax-texto3)' : 'var(--ax-primaria)', tipifImpCursor: impOff ? 'default' : 'pointer',
