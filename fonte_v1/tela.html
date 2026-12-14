@@ -1114,8 +1114,16 @@ label{justify-content:space-between}
             <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
               <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
                 <span style="font:600 12px 'Inter',sans-serif">Corte · escala 1:1 entre eixos</span>
+                <sc-if value="{{ temStubSit }}"><span style="font:600 12px 'Inter',sans-serif;color:{{ stubSitCor }}">{{ stubSitTxt }}</span></sc-if>
                 {{ esquemaSvg }}
               </div>
+              <sc-if value="{{ temRecob }}">
+                <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+                  <span style="font:600 12px 'Inter',sans-serif">Seção · distância c do stub ao fuste</span>
+                  <span style="font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2);max-width:340px">c = distância do ponto mais externo do stub à face do fuste: <b style="color:{{ recobCor }}">{{ recobTxt }}</b></span>
+                  {{ recobSvg }}
+                </div>
+              </sc-if>
               <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:16px">
                 <sc-if value="{{ temArmSolo }}">
                   <div style="background:var(--ax-card);border:1px solid var(--ax-borda);border-top:4px solid {{ armSolo.borda }};border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
@@ -1132,8 +1140,7 @@ label{justify-content:space-between}
                   </div>
                 </sc-if>
                 <div style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
-                  <span style="font:600 12px 'Inter',sans-serif">Planta · seção do fuste e distância c do stub</span>
-                  <sc-if value="{{ temRecob }}"><span style="font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2);max-width:420px">c = distância do ponto mais externo do stub à face do fuste: <b style="color:{{ recobCor }}">{{ recobTxt }}</b></span></sc-if>
+                  <span style="font:600 12px 'Inter',sans-serif">Planta · seção do fuste e armadura</span>
                   <sc-if value="{{ temN1Alt }}">
                     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
                       <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:2px">BITOLA N1</span>
@@ -1972,7 +1979,7 @@ class Component extends DCLogic {
       txt('ts', xs + aba / 2 + fs * 0.4, Y(zs[1]) + fs * 0.9, 'Stub', { fill: acc }),
       ...cotaV('L', cx, fundo, 0, 'L = ' + this.fmt(L / 1000, 2) + ' m', -A / 2),
       ...cotaV('G', cx, 0, topo, 'G máx = ' + this.fmt(topo / 1000, 2) + ' m', -a / 2),
-      ...(() => { const ya = -fs * 2.2, dx = (ya - z) * incl; return cotaH('a', -a / 2 + dx, a / 2 + dx, Y(ya), 'a = ' + this.fmt(a / 1000, 2) + ' m'); })(),
+      ...(() => { const ya = z + fs * 1.6, dx = (ya - z) * incl; return cotaH('a', -a / 2 + dx, a / 2 + dx, Y(ya), 'a = ' + this.fmt(a / 1000, 2) + ' m'); })(),
       ...cotaH('A', -A / 2, A / 2, Y(fundo) + fs * 1.6, 'A = ' + this.fmt(A / 1000, 2) + ' m', true)]);
   }
   // ---------- planta: seção do fuste com armadura N1 (360°) e estribo N2 ----------
@@ -3351,13 +3358,15 @@ class Component extends DCLogic {
         ...this.zoomVals(run, aba === 'verif' ? s.grafZoom : null, soloVis, !!s.grafTab),
         temMxmy: aba === 'verif' && !!this.mxmyDados(run, soloVis),
         temEnvoltoria: aba === 'verif' && !!this.envoltoriaDados(run, soloVis),
-        plantaSvg: aba === 'esq' ? ((() => { try { return this.corteRecob(run, soloVis); } catch (e) { return null; } })() || this.planta(run, soloVis)) : null,
+        plantaSvg: aba === 'esq' ? this.planta(run, soloVis) : null,
+        recobSvg: aba === 'esq' ? (() => { try { return this.corteRecob(run, soloVis); } catch (e) { return null; } })() : null,
+        ...(() => { const sit = aba === 'esq' ? this.stubSapSituacao(run, soloVis) : null; return { temStubSit: !!sit, stubSitTxt: sit ? 'Stub ' + sit.texto + ' (' + sit.detalhe + ')' : '', stubSitCor: sit ? sit.cor : '' }; })(),
         ...(() => { const Rr = aba === 'esq' ? this.stubRecob(run, soloVis) : null; return { temRecob: !!Rr, recobCor: Rr && Rr.min < 0 ? 'var(--ax-erro)' : 'var(--ax-texto)',
           recobTxt: !Rr ? '' : Math.hypot(Rr.topo.centro[0] - Rr.base.centro[0], Rr.topo.centro[1] - Rr.base.centro[1]) < 1
             ? f(Rr.min, 0) + ' mm (o fuste acompanha a inclinação do stub: mesma posição na saída do concreto e na ponta do enterrado)'
             : 'saída do concreto ' + f(Rr.topo.c.v, 0) + ' mm · ponta do enterrado ' + f(Rr.base.c.v, 0) + ' mm' }; })(),
         ...this.n1Vals(run, soloVis, aba === 'esq'),
-        esqReadout: run.ft === 'sap' ? (() => { const st = run.res.stub, sp = (run.entrada.solos || []).find(x => x.nome === soloVis) || {}, r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['A × a', f(sp.A, 2) + ' × ' + f(sp.a, 2) + ' m'], ['La · Lb · Lf', f(sp.La, 2) + ' · ' + f(sp.Lb, 2) + ' · ' + f(sp.Lf, 2) + ' m'], ['Profundidade L', f(r0.L_m, 2) + ' m'], ['G máx', f(sp.gmax, 2) + ' m'], ['β real', f(st.beta_graus, 3) + '°'], ['Solo-cimento', sp.solo_cimento], ['Rigidez', r0.rigidez || '—']].concat((() => { const sit = this.stubSapSituacao(run, soloVis); return sit ? [['Stub', sit.texto + ' (' + sit.detalhe + ')', sit.cor]] : []; })(), this.recobLinha(run, soloVis)).map(([label, val, c]) => ({ label, val, c: c || 'var(--ax-texto)' })); })() : (() => { const st = run.res.stub, g = run.entrada.geometrias[soloVis] || {}; const r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['Diâmetro D', f(g.diametro_m, 2) + ' m']].concat(run.ft === 'tcb' ? [['Diâmetro da base Db', f(g.diametro_base_m, 2) + ' m'], ['La · Lb · Lf', f(r0.La_m, 2) + ' · ' + f(r0.Lb_m, 2) + ' · ' + f(r0.Lf_m, 2) + ' m']] : []).concat([ ['L enterrado', f(g.comprimento_enterrado_m, 2) + ' m'], ['G máx', f(g.afloramento_max_m, 2) + ' m'], ['β real', f(st.angulo_real_graus, 3) + '°'], ['Inclinação real', f(st.inclinacao_real_percentual, 3) + ' %'], ['Projeção E', f(st.projecao_real_mm, 2) + ' mm'], ['Excentricidade vertical', f(run.res.excentricidade_vertical_mm, 3) + ' mm']]).concat(this.recobLinha(run, soloVis)).map(([label, val, c]) => ({ label, val, c: c || 'var(--ax-texto)' })); })()
+        esqReadout: run.ft === 'sap' ? (() => { const st = run.res.stub, sp = (run.entrada.solos || []).find(x => x.nome === soloVis) || {}, r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['A × a', f(sp.A, 2) + ' × ' + f(sp.a, 2) + ' m'], ['La · Lb · Lf', f(sp.La, 2) + ' · ' + f(sp.Lb, 2) + ' · ' + f(sp.Lf, 2) + ' m'], ['Profundidade L', f(r0.L_m, 2) + ' m'], ['G máx', f(sp.gmax, 2) + ' m'], ['β real', f(st.beta_graus, 3) + '°'], ['Solo-cimento', sp.solo_cimento], ['Rigidez', r0.rigidez || '—']].concat(this.recobLinha(run, soloVis)).map(([label, val, c]) => ({ label, val, c: c || 'var(--ax-texto)' })); })() : (() => { const st = run.res.stub, g = run.entrada.geometrias[soloVis] || {}; const r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['Diâmetro D', f(g.diametro_m, 2) + ' m']].concat(run.ft === 'tcb' ? [['Diâmetro da base Db', f(g.diametro_base_m, 2) + ' m'], ['La · Lb · Lf', f(r0.La_m, 2) + ' · ' + f(r0.Lb_m, 2) + ' · ' + f(r0.Lf_m, 2) + ' m']] : []).concat([ ['L enterrado', f(g.comprimento_enterrado_m, 2) + ' m'], ['G máx', f(g.afloramento_max_m, 2) + ' m'], ['β real', f(st.angulo_real_graus, 3) + '°'], ['Inclinação real', f(st.inclinacao_real_percentual, 3) + ' %'], ['Projeção E', f(st.projecao_real_mm, 2) + ' mm'], ['Excentricidade vertical', f(run.res.excentricidade_vertical_mm, 3) + ' mm']]).concat(this.recobLinha(run, soloVis)).map(([label, val, c]) => ({ label, val, c: c || 'var(--ax-texto)' })); })()
       });
     }
 
