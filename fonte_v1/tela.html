@@ -3051,12 +3051,18 @@ class Component extends DCLogic {
   armCards(run, so) {
     const f = this.fmt.bind(this), res = run.res || {}, OK = 'var(--ax-sucesso)', AV = 'var(--ax-aviso)', ER = 'var(--ax-erro)';
     return (res.solos || []).filter(n => (res.resultados || {})[n] && (so == null || n === so)).map(n => {
-      const r = res.resultados[n], u = +r.utilizacao_n1, temU = isFinite(u);
+      const r0 = res.resultados[n], sap = run.ft === 'sap';
+      // a sapata usa os campos N1_* / N2_* do motor dela; vira o mesmo formato do tubulão
+      const r = !sap ? r0 : { utilizacao_n1: r0.N1_utilizacao, quantidade_barras: r0.N1_n, bitola_longitudinal_mm: r0.N1_phi_mm, As_adotada_cm2: r0.N1_As_cm2,
+        espacamento_longitudinal_cm: r0.N1_esp_cm, transpasse_cm: r0.N1_transpasse_cm, bitola_estribo_adotada_mm: r0.N2_phi_mm, espacamento_estribo_adotado_cm: r0.N2_esp_cm,
+        fs_cisalhamento: r0.N2_Vd_kgf > 0 ? ((r0.N2_Vc_kgf || 0) + (r0.N2_Vsw_kgf || 0)) / r0.N2_Vd_kgf : null,
+        cisalhamento: r0.N2_Vd_kgf > 0 && ((r0.N2_Vc_kgf || 0) + (r0.N2_Vsw_kgf || 0) < r0.N2_Vd_kgf || (r0.N2_VRd2_kgf != null && r0.N2_VRd2_kgf < r0.N2_Vd_kgf)) ? 'REVER' : 'ATENDE' };
+      const u = +r.utilizacao_n1, temU = isFinite(u);
       const uCor = !temU ? 'var(--ax-texto3)' : u > 1 ? ER : u > 0.9 ? AV : OK;
       const fx = r.faixa_espacamento_n1, n1Ok = fx !== 'REVER' && !(temU && u > 1), n2Ok = r.cisalhamento !== 'REVER';
       return { solo: 'Solo ' + n,
         n1: r.quantidade_barras != null && r.bitola_longitudinal_mm != null ? r.quantidade_barras + ' Ø' + f(r.bitola_longitudinal_mm, 1) : '—',
-        n1Sub: 'As ' + f(r.As_adotada_cm2, 2) + ' cm² · espaç. ' + f(r.espacamento_longitudinal_cm, 1) + ' cm' + (fx ? ' · ' + String(fx).toLowerCase() : ''),
+        n1Sub: 'As ' + f(r.As_adotada_cm2, 2) + ' cm²' + (sap && r0.N1_As_req_cm2 != null ? ' (necessária ' + f(r0.N1_As_req_cm2, 2) + ')' : '') + ' · espaç. ' + f(r.espacamento_longitudinal_cm, 1) + ' cm' + (fx ? ' · ' + String(fx).toLowerCase() : ''),
         uTxt: temU ? f(u, 2) : '—', uPct: (temU ? Math.max(0, Math.min(u, 1)) * 100 : 0).toFixed(0) + '%', uCor,
         n2: r.bitola_estribo_adotada_mm != null ? 'Ø' + f(r.bitola_estribo_adotada_mm, 1) + ' c/' + f(r.espacamento_estribo_adotado_cm, 0) : '—',
         n2Sub: r.fs_cisalhamento != null ? 'FS ' + f(r.fs_cisalhamento, 2) : '',
@@ -3358,8 +3364,8 @@ class Component extends DCLogic {
         resumoFrase: nOk === rs.length ? 'Todas as verificações atendem em todos os solos.' : 'Revisar: ' + rs.filter(r => r.geral !== 'ATENDE').map(r => 'solo ' + r.solo).join(', ') + '.',
         resumoHead: run.ft === 'sap' ? ['Solo', 'Situação', 'Compressão', 'Deslizamento', 'Arrancamento', 'Tombamento', 'Punção', 'Fuste N1 · N2', 'Base N3 · N4'] : ['Solo', 'Situação', 'Compressão', 'Tombamento', 'Arrancamento', 'Cisalhamento', 'N1 longitudinal', 'N2 estribos', 'Transpasse'],
         resumoRows: rs.map(r => ({ solo: r.solo, geral: r.geral, gC: this.cor(r.geral), gBg: r.geral === 'ATENDE' ? 'var(--ax-sucesso-suave)' : 'var(--ax-erro-suave)', cells: r.cells })),
-        armSolo: aba === 'esq' && run.ft !== 'sap' ? this.armCards(run, soloVis)[0] || null : null,
-        temArmSolo: aba === 'esq' && run.ft !== 'sap' && this.armCards(run, soloVis).length > 0,
+        armSolo: aba === 'esq' ? this.armCards(run, soloVis)[0] || null : null,
+        temArmSolo: aba === 'esq' && this.armCards(run, soloVis).length > 0,
         armDetT: s.armDet ? 'Fechar cálculo detalhado' : 'Abrir cálculo detalhado',
         onArmDet: () => this.setState({ armDet: !this.state.armDet }),
         tabelas: (aba === 'esq' ? d.arm : d.verif).map(([t, c, ref]) => Object.assign(this.tabelaT(run, t, c, soloVis), ref ? { tituloC: 'var(--ax-texto2)' } : {})).concat(run.ft === 'sap' ? this.tabelasHipSap(run, aba === 'esq' ? 'arm' : aba, soloVis) : []),
