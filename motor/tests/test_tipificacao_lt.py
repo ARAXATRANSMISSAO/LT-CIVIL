@@ -194,3 +194,30 @@ def test_planilha_real():
     # nesta cópia a aba Ensaios não tem N° Da estrutura/Zterreno preenchidos: cota vazia, sem quebrar
     assert all("z_terreno_m" in x for x in t)
     assert t[-1]["progressiva_m"] > t[0]["progressiva_m"] == 0.0
+
+
+def test_n_coordenada_nao_vira_seq_e_aviso_sem_numero():
+    c1, c2 = cab_padrao()
+    lin = tres_torres()
+    for row in (c1, c2, *lin):
+        del row[0]  # coluna "N°"
+    r = tip.ler_tipificacao(montar(lin, cab=(c1, c2)))
+    assert any("'N°'" in a for a in r["avisos"])
+    assert [t["seq"] for t in r["torres"]] == [1, 2, 3]
+    assert r["torres"][0]["n"] == 2000.0
+
+
+def test_prof_nao_pega_prof_de_fundacao_sem_nspt():
+    c1, c2 = cab_padrao()
+    lin = tres_torres()
+    for row in (c1, c2, *lin):
+        del row[15:19]  # "Prof. (m)" e as 3 colunas de NSPT
+    r = tip.ler_tipificacao(montar(lin, cab=(c1, c2)))
+    assert all(t["prof_m"] is None for t in r["torres"])
+
+
+def test_celula_com_texto_virgula():
+    lin = tres_torres()
+    lin[0][17] = "1,2"  # NSPT da 2ª profundidade
+    r = tip.ler_tipificacao(montar(lin))
+    assert r["torres"][0]["nspt"][1] == {"prof_m": 2.5, "golpes": 1.2}

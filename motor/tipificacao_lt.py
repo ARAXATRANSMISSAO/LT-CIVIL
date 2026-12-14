@@ -74,7 +74,7 @@ def decompor_codigo(codigo):
     solo = partes[-1] if len(partes) > 1 else None
     tipo = "-".join(partes[1:-1]) if len(partes) > 2 else None
     return {"codigo": t, "estrutura": estrutura, "tipo": tipo, "solo": solo,
-            "ft": FT.get(tipo) if tipo else None}
+            "ft": FT.get(tipo.upper()) if tipo else None}
 
 
 def _achar_aba(wb, nome):
@@ -104,7 +104,7 @@ def _mapear(cab1, cab2, avisos):
         return None
 
     col["numero"] = primeiro(lambda s: s == "n° da estrutura")
-    col["seq"] = primeiro(lambda s: s in ("n°", "no", "n"))
+    col["seq"] = primeiro(lambda s: s in ("n°", "no"))
     col["e"] = primeiro(lambda s: re.fullmatch(r"e( \(m\))?", s) is not None)
     col["n"] = primeiro(lambda s: re.fullmatch(r"n( \(m\))?", s) is not None)
     col["estrutura"] = primeiro(lambda s: s == "estrutura")
@@ -123,7 +123,8 @@ def _mapear(cab1, cab2, avisos):
     primeira_nspt = nspt[0][1] if nspt else n
     # profundidade da sondagem: "Prof. (m)" antes do bloco de NSPT
     col["prof"] = None
-    for i in range(primeira_nspt):
+    primeiro_grupo = next((i for i in range(n) if _norm(c1[i]) in GRUPOS), n)
+    for i in range(min(primeira_nspt, primeiro_grupo)):
         if h[i].startswith("prof"):
             col["prof"] = i
             break
@@ -143,7 +144,7 @@ def _mapear(cab1, cab2, avisos):
             fund[g] = papeis
     esperados = {"numero": "N° Da estrutura", "e": "E", "n": "N", "estrutura": "Estrutura", "extensao": "Extensão",
                  "boletim": "N° Boletim", "dist": "Distância", "solo": "Solo", "solo_car": "Solo Característico",
-                 "na": "NA", "prof": "Prof. (m)"}
+                 "na": "NA", "prof": "Prof. (m)", "seq": "N°"}
     for k, nome in esperados.items():
         if col[k] is None:
             avisos.append(f"Coluna '{nome}' não encontrada na aba '{ABA}': campo ficará vazio.")
@@ -158,24 +159,35 @@ def _z_terreno(wb, avisos):
     ws = _achar_aba(wb, "Ensaios")
     if ws is None:
         return {}
-    linhas = _linhas(ws)
-    for ih, lin in enumerate(linhas[:6]):
+    it = ws.iter_rows(values_only=True)
+    ih = ie = iz = None
+    for k, lin in enumerate(it):
         h = [_norm(x) for x in lin]
         if "n° da estrutura" in h:
             ie = h.index("n° da estrutura")
-            iz = next((i for i, s in enumerate(h) if s.startswith("zterreno")), None)
-            if iz is None:
-                avisos.append("Aba 'Ensaios' sem coluna 'Zterreno (m)': cota do terreno vazia.")
-                return {}
-            out = {}
-            for r in linhas[ih + 1:]:
-                if ie < len(r) and iz < len(r):
-                    k = _fmt_numero(r[ie])
-                    z = _num(r[iz])
-                    if k and z is not None:
-                        out[k] = z
-            return out
-    return {}
+            iz = next((i for i, x in enumerate(h) if x.startswith("zterreno")), None)
+            break
+        if k >= 5:
+            break
+    if ie is None:
+        return {}
+    if iz is None:
+        avisos.append("Aba 'Ensaios' sem coluna 'Zterreno (m)': cota do terreno vazia.")
+        return {}
+    out = {}
+    achou = False
+    for r in it:
+        if all(x is None for x in r):
+            if achou:
+                break  # fim dos dados (linhas vazias logo abaixo do cabeçalho são puladas)
+            continue
+        achou = True
+        if ie < len(r) and iz < len(r):
+            k = _fmt_numero(r[ie])
+            z = _num(r[iz])
+            if k and z is not None:
+                out[k] = z
+    return out
 
 
 def ler_tipificacao(conteudo):
