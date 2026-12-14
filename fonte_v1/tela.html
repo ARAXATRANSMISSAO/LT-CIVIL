@@ -1118,8 +1118,8 @@ label{justify-content:space-between}
               </div>
               <sc-if value="{{ temRecobSvg }}">
                 <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
-                  <span style="font:600 12px 'Inter',sans-serif">Seção transversal · armadura N1 e recobrimento c do stub</span>
-                  <span style="font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2);max-width:360px">Cantoneira do stub no topo do concreto e na ponta (base). Cota c: distância do ponto mais externo da cantoneira à face do fuste; a menor em vermelho.</span>
+                  <span style="font:600 12px 'Inter',sans-serif">Seção transversal · distância c do stub ao fuste</span>
+                  <span style="font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2);max-width:360px">Stub no ponto em que sai da fundação e na ponta do trecho enterrado. Cota c: distância do ponto mais externo do stub à face do fuste; a menor em vermelho.</span>
                   {{ recobSvg }}
                 </div>
               </sc-if>
@@ -2012,20 +2012,20 @@ class Component extends DCLogic {
     pos.forEach((p, i) => els.push(h('circle', { key: 'b' + i, cx: p[0], cy: p[1], r: rDot, fill: n1c })));
     // chamada N1 (canto superior esquerdo) e N2 (canto superior direito)
     const yl = -R - 2.6 * fs;
-    if (n > 0) {
+    if (n > 0 && !o.semRotulos) {
       const alvo = o.quad ? pos[0] : pos[Math.round(n * 7 / 8) % n], x0 = -R - 1.2 * fs;
       const lab = n + ' N1 Ø' + this.fmt(phiL, phiL % 1 ? 1 : 0) + (o.esp ? ' c.' + this.fmt(o.esp, 1) : '');
       els.push(h('polyline', { key: 'l1', points: alvo[0] + ',' + alvo[1] + ' ' + (alvo[0] - fs * 0.6) + ',' + (yl + fs * 0.3) + ' ' + x0 + ',' + (yl + fs * 0.3), fill: 'none', stroke: mute, strokeWidth: 1, vectorEffect: ns }));
       els.push(txt('t1', x0, yl, lab, { fill: ink, fontWeight: 600 }));
     }
-    if (phiT > 0 && rt > 0) {
+    if (phiT > 0 && rt > 0 && !o.semRotulos) {
       const a = -Math.PI / 4, px = o.quad ? rt : rt * Math.cos(a), py = o.quad ? -rt * 0.55 : rt * Math.sin(a), x1 = R + 1.2 * fs;
       const lab = 'N2 Ø' + this.fmt(phiT, phiT % 1 ? 1 : 0) + (o.espT ? ' c.' + this.fmt(o.espT, 0) : '');
       els.push(h('polyline', { key: 'l2', points: px + ',' + py + ' ' + (px + fs * 0.6) + ',' + (yl + fs * 1.6) + ' ' + x1 + ',' + (yl + fs * 1.6), fill: 'none', stroke: n2c, strokeWidth: 1, vectorEffect: ns }));
       els.push(txt('t2', x1, yl + fs * 1.3, lab, { textAnchor: 'end', fill: n2c }));
     }
     // ângulo entre barras (tubulão)
-    if (!o.quad && n > 1) {
+    if (!o.quad && n > 1 && !o.semRotulos) {
       const ra = rb * 0.62, a0 = -Math.PI / 2, a1 = a0 + 2 * Math.PI / n, big = 0;
       els.push(h('line', { key: 'ar', x1: 0, y1: 0, x2: pos[1][0], y2: pos[1][1], stroke: mute, strokeWidth: 0.8, vectorEffect: ns }));
       els.push(h('path', { key: 'aa', d: 'M ' + ra * Math.cos(a0) + ' ' + ra * Math.sin(a0) + ' A ' + ra + ' ' + ra + ' 0 ' + big + ' 1 ' + ra * Math.cos(a1) + ' ' + ra * Math.sin(a1), fill: 'none', stroke: mute, strokeWidth: 1, vectorEffect: ns }));
@@ -3016,7 +3016,7 @@ class Component extends DCLogic {
     const f = this.fmt.bind(this), acc = 'oklch(0.5 0.12 245)', grn = 'oklch(0.55 0.12 150)', red = 'oklch(0.5 0.16 27)';
     const extra = ({ h, fs, txt, tick, ns, mute }) => {
       const els = [h('line', { key: 'rsl', x1: Rr.base.centro[0], y1: Rr.base.centro[1], x2: Rr.topo.centro[0], y2: Rr.topo.centro[1], stroke: acc, strokeWidth: 1, strokeDasharray: '6 4', vectorEffect: ns })];
-      [['topo', Rr.topo, acc, 'TOPO'], ['base', Rr.base, grn, 'BASE']].forEach(([k, N, cor, rot]) => {
+      [['topo', Rr.topo, acc, 'saída do concreto'], ['base', Rr.base, grn, 'ponta do enterrado']].forEach(([k, N, cor, rot]) => {
         els.push(h('polygon', { key: 'rf' + k, points: N.forma.map(q => q[0] + ',' + q[1]).join(' '), fill: cor, fillOpacity: 0.35, stroke: cor, strokeWidth: 1.4, vectorEffect: ns }));
         const c = N.c, cc = c.v === Rr.min ? red : mute;
         els.push(h('line', { key: 'rc' + k, x1: c.q[0], y1: c.q[1], x2: c.f[0], y2: c.f[1], stroke: cc, strokeWidth: 1.2, vectorEffect: ns }), tick('rt1' + k, c.q[0], c.q[1]), tick('rt2' + k, c.f[0], c.f[1]));
@@ -3026,7 +3026,7 @@ class Component extends DCLogic {
       });
       return els;
     };
-    return this.planta(run, nome, { stub: [], extra, maxPX: 420 });
+    return this.planta(run, nome, { stub: [], extra, maxPX: 420, semRotulos: true });
   }
   // aba Armaduras (tubulões): um cartão por solo com a seção desenhada, N1, utilização Md/MRd e N2
   armCards(run, so) {
