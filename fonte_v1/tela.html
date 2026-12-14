@@ -1954,13 +1954,14 @@ class Component extends DCLogic {
     const a = this.num(((T && T.geom) || {}).largura_aba_mm);
     return a > 0 ? a : 150;
   }
-  // stub da sapata: enterrado vertical ≤ Lf → fica no fuste; maior → passa para a base (sapata/bloco)
+  // stub da sapata: o fuste vai do topo do concreto (G mín, caso mais curto) até a base: comprimento Lf + G mín.
+  // enterrado vertical ≤ Lf + G mín → fica no fuste; maior → passa para a base (sapata/bloco)
   stubSapSituacao(run, nome) {
     const st = (run.res || {}).stub || {}, sp = ((run.entrada || {}).solos || []).find(x => x.nome === nome);
     if (!sp || st.enterrado_vertical_mm == null || sp.Lf == null) return null;
-    const ent = +st.enterrado_vertical_mm, lf = sp.Lf * 1000, dentro = ent <= lf + 1e-6;
+    const ent = +st.enterrado_vertical_mm, lf = (sp.Lf + (+sp.gmin || 0)) * 1000, dentro = ent <= lf + 1e-6;
     return { dentro, ent, lf, texto: dentro ? 'dentro do fuste' : 'entra na base',
-      detalhe: 'enterrado ' + this.fmt(ent, 0) + ' mm ' + (dentro ? '≤' : '>') + ' Lf ' + this.fmt(lf, 0) + ' mm',
+      detalhe: 'enterrado ' + this.fmt(ent, 0) + ' mm ' + (dentro ? '≤' : '>') + ' Lf + G mín ' + this.fmt(lf, 0) + ' mm',
       cor: dentro ? 'var(--ax-sucesso)' : 'var(--ax-erro)' };
   }
   // op.gmin: corte com o afloramento mínimo, com as cotas do enterrado do stub e de Lf (situação do stub no fuste)
@@ -1994,7 +1995,7 @@ class Component extends DCLogic {
         const xr = Math.max(a / 2 + desloc, xs) + 2.6 * fs, xr2 = xr + 3 * fs, ponta = (zs[0] - z) * incl;
         return [h('circle', { key: 'pt', cx: ponta, cy: Y(zs[0]), r: fs * 0.32, fill: cor }),
           ...cotaV('ent', xr, zs[0], topo, 'enterrado = ' + this.fmt(ent, 0) + ' mm', ponta),
-          ...cotaV('lf', xr2, z, 0, 'Lf = ' + this.fmt(Lf, 0) + ' mm', a / 2 + (0 - z) * incl)];
+          ...cotaV('lf', xr2, z, topo, 'Lf + G mín = ' + this.fmt(Lf + topo, 0) + ' mm', a / 2 + (topo - z) * incl)];
       })() : [])]);
   }
   // ---------- planta: seção do fuste com armadura N1 (360°) e estribo N2 ----------
