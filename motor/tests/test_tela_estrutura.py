@@ -94,3 +94,44 @@ def test_tipificacao_da_lt_no_menu_e_no_projeto():
 def test_codigo_da_fundacao_decomposto_como_no_motor_python():
     m = _metodo("codigoFund")
     assert "T: 'tsb', TB: 'tcb', S: 'sap'" in m
+
+
+def _bloco(marca):
+    """Texto do <sc-if value="{{ marca }}"> até o </sc-if> que o fecha."""
+    texto = TELA.read_text(encoding="utf-8")
+    ini = texto.index('<sc-if value="{{ ' + marca + ' }}">')
+    pilha = 0
+    for m in re.finditer(r"<sc-if |</sc-if>", texto[ini:]):
+        pilha += 1 if m.group(0) == "<sc-if " else -1
+        if pilha == 0:
+            return texto[ini:ini + m.end()]
+    raise AssertionError("sc-if sem fechamento: " + marca)
+
+
+def test_perfil_da_linha_e_subaba_da_tipificacao():
+    pais = _pais_dos_blocos()
+    for aba in ("tipifAbaTorres", "tipifAbaPerfil"):
+        assert aba in pais, aba
+        assert "isTipif" in pais[aba] and "tipifTem" in pais[aba], f"{aba} fora da tela Tipificação: {pais[aba]}"
+        outras = [p for p in pais[aba] if p in TELAS and p != "isTipif"] + [p for p in pais[aba] if p in ("tipifAbaTorres", "tipifAbaPerfil")]
+        assert not outras, f"{aba} está dentro de {outras}"
+    assert "{{ tipifPerfilSvg }}" in _bloco("tipifAbaPerfil")
+    assert "{{ tipifRows }}" in _bloco("tipifAbaTorres") and "{{ tipifPagTxt }}" in _bloco("tipifAbaTorres")
+    assert "{{ tipifRows }}" not in _bloco("tipifAbaPerfil")
+    # filtros e contadores valem para as duas sub-abas: ficam fora delas, dentro de tipifTem
+    tem = _bloco("tipifTem")
+    for marca in ("{{ tipifAbas }}", "{{ tipifEstSel }}", "{{ tipifTipoSel }}", "{{ tipifKpis }}"):
+        assert marca in tem and marca not in _bloco("tipifAbaTorres") and marca not in _bloco("tipifAbaPerfil"), marca
+
+
+def test_perfil_so_e_montado_com_a_subaba_visivel():
+    v = _metodo("tipifVals")
+    stub = v[:v.index("const ui = s.tipifUi")]
+    for chave in ("tipifAbas: []", "tipifAbaTorres: false", "tipifAbaPerfil: false", "tipifPerfilSvg: null"):
+        assert chave in stub, chave
+    assert "ui.aba === 'perfil'" in v, "sub-aba guardada em tipifUi (estado de tela, não salvo)"
+    assert re.search(r"abaPerfil \? this\.tipifPerfil\(", v), "SVG do perfil só quando a sub-aba Perfil está aberta"
+    p = _metodo("tipifPerfil")
+    for cor in ("#2563EB", "#7C3AED", "#D97706"):
+        assert cor in p, cor
+    assert "'data-dica'" in p and "z_terreno_m" in p and "<= 6" in p

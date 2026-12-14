@@ -1453,6 +1453,11 @@ label{justify-content:space-between}
 
     <sc-if value="{{ tipifTem }}">
     <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
+      <div style="display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--ax-borda);overflow-x:auto;overflow-y:hidden;scrollbar-width:none">
+        <sc-for list="{{ tipifAbas }}" as="a">
+          <button sc-camel-on-click="{{ a.onClick }}" title="{{ a.dica }}" style="border:0;background:transparent;padding:10px 14px;font:{{ a.w }} 13px 'Inter',sans-serif;color:{{ a.c }};border-bottom:2px solid {{ a.bc }};margin-bottom:-1px;white-space:nowrap">{{ a.label }}</button>
+        </sc-for>
+      </div>
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 16px;border-bottom:1px solid var(--ax-borda)">
         <input value="{{ tipifBusca.value }}" sc-camel-on-change="{{ tipifBusca.onChange }}" placeholder="Buscar nº, estrutura ou código" style="height:30px;width:240px;max-width:100%;padding:0 10px;border:1px solid var(--ax-borda-forte);border-radius:8px;background:var(--ax-card);color:var(--ax-texto);font:400 12.5px 'Inter',sans-serif">
         {{ tipifEstSel }}
@@ -1465,6 +1470,7 @@ label{justify-content:space-between}
         <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:4px">CÓDIGOS DA FUNDAÇÃO PRINCIPAL</span>
         <sc-for list="{{ tipifKpis }}" as="kp"><span title="{{ kp.dica }}" style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:9999px;border:1px solid {{ kp.bd }};background:{{ kp.bg }};color:{{ kp.c }};font:500 11.5px 'Inter',sans-serif"><b style="font:600 12px 'JetBrains Mono',monospace">{{ kp.n }}</b>{{ kp.t }}</span></sc-for>
       </div>
+      <sc-if value="{{ tipifAbaTorres }}">
       <div style="overflow-x:auto">
         <div style="min-width:1180px">
           <div style="display:grid;grid-template-columns:{{ tipifCols }};gap:0 12px;padding:8px 16px;background:var(--ax-cab);font:600 11px/1.3 'Inter',sans-serif;color:var(--ax-texto2)">
@@ -1502,6 +1508,21 @@ label{justify-content:space-between}
         <button sc-camel-on-click="{{ tipifAnt }}" disabled="{{ tipifAntOff }}" style="height:30px;border:1px solid var(--ax-borda-forte);background:var(--ax-card);color:{{ tipifAntC }};border-radius:8px;padding:0 12px;font:500 12px 'Inter',sans-serif">‹ Anterior</button>
         <button sc-camel-on-click="{{ tipifProx }}" disabled="{{ tipifProxOff }}" style="height:30px;border:1px solid var(--ax-borda-forte);background:var(--ax-card);color:{{ tipifProxC }};border-radius:8px;padding:0 12px;font:500 12px 'Inter',sans-serif">Próxima ›</button>
       </div>
+      </sc-if>
+      <sc-if value="{{ tipifAbaPerfil }}">
+      <div style="display:flex;flex-direction:column;gap:10px;padding:12px 16px 14px">
+        <div style="font:400 12px/1.5 'Inter',sans-serif;color:var(--ax-texto2)">{{ tipifPerfilNota }}</div>
+        {{ tipifPerfilSvg }}
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2)">
+          <span style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:.06em">FUNDAÇÃO PRINCIPAL</span>
+          <sc-for list="{{ tipifPerfilLeg }}" as="lg"><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:11px;height:11px;border-radius:3px;background:{{ lg.cor }};border:{{ lg.bd }};box-sizing:border-box"></span>{{ lg.t }}</span></sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2)">
+          <span style="font:500 11px 'JetBrains Mono',monospace;letter-spacing:.06em">NSPT MÉDIO ATÉ 6 M</span>
+          <sc-for list="{{ tipifNsptLeg }}" as="nl"><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:16px;height:8px;border-radius:2px;background:{{ nl.cor }}"></span>{{ nl.t }}</span></sc-for>
+        </div>
+      </div>
+      </sc-if>
     </section>
     </sc-if>
   </div>
@@ -2377,7 +2398,8 @@ class Component extends DCLogic {
       tipifImportar: () => {}, tipifImpOff: true, tipifImpBg: 'var(--ax-texto3)', tipifImpCursor: 'default', tipifImpLabel: '', tipifImpDica: '', tipifRemover: () => {},
       tipifLeitor: '', tipifTemLeitor: false, tipifErroMsg: '', tipifTemErro: false, tipifAvisos: [], tipifTemAvisos: false, tipifBusca: { value: '', onChange: () => {} },
       tipifEstSel: null, tipifSoloSel: null, tipifTipoSel: null, tipifTemFiltro: false, tipifLimpar: () => {}, tipifTotal: '', tipifKpis: [], tipifSemFiltro: false, tipifCols: '', tipifHead: [], tipifRows: [],
-      tipifPagTxt: '', tipifAnt: () => {}, tipifProx: () => {}, tipifAntOff: true, tipifProxOff: true, tipifAntC: 'var(--ax-texto3)', tipifProxC: 'var(--ax-texto3)' };
+      tipifPagTxt: '', tipifAnt: () => {}, tipifProx: () => {}, tipifAntOff: true, tipifProxOff: true, tipifAntC: 'var(--ax-texto3)', tipifProxC: 'var(--ax-texto3)',
+      tipifAbas: [], tipifAbaTorres: false, tipifAbaPerfil: false, tipifPerfilSvg: null, tipifPerfilNota: '', tipifPerfilLeg: [], tipifNsptLeg: [] };
     const ui = s.tipifUi || {}, f = this.fmt.bind(this), linhas = s.linhas || [];
     const L = linhas.find(l => l.id === ui.linhaId) || linhaPadrao || linhas[0] || { id: 'l1', nome: 'LT 1' }, nomeL = L.nome || 'esta linha';
     const dados = (s.tipifLT || {})[L.id] || null, torres = dados && Array.isArray(dados.torres) ? dados.torres : [];
@@ -2388,7 +2410,7 @@ class Component extends DCLogic {
       const c = x && this.codigoFund(x.codigo);
       if (!c) return null;
       const sl = selo(c), cor = SEL[sl.k];
-      return { k: sl.k, codigo: c.codigo, tipo: c.tipo || '', papel: GR[g] || '', temPapel: !!GR[g], prof: x.prof_m == null ? '' : f(x.prof_m, 2) + ' m', temProf: x.prof_m != null,
+      return { k: sl.k, codigo: c.codigo, tipo: c.tipo || '', ft: c.ft, papel: GR[g] || '', temPapel: !!GR[g], prof: x.prof_m == null ? '' : f(x.prof_m, 2) + ' m', temProf: x.prof_m != null,
         selo: sl.t, seloBg: cor[0], seloC: cor[1], seloBd: cor[2], fs: sl.fs, temFs: !!sl.fs, dica: sl.dica };
     };
     const lin = torres.map(t => {
@@ -2424,6 +2446,9 @@ class Component extends DCLogic {
       .map(([k, t, dica]) => ({ n: String(cont[k]), t, dica, bg: SEL[k][0], c: SEL[k][1], bd: SEL[k][2] }));
     const leitor = s.tipifErro ? 'Leitor da planilha indisponível: ' + s.tipifErro : s.tipifOk ? '' : s.py === 'erro' ? 'Python com erro — use “Tentar novamente” no menu para carregar o leitor da planilha.' : 'Carregando o leitor da planilha (Python)…';
     const impOff = !s.tipifOk || !!ui.rodando, primeiro = filtradas.length ? pag * POR + 1 : 0;
+    // sub-abas Torres / Perfil (estado de tela em tipifUi, não salvo); o perfil só é montado com a sub-aba aberta
+    const abaPerfil = ui.aba === 'perfil', filtrando = !!(busca || ui.est || ui.solo || ui.tipo);
+    const perf = abaPerfil ? this.tipifPerfil(lin, filtradas, L.id, filtrando) : null;
     return {
       tipifLinhaSel: this.sel(L.id, linhas.map(l => ({ v: l.id, t: l.nome })), v => this.tipifUiSet({ linhaId: v, pag: 0, busca: '', est: '', solo: '', tipo: '', erro: '' }), 150),
       tipifLinhaNome: nomeL, tipifVariasLinhas: linhas.length > 1, tipifUmaLinha: linhas.length <= 1,
@@ -2438,7 +2463,7 @@ class Component extends DCLogic {
       tipifEstSel: this.sel(ui.est || '', [{ v: '', t: 'Todas as estruturas' }].concat(uniq(torres.map(t => t.estrutura)).map(v => ({ v, t: v }))), v => set({ est: v }), 170),
       tipifSoloSel: this.sel(ui.solo || '', [{ v: '', t: 'Todos os solos' }].concat(uniq(torres.map(t => t.solo_caracteristico)).map(v => ({ v, t: 'Solo ' + v }))), v => set({ solo: v }), 140),
       tipifTipoSel: this.sel(ui.tipo || '', [{ v: '', t: 'Todos os tipos (principal)' }].concat(uniq([].concat.apply([], lin.map(x => x.tipos))).map(v => ({ v, t: v + ' · ' + (TIPO[v.toUpperCase()] || 'não calculado') }))), v => set({ tipo: v }), 210),
-      tipifTemFiltro: !!(busca || ui.est || ui.solo || ui.tipo), tipifLimpar: () => set({ busca: '', est: '', solo: '', tipo: '' }),
+      tipifTemFiltro: filtrando, tipifLimpar: () => set({ busca: '', est: '', solo: '', tipo: '' }),
       tipifTotal: filtradas.length === torres.length ? torres.length + ' torres' : filtradas.length + ' de ' + torres.length + ' torres',
       tipifKpis: kpis, tipifSemFiltro: torres.length > 0 && !filtradas.length,
       tipifCols: '56px 84px 84px 64px 64px 60px minmax(240px,1.5fr) minmax(200px,1.2fr) minmax(200px,1.2fr)',
@@ -2446,8 +2471,119 @@ class Component extends DCLogic {
       tipifRows: rows,
       tipifPagTxt: primeiro + '–' + Math.min(filtradas.length, pag * POR + POR) + ' de ' + filtradas.length + ' · página ' + (pag + 1) + ' de ' + nPag,
       tipifAnt: () => this.tipifUiSet({ pag: pag - 1 }), tipifProx: () => this.tipifUiSet({ pag: pag + 1 }),
-      tipifAntOff: pag <= 0, tipifProxOff: pag >= nPag - 1, tipifAntC: pag <= 0 ? 'var(--ax-texto3)' : 'var(--ax-texto)', tipifProxC: pag >= nPag - 1 ? 'var(--ax-texto3)' : 'var(--ax-texto)'
+      tipifAntOff: pag <= 0, tipifProxOff: pag >= nPag - 1, tipifAntC: pag <= 0 ? 'var(--ax-texto3)' : 'var(--ax-texto)', tipifProxC: pag >= nPag - 1 ? 'var(--ax-texto3)' : 'var(--ax-texto)',
+      tipifAbas: [['torres', 'Torres', 'Tabela das torres, 50 por página'], ['perfil', 'Perfil', 'Perfil da linha ao longo da progressiva, com as mesmas busca e filtros']].map(([id, label, dica]) => {
+        const on = (id === 'perfil') === abaPerfil;
+        return { label, dica, onClick: () => this.tipifUiSet({ aba: id }), w: on ? 600 : 500, c: on ? 'var(--ax-texto)' : 'var(--ax-texto2)', bc: on ? 'var(--ax-primaria-texto)' : 'transparent' };
+      }),
+      tipifAbaTorres: !abaPerfil, tipifAbaPerfil: abaPerfil,
+      tipifPerfilSvg: perf ? perf.svg : null, tipifPerfilNota: perf ? perf.nota : '', tipifPerfilLeg: perf ? perf.leg : [], tipifNsptLeg: perf ? perf.nsptLeg : []
     };
+  }
+  // perfil da linha (sub-aba Perfil da Tipificação): progressiva no eixo x em escala fixa, com rolagem horizontal;
+  // terreno pela cota Z (interpolada entre as torres que têm Z; sem Z = linha reta); torre + quadrado na cor do tipo
+  // da fundação principal; faixa do NSPT médio até 6 m; torres fora da busca/filtros ficam apagadas
+  tipifPerfil(lin, filtradas, chave, filtrando) {
+    const h = React.createElement, f = this.fmt.bind(this), num = v => typeof v === 'number' && isFinite(v);
+    const COR = { tsb: '#2563EB', tcb: '#7C3AED', sap: '#D97706' }, OUTRO = '#9CA3AF';
+    const NS = [[4, '#F3E3C3', '0 a 4'], [10, '#E0BE86', '5 a 10'], [20, '#C8975A', '11 a 20'], [40, '#9A6535', '21 a 40'], [Infinity, '#5F3B1E', 'acima de 40']], NSNULO = '#E5E7EB';
+    const destaque = new Set(filtradas.map(x => x.t));
+    const comProg = lin.filter(x => num(x.t.progressiva_m)).sort((a, b) => a.t.progressiva_m - b.t.progressiva_m);
+    const porOrdem = comProg.length < 2 || comProg[comProg.length - 1].t.progressiva_m - comProg[0].t.progressiva_m <= 0;
+    const pts = porOrdem ? lin.slice() : comProg, semProg = porOrdem ? 0 : lin.length - comProg.length;
+    // sem progressiva: torres na ordem da planilha, a cada 0,5 "km" (só para espaçar)
+    const kms = pts.map((x, i) => porOrdem ? i * 0.5 : x.t.progressiva_m / 1000);
+    const gaps = kms.slice(1).map((k, i) => k - kms[i]).filter(g => g > 0).sort((a, b) => a - b);
+    const med = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 0.5;
+    const pxKm = Math.min(400, Math.max(30, 30 / med));
+    const k0 = kms.length ? kms[0] : 0, k1 = kms.length ? kms[kms.length - 1] : 0;
+    const ML = 28, MR = 28, H = 214, W = Math.max(900, Math.ceil(ML + MR + (k1 - k0) * pxKm)), X = k => ML + (k - k0) * pxKm;
+    const zs = pts.map(x => num(x.t.z_terreno_m) ? x.t.z_terreno_m : null), comZ = zs.map((z, i) => z == null ? -1 : i).filter(i => i >= 0);
+    // interpola entre torres com Z; antes da primeira e depois da última repete a cota da ponta
+    const zi = zs.map((z, i) => {
+      if (z != null || !comZ.length) return z;
+      let a = -1, b = -1;
+      comZ.forEach(j => { if (j < i) a = j; else if (b < 0 && j > i) b = j; });
+      if (a < 0) return zs[b];
+      if (b < 0) return zs[a];
+      return zs[a] + (zs[b] - zs[a]) * (kms[i] - kms[a]) / ((kms[b] - kms[a]) || 1);
+    });
+    const zMin = comZ.length ? Math.min.apply(null, comZ.map(i => zs[i])) : 0, zMax = comZ.length ? Math.max.apply(null, comZ.map(i => zs[i])) : 0;
+    const YT = 62, YB = 118, YN = 160, plano = comZ.length < 2 || zMax - zMin <= 0;
+    const Y = z => plano || z == null ? 100 : YB - (z - zMin) / (zMax - zMin) * (YB - YT);
+    const nsptMed = t => {
+      const v = (Array.isArray(t.nspt) ? t.nspt : []).filter(n => n && num(n.prof_m) && n.prof_m <= 6)
+        .map(n => num(n.golpes) ? n.golpes : (typeof n.golpes === 'string' && /^imp/i.test(n.golpes.trim()) ? 50 : null)).filter(g => g != null);
+      return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+    };
+    const corNs = m => m == null ? NSNULO : NS.find(c => m <= c[0])[1];
+    const linhaFund = (rot, itens) => rot + ': ' + (itens.length ? itens.map(p => (p.papel ? p.papel + ' ' : '') + p.codigo + ' — ' + p.selo + (p.fs ? ' · ' + p.fs : '')).join(' / ') : '—');
+    const els = [], hits = [];
+    // grade da progressiva: passo que deixe ao menos 80 px entre rótulos
+    if (!porOrdem) {
+      const passo = [0.5, 1, 2, 5, 10, 20, 50, 100].find(n => n * pxKm >= 80) || 100;
+      for (let k = Math.ceil(k0 / passo) * passo, j = 0; k <= k1 + 1e-9 && j < 2000; k += passo, j++) {
+        els.push(h('line', { key: 'g' + j, x1: X(k), x2: X(k), y1: 20, y2: H - 22, style: { stroke: 'var(--ax-borda)' }, strokeWidth: 1 }));
+        els.push(h('text', { key: 'gt' + j, x: X(k), y: H - 8, textAnchor: 'middle', fontSize: 10, style: { fill: 'var(--ax-texto2)', font: "500 10px 'JetBrains Mono',monospace" } }, 'km ' + f(k, passo < 1 ? 1 : 0)));
+      }
+    }
+    if (pts.length) els.push(h('path', { key: 'terreno', d: pts.map((x, i) => (i ? 'L' : 'M') + X(kms[i]).toFixed(1) + ' ' + Y(zi[i]).toFixed(1)).join(' '), fill: 'none', strokeWidth: 1.5, style: { stroke: 'var(--ax-texto2)' } }));
+    let ultSolo = -1e9, ultNum = -1e9;
+    pts.forEach((x, i) => {
+      const t = x.t, cx = X(kms[i]), cy = Y(zi[i]), p0 = x.princ[0], m = nsptMed(t);
+      const cor = p0 ? (COR[p0.ft] || OUTRO) : null, nok = x.princ.some(p => p.k === 'nok');
+      const g = [
+        h('line', { key: 'm', x1: cx, x2: cx, y1: cy, y2: cy - 24, strokeWidth: 1.4, style: { stroke: 'var(--ax-texto)' } }),
+        h('path', { key: 'p', d: 'M' + (cx - 4) + ' ' + (cy - 24) + ' L' + cx + ' ' + (cy - 34) + ' L' + (cx + 4) + ' ' + (cy - 24) + ' Z', style: { fill: 'var(--ax-texto)' } }),
+        h('rect', { key: 'f', x: cx - 5, y: cy + 4, width: 10, height: 10, rx: 2, fill: cor || 'none', strokeWidth: nok ? 2 : 1, style: { stroke: nok ? 'var(--ax-erro)' : cor || OUTRO } }),
+        h('rect', { key: 'n', x: cx - 4, y: YN, width: 8, height: 10, rx: 1.5, fill: corNs(m) })
+      ];
+      if (cx - ultSolo >= 16) { ultSolo = cx; g.push(h('text', { key: 's', x: cx, y: cy + 26, textAnchor: 'middle', style: { fill: 'var(--ax-texto2)', font: "500 9px 'JetBrains Mono',monospace" } }, t.solo_caracteristico || '')); }
+      if (cx - ultNum >= 36 && t.numero != null) { ultNum = cx; g.push(h('text', { key: 'u', x: cx, y: cy - 39, textAnchor: 'middle', style: { fill: 'var(--ax-texto3)', font: "500 9px 'JetBrains Mono',monospace" } }, String(t.numero))); }
+      els.push(h('g', { key: 't' + i, opacity: filtrando && !destaque.has(t) ? 0.16 : 1 }, g));
+      // área de passar o mouse: até a metade do caminho para as vizinhas (no máximo 14 px de cada lado)
+      const esq = i ? Math.min(14, (cx - X(kms[i - 1])) / 2) : 14, dir = i < pts.length - 1 ? Math.min(14, (X(kms[i + 1]) - cx) / 2) : 14;
+      const dica = ['Torre ' + (t.numero == null ? '—' : t.numero) + ' · ' + (t.estrutura || '—'),
+        (num(t.progressiva_m) ? 'km ' + f(t.progressiva_m / 1000, 3) : 'progressiva —') + ' · solo ' + (t.solo_caracteristico || '—') + (num(t.z_terreno_m) ? ' · cota ' + f(t.z_terreno_m, 1) + ' m' : ''),
+        linhaFund('Principal', x.princ), linhaFund('Alternativa I', x.alt1), linhaFund('Alternativa II', x.alt2),
+        'NSPT médio até 6 m: ' + (m == null ? 'sem sondagem' : f(m, 1))].join('\n');
+      hits.push(h('rect', { key: 'h' + i, x: cx - Math.max(esq, 3), y: 14, width: Math.max(esq, 3) + Math.max(dir, 3), height: YN + 12 - 14, fill: 'transparent', 'data-dica': dica }));
+    });
+    const svg = h('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, style: { display: 'block' } }, els.concat(hits));
+    const nota = [filtrando ? filtradas.length + ' de ' + lin.length + ' torres destacadas pela busca e pelos filtros (as outras ficam apagadas)' : lin.length + ' torres',
+      porOrdem ? 'sem progressiva: torres na ordem da planilha, espaçadas igualmente' : 'escala ' + f(pxKm, 0) + ' px por km — role para o lado',
+      comZ.length >= 2 ? 'terreno pela cota Z (' + comZ.length + ' torres com Z, interpolado entre elas)' : comZ.length === 1 ? 'terreno: só uma torre tem cota Z — linha reta' : 'terreno: a planilha não tem a cota Z das torres — linha reta',
+      semProg ? semProg + ' torre(s) sem progressiva ficam fora do perfil' : ''].filter(Boolean).join(' · ') + '. Passe o mouse numa torre para ver os dados.';
+    return {
+      svg: h(this.PerfilLT, { key: 'perfil' + chave, w: W, h: H, svg }), nota,
+      leg: [['#2563EB', 'none', 'T · tubulão sem base'], ['#7C3AED', 'none', 'TB · tubulão com base'], ['#D97706', 'none', 'S · sapata'], [OUTRO, 'none', 'outros tipos (não calculados)'], ['transparent', '1px solid ' + OUTRO, 'sem código'], ['transparent', '2px solid var(--ax-erro)', 'contorno: cálculo não atende']]
+        .map(([cor, bd, t]) => ({ cor, bd, t })),
+      nsptLeg: NS.map(c => ({ cor: c[1], t: c[2] })).concat([{ cor: NSNULO, t: 'sem sondagem' }])
+    };
+  }
+  // caixa do perfil: rolagem horizontal + etiqueta própria (data-dica, como no GrafZoom), com várias linhas
+  get PerfilLT() {
+    if (this._PerfilLT) return this._PerfilLT;
+    const R = React;
+    this._PerfilLT = function PerfilLT(p) {
+      const [dica, setDica] = R.useState(null), ref = R.useRef(null), rolo = R.useRef(null);
+      R.useEffect(() => {
+        const box = ref.current; if (!box) return undefined;
+        const passa = e => {
+          const a = e.target && e.target.closest ? e.target.closest('[data-dica]') : null, r = box.getBoundingClientRect(), v = rolo.current ? rolo.current.getBoundingClientRect() : r;
+          setDica(a ? { t: a.getAttribute('data-dica'), x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height, vira: e.clientX + 380 > v.right } : null);
+        };
+        const sai = () => setDica(null);
+        box.addEventListener('mousemove', passa); box.addEventListener('mouseleave', sai);
+        return () => { box.removeEventListener('mousemove', passa); box.removeEventListener('mouseleave', sai); };
+      }, []);
+      const etq = dica ? R.createElement('div', { style: Object.assign({ position: 'absolute', top: Math.max(4, Math.min(dica.y + 14, dica.h - 150)), pointerEvents: 'none', zIndex: 5, maxWidth: 380,
+        background: '#1d1f21', color: '#fff', font: "500 11.5px/1.5 'Inter',sans-serif", padding: '6px 10px', borderRadius: 6, whiteSpace: 'pre-line', boxShadow: '0 2px 8px rgba(0,0,0,.25)' },
+        dica.vira ? { right: Math.max(0, dica.w - dica.x + 14) } : { left: dica.x + 14 }) }, dica.t) : null;
+      return R.createElement('div', { ref: rolo, style: { overflowX: 'auto', overflowY: 'hidden', border: '1px solid var(--ax-borda)', borderRadius: 8, background: 'var(--ax-card)' } },
+        R.createElement('div', { ref, style: { position: 'relative', width: p.w, height: p.h } }, p.svg, etq));
+    };
+    return this._PerfilLT;
   }
 
   // ---------- utilitários ----------
