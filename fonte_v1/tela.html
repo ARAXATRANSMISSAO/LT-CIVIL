@@ -1114,9 +1114,15 @@ label{justify-content:space-between}
             <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
               <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
                 <span style="font:600 12px 'Inter',sans-serif">Corte · escala 1:1 entre eixos</span>
-                <sc-if value="{{ temStubSit }}"><span style="font:600 12px 'Inter',sans-serif;color:{{ stubSitCor }}">{{ stubSitTxt }}</span></sc-if>
                 {{ esquemaSvg }}
               </div>
+              <sc-if value="{{ temStubSit }}">
+                <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+                  <span style="font:600 12px 'Inter',sans-serif">Corte com G mín · posição do stub</span>
+                  {{ esquemaGminSvg }}
+                  <span style="font:600 12.5px 'JetBrains Mono',monospace;color:{{ stubSitCor }};max-width:340px">{{ stubSitTxt }}</span>
+                </div>
+              </sc-if>
               <sc-if value="{{ temRecob }}">
                 <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
                   <span style="font:600 12px 'Inter',sans-serif">Seção · distância do stub à face do fuste</span>
@@ -1957,10 +1963,11 @@ class Component extends DCLogic {
       detalhe: 'enterrado ' + this.fmt(ent, 0) + ' mm ' + (dentro ? '≤' : '>') + ' Lf ' + this.fmt(lf, 0) + ' mm',
       cor: dentro ? 'var(--ax-sucesso)' : 'var(--ax-erro)' };
   }
-  esquemaSap(run, nome) {
-    const st = run.res.stub, sp = (run.entrada.solos || []).find(x => x.nome === nome);
+  // op.gmin: corte com o afloramento mínimo, com as cotas do enterrado do stub e de Lf (situação do stub no fuste)
+  esquemaSap(run, nome, op) {
+    const st = run.res.stub, sp = (run.entrada.solos || []).find(x => x.nome === nome), gmin = !!(op && op.gmin);
     if (!sp || !st) return null;
-    const A = sp.A * 1000, a = sp.a * 1000, La = sp.La * 1000, Lb = sp.Lb * 1000, Lf = sp.Lf * 1000, L = La + Lb + Lf, topo = sp.gmax * 1000;
+    const A = sp.A * 1000, a = sp.a * 1000, La = sp.La * 1000, Lb = sp.Lb * 1000, Lf = sp.Lf * 1000, L = La + Lb + Lf, topo = (gmin ? sp.gmin : sp.gmax) * 1000, gNome = gmin ? 'G mín' : 'G máx';
     const incl = Math.tan(st.beta_rad), z = -Lf, fundo = -L, desloc = (topo - z) * incl;
     const zs = [topo - st.enterrado_vertical_mm, topo + st.H_mm], xs = (zs[1] - z) * incl, aba = this.abaStub(run);
     const K = this.corteKit(zs[1], fundo, 520), { h, H, fs, Y, txt, cotaV, cotaH, nivel, ns } = K;
@@ -1975,13 +1982,20 @@ class Component extends DCLogic {
       ...this.stubFaixa(h, Y, desloc, topo, (zs[0] - z) * incl, zs[0], aba, 'oklch(0.55 0.12 150)', ns, 'stub'),
       ...this.stubFaixa(h, Y, desloc, topo, xs, zs[1], aba, acc, ns, 'stubA'),
       txt('tt', xmax - fs * 0.4, Y(0) - fs * 0.45, 'Terreno', { textAnchor: 'end', fill: '#7a5d35', stroke: '#fffefb' }),
-      ...nivel('gmax', topo, -A / 2 - 0.4 * fs, xmax, 'G máx = ' + this.fmt(topo / 1000, 2) + ' m'),
-      ...(sp.gmin > 0 && sp.gmin * 1000 < topo - 1 ? nivel('gmin', sp.gmin * 1000, -A / 2 - 0.4 * fs, xmax, 'G mín = ' + this.fmt(sp.gmin, 2) + ' m') : []),
+      ...nivel('gmax', topo, -A / 2 - 0.4 * fs, xmax, gNome + ' = ' + this.fmt(topo / 1000, 2) + ' m'),
+      ...(!gmin && sp.gmin > 0 && sp.gmin * 1000 < topo - 1 ? nivel('gmin', sp.gmin * 1000, -A / 2 - 0.4 * fs, xmax, 'G mín = ' + this.fmt(sp.gmin, 2) + ' m') : []),
       txt('ts', xs + aba / 2 + fs * 0.4, Y(zs[1]) + fs * 0.9, 'Stub', { fill: acc }),
       ...cotaV('L', cx, fundo, 0, 'L = ' + this.fmt(L / 1000, 2) + ' m', -A / 2),
-      ...cotaV('G', cx, 0, topo, 'G máx = ' + this.fmt(topo / 1000, 2) + ' m', -a / 2),
+      ...(topo > 1 ? cotaV('G', cx, 0, topo, gNome + ' = ' + this.fmt(topo / 1000, 2) + ' m', -a / 2) : []),
       ...(() => { const ya = z + fs * 1.6, dx = (ya - z) * incl; return cotaH('a', -a / 2 + dx, a / 2 + dx, Y(ya), 'a = ' + this.fmt(a / 1000, 2) + ' m'); })(),
-      ...cotaH('A', -A / 2, A / 2, Y(fundo) + fs * 1.6, 'A = ' + this.fmt(A / 1000, 2) + ' m', true)]);
+      ...cotaH('A', -A / 2, A / 2, Y(fundo) + fs * 1.6, 'A = ' + this.fmt(A / 1000, 2) + ' m', true),
+      ...(gmin ? (() => {
+        const sit = this.stubSapSituacao(run, nome), ent = +st.enterrado_vertical_mm || 0, cor = sit && !sit.dentro ? 'oklch(0.55 0.2 27)' : 'oklch(0.5 0.13 150)';
+        const xr = Math.max(a / 2 + desloc, xs) + 2.6 * fs, xr2 = xr + 3 * fs, ponta = (zs[0] - z) * incl;
+        return [h('circle', { key: 'pt', cx: ponta, cy: Y(zs[0]), r: fs * 0.32, fill: cor }),
+          ...cotaV('ent', xr, zs[0], topo, 'enterrado = ' + this.fmt(ent, 0) + ' mm', ponta),
+          ...cotaV('lf', xr2, z, 0, 'Lf = ' + this.fmt(Lf, 0) + ' mm', a / 2 + (0 - z) * incl)];
+      })() : [])]);
   }
   // ---------- planta: seção do fuste com armadura N1 (360°) e estribo N2 ----------
   // o = { quad, dim (mm), cob (mm), phiL (mm), n, esp (cm), phiT (mm), espT (cm), stub: [[x1,y1,x2,y2,cor]], dimNome }
@@ -3353,6 +3367,7 @@ class Component extends DCLogic {
         soloChips: solosOk.map(n => ({ t: n, onClick: () => this.setState({ soloVis: n }), bg: n === soloVis ? 'var(--ax-primaria)' : 'var(--ax-card)', c: n === soloVis ? '#fff' : 'var(--ax-texto)', bd: n === soloVis ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)' })),
         quant: this.quantTabela(run, soloVis) || { titulo: '', cols: '1fr', minW: '0px', groups: [], head: [], rows: [] },
         esquemaSvg: aba === 'esq' ? this.esquema(run, soloVis) : null,
+        esquemaGminSvg: aba === 'esq' && run.ft === 'sap' ? this.esquemaSap(run, soloVis, { gmin: true }) : null,
         envoltoriaSvg: aba === 'verif' && this.envoltoriaDados(run, soloVis) ? React.createElement(this.GrafZoom, { key: 'env' + soloVis, zoom: false, desenhar: () => this.envoltoriaGraf(run, soloVis) }) : null,
         mxmySvg: aba === 'verif' && this.mxmyDados(run, soloVis) ? React.createElement(this.GrafZoom, { key: 'mxmy' + soloVis, zoom: false, desenhar: () => this.mxmyGraf(run, soloVis) }) : null,
         onZoomEnv: () => this.setState({ grafZoom: 'env', grafTab: false }), onZoomMxmy: () => this.setState({ grafZoom: 'mxmy', grafTab: false }),
