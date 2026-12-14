@@ -87,7 +87,7 @@ Test: `motor/tests/test_embutir_aux.py` (o `index.html` contém a entrada do uui
 
 **Files:** Modify `fonte_v1/tela.html`.
 
-- Menu: novo item `['tipifLT', 'Tipificação da LT', n]` logo depois de "Solos típicos"; título/subtítulo próprios.
+- Menu: novo item `['tipifLT', 'Tipificação da LT', n]` logo depois de "Dimensionamento" (decisão da usuária, 14/12); título/subtítulo próprios.
 - Estado: `tipifLT: { [linhaId]: { arquivo, importadoEm, torres, avisos } }` incluído no projeto salvo; ausente = `{}`.
 - Botão "Importar planilha de tipificação (.xlsx/.xlsm)" → lê o arquivo (FileReader → base64) → `rodarMotor('tipif',
   JSON)`; erro do motor vira aviso na tela (texto do erro). Estado vazio explica o que importar.

@@ -19,7 +19,7 @@ fundação de cada torre e (3) comparar soluções no **radar** da aba Comparar.
 
 ## Escopo
 
-1. **Tipificação da LT (base)** — item novo no menu.
+1. **Tipificação da LT (base)** — item novo no menu, logo depois de "Dimensionamento" (decisão da usuária, 14/12).
    - Importa a aba "Tipif." de um `.xlsx/.xlsm` (leitura no navegador, com a biblioteca de planilhas que o programa já
      usa para importar cargas, se houver; senão SheetJS por CDN). Colunas usadas: N°, N° da estrutura, E, N, Estrutura,
      Extensão, N° Boletim, distância da sondagem, Solo, Solo característico, NA, Prof., NSPT por metro (1,5 … 20,5),
