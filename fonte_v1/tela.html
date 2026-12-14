@@ -2495,9 +2495,10 @@ class Component extends DCLogic {
     const kms = pts.map((x, i) => porOrdem ? i * 0.5 : x.t.progressiva_m / 1000);
     const gaps = kms.slice(1).map((k, i) => k - kms[i]).filter(g => g > 0).sort((a, b) => a - b);
     const med = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 0.5;
-    const pxKm = Math.min(400, Math.max(30, 30 / med));
-    const k0 = kms.length ? kms[0] : 0, k1 = kms.length ? kms[kms.length - 1] : 0;
-    const ML = 28, MR = 28, H = 214, W = Math.max(900, Math.ceil(ML + MR + (k1 - k0) * pxKm)), X = k => ML + (k - k0) * pxKm;
+    const k0 = kms.length ? kms[0] : 0, k1 = kms.length ? kms[kms.length - 1] : 0, ML = 28, MR = 28, WMAX = 60000;
+    // escala pela mediana dos espaçamentos, mas o SVG nunca passa de WMAX px (linha muito longa: escala reduzida)
+    const pxIdeal = Math.min(400, Math.max(30, 30 / med)), pxKm = Math.min(pxIdeal, Math.max(1, (WMAX - ML - MR) / Math.max(k1 - k0, 1e-9))), reduzida = pxKm < pxIdeal;
+    const H = 214, W = Math.max(900, Math.ceil(ML + MR + (k1 - k0) * pxKm)), X = k => ML + (k - k0) * pxKm;
     const zs = pts.map(x => num(x.t.z_terreno_m) ? x.t.z_terreno_m : null), comZ = zs.map((z, i) => z == null ? -1 : i).filter(i => i >= 0);
     // interpola entre torres com Z; antes da primeira e depois da última repete a cota da ponta
     const zi = zs.map((z, i) => {
@@ -2521,7 +2522,7 @@ class Component extends DCLogic {
     const els = [], hits = [];
     // grade da progressiva: passo que deixe ao menos 80 px entre rótulos
     if (!porOrdem) {
-      const passo = [0.5, 1, 2, 5, 10, 20, 50, 100].find(n => n * pxKm >= 80) || 100;
+      const passo = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(n => n * pxKm >= 80) || Math.ceil(80 / pxKm);
       for (let k = Math.ceil(k0 / passo) * passo, j = 0; k <= k1 + 1e-9 && j < 2000; k += passo, j++) {
         els.push(h('line', { key: 'g' + j, x1: X(k), x2: X(k), y1: 20, y2: H - 22, style: { stroke: 'var(--ax-borda)' }, strokeWidth: 1 }));
         els.push(h('text', { key: 'gt' + j, x: X(k), y: H - 8, textAnchor: 'middle', fontSize: 10, style: { fill: 'var(--ax-texto2)', font: "500 10px 'JetBrains Mono',monospace" } }, 'km ' + f(k, passo < 1 ? 1 : 0)));
@@ -2551,7 +2552,7 @@ class Component extends DCLogic {
     });
     const svg = h('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, style: { display: 'block' } }, els.concat(hits));
     const nota = [filtrando ? filtradas.length + ' de ' + lin.length + ' torres destacadas pela busca e pelos filtros (as outras ficam apagadas)' : lin.length + ' torres',
-      porOrdem ? 'sem progressiva: torres na ordem da planilha, espaçadas igualmente' : 'escala ' + f(pxKm, 0) + ' px por km — role para o lado',
+      porOrdem ? 'sem progressiva: torres na ordem da planilha, espaçadas igualmente' : 'escala ' + f(pxKm, pxKm < 10 ? 1 : 0) + ' px por km' + (reduzida ? ' (reduzida para caber: linha longa, torres mais juntas)' : '') + ' — role para o lado',
       comZ.length >= 2 ? 'terreno pela cota Z (' + comZ.length + ' torres com Z, interpolado entre elas)' : comZ.length === 1 ? 'terreno: só uma torre tem cota Z — linha reta' : 'terreno: a planilha não tem a cota Z das torres — linha reta',
       semProg ? semProg + ' torre(s) sem progressiva ficam fora do perfil' : ''].filter(Boolean).join(' · ') + '. Passe o mouse numa torre para ver os dados.';
     return {
@@ -2566,25 +2567,28 @@ class Component extends DCLogic {
     if (this._PerfilLT) return this._PerfilLT;
     const R = React;
     this._PerfilLT = function PerfilLT(p) {
-      const [dica, setDica] = R.useState(null), ref = R.useRef(null), rolo = R.useRef(null);
+      const [dica, setDica] = R.useState(null), ref = R.useRef(null), rolo = R.useRef(null), caixa = R.useRef(null);
       R.useEffect(() => {
-        const box = ref.current; if (!box) return undefined;
+        const box = ref.current, sc = rolo.current; if (!box || !sc) return undefined;
+        // etiqueta fica fora da área de rolagem (na caixa de fora): não é cortada; na metade de baixo ela abre para cima
         const passa = e => {
-          const a = e.target && e.target.closest ? e.target.closest('[data-dica]') : null, r = box.getBoundingClientRect(), v = rolo.current ? rolo.current.getBoundingClientRect() : r;
-          setDica(a ? { t: a.getAttribute('data-dica'), x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height, vira: e.clientX + 380 > v.right } : null);
+          const a = e.target && e.target.closest ? e.target.closest('[data-dica]') : null, r = (caixa.current || sc).getBoundingClientRect();
+          setDica(a ? { t: a.getAttribute('data-dica'), x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height, vira: e.clientX - r.left + 14 + 400 > r.width } : null);
         };
         const sai = () => setDica(null);
-        box.addEventListener('mousemove', passa); box.addEventListener('mouseleave', sai);
-        return () => { box.removeEventListener('mousemove', passa); box.removeEventListener('mouseleave', sai); };
+        box.addEventListener('mousemove', passa); box.addEventListener('mouseleave', sai); sc.addEventListener('scroll', sai);
+        return () => { box.removeEventListener('mousemove', passa); box.removeEventListener('mouseleave', sai); sc.removeEventListener('scroll', sai); };
       }, []);
-      const etq = dica ? R.createElement('div', { style: Object.assign({ position: 'absolute', top: Math.max(4, Math.min(dica.y + 14, dica.h - 150)), pointerEvents: 'none', zIndex: 5, maxWidth: 380,
+      const etq = dica ? R.createElement('div', { style: Object.assign({ position: 'absolute', pointerEvents: 'none', zIndex: 5, maxWidth: 400, boxSizing: 'border-box',
         background: '#1d1f21', color: '#fff', font: "500 11.5px/1.5 'Inter',sans-serif", padding: '6px 10px', borderRadius: 6, whiteSpace: 'pre-line', boxShadow: '0 2px 8px rgba(0,0,0,.25)' },
-        dica.vira ? { right: Math.max(0, dica.w - dica.x + 14) } : { left: dica.x + 14 }) }, dica.t) : null;
-      return R.createElement('div', { ref: rolo, style: { overflowX: 'auto', overflowY: 'hidden', border: '1px solid var(--ax-borda)', borderRadius: 8, background: 'var(--ax-card)' } },
-        R.createElement('div', { ref, style: { position: 'relative', width: p.w, height: p.h } }, p.svg, etq));
+        dica.vira ? { right: Math.max(0, dica.w - dica.x + 14) } : { left: dica.x + 14 }, dica.y > dica.h / 2 ? { bottom: dica.h - dica.y + 10 } : { top: dica.y + 14 }) }, dica.t) : null;
+      return R.createElement('div', { ref: caixa, style: { position: 'relative' } },
+        R.createElement('div', { ref: rolo, style: { overflowX: 'auto', overflowY: 'hidden', border: '1px solid var(--ax-borda)', borderRadius: 8, background: 'var(--ax-card)' } },
+          R.createElement('div', { ref, style: { width: p.w, height: p.h } }, p.svg)), etq);
     };
     return this._PerfilLT;
   }
+
 
   // ---------- utilitários ----------
   // Aceita o formato brasileiro: "60.722" = 60722, "1.234,5" = 1234,5, "0,6" = 0,6.
