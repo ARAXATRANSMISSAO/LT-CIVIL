@@ -1146,7 +1146,7 @@ label{justify-content:space-between}
                   <sc-for list="{{ esqReadout }}" as="r">
                     <div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--ax-borda)">
                       <span style="font:400 12px 'Inter',sans-serif;color:var(--ax-texto2)">{{ r.label }}</span>
-                      <span style="font:600 12.5px 'JetBrains Mono',monospace">{{ r.val }}</span>
+                      <span style="font:600 12.5px 'JetBrains Mono',monospace;color:{{ r.c }};text-align:right">{{ r.val }}</span>
                     </div>
                   </sc-for>
                 </div>
@@ -1939,6 +1939,15 @@ class Component extends DCLogic {
     const a = this.num(((T && T.geom) || {}).largura_aba_mm);
     return a > 0 ? a : 150;
   }
+  // stub da sapata: enterrado vertical ≤ Lf → fica no fuste; maior → passa para a base (sapata/bloco)
+  stubSapSituacao(run, nome) {
+    const st = (run.res || {}).stub || {}, sp = ((run.entrada || {}).solos || []).find(x => x.nome === nome);
+    if (!sp || st.enterrado_vertical_mm == null || sp.Lf == null) return null;
+    const ent = +st.enterrado_vertical_mm, lf = sp.Lf * 1000, dentro = ent <= lf + 1e-6;
+    return { dentro, ent, lf, texto: dentro ? 'dentro do fuste' : 'entra na base',
+      detalhe: 'enterrado ' + this.fmt(ent, 0) + ' mm ' + (dentro ? '≤' : '>') + ' Lf ' + this.fmt(lf, 0) + ' mm',
+      cor: dentro ? 'var(--ax-sucesso)' : 'var(--ax-erro)' };
+  }
   esquemaSap(run, nome) {
     const st = run.res.stub, sp = (run.entrada.solos || []).find(x => x.nome === nome);
     if (!sp || !st) return null;
@@ -1960,6 +1969,7 @@ class Component extends DCLogic {
       ...nivel('gmax', topo, -A / 2 - 0.4 * fs, xmax, 'G máx = ' + this.fmt(topo / 1000, 2) + ' m'),
       ...(sp.gmin > 0 && sp.gmin * 1000 < topo - 1 ? nivel('gmin', sp.gmin * 1000, -A / 2 - 0.4 * fs, xmax, 'G mín = ' + this.fmt(sp.gmin, 2) + ' m') : []),
       txt('ts', xs + aba / 2 + fs * 0.4, Y(zs[1]) + fs * 0.9, 'Stub', { fill: acc }),
+      ...(() => { const sit = this.stubSapSituacao(run, nome); return sit ? [txt('tsit', (zs[0] - z) * incl + aba / 2 + fs * 0.4, Y(zs[0]) + fs * 0.35, 'Stub ' + sit.texto, { fill: sit.dentro ? 'oklch(0.5 0.13 150)' : 'oklch(0.55 0.2 27)', fontWeight: 600 })] : []; })(),
       ...cotaV('L', cx, fundo, 0, 'L = ' + this.fmt(L / 1000, 2) + ' m', -A / 2),
       ...cotaV('G', cx, 0, topo, 'G máx = ' + this.fmt(topo / 1000, 2) + ' m', -a / 2),
       ...cotaH('a', -a / 2, a / 2, Y(0) + fs * 2.2, 'a = ' + this.fmt(a / 1000, 2) + ' m'),
@@ -3276,7 +3286,7 @@ class Component extends DCLogic {
         temEnvoltoria: aba === 'verif' && !!this.envoltoriaDados(run, soloVis),
         plantaSvg: aba === 'esq' ? this.planta(run, soloVis) : null,
         ...this.n1Vals(run, soloVis, aba === 'esq'),
-        esqReadout: run.ft === 'sap' ? (() => { const st = run.res.stub, sp = (run.entrada.solos || []).find(x => x.nome === soloVis) || {}, r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['A × a', f(sp.A, 2) + ' × ' + f(sp.a, 2) + ' m'], ['La · Lb · Lf', f(sp.La, 2) + ' · ' + f(sp.Lb, 2) + ' · ' + f(sp.Lf, 2) + ' m'], ['Profundidade L', f(r0.L_m, 2) + ' m'], ['G máx', f(sp.gmax, 2) + ' m'], ['β real', f(st.beta_graus, 3) + '°'], ['Solo-cimento', sp.solo_cimento], ['Rigidez', r0.rigidez || '—']].map(([label, val]) => ({ label, val })); })() : (() => { const st = run.res.stub, g = run.entrada.geometrias[soloVis] || {}; const r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['Diâmetro D', f(g.diametro_m, 2) + ' m']].concat(run.ft === 'tcb' ? [['Diâmetro da base Db', f(g.diametro_base_m, 2) + ' m'], ['La · Lb · Lf', f(r0.La_m, 2) + ' · ' + f(r0.Lb_m, 2) + ' · ' + f(r0.Lf_m, 2) + ' m']] : []).concat([ ['L enterrado', f(g.comprimento_enterrado_m, 2) + ' m'], ['G máx', f(g.afloramento_max_m, 2) + ' m'], ['β real', f(st.angulo_real_graus, 3) + '°'], ['Inclinação real', f(st.inclinacao_real_percentual, 3) + ' %'], ['Projeção E', f(st.projecao_real_mm, 2) + ' mm'], ['Excentricidade vertical', f(run.res.excentricidade_vertical_mm, 3) + ' mm']]).map(([label, val]) => ({ label, val })); })()
+        esqReadout: run.ft === 'sap' ? (() => { const st = run.res.stub, sp = (run.entrada.solos || []).find(x => x.nome === soloVis) || {}, r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['A × a', f(sp.A, 2) + ' × ' + f(sp.a, 2) + ' m'], ['La · Lb · Lf', f(sp.La, 2) + ' · ' + f(sp.Lb, 2) + ' · ' + f(sp.Lf, 2) + ' m'], ['Profundidade L', f(r0.L_m, 2) + ' m'], ['G máx', f(sp.gmax, 2) + ' m'], ['β real', f(st.beta_graus, 3) + '°'], ['Solo-cimento', sp.solo_cimento], ['Rigidez', r0.rigidez || '—']].concat((() => { const sit = this.stubSapSituacao(run, soloVis); return sit ? [['Stub', sit.texto + ' (' + sit.detalhe + ')', sit.cor]] : []; })()).map(([label, val, c]) => ({ label, val, c: c || 'var(--ax-texto)' })); })() : (() => { const st = run.res.stub, g = run.entrada.geometrias[soloVis] || {}; const r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['Diâmetro D', f(g.diametro_m, 2) + ' m']].concat(run.ft === 'tcb' ? [['Diâmetro da base Db', f(g.diametro_base_m, 2) + ' m'], ['La · Lb · Lf', f(r0.La_m, 2) + ' · ' + f(r0.Lb_m, 2) + ' · ' + f(r0.Lf_m, 2) + ' m']] : []).concat([ ['L enterrado', f(g.comprimento_enterrado_m, 2) + ' m'], ['G máx', f(g.afloramento_max_m, 2) + ' m'], ['β real', f(st.angulo_real_graus, 3) + '°'], ['Inclinação real', f(st.inclinacao_real_percentual, 3) + ' %'], ['Projeção E', f(st.projecao_real_mm, 2) + ' mm'], ['Excentricidade vertical', f(run.res.excentricidade_vertical_mm, 3) + ' mm']]).map(([label, val]) => ({ label, val, c: 'var(--ax-texto)' })); })()
       });
     }
 
