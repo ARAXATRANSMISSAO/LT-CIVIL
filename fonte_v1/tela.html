@@ -1418,6 +1418,95 @@ label{justify-content:space-between}
   </div>
   </sc-if>
 
+  <sc-if value="{{ isTipif }}">
+  <div style="padding:24px 28px 40px;display:flex;flex-direction:column;gap:18px">
+    <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;padding:12px 16px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+          <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em">LINHA</span>
+          <sc-if value="{{ tipifVariasLinhas }}">{{ tipifLinhaSel }}</sc-if>
+          <sc-if value="{{ tipifUmaLinha }}"><span style="font:600 13px 'Inter',sans-serif">{{ tipifLinhaNome }}</span></sc-if>
+          <sc-if value="{{ tipifTemDados }}"><span style="font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2)">{{ tipifInfo }}</span></sc-if>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+          <sc-if value="{{ tipifTemDados }}"><button sc-camel-on-click="{{ tipifRemover }}" style="height:32px;border:1px solid var(--ax-borda-forte);background:transparent;color:var(--ax-texto2);border-radius:8px;padding:0 12px;font:500 12px 'Inter',sans-serif">Remover</button></sc-if>
+          <label title="{{ tipifImpDica }}" style="display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:8px;background:{{ tipifImpBg }};color:#fff;white-space:nowrap;font:600 12.5px 'Inter',sans-serif;cursor:{{ tipifImpCursor }}">{{ tipifImpLabel }}<input type="file" accept=".xlsx,.xlsm" disabled="{{ tipifImpOff }}" sc-camel-on-change="{{ tipifImportar }}" style="display:none"></label>
+        </div>
+      </div>
+      <sc-if value="{{ tipifTemLeitor }}"><div style="padding:0 16px 12px;font:400 12px 'Inter',sans-serif;color:var(--ax-texto2)">{{ tipifLeitor }}</div></sc-if>
+      <sc-if value="{{ tipifTemErro }}"><div style="margin:0 16px 14px;padding:9px 12px;border-left:3px solid var(--ax-erro);background:var(--ax-erro-suave);border-radius:0 4px 4px 0;font:500 12.5px/1.5 'Inter',sans-serif;color:var(--ax-texto)">{{ tipifErroMsg }}</div></sc-if>
+      <sc-if value="{{ tipifTemAvisos }}"><div style="margin:0 16px 14px;padding:9px 12px;border-left:3px solid var(--ax-aviso);background:var(--ax-aviso-suave);border-radius:0 4px 4px 0;font:400 12px/1.5 'Inter',sans-serif;color:var(--ax-texto)">Avisos da leitura:<sc-for list="{{ tipifAvisos }}" as="av"><div>{{ av }}</div></sc-for></div></sc-if>
+    </section>
+
+    <sc-if value="{{ tipifVazio }}">
+    <section style="background:var(--ax-card);border:1px dashed var(--ax-borda-forte);border-radius:12px;padding:28px 24px;display:flex;flex-direction:column;gap:10px;max-width:780px">
+      <div style="font:600 15px 'Inter',sans-serif">Nenhuma tipificação importada para {{ tipifLinhaNome }}</div>
+      <p style="margin:0;font:400 13px/1.6 'Inter',sans-serif;color:var(--ax-texto2)">Importe a planilha de tipificação da LT (.xlsx ou .xlsm). O programa lê só a aba <b>“Tipif.”</b>, achando as colunas pelo cabeçalho:</p>
+      <ul style="margin:0;padding-left:20px;font:400 13px/1.7 'Inter',sans-serif;color:var(--ax-texto2)">
+        <li>nº e tipo de cada estrutura, coordenadas E/N (progressiva) e extensão;</li>
+        <li>sondagem: boletim, distância, solo característico, NA e NSPT por metro;</li>
+        <li>códigos de fundação do mastro, do estai e da autoportante (principal e alternativas I e II), como <span style="font:500 12.5px 'JetBrains Mono',monospace">M5AM-TB-IV</span> = estrutura · tipo · solo.</li>
+      </ul>
+      <p style="margin:0;font:400 12.5px/1.6 'Inter',sans-serif;color:var(--ax-texto3)">A aba “Parâmetros” não é usada: o código liga cada torre à Série de estruturas e aos Solos típicos, e o selo mostra se o cálculo salvo atende. Arquivo .xls (Excel antigo) não é lido — salve como .xlsx antes. Cada linha (LT) guarda a sua tipificação.</p>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ tipifTem }}">
+    <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 16px;border-bottom:1px solid var(--ax-borda)">
+        <input value="{{ tipifBusca.value }}" sc-camel-on-change="{{ tipifBusca.onChange }}" placeholder="Buscar nº, estrutura ou código" style="height:30px;width:240px;max-width:100%;padding:0 10px;border:1px solid var(--ax-borda-forte);border-radius:8px;background:var(--ax-card);color:var(--ax-texto);font:400 12.5px 'Inter',sans-serif">
+        {{ tipifEstSel }}
+        {{ tipifSoloSel }}
+        {{ tipifTipoSel }}
+        <sc-if value="{{ tipifTemFiltro }}"><button sc-camel-on-click="{{ tipifLimpar }}" style="height:30px;border:0;background:transparent;color:var(--ax-primaria-texto);padding:0 6px;font:500 12px 'Inter',sans-serif">Limpar filtros</button></sc-if>
+        <span style="margin-left:auto;font:500 12px 'JetBrains Mono',monospace;color:var(--ax-texto2)">{{ tipifTotal }}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--ax-borda)">
+        <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:4px">FUNDAÇÃO PRINCIPAL</span>
+        <sc-for list="{{ tipifKpis }}" as="kp"><span title="{{ kp.dica }}" style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:9999px;border:1px solid {{ kp.bd }};background:{{ kp.bg }};color:{{ kp.c }};font:500 11.5px 'Inter',sans-serif"><b style="font:600 12px 'JetBrains Mono',monospace">{{ kp.n }}</b>{{ kp.t }}</span></sc-for>
+      </div>
+      <div style="overflow-x:auto">
+        <div style="min-width:1180px">
+          <div style="display:grid;grid-template-columns:{{ tipifCols }};gap:0 12px;padding:8px 16px;background:var(--ax-cab);font:600 11px/1.3 'Inter',sans-serif;color:var(--ax-texto2)">
+            <sc-for list="{{ tipifHead }}" as="h"><span style="text-align:{{ h.al }}">{{ h.t }}</span></sc-for>
+          </div>
+          <sc-for list="{{ tipifRows }}" as="tr">
+            <div style="display:grid;grid-template-columns:{{ tipifCols }};gap:0 12px;align-items:start;padding:8px 16px;border-top:1px solid var(--ax-borda)">
+              <span title="{{ tr.dica }}" style="font:600 12.5px 'JetBrains Mono',monospace">{{ tr.numero }}</span>
+              <span style="font:500 12.5px 'JetBrains Mono',monospace;overflow-wrap:anywhere">{{ tr.estrutura }}</span>
+              <span style="font:400 12.5px 'JetBrains Mono',monospace;text-align:right">{{ tr.km }}</span>
+              <span style="font:500 12.5px 'JetBrains Mono',monospace;text-align:center">{{ tr.solo }}</span>
+              <span style="font:400 12.5px 'JetBrains Mono',monospace;text-align:right">{{ tr.na }}</span>
+              <span title="{{ tr.nsptDica }}" style="font:400 12.5px 'JetBrains Mono',monospace;text-align:right">{{ tr.nspt }}</span>
+              <sc-for list="{{ tr.funds }}" as="cf">
+                <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+                  <sc-for list="{{ cf.itens }}" as="fd">
+                    <div title="{{ fd.dica }}" style="display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px">
+                      <sc-if value="{{ fd.temPapel }}"><span style="font:500 10.5px 'Inter',sans-serif;color:var(--ax-texto3)">{{ fd.papel }}</span></sc-if>
+                      <span style="font:600 12px 'JetBrains Mono',monospace">{{ fd.codigo }}</span>
+                      <sc-if value="{{ fd.temProf }}"><span style="font:400 11px 'JetBrains Mono',monospace;color:var(--ax-texto2)">{{ fd.prof }}</span></sc-if>
+                      <span style="padding:1px 8px;border-radius:9999px;border:1px solid {{ fd.seloBd }};background:{{ fd.seloBg }};color:{{ fd.seloC }};font:600 10.5px/1.5 'Inter',sans-serif;white-space:nowrap">{{ fd.selo }}</span>
+                      <sc-if value="{{ fd.temFs }}"><span style="font:500 11px 'JetBrains Mono',monospace;color:{{ fd.seloC }}">{{ fd.fs }}</span></sc-if>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ cf.vazio }}"><span style="font:400 12px 'JetBrains Mono',monospace;color:var(--ax-texto3)">—</span></sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+          <sc-if value="{{ tipifSemFiltro }}"><div style="padding:18px 16px;border-top:1px solid var(--ax-borda);font:400 12.5px 'Inter',sans-serif;color:var(--ax-texto2)">Nenhuma torre com essa busca e esses filtros.</div></sc-if>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--ax-borda)">
+        <span style="font:500 12px 'JetBrains Mono',monospace;color:var(--ax-texto2)">{{ tipifPagTxt }}</span>
+        <button sc-camel-on-click="{{ tipifAnt }}" disabled="{{ tipifAntOff }}" style="height:30px;border:1px solid var(--ax-borda-forte);background:var(--ax-card);color:{{ tipifAntC }};border-radius:8px;padding:0 12px;font:500 12px 'Inter',sans-serif">‹ Anterior</button>
+        <button sc-camel-on-click="{{ tipifProx }}" disabled="{{ tipifProxOff }}" style="height:30px;border:1px solid var(--ax-borda-forte);background:var(--ax-card);color:{{ tipifProxC }};border-radius:8px;padding:0 12px;font:500 12px 'Inter',sans-serif">Próxima ›</button>
+      </div>
+    </section>
+    </sc-if>
+  </div>
+  </sc-if>
+
   <sc-if value="{{ isCmp }}">
   <div style="padding:24px 28px 40px;display:flex;flex-direction:column;gap:18px">
     <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
@@ -1505,7 +1594,7 @@ label{justify-content:space-between}
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script="" data-props="{&quot;telaInicial&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;fundacoes&quot;, &quot;estruturas&quot;, &quot;solos&quot;, &quot;materiais&quot;, &quot;comparar&quot;, &quot;documento&quot;], &quot;default&quot;: &quot;fundacoes&quot;, &quot;tsType&quot;: &quot;string&quot;}}">
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;telaInicial&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;fundacoes&quot;, &quot;estruturas&quot;, &quot;solos&quot;, &quot;materiais&quot;, &quot;tipifLT&quot;, &quot;comparar&quot;, &quot;documento&quot;], &quot;default&quot;: &quot;fundacoes&quot;, &quot;tsType&quot;: &quot;string&quot;}}">
 class Component extends DCLogic {
   state = this.carregar();
 
@@ -1560,6 +1649,7 @@ class Component extends DCLogic {
       preview: null,
       fundTipo: 'tsb',
       fund: {}, runs: [], runAtivo: null, aba: 'resumo', soloVis: null, cmpSel: [],
+      tipifLT: {},
       py: 'idle', pyMsg: '', rodando: false, erro: null
     };
   }
@@ -1578,6 +1668,7 @@ class Component extends DCLogic {
         delete m.solos;
         if (!s.mat) { const f0 = s.fund && Object.values(s.fund)[0], x = f0 && f0.materiais; if (x) m.mat = Object.assign({}, m.mat, { fck_mpa: x.fck_mpa, fyk_mpa: x.fyk_mpa, gamma_aco: x.gamma_aco, gamma_concreto_tubulao: x.gamma_concreto, peso_especifico_concreto_kgf_m3: x.peso_especifico_concreto_kgf_m3, peso_especifico_aco_kgf_m3: x.peso_especifico_aco_kgf_m3, cobrimento_cm: x.cobrimento_cm, coef_geotecnico: x.coef_geotecnico, coef_estrutural: x.coef_estrutural }); }
         m.torres = m.torres.map(t => this.normT(t));
+        if (!m.tipifLT || typeof m.tipifLT !== 'object' || Array.isArray(m.tipifLT)) m.tipifLT = {};
         return m;
       }
     } catch (e) {}
@@ -1610,7 +1701,7 @@ class Component extends DCLogic {
 
   // ---------- projeto em arquivo (.json) ----------
   dadosProjeto() {
-    const { py, pyMsg, rodando, erro, preview, motOk, projMsg, imp, sisCarga, autorDet, dimNivel, tema, otima, ...rest } = this.state;
+    const { py, pyMsg, rodando, erro, preview, motOk, projMsg, imp, sisCarga, autorDet, dimNivel, tema, otima, tipifUi, ...rest } = this.state;
     rest.runs = (rest.runs || []).slice(0, 15).map(r => Object.assign({}, r, { log: (r.log || []).slice(-50) }));
     return rest;
   }
@@ -2193,7 +2284,7 @@ class Component extends DCLogic {
         else if (m.type === 'motor') { this.motores[m.k] = true; this.setState(st => ({ py: 'pronto', motOk: Object.assign({}, st.motOk, { [m.k]: true }), pyMsg: Object.keys(this.motores).filter(q => q !== 'dxf' && q !== 'tipif').length + ' de ' + ordem.length + ' motores carregados' })); }
         else if (m.type === 'motorErro' && m.k === 'dxf') this.setState({ dxfErro: String(m.erro).split('\n').filter(Boolean).slice(-1)[0], pyMsg: Object.keys(this.motores).filter(q => q !== 'dxf' && q !== 'tipif').length + ' de ' + ordem.length + ' motores carregados' });
         else if (m.type === 'motorErro') this.setState({ pyMsg: M[m.k].nome + ' indisponível: ' + String(m.erro).split('\n').filter(Boolean).slice(-1)[0] });
-        else if (m.type === 'fim') this.setState({ py: Object.keys(this.motores).length ? 'pronto' : 'erro' });
+        else if (m.type === 'fim') this.setState({ py: Object.keys(this.motores).filter(q => q !== 'dxf' && q !== 'tipif').length ? 'pronto' : 'erro' });
         else if (m.type === 'erro') this.setState({ py: 'erro', pyMsg: /importScripts|pyodide\.js|NetworkError|Failed to fetch/i.test(String(m.erro)) ? 'Não foi possível baixar o Python (Pyodide). Verifique a conexão com a internet e tente novamente.' : String(m.erro).split('\n').filter(Boolean).slice(-1)[0] });
         else if (m.type === 'res') { const p = this._pend[m.id]; if (p) { delete this._pend[m.id]; p(m); } }
       };
@@ -2212,6 +2303,144 @@ class Component extends DCLogic {
     });
   }
   componentWillUnmount() { if (this._worker) try { this._worker.terminate(); } catch (e) {} }
+
+  // ---------- tipificação da LT (aba "Tipif." da planilha; leitura no motor auxiliar 'tipif') ----------
+  // código <ESTRUTURA>-<TIPO>-<SOLO> (ex. M5AM-TB-IV), igual a decompor_codigo de motor/tipificacao_lt.py
+  codigoFund(codigo) {
+    const t = String(codigo == null ? '' : codigo).trim();
+    if (!t || t === '-') return null;
+    const FT = { T: 'tsb', TB: 'tcb', S: 'sap' }, p = t.split('-').map(x => x.trim());
+    const tipo = p.length > 2 ? p.slice(1, -1).join('-') : null;
+    return { codigo: t, estrutura: p[0], tipo, solo: p.length > 1 ? p[p.length - 1] : null, ft: tipo && Object.prototype.hasOwnProperty.call(FT, tipo.toUpperCase()) ? FT[tipo.toUpperCase()] : null };
+  }
+  // menor FS do solo (tubulão: tombamento, arrancamento, cisalhamento; sapata: os FS mínimos de cada verificação)
+  fsMinSolo(r) {
+    const v = ['fs_tombamento', 'fs_arrancamento', 'fs_cisalhamento', 'FS_compressao_min', 'FS_deslizamento_min', 'FS_arrancamento_min', 'FS_tombamento_min', 'FS_puncao_min'].map(k => r && r[k]).filter(x => typeof x === 'number' && isFinite(x));
+    return v.length ? Math.min.apply(null, v) : null;
+  }
+  // selo de um código: cálculo salvo mais recente da mesma estrutura e tipo, com o solo do código
+  seloFund(c) {
+    if (!c.ft) return { k: 'nc', t: 'tipo não calculado', fs: '', dica: 'Tipo ' + (c.tipo || '—') + ' ainda não é dimensionado pelo programa' };
+    const est = c.estrutura.toUpperCase(), solo = c.solo == null ? '' : String(c.solo);
+    let run = null;
+    (this.state.runs || []).forEach(r => {
+      const res = r && r.res && r.res.resultados;
+      if (!res || String(r.torreNome || '').trim().toUpperCase() !== est || (r.ft || 'tsb') !== c.ft) return;
+      if (!Object.prototype.hasOwnProperty.call(res, solo) || !res[solo]) return;
+      if (!run || (r.t || 0) > (run.t || 0)) run = r;
+    });
+    const nome = this.MOTORES[c.ft].nome;
+    if (!run) return { k: 'sem', t: 'sem cálculo', fs: '', dica: 'Nenhum cálculo salvo de ' + c.estrutura + ' (' + nome.toLowerCase() + ') com o solo ' + (solo || '—') };
+    const r = run.res.resultados[solo], ok = this.geralSolo(r) === 'ATENDE', fs = this.fsMinSolo(r);
+    return { k: ok ? 'ok' : 'nok', t: ok ? 'atende' : 'não atende', fs: fs == null ? '' : 'FS ' + this.fmt(fs, 2), dica: (run.tipo || nome) + ' · solo ' + solo + (run.tipNome ? ' · ' + run.tipNome : '') + ' · calculado em ' + new Date(run.t).toLocaleString('pt-BR') };
+  }
+  tipifUiSet(p) { this.setState(st => ({ tipifUi: Object.assign({}, st.tipifUi, p) })); }
+  tipifImportar(e, linhaId) {
+    const arq = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!arq) return;
+    if (/\.xls$/i.test(arq.name)) { this.tipifUiSet({ erro: 'O arquivo "' + arq.name + '" é .xls (Excel antigo), que não é lido. Abra no Excel, salve como .xlsx ou .xlsm e importe de novo.' }); return; }
+    if (!this.state.tipifOk || !this._worker) { this.tipifUiSet({ erro: this.state.tipifErro ? 'O leitor da planilha não carregou: ' + this.state.tipifErro : 'O leitor da planilha ainda está carregando (Python). Aguarde alguns segundos e tente de novo.' }); return; }
+    const ant = (this.state.tipifLT || {})[linhaId], L = (this.state.linhas || []).find(l => l.id === linhaId);
+    if (ant && ant.torres && ant.torres.length && !window.confirm('Substituir a tipificação de ' + (L ? L.nome : 'esta linha') + ' (' + ant.torres.length + ' torres, ' + (ant.arquivo || 'planilha') + ') pela de "' + arq.name + '"?')) return;
+    this.tipifUiSet({ rodando: true, erro: '' });
+    arq.arrayBuffer().then(buf => {
+      const u8 = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+      return this.rodarMotor('tipif', JSON.stringify({ arquivo_b64: btoa(bin) }));
+    }).then(m => {
+      if (m.timeout) { this.initPy(); throw new Error(m.erro); }
+      if (m.erro) throw new Error(m.erro);
+      const r = JSON.parse(m.out);
+      if (r.erro) throw new Error(r.erro);
+      const torres = Array.isArray(r.torres) ? r.torres : [], avisos = Array.isArray(r.avisos) ? r.avisos : [];
+      this.setState(st => ({
+        tipifLT: Object.assign({}, st.tipifLT, { [linhaId]: { arquivo: arq.name, importadoEm: new Date().toISOString(), torres, avisos } }),
+        tipifUi: Object.assign({}, st.tipifUi, { rodando: false, erro: '', pag: 0, busca: '', est: '', solo: '', tipo: '' })
+      }));
+      this.avisoProj(torres.length + ' torres importadas de ' + arq.name);
+    }).catch(err => this.tipifUiSet({ rodando: false, erro: 'Não foi possível importar "' + arq.name + '": ' + String((err && err.message) || err).split('\n').filter(Boolean).slice(-1)[0] }));
+  }
+  tipifRemover(linhaId) {
+    const d = (this.state.tipifLT || {})[linhaId];
+    if (!d) return;
+    if (!window.confirm('Remover a tipificação importada (' + (d.arquivo || 'planilha') + ')? Os cálculos salvos não mudam.')) return;
+    this.setState(st => { const o = Object.assign({}, st.tipifLT); delete o[linhaId]; return { tipifLT: o, tipifUi: Object.assign({}, st.tipifUi, { pag: 0, erro: '' }) }; });
+  }
+  // valores da tela "Tipificação da LT" (tabela paginada de 50 em 50, busca e filtros)
+  tipifVals(s, linhaPadrao) {
+    const ui = s.tipifUi || {}, f = this.fmt.bind(this), linhas = s.linhas || [];
+    const L = linhas.find(l => l.id === ui.linhaId) || linhaPadrao || linhas[0] || { id: 'l1', nome: 'LT 1' };
+    const dados = (s.tipifLT || {})[L.id] || null, torres = dados && Array.isArray(dados.torres) ? dados.torres : [];
+    const GR = { mastro: 'Mastro', estai: 'Estai', autoportante: '' };
+    const SEL = { ok: ['var(--ax-sucesso-suave)', 'var(--ax-sucesso)', 'transparent'], nok: ['var(--ax-erro-suave)', 'var(--ax-erro)', 'transparent'], sem: ['var(--ax-cab)', 'var(--ax-texto2)', 'var(--ax-borda)'], nc: ['transparent', 'var(--ax-texto3)', 'var(--ax-borda-forte)'] };
+    const selos = {}, selo = c => selos[c.codigo] || (selos[c.codigo] = this.seloFund(c));
+    const item = (g, x) => {
+      const c = x && this.codigoFund(x.codigo);
+      if (!c) return null;
+      const sl = selo(c), cor = SEL[sl.k];
+      return { k: sl.k, codigo: c.codigo, tipo: c.tipo || '', papel: GR[g] || '', temPapel: !!GR[g], prof: x.prof_m == null ? '' : f(x.prof_m, 2) + ' m', temProf: x.prof_m != null,
+        selo: sl.t, seloBg: cor[0], seloC: cor[1], seloBd: cor[2], fs: sl.fs, temFs: !!sl.fs, dica: sl.dica };
+    };
+    const lin = torres.map(t => {
+      const fu = t.fundacoes || {}, ap = fu.autoportante || {};
+      const grupos = ap.principal || ap.alt1 || ap.alt2 ? ['autoportante'] : ['mastro', 'estai'];
+      const col = papel => grupos.map(g => item(g, (fu[g] || {})[papel])).filter(Boolean);
+      const princ = col('principal'), gol = (t.nspt || []).map(x => x.golpes);
+      const nums = gol.filter(x => typeof x === 'number' && isFinite(x)), txt = gol.filter(x => typeof x === 'string');
+      return { t, princ, alt1: col('alt1'), alt2: col('alt2'), tipos: princ.map(p => p.tipo), nsptMax: nums.length ? Math.max.apply(null, nums) : null, nsptTxt: txt[0] || '' };
+    });
+    const busca = String(ui.busca || '').trim().toUpperCase();
+    const filtradas = lin.filter(x => (!ui.est || x.t.estrutura === ui.est) && (!ui.solo || (x.t.solo_caracteristico || '') === ui.solo) && (!ui.tipo || x.tipos.indexOf(ui.tipo) >= 0)
+      && (!busca || (String(x.t.numero) + ' ' + x.t.estrutura + ' ' + x.princ.concat(x.alt1, x.alt2).map(p => p.codigo).join(' ')).toUpperCase().indexOf(busca) >= 0));
+    const uniq = a => Array.from(new Set(a.filter(v => v != null && v !== ''))).sort((p, q) => String(p).localeCompare(String(q), 'pt-BR', { numeric: true }));
+    const TIPO = { T: 'tubulão sem base', TB: 'tubulão com base', S: 'sapata' };
+    const set = p => this.tipifUiSet(Object.assign({ pag: 0 }, p));
+    const POR = 50, nPag = Math.max(1, Math.ceil(filtradas.length / POR)), pag = Math.min(Math.max(0, ui.pag || 0), nPag - 1);
+    const vazio = itens => ({ itens, vazio: !itens.length });
+    const rows = filtradas.slice(pag * POR, pag * POR + POR).map(x => {
+      const t = x.t, imp = x.nsptTxt ? (/^imp/i.test(x.nsptTxt) ? ' imp.' : ' ' + x.nsptTxt) : '';
+      return {
+        numero: t.numero, estrutura: t.estrutura, km: t.progressiva_m == null ? '—' : f(t.progressiva_m / 1000, 3),
+        solo: t.solo_caracteristico || '—', na: t.na == null ? '—' : typeof t.na === 'number' ? f(t.na, 2) : String(t.na),
+        nspt: x.nsptMax != null ? String(x.nsptMax) + imp : (x.nsptTxt || '—'),
+        nsptDica: (t.nspt || []).map(n => String(n.prof_m).replace('.', ',') + ' m: ' + n.golpes).join(' · ') || 'sem sondagem',
+        dica: ['Seq. ' + t.seq, t.extensao ? 'extensão ' + t.extensao : '', t.boletim ? 'boletim ' + t.boletim : '', t.dist_sondagem_m != null ? 'sondagem a ' + f(t.dist_sondagem_m, 0) + ' m' : '', t.solo ? 'solo ' + t.solo : ''].filter(Boolean).join(' · '),
+        funds: [vazio(x.princ), vazio(x.alt1), vazio(x.alt2)]
+      };
+    });
+    const cont = { ok: 0, nok: 0, sem: 0, nc: 0 };
+    lin.forEach(x => x.princ.forEach(p => { cont[p.k]++; }));
+    const kpis = [['ok', 'atendem', 'cálculo salvo atende no solo do código'], ['nok', 'não atendem', 'cálculo salvo não atende no solo do código'], ['sem', 'sem cálculo', 'tipo calculável, mas sem cálculo salvo da estrutura com esse solo'], ['nc', 'tipo não calculado', 'tipo de fundação que o programa ainda não dimensiona']]
+      .map(([k, t, dica]) => ({ n: String(cont[k]), t, dica, bg: SEL[k][0], c: SEL[k][1], bd: SEL[k][2] }));
+    const leitor = s.tipifErro ? 'Leitor da planilha indisponível: ' + s.tipifErro : s.tipifOk ? '' : s.py === 'erro' ? 'Python com erro — use “Tentar novamente” no menu para carregar o leitor da planilha.' : 'Carregando o leitor da planilha (Python)…';
+    const impOff = !s.tipifOk || !!ui.rodando, primeiro = filtradas.length ? pag * POR + 1 : 0;
+    return {
+      tipifLinhaSel: this.sel(L.id, linhas.map(l => ({ v: l.id, t: l.nome })), v => this.tipifUiSet({ linhaId: v, pag: 0, busca: '', est: '', solo: '', tipo: '', erro: '' }), 150),
+      tipifLinhaNome: L.nome, tipifVariasLinhas: linhas.length > 1, tipifUmaLinha: linhas.length <= 1,
+      tipifTemDados: !!dados, tipifTem: torres.length > 0, tipifVazio: !torres.length,
+      tipifInfo: dados ? (dados.arquivo || 'planilha') + ' · importada em ' + (dados.importadoEm ? new Date(dados.importadoEm).toLocaleString('pt-BR') : '—') + ' · ' + torres.length + ' torres' : '',
+      tipifImportar: e => this.tipifImportar(e, L.id), tipifImpOff: impOff, tipifImpBg: impOff ? 'var(--ax-texto3)' : 'var(--ax-primaria)', tipifImpCursor: impOff ? 'default' : 'pointer',
+      tipifImpLabel: ui.rodando ? 'Lendo a planilha…' : dados ? 'Importar de novo (.xlsx/.xlsm)' : 'Importar planilha de tipificação (.xlsx/.xlsm)',
+      tipifImpDica: 'Lê a aba “Tipif.” da planilha de tipificação desta linha', tipifRemover: () => this.tipifRemover(L.id),
+      tipifLeitor: leitor, tipifTemLeitor: !!leitor, tipifErroMsg: ui.erro || '', tipifTemErro: !!ui.erro,
+      tipifAvisos: dados && Array.isArray(dados.avisos) ? dados.avisos.map(String) : [], tipifTemAvisos: !!(dados && Array.isArray(dados.avisos) && dados.avisos.length),
+      tipifBusca: { value: ui.busca || '', onChange: e => set({ busca: e.target.value }) },
+      tipifEstSel: this.sel(ui.est || '', [{ v: '', t: 'Todas as estruturas' }].concat(uniq(torres.map(t => t.estrutura)).map(v => ({ v, t: v }))), v => set({ est: v }), 170),
+      tipifSoloSel: this.sel(ui.solo || '', [{ v: '', t: 'Todos os solos' }].concat(uniq(torres.map(t => t.solo_caracteristico)).map(v => ({ v, t: 'Solo ' + v }))), v => set({ solo: v }), 140),
+      tipifTipoSel: this.sel(ui.tipo || '', [{ v: '', t: 'Todos os tipos (principal)' }].concat(uniq([].concat.apply([], lin.map(x => x.tipos))).map(v => ({ v, t: v + ' · ' + (TIPO[v.toUpperCase()] || 'não calculado') }))), v => set({ tipo: v }), 210),
+      tipifTemFiltro: !!(busca || ui.est || ui.solo || ui.tipo), tipifLimpar: () => set({ busca: '', est: '', solo: '', tipo: '' }),
+      tipifTotal: filtradas.length === torres.length ? torres.length + ' torres' : filtradas.length + ' de ' + torres.length + ' torres',
+      tipifKpis: kpis, tipifSemFiltro: torres.length > 0 && !filtradas.length,
+      tipifCols: '56px 84px 84px 64px 64px 60px minmax(240px,1.5fr) minmax(200px,1.2fr) minmax(200px,1.2fr)',
+      tipifHead: [['N°', 'left'], ['Estrutura', 'left'], ['Progr. (km)', 'right'], ['Solo car.', 'center'], ['NA (m)', 'right'], ['NSPT máx.', 'right'], ['Fundação principal · cálculo', 'left'], ['Alternativa I', 'left'], ['Alternativa II', 'left']].map(([t, al]) => ({ t, al })),
+      tipifRows: rows,
+      tipifPagTxt: primeiro + '–' + Math.min(filtradas.length, pag * POR + POR) + ' de ' + filtradas.length + ' · página ' + (pag + 1) + ' de ' + nPag,
+      tipifAnt: () => this.tipifUiSet({ pag: pag - 1 }), tipifProx: () => this.tipifUiSet({ pag: pag + 1 }),
+      tipifAntOff: pag <= 0, tipifProxOff: pag >= nPag - 1, tipifAntC: pag <= 0 ? 'var(--ax-texto3)' : 'var(--ax-texto)', tipifProxC: pag >= nPag - 1 ? 'var(--ax-texto3)' : 'var(--ax-texto)'
+    };
+  }
 
   // ---------- utilitários ----------
   // Aceita o formato brasileiro: "60.722" = 60722, "1.234,5" = 1234,5, "0,6" = 0,6.
@@ -3195,10 +3424,10 @@ class Component extends DCLogic {
     document.documentElement.setAttribute('data-theme', tema === 'escuro' ? 'dark' : 'light');
     const s = this.state, T = this.torre(), ti = this.tIdx(), F = this.fundAtual(), f = this.fmt.bind(this);
     const tela = s.tela, go = t => () => this.setState({ tela: t });
-    const navDef = [['estruturas', 'Série de estruturas', s.torres.length], ['solos', 'Solos típicos', s.tipificacoes.length], ['materiais', 'Materiais', ''], ['fundacoes', 'Dimensionamento', ''], ['comparar', 'Comparar', s.runs.length || ''], ['documento', 'Memória de cálculo', '']];
+    const navDef = [['estruturas', 'Série de estruturas', s.torres.length], ['solos', 'Solos típicos', s.tipificacoes.length], ['materiais', 'Materiais', ''], ['fundacoes', 'Dimensionamento', ''], ['tipifLT', 'Tipificação da LT', Object.keys(s.tipifLT || {}).reduce((n, k) => n + (((s.tipifLT[k] || {}).torres || []).length), 0) || ''], ['comparar', 'Comparar', s.runs.length || ''], ['documento', 'Memória de cálculo', '']];
     const nav = navDef.map(([id, label, count]) => ({ label, count: String(count), onClick: go(id), bg: tela === id ? 'var(--ax-primaria-suave)' : 'transparent', c: tela === id ? 'var(--ax-primaria-texto)' : 'var(--ax-menu-texto)' }));
     const tipF = this.tipFund(), sis = this.sisAtual(), tipE = this.tipEdit(), teI = s.tipificacoes.indexOf(tipE), linhaT = s.linhas.find(l => l.id === T.linhaId) || s.linhas[0], liI = s.linhas.indexOf(linhaT);
-    const titulos = { estruturas: ['Série de estruturas', 'Empreendimentos, estruturas, stub e cargas — base para todas as fundações'], solos: ['Solos típicos', 'Conjuntos de solos típicos — cada estrutura pode pertencer a mais de um'], materiais: ['Materiais', 'Características dos materiais e coeficientes'], fundacoes: [(s.dimNivel || 'tipos') === 'tipos' ? 'Dimensionamento' : 'Dimensionamento · ' + this.MOTORES[this.ft()].nome, (linhaT ? linhaT.nome + ' · ' : '') + 'Torre ' + T.nome + ' · ' + (tipF ? tipF.nome : 'sem tipificação') + ' · cargas ' + (sis === 'ret' ? 'retangulares' : 'oblíquas')], comparar: ['Comparar', 'Cálculos salvos lado a lado'], documento: ['Memória de cálculo', 'Dados da folha de rosto e do cabeçalho da memória de cálculo'] };
+    const titulos = { estruturas: ['Série de estruturas', 'Empreendimentos, estruturas, stub e cargas — base para todas as fundações'], solos: ['Solos típicos', 'Conjuntos de solos típicos — cada estrutura pode pertencer a mais de um'], materiais: ['Materiais', 'Características dos materiais e coeficientes'], fundacoes: [(s.dimNivel || 'tipos') === 'tipos' ? 'Dimensionamento' : 'Dimensionamento · ' + this.MOTORES[this.ft()].nome, (linhaT ? linhaT.nome + ' · ' : '') + 'Torre ' + T.nome + ' · ' + (tipF ? tipF.nome : 'sem tipificação') + ' · cargas ' + (sis === 'ret' ? 'retangulares' : 'oblíquas')], tipifLT: ['Tipificação da LT', 'Torres, sondagens e fundações da planilha de tipificação, ligadas aos cálculos salvos'], comparar: ['Comparar', 'Cálculos salvos lado a lado'], documento: ['Memória de cálculo', 'Dados da folha de rosto e do cabeçalho da memória de cálculo'] };
     const pyMap = { idle: ['var(--ax-texto3)', 'Python —'], carregando: ['#F59E0B', 'Python carregando'], pronto: ['var(--ax-primaria)', 'Python pronto'], erro: ['#EF4444', 'Python com erro'] };
     const torreSelect = this.sel(T.id, s.torres.map(t => ({ v: t.id, t: t.nome })), v => this.setState({ torreId: v, runAtivo: null }), 150);
 
@@ -3438,7 +3667,7 @@ class Component extends DCLogic {
       temaRotulo: tema === 'escuro' ? '☀  Tema claro' : '☾  Tema escuro',
       nav, titulo: titulos[tela][0], subtitulo: titulos[tela][1], torreSelect,
       pyDot: pyMap[s.py][0], pyLabel: pyMap[s.py][1], pyMsg: s.pyMsg, pyErro: s.py === 'erro', salvarProj: () => this.salvarProjeto(), abrirProj: () => this.abrirProjeto(), projMsg: s.projMsg || '', hasProjMsg: !!s.projMsg, pyRetry: () => this.initPy(),
-      isEst: tela === 'estruturas', isSolos: tela === 'solos', isFund: tela === 'fundacoes', isCmp: tela === 'comparar',
+      isEst: tela === 'estruturas', isSolos: tela === 'solos', isFund: tela === 'fundacoes', isCmp: tela === 'comparar', isTipif: tela === 'tipifLT',
       linhaList, stubFields, stubReadout, geomFields, cargaGrupos,
       novaLinha: () => { const id = 'l' + Date.now(); this.setState(st => ({ linhas: st.linhas.concat([{ id, nome: 'LT ' + (st.linhas.length + 1) }]) })); },
       linhaSelect: this.sel(linhaT ? linhaT.id : '', s.linhas.map(l => ({ v: l.id, t: l.nome })), v => this.upd(tp.concat(['linhaId']), v), 150),
@@ -3499,7 +3728,7 @@ class Component extends DCLogic {
       semRunTorre: !this.runAtual(), prevBg: this.runAtual() ? 'var(--ax-primaria)' : 'var(--ax-texto3)',
       docHint: this.runAtual() ? 'A memória usa o cálculo mais recente da torre ' + T.nome + ' (ou o selecionado em Fundações).' : 'Rode um cálculo em Fundações para a torre ' + T.nome + ' antes de gerar a memória.',
       hasPreview: !!s.preview, previewHtml: s.preview || '', frameRef: el => { this._frame = el; }, fecharPreview: () => this.setState({ preview: null }), imprimir: this.imprimir
-    }, out);
+    }, out, this.tipifVals(s, linhaT));
   }
 }
 </script>

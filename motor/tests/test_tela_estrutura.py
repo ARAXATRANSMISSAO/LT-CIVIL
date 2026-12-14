@@ -67,3 +67,30 @@ def test_catalogo_novo_de_autores_vale_para_os_dois_tubuloes():
     tcb = agu.group(1)
     assert "['alonso', 'Alonso', 'P2', 40]" in tcb and "decourt" not in tcb and "aoki" not in tcb
     assert "['broms_mod', 'Broms modificado (argila)', '', 25]" in tcb and "['py', 'Curva P-y', 'P2', 40]" in tcb
+
+
+TELAS = ["isEst", "isSolos", "isMat", "isFund", "isTipif", "isCmp", "isDoc"]
+
+
+def test_telas_nao_ficam_umas_dentro_das_outras():
+    pais = _pais_dos_blocos()
+    for tela in TELAS:
+        assert tela in pais, tela
+        assert not pais[tela], f"tela {tela} está dentro de {pais[tela]}"
+
+
+def test_tipificacao_da_lt_no_menu_e_no_projeto():
+    r = _metodo("renderVals0")
+    assert "['fundacoes', 'Dimensionamento', ''], ['tipifLT', 'Tipificação da LT'," in r, "item logo depois de Dimensionamento"
+    assert "tipifLT: [" in r, "título da tela"
+    assert "isTipif: tela === 'tipifLT'" in r
+    d = _metodo("dadosProjeto")
+    exclui = re.search(r"const \{(.*?)\.\.\.rest \}", d).group(1)
+    assert "tipifLT" not in exclui, "tipificação importada vai no projeto salvo"
+    assert "tipifUi" in exclui, "estado de tela (busca/filtros) não vai no projeto"
+    assert "tipifLT: {}" in _metodo("defaults"), "projeto antigo sem tipifLT abre vazio"
+
+
+def test_codigo_da_fundacao_decomposto_como_no_motor_python():
+    m = _metodo("codigoFund")
+    assert "T: 'tsb', TB: 'tcb', S: 'sap'" in m
