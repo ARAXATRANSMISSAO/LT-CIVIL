@@ -1119,9 +1119,10 @@ label{justify-content:space-between}
               </div>
               <sc-if value="{{ temRecob }}">
                 <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
-                  <span style="font:600 12px 'Inter',sans-serif">Seção · distância c do stub ao fuste</span>
-                  <span style="font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2);max-width:340px">c = distância do ponto mais externo do stub à face do fuste: <b style="color:{{ recobCor }}">{{ recobTxt }}</b></span>
+                  <span style="font:600 12px 'Inter',sans-serif">Seção · distância do stub à face do fuste</span>
                   {{ recobSvg }}
+                  <span style="font:600 12.5px 'JetBrains Mono',monospace;color:{{ recobCor }};max-width:340px">{{ recobTxt }}</span>
+                  <span style="font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2);max-width:340px">Distância medida ortogonalmente à face do fuste, a partir da ponta mais externa do stub.</span>
                 </div>
               </sc-if>
               <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:16px">
@@ -3010,7 +3011,7 @@ class Component extends DCLogic {
   }
   recobLinha(run, nome) {
     const R = this.stubRecob(run, nome); if (!R) return [];
-    return [['Recobrimento do stub (c)', 'topo ' + this.fmt(R.topo.c.v, 0) + ' · base ' + this.fmt(R.base.c.v, 0) + ' mm', R.min < 0 ? 'var(--ax-erro)' : 'var(--ax-texto)']];
+    return [['Distância do stub à face (f₁ · f₂)', this.fmt(R.topo.c.v, 0) + ' · ' + this.fmt(R.base.c.v, 0) + ' mm', R.min < 0 ? 'var(--ax-erro)' : 'var(--ax-texto)']];
   }
   corteRecob(run, nome) {
     const Rr = this.stubRecob(run, nome); if (!Rr) return null;
@@ -3018,13 +3019,14 @@ class Component extends DCLogic {
     const extra = ({ h, fs, txt, tick, ns, mute }) => {
       const igual = Math.hypot(Rr.topo.centro[0] - Rr.base.centro[0], Rr.topo.centro[1] - Rr.base.centro[1]) < 1;
       const els = igual ? [] : [h('line', { key: 'rsl', x1: Rr.base.centro[0], y1: Rr.base.centro[1], x2: Rr.topo.centro[0], y2: Rr.topo.centro[1], stroke: acc, strokeWidth: 1, strokeDasharray: '6 4', vectorEffect: ns })];
-      (igual ? [['topo', Rr.topo, acc, '']] : [['topo', Rr.topo, acc, 'saída do concreto'], ['base', Rr.base, grn, 'ponta do enterrado']]).forEach(([k, N, cor, rot]) => {
+      (igual ? [['topo', Rr.topo, acc, 'f']] : [['topo', Rr.topo, acc, 'f₁'], ['base', Rr.base, grn, 'f₂']]).forEach(([k, N, cor, rot]) => {
         els.push(h('polygon', { key: 'rf' + k, points: N.forma.map(q => q[0] + ',' + q[1]).join(' '), fill: cor, fillOpacity: 0.35, stroke: cor, strokeWidth: 1.4, vectorEffect: ns }));
-        const c = N.c, cc = c.v === Rr.min ? red : mute;
-        els.push(h('line', { key: 'rc' + k, x1: c.q[0], y1: c.q[1], x2: c.f[0], y2: c.f[1], stroke: cc, strokeWidth: 1.2, vectorEffect: ns }), tick('rt1' + k, c.q[0], c.q[1]), tick('rt2' + k, c.f[0], c.f[1]));
-        const mx = (c.q[0] + c.f[0]) / 2, my = (c.q[1] + c.f[1]) / 2;
-        els.push(txt('rl' + k, mx + fs * 0.4, my + (k === 'topo' ? -fs * 0.4 : fs * 1.2), 'c = ' + f(c.v, 0) + ' mm', { fill: cc, fontWeight: 600 }));
-        if (rot) els.push(txt('rn' + k, N.centro[0] - fs * 0.3, N.centro[1] + (k === 'topo' ? -fs * 1.2 : fs * 2.0), rot, { fill: cor, fontWeight: 700, textAnchor: 'end' }));
+        const c = N.c, cc = c.v === Rr.min ? red : '#1d1f21', dx = c.f[0] - c.q[0], dy = c.f[1] - c.q[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, ar = fs * 0.55, aw = fs * 0.28;
+        const seta = (key, px, py, sx, sy) => h('polygon', { key, points: [px, py, px - sx * ar - sy * aw, py - sy * ar + sx * aw, px - sx * ar + sy * aw, py - sy * ar - sx * aw].join(' '), fill: cc });
+        els.push(h('line', { key: 'rc' + k, x1: c.q[0], y1: c.q[1], x2: c.f[0], y2: c.f[1], stroke: cc, strokeWidth: 2.2, vectorEffect: ns }),
+          seta('ra' + k, c.f[0], c.f[1], ux, uy), seta('rb' + k, c.q[0], c.q[1], -ux, -uy));
+        const mx = (c.q[0] + c.f[0]) / 2, my = (c.q[1] + c.f[1]) / 2, ox = -uy * fs * 0.9, oy = ux * fs * 0.9;
+        els.push(txt('rl' + k, mx + ox, my + oy + fs * 0.35, rot, { fill: cc, fontWeight: 700, fontSize: fs * 1.25, textAnchor: 'middle' }));
       });
       return els;
     };
@@ -3363,8 +3365,8 @@ class Component extends DCLogic {
         ...(() => { const sit = aba === 'esq' ? this.stubSapSituacao(run, soloVis) : null; return { temStubSit: !!sit, stubSitTxt: sit ? 'Stub ' + sit.texto + ' (' + sit.detalhe + ')' : '', stubSitCor: sit ? sit.cor : '' }; })(),
         ...(() => { const Rr = aba === 'esq' ? this.stubRecob(run, soloVis) : null; return { temRecob: !!Rr, recobCor: Rr && Rr.min < 0 ? 'var(--ax-erro)' : 'var(--ax-texto)',
           recobTxt: !Rr ? '' : Math.hypot(Rr.topo.centro[0] - Rr.base.centro[0], Rr.topo.centro[1] - Rr.base.centro[1]) < 1
-            ? f(Rr.min, 0) + ' mm (o fuste acompanha a inclinação do stub: mesma posição na saída do concreto e na ponta do enterrado)'
-            : 'saída do concreto ' + f(Rr.topo.c.v, 0) + ' mm · ponta do enterrado ' + f(Rr.base.c.v, 0) + ' mm' }; })(),
+            ? 'f = ' + f(Rr.min, 0) + ' mm (mesma posição na saída do concreto e na ponta do enterrado)'
+            : 'f₁ = ' + f(Rr.topo.c.v, 0) + ' mm (saída do concreto) · f₂ = ' + f(Rr.base.c.v, 0) + ' mm (ponta do enterrado)' }; })(),
         ...this.n1Vals(run, soloVis, aba === 'esq'),
         esqReadout: run.ft === 'sap' ? (() => { const st = run.res.stub, sp = (run.entrada.solos || []).find(x => x.nome === soloVis) || {}, r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['A × a', f(sp.A, 2) + ' × ' + f(sp.a, 2) + ' m'], ['La · Lb · Lf', f(sp.La, 2) + ' · ' + f(sp.Lb, 2) + ' · ' + f(sp.Lf, 2) + ' m'], ['Profundidade L', f(r0.L_m, 2) + ' m'], ['G máx', f(sp.gmax, 2) + ' m'], ['β real', f(st.beta_graus, 3) + '°'], ['Solo-cimento', sp.solo_cimento], ['Rigidez', r0.rigidez || '—']].concat(this.recobLinha(run, soloVis)).map(([label, val, c]) => ({ label, val, c: c || 'var(--ax-texto)' })); })() : (() => { const st = run.res.stub, g = run.entrada.geometrias[soloVis] || {}; const r0 = run.res.resultados[soloVis] || {}; return [['Solo', soloVis], ['Diâmetro D', f(g.diametro_m, 2) + ' m']].concat(run.ft === 'tcb' ? [['Diâmetro da base Db', f(g.diametro_base_m, 2) + ' m'], ['La · Lb · Lf', f(r0.La_m, 2) + ' · ' + f(r0.Lb_m, 2) + ' · ' + f(r0.Lf_m, 2) + ' m']] : []).concat([ ['L enterrado', f(g.comprimento_enterrado_m, 2) + ' m'], ['G máx', f(g.afloramento_max_m, 2) + ' m'], ['β real', f(st.angulo_real_graus, 3) + '°'], ['Inclinação real', f(st.inclinacao_real_percentual, 3) + ' %'], ['Projeção E', f(st.projecao_real_mm, 2) + ' mm'], ['Excentricidade vertical', f(run.res.excentricidade_vertical_mm, 3) + ' mm']]).concat(this.recobLinha(run, soloVis)).map(([label, val, c]) => ({ label, val, c: c || 'var(--ax-texto)' })); })()
       });
