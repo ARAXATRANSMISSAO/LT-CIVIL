@@ -1581,6 +1581,7 @@ label{justify-content:space-between}
               <sc-for list="{{ radarLeg }}" as="lg"><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:3px;border-radius:2px;background:{{ lg.cor }}"></span>{{ lg.t }}</span></sc-for>
               <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:0;border-top:2px dashed var(--ax-erro)"></span>1,0 (limite)</span>
             </div>
+            <div style="text-align:center;font:400 11.5px/1.5 'Inter',sans-serif;color:var(--ax-texto2)">Todos os FS já incluem os coeficientes de segurança; 1,0 = limite de atendimento.</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
             <div style="border:1px solid var(--ax-borda);border-radius:8px;overflow:hidden">
@@ -3614,7 +3615,7 @@ class Component extends DCLogic {
       if (r) { try { const R = this.stubRecob(run, solo); stub = R && num(R.min) ? R.min : null; } catch (e) { stub = null; } }
       const fs = v => num(v) ? v : null;
       const v = !r ? [null, null, null, null, null, null] : [
-        sap ? fs(r.FS_compressao_min) : div(r.sigma_admissivel_kgf_cm2, r.sigma_solicitante_kgf_cm2),
+        sap ? (num(r.FS_compressao_min) && num(r.FS_empirico_min) ? Math.min(r.FS_compressao_min, r.FS_empirico_min) : fs(num(r.FS_compressao_min) ? r.FS_compressao_min : r.FS_empirico_min)) : div(r.sigma_admissivel_kgf_cm2, r.sigma_solicitante_kgf_cm2),
         fs(sap ? r.FS_arrancamento_min : r.fs_arrancamento),
         fs(sap ? r.FS_tombamento_min : r.fs_tombamento),
         sap ? (num(r.N2_Vc_kgf) && num(r.N2_Vsw_kgf) ? div(r.N2_Vc_kgf + r.N2_Vsw_kgf, r.N2_Vd_kgf) : null) : fs(r.fs_cisalhamento),
@@ -3649,7 +3650,7 @@ class Component extends DCLogic {
     return {
       temRadar: true, radarSoloNome: solo,
       radarSolos: solos.map(nm => Object.assign({ t: 'Solo ' + nm, onClick: () => this.setState({ cmpSolo: nm }) }, this.chip(nm === solo))),
-      radarNota: 'Cada eixo é uma verificação no solo ' + solo + ', com o resultado do cálculo (o mesmo do Resumo): FS de compressão (tubulão: σ adm ÷ σ sol), arrancamento, tombamento e cisalhamento do N2 (sapata: (Vc + Vsw) ÷ Vd); folga do stub = menor distância do stub à face do concreto ÷ 100 mm; economia = menor concreto em G máx entre os marcados ÷ o deste cálculo (1,0 = o mais econômico). Tracejado vermelho = 1,0. Acima de 2 o ponto fica na borda; o valor real aparece ao passar o mouse e na tabela.',
+      radarNota: 'Cada eixo é uma verificação no solo ' + solo + ', com o resultado do cálculo (o mesmo do Resumo): FS de compressão (tubulão: σ adm ÷ σ sol; sapata: o menor entre o FS de compressão e o empírico), arrancamento, tombamento e cisalhamento do N2 (sapata: (Vc + Vsw) ÷ Vd); folga do stub = menor distância do stub à face do concreto ÷ 100 mm; economia = menor concreto em G máx entre os marcados ÷ o deste cálculo (1,0 = o mais econômico). Tracejado vermelho = 1,0. Acima de 2 o ponto fica na borda; o valor real aparece ao passar o mouse e na tabela.',
       radarSvg: h(this.GrafZoom, { key: 'radar' + solo + '|' + sruns.map(r => r.id).join(','), zoom: false, cursor: 'default', desenhar: () => svg }),
       radarLeg: series.map(sr => ({ cor: sr.cor, t: sr.nome + (sr.r ? '' : ' (sem o solo ' + solo + ')') })),
       radarRows: series.map(sr => {
