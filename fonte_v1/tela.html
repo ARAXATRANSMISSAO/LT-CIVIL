@@ -403,11 +403,11 @@
 :root{--ax-primaria:#13C193;--ax-primaria-texto:#087F60;--ax-primaria-suave:#E1F5EE;--ax-primaria-escura:#085041;--ax-turquesa:#00B2A9;--ax-verde-claro:#26D07C;
 --ax-bg:#F8FAFC;--ax-card:#FFFFFF;--ax-cab:#F1F5F9;--ax-texto:#0F172A;--ax-texto2:#64748B;--ax-texto3:#94A3B8;--ax-borda:#E2E8F0;--ax-borda-forte:#CBD5E1;
 --ax-menu:#FFFFFF;--ax-menu-texto:#334155;--ax-codigo:#0F172A;--ax-codigo-texto:#E2E8F0;
---ax-sucesso:#087F60;--ax-sucesso-suave:#E1F5EE;--ax-info:#00B2A9;--ax-aviso:#B45309;--ax-aviso-suave:#FEF3C7;--ax-erro:#DC2626;--ax-erro-suave:#FEF2F2;color-scheme:light}
-[data-theme="dark"]{--ax-primaria:#13C193;--ax-primaria-texto:#26D07C;--ax-primaria-suave:rgba(38,208,124,.14);--ax-primaria-escura:#6EE7B7;
---ax-bg:#0F172A;--ax-card:#1E293B;--ax-cab:#273449;--ax-texto:#F1F5F9;--ax-texto2:#94A3B8;--ax-texto3:#64748B;--ax-borda:#334155;--ax-borda-forte:#475569;
---ax-menu:#0B1220;--ax-menu-texto:#CBD5E1;--ax-codigo:#020617;--ax-codigo-texto:#E2E8F0;
---ax-sucesso:#26D07C;--ax-sucesso-suave:rgba(38,208,124,.14);--ax-aviso:#F59E0B;--ax-aviso-suave:rgba(245,158,11,.14);--ax-erro:#F87171;--ax-erro-suave:rgba(239,68,68,.14);color-scheme:dark}
+--ax-sucesso:#085041;--ax-sucesso-suave:#E1F5EE;--ax-info:#00B2A9;--ax-aviso:#F59E0B;--ax-aviso-suave:#FEF3C7;--ax-erro:#EF4444;--ax-erro-suave:#FEF2F2;color-scheme:light}
+[data-theme="dark"]{--ax-primaria:#26D07C;--ax-primaria-texto:#26D07C;--ax-primaria-suave:rgba(38,208,124,.14);--ax-primaria-escura:#6EE7B7;
+--ax-bg:#1E293B;--ax-card:#1E293B;--ax-cab:#273449;--ax-texto:#F1F5F9;--ax-texto2:#94A3B8;--ax-texto3:#64748B;--ax-borda:#334155;--ax-borda-forte:#475569;
+--ax-menu:#0F172A;--ax-menu-texto:#CBD5E1;--ax-codigo:#020617;--ax-codigo-texto:#E2E8F0;
+--ax-sucesso:#26D07C;--ax-sucesso-suave:rgba(38,208,124,.14);--ax-aviso:#F59E0B;--ax-aviso-suave:rgba(245,158,11,.14);--ax-erro:#EF4444;--ax-erro-suave:rgba(239,68,68,.14);color-scheme:dark}
 html,body{background:var(--ax-bg)!important;color:var(--ax-texto)}
 input,select,textarea{background:var(--ax-card)!important;color:var(--ax-texto)!important;border-color:var(--ax-borda-forte)!important}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ax-primaria);outline-offset:1px}
@@ -490,7 +490,7 @@ label{justify-content:space-between}
 
   <sc-if value="{{ isEst }}">
   <div style="display:flex;flex-wrap:wrap;gap:20px;padding:24px 28px;align-items:flex-start">
-    <aside style="flex:0 0 240px;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;overflow:hidden">
+    <aside style="flex:0 0 240px;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--ax-borda)">
         <span style="font:600 13px 'Inter',sans-serif">Empreendimentos e estruturas</span>
         <button sc-camel-on-click="{{ novaLinha }}" style="border:1px solid var(--ax-borda-forte);background:var(--ax-card);border-radius:8px;padding:4px 10px;white-space:nowrap;font:500 12px 'Inter',sans-serif">+ Empreendimento</button>
@@ -847,7 +847,7 @@ label{justify-content:space-between}
       <span style="color:var(--ax-texto3)">›</span><span style="font-weight:600">{{ fundNome }}</span>
     </div>
 
-    <div style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding:12px 16px;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px">
+    <div style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding:12px 16px;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em">TIPIFICAÇÃO DE SOLO</span>
         <sc-for list="{{ tipFundChips }}" as="tc"><button sc-camel-on-click="{{ tc.onClick }}" style="height:30px;padding:0 12px;border-radius:8px;border:1px solid {{ tc.bd }};background:{{ tc.bg }};color:{{ tc.c }};font:500 12px 'Inter',sans-serif;white-space:nowrap">{{ tc.t }}</button></sc-for>
@@ -1048,7 +1048,7 @@ label{justify-content:space-between}
         </sc-if>
 
         <div style="position:sticky;bottom:0;padding:10px 0;background:linear-gradient(transparent,var(--ax-cab) 30%);display:flex;flex-direction:column;gap:8px">
-          <button sc-camel-on-click="{{ calcular }}" disabled="{{ calcDisabled }}" style="height:44px;border:0;border-radius:6px;background:{{ calcBg }};color:#fff;font:600 14px 'Inter',sans-serif;letter-spacing:.01em">{{ calcLabel }}</button>
+          <button sc-camel-on-click="{{ calcular }}" disabled="{{ calcDisabled }}" style="height:44px;border:0;border-radius:8px;background:{{ calcBg }};color:#fff;font:600 14px 'Inter',sans-serif;letter-spacing:.01em">{{ calcLabel }}</button>
           <sc-if value="{{ hasErro }}">
             <div style="padding:10px 12px;border-radius:5px;background:var(--ax-erro-suave);color:var(--ax-erro);font:500 12px/1.45 'JetBrains Mono',monospace;word-break:break-word">{{ erro }}</div>
           </sc-if>
@@ -1057,7 +1057,7 @@ label{justify-content:space-between}
 
       <div class="res-col" style="flex:10 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px">
         <sc-if value="{{ noRun }}">
-          <div style="border:1px dashed var(--ax-borda-forte);border-radius:6px;padding:48px 28px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+          <div style="border:1px dashed var(--ax-borda-forte);border-radius:8px;padding:48px 28px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
             <div style="font:600 15px 'Inter',sans-serif">Nenhum cálculo para esta torre ainda</div>
             <div style="font:400 13px/1.5 'Inter',sans-serif;color:var(--ax-texto2);max-width:460px;text-wrap:pretty">Revise as entradas à esquerda e clique em Calcular. O motor Python roda aqui no navegador, com as mesmas funções do notebook, para todos os solos da biblioteca.</div>
           </div>
@@ -1089,7 +1089,7 @@ label{justify-content:space-between}
 
           <sc-if value="{{ abaResumo }}">
             <div style="font:400 13px 'Inter',sans-serif;color:var(--ax-texto2)">{{ resumoFrase }}</div>
-            <div style="overflow-x:auto;border:1px solid var(--ax-borda);border-radius:6px;background:var(--ax-card)">
+            <div style="overflow-x:auto;border:1px solid var(--ax-borda);border-radius:8px;background:var(--ax-card)">
               <div style="min-width:860px">
                 <div style="display:grid;grid-template-columns:56px 96px repeat(4,minmax(110px,1fr)) repeat(2,minmax(120px,1.1fr)) 84px;background:var(--ax-cab);border-bottom:1px solid var(--ax-borda)">
                   <sc-for list="{{ resumoHead }}" as="hd"><div style="padding:9px 10px;font:600 11px/1.3 'Inter',sans-serif;color:var(--ax-texto2)">{{ hd }}</div></sc-for>
@@ -1113,19 +1113,19 @@ label{justify-content:space-between}
           <sc-if value="{{ abaEsq }}">
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:4px">SOLO</span><sc-for list="{{ soloChips }}" as="c"><button sc-camel-on-click="{{ c.onClick }}" style="height:32px;min-width:44px;padding:0 12px;border-radius:8px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.c }};font:600 13px 'JetBrains Mono',monospace">{{ c.t }}</button></sc-for></div>
             <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
-              <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+              <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
                 <span style="font:600 12px 'Inter',sans-serif">Corte · escala 1:1 entre eixos</span>
                 {{ esquemaSvg }}
               </div>
               <sc-if value="{{ temStubSit }}">
-                <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+                <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
                   <span style="font:600 12px 'Inter',sans-serif">Corte com G mín · posição do stub</span>
                   {{ esquemaGminSvg }}
                   <span style="font:600 12.5px 'JetBrains Mono',monospace;color:{{ stubSitCor }};max-width:340px">{{ stubSitTxt }}</span>
                 </div>
               </sc-if>
               <sc-if value="{{ temRecob }}">
-                <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+                <div style="flex:0 1 auto;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
                   <span style="font:600 12px 'Inter',sans-serif">Seção · distância do stub à face do fuste</span>
                   {{ recobSvg }}
                   <span style="font:600 12.5px 'JetBrains Mono',monospace;color:{{ recobCor }};max-width:340px">{{ recobTxt }}</span>
@@ -1147,7 +1147,7 @@ label{justify-content:space-between}
                     </div>
                   </div>
                 </sc-if>
-                <div style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px">
+                <div style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
                   <span style="font:600 12px 'Inter',sans-serif">Planta · seção do fuste e armadura</span>
                   <sc-if value="{{ temN1Alt }}">
                     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
@@ -1158,7 +1158,7 @@ label{justify-content:space-between}
                   </sc-if>
                   {{ plantaSvg }}
                 </div>
-                <div style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:4px 14px">
+                <div style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;padding:4px 14px">
                   <sc-for list="{{ esqReadout }}" as="r">
                     <div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--ax-borda)">
                       <span style="font:400 12px 'Inter',sans-serif;color:var(--ax-texto2)">{{ r.label }}</span>
@@ -1179,7 +1179,7 @@ label{justify-content:space-between}
             <sc-if value="{{ temEnvoltoria }}">
               <div style="display:flex;flex-direction:column;gap:8px">
                 <div style="font:600 13px 'Inter',sans-serif">Envoltória resistente N × M — armadura longitudinal N1</div>
-                <div sc-camel-on-click="{{ onZoomEnv }}" title="Clique para ampliar" style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;cursor:zoom-in">
+                <div sc-camel-on-click="{{ onZoomEnv }}" title="Clique para ampliar" style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;padding:14px;cursor:zoom-in">
                   {{ envoltoriaSvg }}
                 </div>
               </div>
@@ -1187,7 +1187,7 @@ label{justify-content:space-between}
             <sc-if value="{{ temMxmy }}">
               <div style="display:flex;flex-direction:column;gap:8px">
                 <div style="font:600 13px 'Inter',sans-serif">Flexão oblíqua — envoltória resistente Mx × My e momento mínimo M1d,mín</div>
-                <div sc-camel-on-click="{{ onZoomMxmy }}" title="Clique para ampliar" style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:6px;padding:14px;cursor:zoom-in">
+                <div sc-camel-on-click="{{ onZoomMxmy }}" title="Clique para ampliar" style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;padding:14px;cursor:zoom-in">
                   {{ mxmySvg }}
                 </div>
               </div>
@@ -1204,7 +1204,7 @@ label{justify-content:space-between}
                 </div>
                 <div style="flex:none;background:#fff;border-radius:8px;padding:8px">{{ zoomSvg }}</div>
                 <sc-if value="{{ zoomTemTab }}">
-                  <div style="flex:none;overflow-x:auto;border:1px solid var(--ax-borda);border-radius:6px">
+                  <div style="flex:none;overflow-x:auto;border:1px solid var(--ax-borda);border-radius:8px">
                     <div style="display:grid;grid-template-columns:{{ zoomCols }};background:var(--ax-cab);border-bottom:1px solid var(--ax-borda)">
                       <sc-for list="{{ zoomHead }}" as="hd"><div style="padding:7px 10px;font:600 11px/1.3 'Inter',sans-serif;color:var(--ax-texto2);text-align:{{ hd.al }}">{{ hd.t }}</div></sc-for>
                     </div>
@@ -1220,7 +1220,7 @@ label{justify-content:space-between}
             <sc-for list="{{ tabelas }}" as="tb" hint-placeholder-count="3">
               <div style="display:flex;flex-direction:column;gap:8px">
                 <div style="font:600 13px 'Inter',sans-serif;color:{{ tb.tituloC }}">{{ tb.titulo }}</div>
-                <div style="overflow-x:auto;border:1px solid var(--ax-borda);border-radius:6px;background:var(--ax-card)">
+                <div style="overflow-x:auto;border:1px solid var(--ax-borda);border-radius:8px;background:var(--ax-card)">
                   <div style="min-width:{{ tb.minW }}">
                     <div style="display:grid;grid-template-columns:{{ tb.cols }};background:var(--ax-cab);border-bottom:1px solid var(--ax-borda)">
                       <sc-for list="{{ tb.head }}" as="hd"><div style="padding:8px 10px;font:600 11px/1.3 'Inter',sans-serif;color:var(--ax-texto2);text-align:{{ hd.al }}">{{ hd.t }}</div></sc-for>
@@ -1239,7 +1239,7 @@ label{justify-content:space-between}
           <sc-if value="{{ abaQuant }}">
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:4px">SOLO</span><sc-for list="{{ soloChips }}" as="c"><button sc-camel-on-click="{{ c.onClick }}" style="height:32px;min-width:44px;padding:0 12px;border-radius:8px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.c }};font:600 13px 'JetBrains Mono',monospace">{{ c.t }}</button></sc-for></div>
             <div style="font:600 13px 'Inter',sans-serif;letter-spacing:.01em">{{ quant.titulo }}</div>
-            <div style="overflow-x:auto;border:1px solid var(--ax-borda);border-radius:6px;background:var(--ax-card)">
+            <div style="overflow-x:auto;border:1px solid var(--ax-borda);border-radius:8px;background:var(--ax-card)">
               <div style="min-width:{{ quant.minW }}">
                 <div style="display:grid;grid-template-columns:{{ quant.cols }};background:#e7e5de;border-bottom:1px solid var(--ax-borda)">
                   <sc-for list="{{ quant.groups }}" as="gp"><div style="grid-column:span {{ gp.span }};padding:7px 10px;font:600 11px/1.3 'Inter',sans-serif;color:#2d3135;border-right:1px solid var(--ax-borda);text-align:center">{{ gp.t }}</div></sc-for>
@@ -1257,7 +1257,7 @@ label{justify-content:space-between}
             <sc-for list="{{ quantExtras }}" as="tb">
               <div style="display:flex;flex-direction:column;gap:8px">
                 <div style="font:600 13px 'Inter',sans-serif;color:{{ tb.tituloC }}">{{ tb.titulo }}</div>
-                <div style="overflow-x:auto;border:1px solid var(--ax-borda);border-radius:6px;background:var(--ax-card)">
+                <div style="overflow-x:auto;border:1px solid var(--ax-borda);border-radius:8px;background:var(--ax-card)">
                   <div style="min-width:{{ tb.minW }}">
                     <div style="display:grid;grid-template-columns:{{ tb.cols }};background:var(--ax-cab);border-bottom:1px solid var(--ax-borda)">
                       <sc-for list="{{ tb.head }}" as="hd"><div style="padding:8px 10px;font:600 11px/1.3 'Inter',sans-serif;color:var(--ax-texto2);text-align:{{ hd.al }}">{{ hd.t }}</div></sc-for>
@@ -1547,7 +1547,7 @@ label{justify-content:space-between}
     </section>
 
     <sc-if value="{{ temCmp }}">
-      <div style="overflow-x:auto;border:1px solid var(--ax-borda);border-radius:6px;background:var(--ax-card)">
+      <div style="overflow-x:auto;border:1px solid var(--ax-borda);border-radius:8px;background:var(--ax-card)">
         <div style="min-width:{{ cmp.minW }}">
           <div style="display:grid;grid-template-columns:{{ cmp.cols }};background:var(--ax-primaria);color:#fff">
             <sc-for list="{{ cmp.head }}" as="hd"><div style="padding:10px 12px;display:flex;flex-direction:column;gap:2px"><span style="font:600 12px 'JetBrains Mono',monospace">{{ hd.t }}</span><span style="font:400 10.5px 'Inter',sans-serif;color:#aab0b5">{{ hd.s }}</span></div></sc-for>
@@ -1940,13 +1940,13 @@ class Component extends DCLogic {
       els.push(h('text', { key: 'yl', x: 11, y: (T + H - B) / 2, fontSize: 10.5, textAnchor: 'middle', fill: '#4a4e53', transform: 'rotate(-90 11 ' + (T + H - B) / 2 + ')' }, 'Nd (tf) · compressão +'));
       if (recorte && !op.dom) els.push(h('text', { key: 'rc', x: W - R - 4, y: H - B - 6, fontSize: 9.5, textAnchor: 'end', fill: '#8a8e93' }, 'eixo N recortado no topo'));
       return h('div', { key: nome, style: { display: 'flex', flexDirection: 'column', gap: 4, flex: grande ? '1 1 100%' : undefined } },
-        h('span', { style: { font: "600 12px 'IBM Plex Sans',sans-serif" } }, 'Solo ' + nome),
-        h('span', { style: { font: "12px 'IBM Plex Mono',monospace", color: '#5d6166' } }, d.txt + (d.util != null ? ' · Md/MRd = ' + this.fmt(d.util, 2) : '')),
-        h('svg', { 'data-graf': 1, width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, style: { maxWidth: grande ? 'none' : '100%', width: grande ? '100%' : undefined, maxHeight: grande ? '62vh' : undefined, height: 'auto', fontFamily: "'IBM Plex Sans', sans-serif" } }, els));
+        h('span', { style: { font: "600 12px 'Inter',sans-serif" } }, 'Solo ' + nome),
+        h('span', { style: { font: "12px 'JetBrains Mono',monospace", color: '#5d6166' } }, d.txt + (d.util != null ? ' · Md/MRd = ' + this.fmt(d.util, 2) : '')),
+        h('svg', { 'data-graf': 1, width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, style: { maxWidth: grande ? 'none' : '100%', width: grande ? '100%' : undefined, maxHeight: grande ? '62vh' : undefined, height: 'auto', fontFamily: "'Inter', sans-serif" } }, els));
     };
     const leg = (cor, t) => h('span', { key: t, style: { display: 'inline-flex', alignItems: 'center', gap: 5 } }, h('span', { style: { width: 9, height: 9, borderRadius: 5, background: cor } }), t);
     return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
-      h('div', { style: { display: 'flex', gap: 16, flexWrap: 'wrap', font: "12px 'IBM Plex Sans',sans-serif", color: '#4a4e53' } },
+      h('div', { style: { display: 'flex', gap: 16, flexWrap: 'wrap', font: "12px 'Inter',sans-serif", color: '#4a4e53' } },
         leg('oklch(0.45 0.12 245)', 'Envoltória resistente com as barras adotadas'), leg(cores['compressão'], 'Hipóteses de compressão'), leg(cores['tração'], 'Hipóteses de tração')),
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 20 } }, solos.map(graf)));
   }
@@ -2014,11 +2014,11 @@ class Component extends DCLogic {
         h('text', { key: 'ly', x: X0 + 6, y: ya + 10, fontSize: 11, fill: '#1d1f21', fontStyle: 'italic' }, 'My'));
       const nd = t => { const c = conts.find(x => x.tipo === t); return c ? t + ' ' + tf(c.Nd_kgf) + ' tf' : null; };
       return h('div', { key: nome, style: { display: 'flex', flexDirection: 'column', gap: 4, flex: grande ? '1 1 100%' : undefined } },
-        h('span', { style: { font: "600 12px 'IBM Plex Sans',sans-serif" } }, 'Solo ' + nome),
-        grande ? null : h('span', { style: { font: "12px 'IBM Plex Mono',monospace", color: '#5d6166' } }, 'Nd: ' + [nd('compressão'), nd('tração')].filter(Boolean).join(' · ')),   // na janela ampliada, o Nd está na tabela
-        cm ? h('span', { style: { font: "12px 'IBM Plex Mono',monospace", color: '#5d6166' } }, 'M1d,mín = ' + this.fmt(cm.m1d_min_xx, 0) + ' kgf·m' + (cm.m1d_min_2a_xx > cm.m1d_min_xx * 1.001 ? ' · com 2ª ordem = ' + this.fmt(cm.m1d_min_2a_xx, 0) + ' kgf·m' : ' · sem 2ª ordem (λ ≤ λ1)')) : null,
-        grande ? h('span', { style: { font: "12px 'IBM Plex Mono',monospace", color: '#5d6166' } }, conts.map(c => nomeMRd(c.tipo) + ' (' + tf(c.Nd_kgf) + ' tf) = ' + this.fmt(mrd(c), 0) + ' kgf·m').join(' · ')) : null,
-        h('svg', { 'data-graf': 1, width: S + 12, height: S, viewBox: '0 0 ' + (S + 12) + ' ' + S, style: { maxWidth: grande ? 'none' : '100%', width: grande ? '100%' : undefined, maxHeight: grande ? '62vh' : undefined, height: 'auto', fontFamily: "'IBM Plex Sans', sans-serif" } }, els));
+        h('span', { style: { font: "600 12px 'Inter',sans-serif" } }, 'Solo ' + nome),
+        grande ? null : h('span', { style: { font: "12px 'JetBrains Mono',monospace", color: '#5d6166' } }, 'Nd: ' + [nd('compressão'), nd('tração')].filter(Boolean).join(' · ')),   // na janela ampliada, o Nd está na tabela
+        cm ? h('span', { style: { font: "12px 'JetBrains Mono',monospace", color: '#5d6166' } }, 'M1d,mín = ' + this.fmt(cm.m1d_min_xx, 0) + ' kgf·m' + (cm.m1d_min_2a_xx > cm.m1d_min_xx * 1.001 ? ' · com 2ª ordem = ' + this.fmt(cm.m1d_min_2a_xx, 0) + ' kgf·m' : ' · sem 2ª ordem (λ ≤ λ1)')) : null,
+        grande ? h('span', { style: { font: "12px 'JetBrains Mono',monospace", color: '#5d6166' } }, conts.map(c => nomeMRd(c.tipo) + ' (' + tf(c.Nd_kgf) + ' tf) = ' + this.fmt(mrd(c), 0) + ' kgf·m').join(' · ')) : null,
+        h('svg', { 'data-graf': 1, width: S + 12, height: S, viewBox: '0 0 ' + (S + 12) + ' ' + S, style: { maxWidth: grande ? 'none' : '100%', width: grande ? '100%' : undefined, maxHeight: grande ? '62vh' : undefined, height: 'auto', fontFamily: "'Inter', sans-serif" } }, els));
     };
     const leg = (el, t) => h('span', { key: t, style: { display: 'inline-flex', alignItems: 'center', gap: 6 } }, el, t);
     const linha = (cor, tr) => h('svg', { width: 22, height: 8 }, h('line', { x1: 1, x2: 21, y1: 4, y2: 4, stroke: cor, strokeWidth: 1.8, strokeDasharray: tr ? '4 3' : null }));
@@ -2026,21 +2026,21 @@ class Component extends DCLogic {
     const forma = s => h('svg', { width: 12, height: 12, viewBox: '-6 -6 12 12' }, s === 'topo' ? h('polygon', { points: '0,-5.5 -5,4 5,4', fill: '#4a4e53' })
       : s === 'base' ? h('polygon', { points: '0,-5.8 4.8,0 0,5.8 -4.8,0', fill: '#4a4e53' }) : h('circle', { r: 4.3, fill: '#4a4e53' }));
     return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 10 } },
-      h('div', { style: { display: 'flex', gap: 16, flexWrap: 'wrap', font: "12px 'IBM Plex Sans',sans-serif", color: '#4a4e53' } },
+      h('div', { style: { display: 'flex', gap: 16, flexWrap: 'wrap', font: "12px 'Inter',sans-serif", color: '#4a4e53' } },
         leg(linha(cores['compressão']), 'MRd no Nd de compressão'), leg(linha(cores['tração']), 'MRd no Nd de tração'),
         leg(linha(cMin, true), 'Envoltória mínima de 1ª ordem'), leg(h('svg', { width: 22, height: 8 }, h('line', { x1: 2, x2: 21, y1: 4, y2: 4, stroke: cMin, strokeWidth: 1.8, strokeDasharray: '1.5 2.5', strokeLinecap: 'round' })), 'Envoltória mínima com 2ª ordem')),
-      h('div', { style: { display: 'flex', gap: 16, flexWrap: 'wrap', font: "12px 'IBM Plex Sans',sans-serif", color: '#4a4e53' } },
+      h('div', { style: { display: 'flex', gap: 16, flexWrap: 'wrap', font: "12px 'Inter',sans-serif", color: '#4a4e53' } },
         leg(forma('topo'), 'Topo'), leg(forma('intermediária'), 'Intermediária'), leg(forma('base'), 'Base (seção crítica)'),
         leg(ponto(cores['compressão']), 'Compressão'), leg(ponto(cores['tração']), 'Tração'),
         leg(h('span', { style: { width: 7, height: 7, borderRadius: 5, border: '1.2px solid #6b6f74' } }), 'Demais hipóteses (base)')),
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 20 } }, solos.map(graf)),
-      h('span', { style: { font: "11px 'IBM Plex Sans',sans-serif", color: '#6b6f74' } }, 'Barras adotadas. Seções (topo, intermediária e base) da hipótese crítica de compressão e de tração. Momento resultante lançado no eixo Mx (My = 0), como no P-Calc — compressão em +Mx e tração em −Mx: ' + (run.ft === 'sap' ? 'no fuste quadrado é o eixo principal, direção mais desfavorável.' : 'na seção circular a direção não altera o MRd.') + ' Passe o mouse sobre os pontos para ver os valores.'));
+      h('span', { style: { font: "11px 'Inter',sans-serif", color: '#6b6f74' } }, 'Barras adotadas. Seções (topo, intermediária e base) da hipótese crítica de compressão e de tração. Momento resultante lançado no eixo Mx (My = 0), como no P-Calc — compressão em +Mx e tração em −Mx: ' + (run.ft === 'sap' ? 'no fuste quadrado é o eixo principal, direção mais desfavorável.' : 'na seção circular a direção não altera o MRd.') + ' Passe o mouse sobre os pontos para ver os valores.'));
   }
   // ---------- desenho do corte: textos e cotas com tamanho fixo na tela, independente da escala ----------
   corteKit(topo, fundo, PX) {
     const h = React.createElement, k = 12.5 / PX, H = (topo - fundo) / (1 - 7.5 * k), fs = k * H, ymax = topo + 2.2 * fs, Y = y => ymax - y;
     const mute = '#4a4e53', ns = 'non-scaling-stroke', t = fs * 0.32;
-    const txt = (key, x, y, s, o) => h('text', Object.assign({ key, x, y, fontSize: fs, fill: mute, fontFamily: "'IBM Plex Sans', sans-serif", paintOrder: 'stroke', stroke: '#fffefb', strokeWidth: fs * 0.28, strokeLinejoin: 'round' }, o || {}), s);
+    const txt = (key, x, y, s, o) => h('text', Object.assign({ key, x, y, fontSize: fs, fill: mute, fontFamily: "'Inter', sans-serif", paintOrder: 'stroke', stroke: '#fffefb', strokeWidth: fs * 0.28, strokeLinejoin: 'round' }, o || {}), s);
     const tick = (key, cx, cy) => h('line', { key, x1: cx - t, y1: cy + t, x2: cx + t, y2: cy - t, stroke: mute, strokeWidth: 1.2, vectorEffect: ns });
     const cotaV = (key, xx, y1, y2, label, x0) => [
       x0 != null && h('line', { key: key + 'e1', x1: x0, y1: Y(y1), x2: xx - t, y2: Y(y1), stroke: mute, strokeWidth: 0.6, strokeDasharray: '3 3', vectorEffect: ns }),
@@ -2121,7 +2121,7 @@ class Component extends DCLogic {
     const W = o.dim / (1 - 5.2 * k), fs = k * W, R = o.dim / 2;
     const top = R + 4.2 * fs, bot = R + 4 * fs, H = top + bot;
     const ink = '#1d1f21', mute = '#4a4e53', n1c = '#1d1f21', n2c = 'oklch(0.55 0.16 30)';
-    const txt = (key, x, y, s, extra) => h('text', Object.assign({ key, x, y, fontSize: fs, fill: mute, fontFamily: "'IBM Plex Sans', sans-serif", paintOrder: 'stroke', stroke: '#fffefb', strokeWidth: fs * 0.28, strokeLinejoin: 'round' }, extra || {}), s);
+    const txt = (key, x, y, s, extra) => h('text', Object.assign({ key, x, y, fontSize: fs, fill: mute, fontFamily: "'Inter', sans-serif", paintOrder: 'stroke', stroke: '#fffefb', strokeWidth: fs * 0.28, strokeLinejoin: 'round' }, extra || {}), s);
     const t = fs * 0.32, tick = (key, cx, cy) => h('line', { key, x1: cx - t, y1: cy + t, x2: cx + t, y2: cy - t, stroke: mute, strokeWidth: 1.2, vectorEffect: ns });
     const phiT = o.phiT || 0, phiL = o.phiL || 0, rt = R - o.cob - phiT / 2, rb = R - o.cob - phiT - phiL / 2;
     const rDot = Math.max(phiL / 2, fs * 0.2), n = Math.max(0, Math.round(o.n || 0));
