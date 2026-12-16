@@ -135,3 +135,31 @@ def test_perfil_so_e_montado_com_a_subaba_visivel():
     for cor in ("#2563EB", "#7C3AED", "#D97706"):
         assert cor in p, cor
     assert "'data-dica'" in p and "z_terreno_m" in p and "<= 6" in p
+
+
+def test_radar_na_tela_comparar():
+    pais = _pais_dos_blocos()
+    assert "temRadar" in pais and "isCmp" in pais["temRadar"], "radar fica na tela Comparar"
+    bloco = _bloco("temRadar")
+    for marca in ("{{ radarSvg }}", "{{ radarSolos }}", "{{ radarLeg }}", "{{ radarRows }}", "{{ radarEixosRows }}"):
+        assert marca in bloco, marca
+    v = _metodo("radarVals")
+    # fora da tela Comparar (ou sem cálculo marcado) nada é montado
+    stub = v[:v.index("const h = React.createElement")]
+    assert "s.tela !== 'comparar'" in stub and "!sruns.length" in stub and "radarSvg: null" in stub
+    for eixo in ("'Compressão'", "'Arrancamento'", "'Tombamento'", "'Cisalhamento (N2)'", "'Folga do stub'", "'Economia'"):
+        assert eixo in v, eixo
+    for cor in ("#2563EB", "#7C3AED", "#D97706", "#0EA5E9"):
+        assert cor in v, cor
+    assert "VMAX = 2" in v and "'data-dica'" in v and "strokeDasharray" in v
+    assert "sigma_admissivel_kgf_cm2, r.sigma_solicitante_kgf_cm2" in v, "compressão do tubulão = σ adm ÷ σ sol"
+    assert "r.N2_Vc_kgf + r.N2_Vsw_kgf, r.N2_Vd_kgf" in v, "cisalhamento da sapata = (Vc + Vsw) ÷ Vd"
+    assert "this.stubRecob(run, solo)" in v and "stub / 100" in v
+    assert "this.fsMinSolo(" in v and "this.geralSolo(" in v
+    # valor ausente nunca vira NaN: ponto no centro e "—"
+    assert "num(val) ? val : 0" in v and "x == null ? '—'" in v
+    # solo escolhido é estado de tela: não vai no projeto salvo
+    exclui = re.search(r"const \{(.*?)\.\.\.rest \}", _metodo("dadosProjeto")).group(1)
+    assert "cmpSolo" in exclui
+    assert "'cmpSolo'" in _metodo("restaurar")
+    assert "const radar = this.radarVals(s, sruns, solosCmp)" in _metodo("renderVals0")

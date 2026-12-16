@@ -1564,6 +1564,55 @@ label{justify-content:space-between}
         </div>
       </div>
     </sc-if>
+
+    <sc-if value="{{ temRadar }}">
+      <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-bottom:1px solid var(--ax-borda)">
+          <span style="font:600 13px 'Inter',sans-serif">Radar das soluções <span style="font:400 11px 'Inter',sans-serif;color:var(--ax-texto3)">· cálculos marcados, por solo</span></span>
+          <div style="margin-left:auto;display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{ radarSolos }}" as="rs"><button sc-camel-on-click="{{ rs.onClick }}" style="height:28px;padding:0 12px;border-radius:14px;border:1px solid {{ rs.bd }};background:{{ rs.bg }};color:{{ rs.c }};font:500 12px 'Inter',sans-serif;white-space:nowrap">{{ rs.t }}</button></sc-for>
+          </div>
+        </div>
+        <div style="padding:10px 16px 0;font:400 11.5px/1.5 'Inter',sans-serif;color:var(--ax-texto2)">{{ radarNota }}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;padding:14px 16px 16px;align-items:start">
+          <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+            {{ radarSvg }}
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2)">
+              <sc-for list="{{ radarLeg }}" as="lg"><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:3px;border-radius:2px;background:{{ lg.cor }}"></span>{{ lg.t }}</span></sc-for>
+              <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:14px;height:0;border-top:2px dashed var(--ax-erro)"></span>1,0 (limite)</span>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+            <div style="border:1px solid var(--ax-borda);border-radius:8px;overflow:hidden">
+              <div style="padding:8px 12px;background:var(--ax-cab);font:600 12px 'JetBrains Mono',monospace">Solo {{ radarSoloNome }}</div>
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) 56px 78px 88px;gap:0 10px;padding:6px 12px;border-top:1px solid var(--ax-borda);font:600 11px 'Inter',sans-serif;color:var(--ax-texto2)">
+                <span>Cálculo</span><span style="text-align:right">FS mín</span><span style="text-align:right">Concreto</span><span>Situação</span>
+              </div>
+              <sc-for list="{{ radarRows }}" as="rr">
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) 56px 78px 88px;gap:0 10px;align-items:center;padding:7px 12px;border-top:1px solid var(--ax-borda)">
+                  <span style="display:flex;align-items:center;gap:7px;min-width:0"><span style="width:10px;height:10px;border-radius:50%;background:{{ rr.cor }};flex:none"></span><span style="font:500 12px 'JetBrains Mono',monospace;overflow-wrap:anywhere">{{ rr.nome }}</span></span>
+                  <span style="text-align:right;font:500 12.5px 'JetBrains Mono',monospace">{{ rr.fs }}</span>
+                  <span style="text-align:right;font:400 12.5px 'JetBrains Mono',monospace">{{ rr.conc }}</span>
+                  <span><span style="padding:1px 8px;border-radius:9999px;border:1px solid {{ rr.seloBd }};background:{{ rr.seloBg }};color:{{ rr.seloC }};font:600 10.5px/1.5 'Inter',sans-serif;white-space:nowrap">{{ rr.selo }}</span></span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="overflow-x:auto;border:1px solid var(--ax-borda);border-radius:8px">
+              <div style="display:grid;grid-template-columns:{{ radarEixosCols }};gap:0 10px;padding:6px 12px;background:var(--ax-cab);font:600 11px 'Inter',sans-serif;color:var(--ax-texto2)">
+                <span>Eixo (1,0 = limite)</span>
+                <sc-for list="{{ radarEixosHead }}" as="eh"><span style="display:flex;align-items:flex-start;gap:5px;min-width:0"><span style="width:8px;height:8px;margin-top:3px;border-radius:50%;background:{{ eh.cor }};flex:none"></span><span style="overflow-wrap:anywhere">{{ eh.t }}</span></span></sc-for>
+              </div>
+              <sc-for list="{{ radarEixosRows }}" as="er">
+                <div style="display:grid;grid-template-columns:{{ radarEixosCols }};gap:0 10px;padding:6px 12px;border-top:1px solid var(--ax-borda)">
+                  <span style="font:400 12px 'Inter',sans-serif;color:var(--ax-texto2)">{{ er.e }}</span>
+                  <sc-for list="{{ er.cells }}" as="ec"><span style="font:500 12px 'JetBrains Mono',monospace;color:{{ ec.c }}">{{ ec.t }}</span></sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </section>
+    </sc-if>
   </div>
   </sc-if>
   <sc-if value="{{ isDoc }}">
@@ -1691,7 +1740,7 @@ class Component extends DCLogic {
         m.torres = m.torres.map(t => this.normT(t));
         if (!m.tipifLT || typeof m.tipifLT !== 'object' || Array.isArray(m.tipifLT)) m.tipifLT = {};
         // estado do Python e da tela: não vem do arquivo
-        ['tipifOk', 'tipifErro', 'dxfOk', 'dxfErro', 'tipifUi'].forEach(k => { delete m[k]; });
+        ['tipifOk', 'tipifErro', 'dxfOk', 'dxfErro', 'tipifUi', 'cmpSolo'].forEach(k => { delete m[k]; });
         return m;
       }
     } catch (e) {}
@@ -1724,7 +1773,7 @@ class Component extends DCLogic {
 
   // ---------- projeto em arquivo (.json) ----------
   dadosProjeto() {
-    const { py, pyMsg, rodando, erro, preview, motOk, projMsg, imp, sisCarga, autorDet, dimNivel, tema, otima, tipifUi, tipifOk, tipifErro, dxfOk, dxfErro, ...rest } = this.state;
+    const { py, pyMsg, rodando, erro, preview, motOk, projMsg, imp, sisCarga, autorDet, dimNivel, tema, otima, tipifUi, cmpSolo, tipifOk, tipifErro, dxfOk, dxfErro, ...rest } = this.state;
     rest.runs = (rest.runs || []).slice(0, 15).map(r => Object.assign({}, r, { log: (r.log || []).slice(-50) }));
     return rest;
   }
@@ -1755,7 +1804,7 @@ class Component extends DCLogic {
         if (!window.confirm('Abrir "' + f.name + '"?\n\nOs dados atuais serão substituídos. Se precisar deles, salve o projeto atual antes.')) return;
         const novo = this.restaurar(s);
         if (novo.torres.length !== s.torres.length) throw new Error('não foi possível ler as estruturas do arquivo');
-        this.setState(Object.assign(novo, { preview: null, erro: null, tipifUi: {} }));
+        this.setState(Object.assign(novo, { preview: null, erro: null, tipifUi: {}, cmpSolo: null }));
         this.avisoProj('Projeto aberto: ' + f.name);
       } catch (e) {
         this.avisoProj('Não foi possível abrir: ' + ((e && e.message) || e));
@@ -1858,7 +1907,7 @@ class Component extends DCLogic {
         background: '#1d1f21', color: '#fff', font: "600 12px 'Inter',sans-serif", padding: '5px 9px', borderRadius: 6, whiteSpace: 'nowrap', boxShadow: '0 2px 8px rgba(0,0,0,.25)' } }, dica.t) : null;
       return R.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
         zoom ? R.createElement('span', { style: { font: "11.5px 'Inter',sans-serif", color: '#6b6f74' } }, 'Roda do mouse: zoom · arrastar (botão esquerdo ou roda pressionada): mover · duplo clique (botão esquerdo ou roda): voltar ao gráfico inteiro') : null,
-        R.createElement('div', { ref, style: { position: 'relative', cursor: zoom ? 'grab' : 'zoom-in', touchAction: zoom ? 'none' : 'auto', userSelect: 'none' } }, el, etq));
+        R.createElement('div', { ref, style: { position: 'relative', cursor: zoom ? 'grab' : (p.cursor || 'zoom-in'), touchAction: zoom ? 'none' : 'auto', userSelect: 'none' } }, el, etq));
     };
     return this._GrafZoom;
   }
@@ -3540,6 +3589,80 @@ class Component extends DCLogic {
   }
   imprimir = () => { const w = this._frame && this._frame.contentWindow; if (w) { w.focus(); w.print(); } };
 
+  // radar das soluções (aba Comparar): um polígono por cálculo marcado, no solo escolhido; eixos em que 1,0 = limite.
+  // FS como na tabela do Resumo (resultado do autor do cálculo): compressão (tubulão: σ adm ÷ σ sol), arrancamento,
+  // tombamento e cisalhamento do N2 (sapata: (Vc + Vsw) ÷ Vd); folga do stub = menor distância à face ÷ 100 mm;
+  // economia = menor concreto em G máx (última linha dos quantitativos, por fundação) entre os marcados ÷ o deste cálculo.
+  // Escala até 2 (acima fica na borda, o valor real vai na etiqueta e na tabela); valor ausente = ponto no centro e "—".
+  radarVals(s, sruns, solosCmp) {
+    const vazio = { temRadar: false, radarSolos: [], radarSoloNome: '', radarNota: '', radarSvg: null, radarLeg: [], radarRows: [], radarEixosCols: '', radarEixosHead: [], radarEixosRows: [] };
+    if (!s || s.tela !== 'comparar' || !sruns || !sruns.length || !solosCmp || !solosCmp.length) return vazio;
+    const h = React.createElement, f = this.fmt.bind(this), num = v => typeof v === 'number' && isFinite(v);
+    const CORES = ['#2563EB', '#7C3AED', '#D97706', '#0EA5E9'], ORD = ['I', 'II', 'III', 'IV', 'V'];
+    const pos = n => { const i = ORD.indexOf(String(n)); return i < 0 ? ORD.length : i; };
+    const solos = solosCmp.slice().sort((a, b) => pos(a) - pos(b));
+    const solo = solos.indexOf(s.cmpSolo) >= 0 ? s.cmpSolo : solos[0];
+    const EIXOS = ['Compressão', 'Arrancamento', 'Tombamento', 'Cisalhamento (N2)', 'Folga do stub', 'Economia'];
+    const div = (a, b) => num(a) && num(b) && b > 0 ? a / b : null;
+    const conc = run => { const q = ((run.res || {}).quantitativos || {})[solo], l = q && q.linhas && q.linhas.length ? q.linhas[q.linhas.length - 1] : null; return l && num(l.concreto_m3) && l.concreto_m3 > 0 ? l.concreto_m3 : null; };
+    const concs = sruns.map(run => ((run.res || {}).resultados || {})[solo] ? conc(run) : null), cOk = concs.filter(num);
+    const cMin = cOk.length ? Math.min.apply(null, cOk) : null;
+    const series = sruns.map((run, i) => {
+      const r = ((run.res || {}).resultados || {})[solo] || null, sap = run.ft === 'sap' || !!(r && r.sap);
+      const nome = run.torreNome + ' · ' + run.entrada.tipo_fundacao + ' · ' + new Date(run.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      let stub = null;
+      if (r) { try { const R = this.stubRecob(run, solo); stub = R && num(R.min) ? R.min : null; } catch (e) { stub = null; } }
+      const fs = v => num(v) ? v : null;
+      const v = !r ? [null, null, null, null, null, null] : [
+        sap ? fs(r.FS_compressao_min) : div(r.sigma_admissivel_kgf_cm2, r.sigma_solicitante_kgf_cm2),
+        fs(sap ? r.FS_arrancamento_min : r.fs_arrancamento),
+        fs(sap ? r.FS_tombamento_min : r.fs_tombamento),
+        sap ? (num(r.N2_Vc_kgf) && num(r.N2_Vsw_kgf) ? div(r.N2_Vc_kgf + r.N2_Vsw_kgf, r.N2_Vd_kgf) : null) : fs(r.fs_cisalhamento),
+        stub == null ? null : stub / 100,
+        concs[i] != null && cMin != null ? cMin / concs[i] : null];
+      const txt = v.map((x, k) => x == null ? '—' : f(x, 2) + (k === 4 ? ' (' + f(stub, 0) + ' mm)' : k === 5 ? ' (' + f(concs[i], 2) + ' m³)' : ''));
+      const st = !r ? [] : [r.compressao, r.arrancamento, r.tombamento, sap ? null : r.cisalhamento, stub != null && stub < 0 ? 'REVER' : null, null];
+      return { run, r, cor: CORES[i % CORES.length], nome, v, txt, st };
+    });
+    const W = 400, H = 320, cx = 200, cy = 160, RAIO = 108, VMAX = 2, n = EIXOS.length;
+    const P = (k, val) => { const a = -Math.PI / 2 + k * 2 * Math.PI / n, rr = Math.max(0, Math.min(num(val) ? val : 0, VMAX)) / VMAX * RAIO; return [cx + rr * Math.cos(a), cy + rr * Math.sin(a)]; };
+    const pts = vals => vals.map((x, k) => P(k, x).map(c => c.toFixed(1)).join(',')).join(' ');
+    const els = [], marcas = [], hits = [];
+    [0.5, 1, 1.5, 2].forEach(q => els.push(h('polygon', { key: 'an' + q, points: pts(EIXOS.map(() => q)), fill: 'none', strokeWidth: q === 1 ? 1.6 : 1, strokeDasharray: q === 1 ? '5 4' : null, style: { stroke: q === 1 ? 'var(--ax-erro)' : 'var(--ax-borda)' } })));
+    EIXOS.forEach((e, k) => {
+      const [x1, y1] = P(k, VMAX), tx = cx + (x1 - cx) * 1.16, ty = cy + (y1 - cy) * 1.16, dx = tx - cx;
+      els.push(h('line', { key: 'ei' + k, x1: cx, y1: cy, x2: x1, y2: y1, strokeWidth: 1, style: { stroke: 'var(--ax-borda)' } }));
+      els.push(h('text', { key: 'et' + k, x: tx, y: ty + (Math.abs(dx) < 1 ? (ty < cy ? -2 : 10) : 4), textAnchor: Math.abs(dx) < 1 ? 'middle' : dx > 0 ? 'start' : 'end', style: { fill: 'var(--ax-texto2)', font: "500 11px 'Inter',sans-serif" } }, e));
+    });
+    [1, 2].forEach(q => { const [x, y] = P(0, q); els.push(h('text', { key: 'av' + q, x: x + 4, y: y + 11, style: { fill: 'var(--ax-texto3)', font: "500 9.5px 'JetBrains Mono',monospace" } }, f(q, 1))); });
+    series.forEach((sr, i) => {
+      if (!sr.r) return;
+      els.push(h('polygon', { key: 'p' + i, points: pts(sr.v), fill: sr.cor, fillOpacity: 0.12, stroke: sr.cor, strokeWidth: 2, strokeLinejoin: 'round' }));
+      sr.v.forEach((x, k) => {
+        const [px, py] = P(k, x), dica = sr.nome + ' · ' + EIXOS[k] + ': ' + sr.txt[k] + (num(x) && x > VMAX ? ' (fora da escala, no 2,0)' : '');
+        marcas.push(h('circle', { key: 'm' + i + '_' + k, cx: px, cy: py, r: 3.6, fill: sr.cor, strokeWidth: 1.2, style: { stroke: 'var(--ax-card)' } }));
+        hits.push(h('circle', { key: 'h' + i + '_' + k, cx: px, cy: py, r: 9, fill: 'transparent', 'data-dica': dica }));
+      });
+    });
+    const svg = h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', style: { display: 'block', maxWidth: 460, margin: '0 auto', overflow: 'visible' } }, els.concat(marcas, hits));
+    const SEL = { ok: ['var(--ax-sucesso-suave)', 'var(--ax-sucesso)', 'transparent'], nok: ['var(--ax-erro-suave)', 'var(--ax-erro)', 'transparent'], sem: ['var(--ax-cab)', 'var(--ax-texto2)', 'var(--ax-borda)'] };
+    return {
+      temRadar: true, radarSoloNome: solo,
+      radarSolos: solos.map(nm => Object.assign({ t: 'Solo ' + nm, onClick: () => this.setState({ cmpSolo: nm }) }, this.chip(nm === solo))),
+      radarNota: 'Cada eixo é uma verificação no solo ' + solo + ', com o resultado do cálculo (o mesmo do Resumo): FS de compressão (tubulão: σ adm ÷ σ sol), arrancamento, tombamento e cisalhamento do N2 (sapata: (Vc + Vsw) ÷ Vd); folga do stub = menor distância do stub à face do concreto ÷ 100 mm; economia = menor concreto em G máx entre os marcados ÷ o deste cálculo (1,0 = o mais econômico). Tracejado vermelho = 1,0. Acima de 2 o ponto fica na borda; o valor real aparece ao passar o mouse e na tabela.',
+      radarSvg: h(this.GrafZoom, { key: 'radar' + solo + '|' + sruns.map(r => r.id).join(','), zoom: false, cursor: 'default', desenhar: () => svg }),
+      radarLeg: series.map(sr => ({ cor: sr.cor, t: sr.nome + (sr.r ? '' : ' (sem o solo ' + solo + ')') })),
+      radarRows: series.map(sr => {
+        const k = !sr.r ? 'sem' : this.geralSolo(sr.r) === 'ATENDE' ? 'ok' : 'nok', fm = sr.r ? this.fsMinSolo(sr.r) : null, i = series.indexOf(sr);
+        return { cor: sr.cor, nome: sr.nome, fs: fm == null ? '—' : f(fm, 2), conc: concs[i] == null ? '—' : f(concs[i], 2) + ' m³',
+          selo: k === 'sem' ? 'sem o solo' : k === 'ok' ? 'atende' : 'não atende', seloBg: SEL[k][0], seloC: SEL[k][1], seloBd: SEL[k][2] };
+      }),
+      radarEixosCols: 'minmax(120px,1.2fr) repeat(' + series.length + ',minmax(84px,1fr))',
+      radarEixosHead: series.map(sr => ({ cor: sr.cor, t: sr.nome })),
+      radarEixosRows: EIXOS.map((e, k) => ({ e, cells: series.map(sr => ({ t: sr.txt[k], c: sr.st[k] ? this.cor(sr.st[k]) : 'var(--ax-texto)' })) }))
+    };
+  }
+
   // ---------- render ----------
   renderVals() {
     try { return this.renderVals0(); }
@@ -3809,6 +3932,8 @@ class Component extends DCLogic {
       head: [{ t: 'Grandeza', s: '' }].concat(sruns.map(r => ({ t: r.torreNome + ' · ' + r.entrada.tipo_fundacao, s: (r.tipNome ? r.tipNome + ' · ' : '') + (r.sistema ? r.sistema.slice(0, 3) + '. · ' : '') + new Date(r.t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) }))),
       blocos: solosCmp.map(n => ({ solo: n, rows: metr.map(([m, fn]) => ({ m, cells: sruns.map(run => { const r = run.res.resultados[n]; const c = r ? fn(r, run, n) : { t: '—' }; return { t: c.t, c: c.c || 'var(--ax-texto)', w: c.w || 400 }; }) })) }))
     };
+    // radar: só montado com a tela Comparar aberta e ao menos um cálculo marcado
+    const radar = this.radarVals(s, sruns, solosCmp);
 
     return Object.assign({
       alternarTema: () => { const nt = this.temaAtual() === 'escuro' ? 'claro' : 'escuro'; try { localStorage.setItem('fundacoes_tema', nt); } catch (e) {} this.setState({ tema: nt }); },
@@ -3876,7 +4001,7 @@ class Component extends DCLogic {
       semRunTorre: !this.runAtual(), prevBg: this.runAtual() ? 'var(--ax-primaria)' : 'var(--ax-texto3)',
       docHint: this.runAtual() ? 'A memória usa o cálculo mais recente da torre ' + T.nome + ' (ou o selecionado em Fundações).' : 'Rode um cálculo em Fundações para a torre ' + T.nome + ' antes de gerar a memória.',
       hasPreview: !!s.preview, previewHtml: s.preview || '', frameRef: el => { this._frame = el; }, fecharPreview: () => this.setState({ preview: null }), imprimir: this.imprimir
-    }, out, this.tipifVals(s, linhaT));
+    }, out, this.tipifVals(s, linhaT), radar);
   }
 }
 </script>
