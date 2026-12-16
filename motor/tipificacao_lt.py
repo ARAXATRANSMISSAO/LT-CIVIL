@@ -22,7 +22,8 @@ FT = {"T": "tsb", "TB": "tcb", "S": "sap"}
 def _norm(v):
     if v is None:
         return ""
-    s = unicodedata.normalize("NFD", str(v))
+    s = str(v).replace("\u00ba", "\u00b0").replace("\u00aa", "a")  # "Nº" (ordinal) vale como "N°" (grau)
+    s = unicodedata.normalize("NFD", s)
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
     return re.sub(r"\s+", " ", s).strip().lower()
 
@@ -196,14 +197,17 @@ def ler_tipificacao(conteudo):
         wb = openpyxl.load_workbook(io.BytesIO(conteudo), read_only=True, data_only=True)
     except Exception as e:
         raise ValueError("Não foi possível abrir o arquivo como planilha .xlsx/.xlsm: %s" % e)
-    ws = _achar_aba(wb, ABA)
-    if ws is None:
-        raise ValueError("A planilha não tem a aba 'Tipif.'")
-    linhas = _linhas(ws)
-    if len(linhas) < 3:
-        raise ValueError("A aba 'Tipif.' não tem dados")
-    col, nspt, fund = _mapear(linhas[0], linhas[1], avisos)
-    zmap = _z_terreno(wb, avisos)
+    try:
+        ws = _achar_aba(wb, ABA)
+        if ws is None:
+            raise ValueError("A planilha não tem a aba 'Tipif.'")
+        linhas = _linhas(ws)
+        if len(linhas) < 3:
+            raise ValueError("A aba 'Tipif.' não tem dados")
+        col, nspt, fund = _mapear(linhas[0], linhas[1], avisos)
+        zmap = _z_terreno(wb, avisos)
+    finally:
+        wb.close()
 
     def cel(r, k):
         i = col.get(k)
