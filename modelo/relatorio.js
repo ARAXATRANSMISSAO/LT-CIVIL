@@ -45,9 +45,21 @@
     const R = n => res.resultados[n];
     const TB = run.ft === 'tcb', nomeF = run.tipo || 'Tubulão sem base', nomeFl = nomeF.toLowerCase();
     // autor escolhido para a compressão (aba Autores → "Usar no relatório"); Alonso troca a metodologia e os valores
-    const ALONSO = ((run.autoresRelIds || {}).compressao) === 'alonso';
-    const AL = n => { const a = ((R(n) || {}).autores || {}).compressao || {}, k = Object.keys(a).find(x => /\.compressao\.alonso$/.test(x)); return k ? a[k] : {}; };
-    const AL_ST = x => (x.nao_aplica || x.erro ? 'NÃO SE APLICA' : x.atende === 'NÃO ATENDE' ? 'REVER' : x.atende || '—');
+    // autor escolhido por esforço (aba Autores → "Usar no relatório"): fora do padrão, metodologia e valores passam a ser os dele
+    const RELID = run.autoresRelIds || {}, PADRAO = { compressao: 'terzaghi', tombamento: 'broms', arrancamento: 'biarez' };
+    const curto = id => { const k = String(id).split('.').pop(); return k === 'broms_planilha' ? 'broms' : k; };
+    const AUT = (esf, n) => { const a = ((R(n) || {}).autores || {})[esf] || {}, k = Object.keys(a).find(x => curto(x) === RELID[esf]); return k ? a[k] : {}; };
+    const OUTRO = esf => !!RELID[esf] && RELID[esf] !== PADRAO[esf];
+    const AST = x => (x.nao_aplica || x.erro ? 'NÃO SE APLICA' : x.atende === 'NÃO ATENDE' ? 'REVER' : x.atende || '—');
+    const ALONSO = RELID.compressao === 'alonso', AL = n => AUT('compressao', n), AL_ST = AST;
+    const TOMB = OUTRO('tombamento') ? RELID.tombamento : null, TO = n => AUT('tombamento', n), WINK = /^winkler/.test(TOMB || '');
+    const metaAut = esf => { for (const n of solos) { const x = AUT(esf, n); if (x.autor || x.passos) return x; } return {}; };
+    const nomeAut = esf => ((metaAut(esf).autor || {}).nome) || RELID[esf];
+    const naTxt = (esf, nome) => { const na = solos.filter(n => AUT(esf, n).nao_aplica || AUT(esf, n).erro); return na.length ? P('Solo(s) ' + na.map(E).join(', ') + ': ' + E(nome) + ' não aplicável — ' + E(AUT(esf, na[0]).nao_aplica || AUT(esf, na[0]).erro) + '.') : ''; };
+    // autor sem texto próprio no relatório: fórmulas (passos) do motor e tabela com hipótese, FS e situação
+    const metodoGenerico = esf => { const x = metaAut(esf); B.push(P('Adotou-se o método ' + E(nomeAut(esf)) + ((x.autor || {}).fonte ? ' (' + E(x.autor.fonte) + ')' : '') + ':')); (x.passos || []).forEach(p => B.push(EQ(E(p)))); };
+    const tabelaGenerica = (esf, cap) => { B.push(TT(cap + ' (' + E(nomeAut(esf)) + ')', [[(r, n) => AUT(esf, n).hipotese, 'Hipótese crítica', '-', null], [(r, n) => AUT(esf, n).fs, 'FS', '-', 2], [(r, n) => AST(AUT(esf, n)), 'Situação', '-', null]])); B.push(naTxt(esf, nomeAut(esf))); };
+    const resumoAut = (esf, r, n, padraoTxt) => { if (!OUTRO(esf)) return padraoTxt; const x = AUT(esf, n); return ST(AST(x)) + (x.fs != null ? ' (FS ' + F(x.fs) + ')' : x.detalhe && x.detalhe.y_max_mm != null ? ' (y ' + F(x.detalhe.y_max_mm, 1) + ' mm)' : ''); };
     const sub = s => String(s || '').replace(/\{torre\}/gi, torre).replace(/\{tipo\}/gi, tipo).replace(/\{fundacao\}/gi, nomeF.toUpperCase());
     const titulo = sub(doc.titulo || 'FUNDAÇÕES DAS TORRES – TORRE {torre}');
     const subtitulo = sub(doc.subtitulo || '{fundacao} – {torre}-{tipo}');
@@ -246,6 +258,7 @@
 
     B.push(H1('Referências'));
     const refs = ['Alonso, Urbano Rodriguez. Exercícios de fundações. São Paulo: Edgard Blücher, 1983;', 'Biarez J. and Barraud Y. – “The Use of Soil Mechanics Methods for Adapting Tower Foundations to Soil Conditions”, CIGRÉ 1968, 22-06;', 'Bowles J.E. – Foundation Analysis and Design – 1977;', 'Campos, João Carlos de – Elementos de fundações em concreto. São Paulo: Oficina de Textos, 2015;', 'Cintra, José Carlos A.; Aoki, Nelson; Albiero, José Henrique – Fundações diretas: projeto geotécnico. São Paulo: Oficina de Textos, 2011;', 'Garcia, O. C. – Influência da Qualidade da Compactação dos Reaterros na Capacidade de Carga de Fundações Submetidas a Esforços de Tração;', 'Pfeil W. – Dimensionamento do Concreto Armado à Flexão Composta – 1976;', 'Sabóia, Maciel e F. Costa – Fundações - Projeto de Suportes de Linhas de Transmissão - Novas Tecnologias e Confiabilidade (XI ERIAC);', 'Süssekind J. C. – Concreto Armado – Vol. II;'];
+    if (TOMB === 'broms_livro' || WINK) refs.push('Velloso, Dirceu de Alencar; Lopes, Francisco de Rezende – Fundações: critérios de projeto, investigação do subsolo, fundações superficiais, fundações profundas. São Paulo: Oficina de Textos, 2010;');
     if (doc.ref11) refs.push(E(doc.ref11));
     refs.push('– Torre Tipo ' + E(torre) + ' – Cálculo Estrutural' + (ent.stub.codigo ? ' – Stub ' + E(ent.stub.codigo) : '') + '.');
     refs.forEach((r, i) => B.push('<p class="ref">[' + (i + 1) + ']<span class="tab"></span>' + r + '</p>'));
@@ -276,7 +289,8 @@
     B.push(EQ('σ<sub>sol</sub> = (γ<sub>f</sub> · C + P<sub>fM</sub> − Q<sub>l</sub>) / A<sub>b</sub> &nbsp;≤&nbsp; σ<sub>adm</sub>'));
     B.push(EQ(TB ? 'Q<sub>l</sub> = τ · π · D<sub>f</sub> · (L − 1,5 · D<sub>b</sub>)' : 'Q<sub>l</sub> = τ · π · D · L'));
     if (TB) B.push(P('No tubulão com base, A<sub>b</sub> é a área da base alargada (π·D<sub>b</sub>²/4) e o peso próprio considera fuste, tronco de cone do alargamento e rodapé cilíndrico. O atrito lateral é desconsiderado no trecho de 1,5·D<sub>b</sub> acima da ponta.'));
-    if (ALONSO) {
+    if (OUTRO('compressao') && !ALONSO) metodoGenerico('compressao');
+    else if (ALONSO) {
       B.push(P('A tensão admissível foi obtida pelo método semi-empírico de Alonso [1], a partir do índice de resistência à penetração (N<sub>SPT</sub>) do solo. Adota-se o limite inferior da faixa de N<sub>SPT</sub> de cada tipo de solo, limitado a 20 (domínio de validade da expressão):'));
       B.push(EQ('σ<sub>adm</sub> = N<sub>SPT</sub> / 3 &nbsp;(kgf/cm²) &nbsp;&nbsp;(≅ N<sub>SPT</sub> / 30 MPa) ; &nbsp; N<sub>SPT</sub> ≤ 20'));
       B.push(EQ('FS = σ<sub>adm</sub> / σ<sub>sol</sub> &nbsp;≥&nbsp; 1,0'));
@@ -287,16 +301,39 @@
       B.push(EQ('S<sub>q</sub> = 1 + tanϕ ; &nbsp; S<sub>c</sub> = 1 + N<sub>q</sub> / N<sub>c</sub> ; &nbsp; S<sub>γ</sub> = 0,6'));
     }
     B.push(H2('Verificação ao tombamento'));
-    B.push(P('O momento resistente, mobilizado pelo empuxo passivo do solo ao longo do comprimento enterrado, deverá ser superior ao momento solicitante oriundo da maior carga horizontal resultante:'));
-    B.push(EQ('M<sub>s</sub> = γ<sub>f</sub> · H<sub>R,máx</sub> · (L + G<sub>máx</sub>)'));
-    B.push(EQ('M<sub>r</sub> = ½ · D · γ<sub>t</sub> · L³ · K<sub>p</sub> ; &nbsp; K<sub>p</sub> = tan²(45° + ϕ/2)'));
-    B.push(EQ('FS = M<sub>r</sub> / M<sub>s</sub> &nbsp;&gt;&nbsp; 1,0'));
+    if (!TOMB) {
+      B.push(P('O momento resistente, mobilizado pelo empuxo passivo do solo ao longo do comprimento enterrado, deverá ser superior ao momento solicitante oriundo da maior carga horizontal resultante:'));
+      B.push(EQ('M<sub>s</sub> = γ<sub>f</sub> · H<sub>R,máx</sub> · (L + G<sub>máx</sub>)'));
+      B.push(EQ('M<sub>r</sub> = ½ · D · γ<sub>t</sub> · L³ · K<sub>p</sub> ; &nbsp; K<sub>p</sub> = tan²(45° + ϕ/2)'));
+      B.push(EQ('FS = M<sub>r</sub> / M<sub>s</sub> &nbsp;&gt;&nbsp; 1,0'));
+    } else if (TOMB === 'broms_livro') {
+      B.push(P('A carga horizontal de ruptura do tubulão (H<sub>u</sub>) foi obtida pelo método de Broms, conforme Velloso e Lopes (cap. 15), considerando o fuste como estaca curta (ruptura do solo) e como estaca longa (formação de rótula plástica no fuste), adotando-se o menor valor. Em solos com coesão e atrito, adota-se o menor entre os modelos de areia e de argila (S<sub>u</sub> = c):'));
+      B.push(EQ('Areia, estaca curta: &nbsp; H<sub>u</sub> = 0,5 · γ′ · B · L³ · K<sub>p</sub> / (e + L)'));
+      B.push(EQ('Areia, estaca longa: &nbsp; H<sub>u</sub> · (e + 0,55 · √(H<sub>u</sub> / (γ′ · B · K<sub>p</sub>))) = M<sub>u</sub>'));
+      B.push(EQ('Argila: &nbsp; H<sub>u</sub> · (e + 1,5·B + 0,5·z<sub>0</sub>) = 2,25 · B · S<sub>u</sub> · (L − 1,5·B − z<sub>0</sub>)² ; &nbsp; z<sub>0</sub> = H<sub>u</sub> / (9 · S<sub>u</sub> · B)'));
+      B.push(EQ('FS = H<sub>u</sub> / (γ<sub>f</sub> · H<sub>R</sub>) &nbsp;≥&nbsp; 1,0'));
+      B.push(ONDE([['B', 'diâmetro do fuste'], ['e', 'altura de aplicação da carga acima do terreno (G<sub>máx</sub>)'], ['M<sub>u</sub>', 'momento resistente último do fuste com a armadura adotada'], ['H<sub>R</sub>', 'resultante horizontal da hipótese, √(T² + L²)']]));
+    } else if (TOMB === 'broms_mod') {
+      B.push(P('O comprimento mínimo de embutimento (L<sub>mín</sub>) foi obtido pelo método de Broms modificado para solos coesivos, conforme a planilha de cálculo de referência da ARAXA, com c<sub>u</sub> igual à coesão do solo. O fator de segurança é a relação entre o comprimento enterrado e o comprimento mínimo:'));
+      B.push(EQ('λ = c<sub>u</sub> · D ; &nbsp; A = 33 · λ · D / 2 ; &nbsp; H<sub>R</sub> = γ<sub>f</sub> · H'));
+      B.push(EQ('1ª hipótese (A ≤ H<sub>R</sub>): &nbsp; L<sub>mín</sub> = f + 2 · √(H<sub>R</sub> · (G + f − y<sub>p</sub>) / (9λ))'));
+      B.push(EQ('2ª hipótese (A &gt; H<sub>R</sub>): &nbsp; L<sub>mín</sub> = 3D − Q / (9λ) + 2h ; &nbsp; Q = A − H<sub>R</sub>'));
+      B.push(EQ('4ª hipótese: &nbsp; L<sub>mín</sub> = 3D'));
+      B.push(EQ('FS = L<sub>ent</sub> / L<sub>mín</sub> &nbsp;&gt;&nbsp; 1,0'));
+    } else if (WINK) {
+      B.push(P('O tubulão foi analisado como viga elástica (EI = E<sub>ci</sub> · π · D⁴ / 64, E<sub>ci</sub> = 5600 · √f<sub>ck</sub>) apoiada em molas horizontais (hipótese de Winkler) a cada metro abaixo do terreno, com topo e ponta livres e a carga horizontal aplicada no topo do concreto, conforme Velloso e Lopes (cap. 15). O critério de aceitação é o deslocamento horizontal máximo do fuste:'));
+      B.push(EQ('Areia e argila mole: &nbsp; K = n<sub>h</sub> · z · Δz ; &nbsp; argila rija a dura: &nbsp; K = k<sub>h</sub> · B · Δz'));
+      B.push(EQ('y<sub>máx</sub> &nbsp;≤&nbsp; 25 mm'));
+    } else metodoGenerico('tombamento');
+    if (OUTRO('arrancamento')) { B.push(H2('Verificação ao arrancamento')); metodoGenerico('arrancamento'); }
+    else {
     B.push(H2('Verificação ao arrancamento (Método de Grenoble)'));
     B.push(P('A capacidade de carga de ruptura à tração do tubulão, considerando ruptura generalizada ao longo do fuste, é dada por:'));
     if (TB) { B.push(EQ('Q<sub>rt</sub> = Q<sub>b</sub> + Q<sub>f</sub> + P<sub>fm</sub>')); B.push(EQ('Q<sub>b</sub> = (A<sub>b</sub> − A<sub>f</sub>) · F<sub>b</sub> · C<sub>b</sub> · (γ<sub>t</sub> · L<sub>e</sub> · tanϕ + c)')); B.push(EQ('Q<sub>f</sub> = π · D<sub>f</sub> · L<sub>e</sub> · ( c · M<sub>c</sub> + γ<sub>t</sub> · L<sub>e</sub> · M<sub>ϕγ</sub> ) ; &nbsp; L<sub>e</sub> = L<sub>f</sub> + L<sub>a</sub>/2')); }
     else B.push(EQ('Q<sub>rt</sub> = π · D · L · ( c · M<sub>c</sub> + γ<sub>t</sub> · L · M<sub>ϕγ</sub> + q<sub>0</sub> · M<sub>q</sub> ) + P<sub>fm</sub>'));
     B.push(P('Os coeficientes de capacidade de carga M<sub>c</sub>, M<sub>ϕγ</sub> e M<sub>q</sub> são obtidos em função do ângulo de atrito interno do solo (ϕ) e da profundidade relativa L/R, para um ângulo de ruptura α = −ϕ/8, conforme Biarez e Barraud [2]. Para solos submersos, o peso específico do concreto é reduzido em 1000 kgf/m³ no cálculo de P<sub>fm</sub>. A relação entre a capacidade de carga à tração e a tração máxima de cálculo deverá satisfazer:'));
     B.push(EQ('Q<sub>rt</sub> &nbsp;≥&nbsp; T<sub>d</sub> = γ<sub>f</sub> · T'));
+    }
     B.push(H2('Cálculo da armadura do fuste'));
     B.push(P('Os esforços de cálculo no fuste são obtidos para cada hipótese de carga, considerando a posição do ponto de momento máximo abaixo do terreno e a excentricidade vertical decorrente da inclinação do stub (expressão da planilha de referência):'));
     B.push(EQ('N<sub>d</sub> = γ<sub>f</sub> · V'));
@@ -342,7 +379,8 @@
       ['Ângulo real β', '°', F(st.angulo_real_graus, 3)], ['Projeção real E', 'mm', F(st.projecao_real_mm, 2)], ['Inclinação real', '%', F(st.inclinacao_real_percentual, 3)], ['Excentricidade vertical e<sub>v</sub>', 'mm', F(res.excentricidade_vertical_mm, 3)]], { left: true, cols: ['56%', '14%', '30%'] }));
     B.push(H2('Verificação à compressão'));
     B.push(TT('Fatores de capacidade de carga', [[r => r.fatores.tan_phi, 'tan ϕ', '-', 4], [r => r.fatores.Nq, 'N<sub>q</sub>', '-', 3], [r => r.fatores.Nc, 'N<sub>c</sub>', '-', 3], [r => r.fatores.Ngamma, 'N<sub>γ</sub>', '-', 3], [r => r.fatores.Sq, 'S<sub>q</sub>', '-', 3], [r => r.fatores.Sc, 'S<sub>c</sub>', '-', 3], [r => r.fatores.Sgamma, 'S<sub>γ</sub>', '-', 2], [r => r.fatores.Kp, 'K<sub>p</sub>', '-', 3]]));
-    if (ALONSO) {
+    if (OUTRO('compressao') && !ALONSO) tabelaGenerica('compressao', 'Verificação à compressão');
+    else if (ALONSO) {
       const d = n => AL(n).detalhe || {};
       B.push(TT('Verificação à compressão (Alonso)', [[(r, n) => d(n).N_usado, 'N<sub>SPT</sub> adotado', 'golpes', 0], [(r, n) => d(n).sigma_sol_kgf_cm2, 'σ<sub>sol</sub>', 'kgf/cm²', 2],
         [(r, n) => d(n).sigma_adm_kgf_cm2, 'σ<sub>adm</sub> = N<sub>SPT</sub>/3', 'kgf/cm²', 2], [(r, n) => AL(n).fs, 'FS', '-', 2], [(r, n) => AL_ST(AL(n)), 'Situação', '-', null]]));
@@ -351,9 +389,25 @@
       if (solos.some(n => (d(n).sigma_sol_kgf_cm2 || 0) <= 0 && !AL(n).nao_aplica)) B.push(P('Onde σ<sub>sol</sub> ≤ 0, o atrito lateral resiste a toda a carga e não há compressão na base.'));
     } else B.push(TT('Verificação à compressão', [['sigma_solicitante_kgf_cm2', 'σ<sub>sol</sub>', 'kgf/cm²', 2], ['sigma_admissivel_kgf_cm2', 'σ<sub>adm</sub>', 'kgf/cm²', 2], ['compressao', 'Situação', '-', null]]));
     B.push(H2('Verificação ao tombamento'));
-    B.push(TT('Verificação ao tombamento', [['momento_solicitante_kgfm', 'M<sub>s</sub>', 'kgf·m', 1], ['momento_resistente_kgfm', 'M<sub>r</sub>', 'kgf·m', 1], ['fs_tombamento', 'FS', '-', 2], ['tombamento', 'Situação', '-', null]]));
+    const dT = n => TO(n).detalhe || {};
+    if (TOMB === 'broms_livro') {
+      B.push(TT('Verificação ao tombamento (Broms, Velloso e Lopes)', [[(r, n) => TO(n).hipotese, 'Hipótese crítica', '-', null], [(r, n) => dT(n).caso ? 'estaca ' + dT(n).caso : '—', 'Caso que governa', '-', null], [(r, n) => dT(n).modelo_solo, 'Modelo de solo', '-', null],
+        [(r, n) => dT(n).Hu_curta_kgf, 'H<sub>u</sub> estaca curta', 'kgf', 0], [(r, n) => dT(n).Hu_longa_kgf, 'H<sub>u</sub> estaca longa', 'kgf', 0], [(r, n) => dT(n).Mu_kgfm, 'M<sub>u</sub> do fuste', 'kgf·m', 0], [(r, n) => dT(n).Hu_kgf, 'H<sub>u</sub> adotado', 'kgf', 0],
+        [(r, n) => dT(n).H_kgf, 'γ<sub>f</sub> · H<sub>R</sub>', 'kgf', 0], [(r, n) => TO(n).fs, 'FS', '-', 2], [(r, n) => AST(TO(n)), 'Situação', '-', null]]));
+      B.push(naTxt('tombamento', 'Broms (Velloso e Lopes)'));
+    } else if (TOMB === 'broms_mod') {
+      B.push(TT('Verificação ao tombamento (Broms modificado)', [[(r, n) => dT(n).caso, 'Caso', '-', null], [(r, n) => dT(n).cu_kgf_m2, 'c<sub>u</sub>', 'kgf/m²', 0], [(r, n) => dT(n).lambda_kgf_m, 'λ', 'kgf/m', 0], [(r, n) => dT(n).A_kgf, 'A', 'kgf', 0],
+        [(r, n) => dT(n).HR_max_kgf, 'H<sub>R,máx</sub>', 'kgf', 0], [(r, n) => dT(n).Lmin_m, 'L<sub>mín</sub>', 'm', 2], [(r, n) => dT(n).Lent_m, 'L<sub>ent</sub>', 'm', 2], [(r, n) => TO(n).fs, 'FS', '-', 2], [(r, n) => AST(TO(n)), 'Situação', '-', null]]));
+      B.push(naTxt('tombamento', 'Broms modificado'));
+    } else if (WINK) {
+      B.push(TT('Verificação ao tombamento (Winkler)', [[(r, n) => TO(n).hipotese, 'Hipótese crítica', '-', null], [(r, n) => dT(n).classe_solo ? String(dT(n).classe_solo).replace(/_/g, ' ') : '—', 'Classe do solo', '-', null], [(r, n) => dT(n).H_kgf, 'H', 'kgf', 0],
+        [(r, n) => dT(n).EI_kgfm2, 'EI', 'kgf·m²', 0], [(r, n) => dT(n).y_max_mm, 'y<sub>máx</sub>', 'mm', 1], [(r, n) => dT(n).y_limite_mm, 'y<sub>lim</sub>', 'mm', 0], [(r, n) => dT(n).M_max_kgfm, 'M<sub>máx</sub> no fuste', 'kgf·m', 0], [(r, n) => AST(TO(n)), 'Situação', '-', null]]));
+      B.push(naTxt('tombamento', nomeAut('tombamento')));
+    } else if (TOMB) tabelaGenerica('tombamento', 'Verificação ao tombamento');
+    else B.push(TT('Verificação ao tombamento', [['momento_solicitante_kgfm', 'M<sub>s</sub>', 'kgf·m', 1], ['momento_resistente_kgfm', 'M<sub>r</sub>', 'kgf·m', 1], ['fs_tombamento', 'FS', '-', 2], ['tombamento', 'Situação', '-', null]]));
     B.push(H2('Verificação ao arrancamento'));
-    B.push(TT('Verificação ao arrancamento (Grenoble)', [['tracao_solicitante_kgf', 'T<sub>d</sub>', 'kgf', 1]].concat(TB ? [['resistencia_base_kgf', 'Q<sub>b</sub>', 'kgf', 1], ['resistencia_fuste_kgf', 'Q<sub>f</sub>', 'kgf', 1], ['peso_proprio_min_kgf', 'P<sub>fm</sub>', 'kgf', 0]] : []).concat([ ['resistencia_arrancamento_kgf', 'Q<sub>rt</sub>', 'kgf', 2], ['fs_arrancamento', 'FS', '-', 2], ['arrancamento', 'Situação', '-', null]])));
+    if (OUTRO('arrancamento')) tabelaGenerica('arrancamento', 'Verificação ao arrancamento');
+    else B.push(TT('Verificação ao arrancamento (Grenoble)', [['tracao_solicitante_kgf', 'T<sub>d</sub>', 'kgf', 1]].concat(TB ? [['resistencia_base_kgf', 'Q<sub>b</sub>', 'kgf', 1], ['resistencia_fuste_kgf', 'Q<sub>f</sub>', 'kgf', 1], ['peso_proprio_min_kgf', 'P<sub>fm</sub>', 'kgf', 0]] : []).concat([ ['resistencia_arrancamento_kgf', 'Q<sub>rt</sub>', 'kgf', 2], ['fs_arrancamento', 'FS', '-', 2], ['arrancamento', 'Situação', '-', null]])));
     B.push(H2('Armadura do fuste'));
     B.push(H3('Esforços críticos'));
     B.push(TT('Esforços críticos de flexo-compressão e flexo-tração', [['hipotese_compressao_n1', 'Hipótese crítica de compressão', '-', null], ['Nd_compressao_kgf', 'N<sub>d</sub> compressão', 'kgf', 0], ['Md_compressao_kgfm', 'M<sub>d</sub> compressão (com M<sub>1d,mín</sub> e 2ª ordem)', 'kgf·m', 0],
@@ -381,7 +435,7 @@
       solos.map(n => { const r = R(n); return [n, r.quantidade_barras + ' Ø ' + F(r.bitola_longitudinal_mm, 1) + ' mm cada ' + F(r.espacamento_longitudinal_cm, 1) + ' cm', F(r.As_adotada_cm2, 2), F(r.utilizacao_n1, 2), F(r.transpasse_cm, 0), 'Ø ' + F(r.bitola_estribo_adotada_mm, 1) + ' mm cada ' + F(r.espacamento_estribo_adotado_cm, 0) + ' cm']; })));
     B.push(H2('Resumo das verificações'));
     B.push(TAB('Resumo das verificações por tipo de solo', ['Solo', 'Compressão', 'Tombamento', 'Arrancamento', 'Cisalhamento', 'Espaç. N1'],
-      solos.map(n => { const r = R(n); return [n, ALONSO ? ST(AL_ST(AL(n))) + (AL(n).fs != null ? ' (FS ' + F(AL(n).fs) + ')' : '') : ST(r.compressao), ST(r.tombamento) + ' (FS ' + F(r.fs_tombamento) + ')', ST(r.arrancamento) + ' (FS ' + F(r.fs_arrancamento) + ')', ST(r.cisalhamento) + ' (FS ' + F(r.fs_cisalhamento) + ')', ST(r.faixa_espacamento_n1)]; })));
+      solos.map(n => { const r = R(n); return [n, resumoAut('compressao', r, n, ST(r.compressao)), resumoAut('tombamento', r, n, ST(r.tombamento) + ' (FS ' + F(r.fs_tombamento) + ')'), resumoAut('arrancamento', r, n, ST(r.arrancamento) + ' (FS ' + F(r.fs_arrancamento) + ')'), ST(r.cisalhamento) + ' (FS ' + F(r.fs_cisalhamento) + ')', ST(r.faixa_espacamento_n1)]; })));
     B.push(H2('Tabelas de quantitativos'));
     B.push(P('As tabelas a seguir apresentam os quantitativos por fundação para cada tipo de solo, em função do afloramento G.'));
     solos.forEach(n => {
