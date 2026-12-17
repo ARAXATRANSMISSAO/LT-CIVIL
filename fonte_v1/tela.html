@@ -3025,6 +3025,12 @@ class Component extends DCLogic {
     const autGeo = autGrupos.filter(g => !g.estrutural), autEst = autGrupos.filter(g => g.estrutural);
     return { autGrupos, autGeo, autEst, temEst: autEst.length > 0, calc, temCalc: !!calc, semCalc: !calc };
   }
+  // id curto do autor escolhido para o relatório em cada esforço (ex.: { compressao: 'alonso' }); o relatório troca metodologia e valores
+  autoresRelIds(run) {
+    const ft = run.ft || 'tsb', o = {};
+    this.autoresCat(ft, run).forEach(e => { o[e.id] = this.autorRel(ft, e.id, run); });
+    return o;
+  }
   autoresRelNomes(run) {
     const ft = run.ft || 'tsb';
     return this.autoresCat(ft, run).map(e => { const id = this.autorRel(ft, e.id, run), a = e.autores.find(x => x.id === id);
@@ -3549,7 +3555,7 @@ class Component extends DCLogic {
     if (this.state.gerandoDocx) return;
     this.setState({ gerandoDocx: true, erro: null });
     try {
-      const blob = await window.RelatorioDocx(Object.assign({}, run, { autoresRel: this.autoresRelNomes(run) }), this.state.doc, window.LOGOS_RELATORIO || {}, this.figurasRelatorio(run));
+      const blob = await window.RelatorioDocx(Object.assign({}, run, { autoresRel: this.autoresRelNomes(run), autoresRelIds: this.autoresRelIds(run) }), this.state.doc, window.LOGOS_RELATORIO || {}, this.figurasRelatorio(run));
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
       a.download = 'Memoria_' + (run.tipo || 'Tubulao sem base').normalize('NFD').replace(/[^\w ]/g, '').replace(/ /g, '_') + '_' + run.torreNome + '_' + run.entrada.tipo_fundacao + '.docx';
       document.body.appendChild(a); a.click(); a.remove();
@@ -3579,7 +3585,7 @@ class Component extends DCLogic {
   exportPdf = () => {
     const run = this.runAtual(); if (!run) return;
     if (!window.RelatorioTubulao) { this.setState({ erro: 'modelo/relatorio.js não carregado' }); return; }
-    try { this.setState({ preview: window.RelatorioTubulao(Object.assign({}, run, { autoresRel: this.autoresRelNomes(run) }), this.state.doc, window.LOGOS_RELATORIO || {}, this.figurasRelatorio(run)) }); }
+    try { this.setState({ preview: window.RelatorioTubulao(Object.assign({}, run, { autoresRel: this.autoresRelNomes(run), autoresRelIds: this.autoresRelIds(run) }), this.state.doc, window.LOGOS_RELATORIO || {}, this.figurasRelatorio(run)) }); }
     catch (e) { this.setState({ erro: 'Relatório: ' + (e.message || e) }); }
   };
   // corte e planta de cada solo, renderizados como SVG para o relatório

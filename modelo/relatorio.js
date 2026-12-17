@@ -44,6 +44,10 @@
     const solos = res.solos.filter(n => res.resultados[n]);
     const R = n => res.resultados[n];
     const TB = run.ft === 'tcb', nomeF = run.tipo || 'Tubulão sem base', nomeFl = nomeF.toLowerCase();
+    // autor escolhido para a compressão (aba Autores → "Usar no relatório"); Alonso troca a metodologia e os valores
+    const ALONSO = ((run.autoresRelIds || {}).compressao) === 'alonso';
+    const AL = n => { const a = ((R(n) || {}).autores || {}).compressao || {}, k = Object.keys(a).find(x => /\.compressao\.alonso$/.test(x)); return k ? a[k] : {}; };
+    const AL_ST = x => (x.nao_aplica || x.erro ? 'NÃO SE APLICA' : x.atende === 'NÃO ATENDE' ? 'REVER' : x.atende || '—');
     const sub = s => String(s || '').replace(/\{torre\}/gi, torre).replace(/\{tipo\}/gi, tipo).replace(/\{fundacao\}/gi, nomeF.toUpperCase());
     const titulo = sub(doc.titulo || 'FUNDAÇÕES DAS TORRES – TORRE {torre}');
     const subtitulo = sub(doc.subtitulo || '{fundacao} – {torre}-{tipo}');
@@ -262,7 +266,7 @@
       ['Resistência Característica do Aço à Tração', 'f<sub>yk</sub>', 'MPa', F(M.fyk_mpa, 0)], ['Resistência de Cálculo', 'f<sub>yd</sub>', 'MPa', F(fyd, 2)], ['Coeficiente de Minoração de Resistência do Aço', 'γ<sub>s</sub>', '-', F(M.gamma_aco, 2)], ['Peso Específico do Aço', 'γ<sub>aço</sub>', 'kgf/m³', F(M.peso_especifico_aco_kgf_m3, 0)]], { left: true, cols: ['56%', '14%', '14%', '16%'] }));
     B.push(H2('Parâmetros do solo'));
     B.push(TAB('Parâmetros geotécnicos para solos' + (ent.tipificacao ? ' – ' + E(ent.tipificacao) : ''), ['Tipos'].concat(ent.solos.map(s => E(s.nome))), [
-      ['Peso específico (kgf/m³)'].concat(ent.solos.map(s => F(s.gamma_kgf_m3, 0))), ['Coesão (kgf/m²)'].concat(ent.solos.map(s => F(s.coesao_kgf_m2, 0))), ['Ângulo de atrito (°)'].concat(ent.solos.map(s => F(s.phi_graus, 0))), ['Tensão de aderência (kgf/cm²)'].concat(ent.solos.map(s => F(s.aderencia_kgf_cm2, 2))), ['Solo submerso'].concat(ent.solos.map(s => s.submerso ? 'Sim' : 'Não'))], { left: true }));
+      ['Peso específico (kgf/m³)'].concat(ent.solos.map(s => F(s.gamma_kgf_m3, 0))), ['Coesão (kgf/m²)'].concat(ent.solos.map(s => F(s.coesao_kgf_m2, 0))), ['Ângulo de atrito (°)'].concat(ent.solos.map(s => F(s.phi_graus, 0))), ['Tensão de aderência (kgf/cm²)'].concat(ent.solos.map(s => F(s.aderencia_kgf_cm2, 2)))].concat(ALONSO ? [['N<sub>SPT</sub> (limite inferior)'].concat(ent.solos.map(s => s.nspt_inf == null ? '—' : F(s.nspt_inf, 0)))] : []).concat([['Solo submerso'].concat(ent.solos.map(s => s.submerso ? 'Sim' : 'Não'))]), { left: true }));
 
     B.push(H1('Metodologia de cálculo'));
     if (run.autoresRel && run.autoresRel.length) B.push(TAB('Métodos de cálculo adotados (autores)', ['Esforço', 'Autor (método)'], run.autoresRel.map(([e, n]) => [E(e), E(n)]), { left: true }));
@@ -272,10 +276,16 @@
     B.push(EQ('σ<sub>sol</sub> = (γ<sub>f</sub> · C + P<sub>fM</sub> − Q<sub>l</sub>) / A<sub>b</sub> &nbsp;≤&nbsp; σ<sub>adm</sub>'));
     B.push(EQ(TB ? 'Q<sub>l</sub> = τ · π · D<sub>f</sub> · (L − 1,5 · D<sub>b</sub>)' : 'Q<sub>l</sub> = τ · π · D · L'));
     if (TB) B.push(P('No tubulão com base, A<sub>b</sub> é a área da base alargada (π·D<sub>b</sub>²/4) e o peso próprio considera fuste, tronco de cone do alargamento e rodapé cilíndrico. O atrito lateral é desconsiderado no trecho de 1,5·D<sub>b</sub> acima da ponta.'));
-    B.push(P('A tensão admissível foi obtida pela expressão de capacidade de carga com fatores de forma, adotando-se fator de segurança igual a 3:'));
-    B.push(EQ('σ<sub>adm</sub> = [ c · N<sub>c</sub> · S<sub>c</sub> + γ<sub>t</sub> · L · N<sub>q</sub> · S<sub>q</sub> + ½ · γ<sub>t</sub> · D · N<sub>γ</sub> · S<sub>γ</sub> ] / 3'));
-    B.push(EQ('N<sub>q</sub> = e<sup>π·tanϕ</sup> · tan²(45° + ϕ/2) ; &nbsp; N<sub>c</sub> = (N<sub>q</sub> − 1) / tanϕ ; &nbsp; N<sub>γ</sub> = 2 · (N<sub>q</sub> + 1) · tanϕ'));
-    B.push(EQ('S<sub>q</sub> = 1 + tanϕ ; &nbsp; S<sub>c</sub> = 1 + N<sub>q</sub> / N<sub>c</sub> ; &nbsp; S<sub>γ</sub> = 0,6'));
+    if (ALONSO) {
+      B.push(P('A tensão admissível foi obtida pelo método semi-empírico de Alonso [1], a partir do índice de resistência à penetração (N<sub>SPT</sub>) do solo. Adota-se o limite inferior da faixa de N<sub>SPT</sub> de cada tipo de solo, limitado a 20 (domínio de validade da expressão):'));
+      B.push(EQ('σ<sub>adm</sub> = N<sub>SPT</sub> / 3 &nbsp;(kgf/cm²) &nbsp;&nbsp;(≅ N<sub>SPT</sub> / 30 MPa) ; &nbsp; N<sub>SPT</sub> ≤ 20'));
+      B.push(EQ('FS = σ<sub>adm</sub> / σ<sub>sol</sub> &nbsp;≥&nbsp; 1,0'));
+    } else {
+      B.push(P('A tensão admissível foi obtida pela expressão de capacidade de carga com fatores de forma, adotando-se fator de segurança igual a 3:'));
+      B.push(EQ('σ<sub>adm</sub> = [ c · N<sub>c</sub> · S<sub>c</sub> + γ<sub>t</sub> · L · N<sub>q</sub> · S<sub>q</sub> + ½ · γ<sub>t</sub> · D · N<sub>γ</sub> · S<sub>γ</sub> ] / 3'));
+      B.push(EQ('N<sub>q</sub> = e<sup>π·tanϕ</sup> · tan²(45° + ϕ/2) ; &nbsp; N<sub>c</sub> = (N<sub>q</sub> − 1) / tanϕ ; &nbsp; N<sub>γ</sub> = 2 · (N<sub>q</sub> + 1) · tanϕ'));
+      B.push(EQ('S<sub>q</sub> = 1 + tanϕ ; &nbsp; S<sub>c</sub> = 1 + N<sub>q</sub> / N<sub>c</sub> ; &nbsp; S<sub>γ</sub> = 0,6'));
+    }
     B.push(H2('Verificação ao tombamento'));
     B.push(P('O momento resistente, mobilizado pelo empuxo passivo do solo ao longo do comprimento enterrado, deverá ser superior ao momento solicitante oriundo da maior carga horizontal resultante:'));
     B.push(EQ('M<sub>s</sub> = γ<sub>f</sub> · H<sub>R,máx</sub> · (L + G<sub>máx</sub>)'));
@@ -332,7 +342,14 @@
       ['Ângulo real β', '°', F(st.angulo_real_graus, 3)], ['Projeção real E', 'mm', F(st.projecao_real_mm, 2)], ['Inclinação real', '%', F(st.inclinacao_real_percentual, 3)], ['Excentricidade vertical e<sub>v</sub>', 'mm', F(res.excentricidade_vertical_mm, 3)]], { left: true, cols: ['56%', '14%', '30%'] }));
     B.push(H2('Verificação à compressão'));
     B.push(TT('Fatores de capacidade de carga', [[r => r.fatores.tan_phi, 'tan ϕ', '-', 4], [r => r.fatores.Nq, 'N<sub>q</sub>', '-', 3], [r => r.fatores.Nc, 'N<sub>c</sub>', '-', 3], [r => r.fatores.Ngamma, 'N<sub>γ</sub>', '-', 3], [r => r.fatores.Sq, 'S<sub>q</sub>', '-', 3], [r => r.fatores.Sc, 'S<sub>c</sub>', '-', 3], [r => r.fatores.Sgamma, 'S<sub>γ</sub>', '-', 2], [r => r.fatores.Kp, 'K<sub>p</sub>', '-', 3]]));
-    B.push(TT('Verificação à compressão', [['sigma_solicitante_kgf_cm2', 'σ<sub>sol</sub>', 'kgf/cm²', 2], ['sigma_admissivel_kgf_cm2', 'σ<sub>adm</sub>', 'kgf/cm²', 2], ['compressao', 'Situação', '-', null]]));
+    if (ALONSO) {
+      const d = n => AL(n).detalhe || {};
+      B.push(TT('Verificação à compressão (Alonso)', [[(r, n) => d(n).N_usado, 'N<sub>SPT</sub> adotado', 'golpes', 0], [(r, n) => d(n).sigma_sol_kgf_cm2, 'σ<sub>sol</sub>', 'kgf/cm²', 2],
+        [(r, n) => d(n).sigma_adm_kgf_cm2, 'σ<sub>adm</sub> = N<sub>SPT</sub>/3', 'kgf/cm²', 2], [(r, n) => AL(n).fs, 'FS', '-', 2], [(r, n) => AL_ST(AL(n)), 'Situação', '-', null]]));
+      const na = solos.filter(n => AL(n).nao_aplica || AL(n).erro);
+      if (na.length) B.push(P('Solo(s) ' + na.map(E).join(', ') + ': método de Alonso não aplicável — ' + E(AL(na[0]).nao_aplica || AL(na[0]).erro) + '.'));
+      if (solos.some(n => (d(n).sigma_sol_kgf_cm2 || 0) <= 0 && !AL(n).nao_aplica)) B.push(P('Onde σ<sub>sol</sub> ≤ 0, o atrito lateral resiste a toda a carga e não há compressão na base.'));
+    } else B.push(TT('Verificação à compressão', [['sigma_solicitante_kgf_cm2', 'σ<sub>sol</sub>', 'kgf/cm²', 2], ['sigma_admissivel_kgf_cm2', 'σ<sub>adm</sub>', 'kgf/cm²', 2], ['compressao', 'Situação', '-', null]]));
     B.push(H2('Verificação ao tombamento'));
     B.push(TT('Verificação ao tombamento', [['momento_solicitante_kgfm', 'M<sub>s</sub>', 'kgf·m', 1], ['momento_resistente_kgfm', 'M<sub>r</sub>', 'kgf·m', 1], ['fs_tombamento', 'FS', '-', 2], ['tombamento', 'Situação', '-', null]]));
     B.push(H2('Verificação ao arrancamento'));
@@ -364,7 +381,7 @@
       solos.map(n => { const r = R(n); return [n, r.quantidade_barras + ' Ø ' + F(r.bitola_longitudinal_mm, 1) + ' mm cada ' + F(r.espacamento_longitudinal_cm, 1) + ' cm', F(r.As_adotada_cm2, 2), F(r.utilizacao_n1, 2), F(r.transpasse_cm, 0), 'Ø ' + F(r.bitola_estribo_adotada_mm, 1) + ' mm cada ' + F(r.espacamento_estribo_adotado_cm, 0) + ' cm']; })));
     B.push(H2('Resumo das verificações'));
     B.push(TAB('Resumo das verificações por tipo de solo', ['Solo', 'Compressão', 'Tombamento', 'Arrancamento', 'Cisalhamento', 'Espaç. N1'],
-      solos.map(n => { const r = R(n); return [n, ST(r.compressao), ST(r.tombamento) + ' (FS ' + F(r.fs_tombamento) + ')', ST(r.arrancamento) + ' (FS ' + F(r.fs_arrancamento) + ')', ST(r.cisalhamento) + ' (FS ' + F(r.fs_cisalhamento) + ')', ST(r.faixa_espacamento_n1)]; })));
+      solos.map(n => { const r = R(n); return [n, ALONSO ? ST(AL_ST(AL(n))) + (AL(n).fs != null ? ' (FS ' + F(AL(n).fs) + ')' : '') : ST(r.compressao), ST(r.tombamento) + ' (FS ' + F(r.fs_tombamento) + ')', ST(r.arrancamento) + ' (FS ' + F(r.fs_arrancamento) + ')', ST(r.cisalhamento) + ' (FS ' + F(r.fs_cisalhamento) + ')', ST(r.faixa_espacamento_n1)]; })));
     B.push(H2('Tabelas de quantitativos'));
     B.push(P('As tabelas a seguir apresentam os quantitativos por fundação para cada tipo de solo, em função do afloramento G.'));
     solos.forEach(n => {
