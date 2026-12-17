@@ -70,7 +70,7 @@ def test_autor_igual_ao_antigo_tcb(esforco, caso):
         assert (r["atende"] == "ATENDE") == (antigo[chave] == "ATENDE")
         assert r["hipoteses"] and r["passos"] and isinstance(r["detalhe"], dict)
     assert {m["id"] for m in mod.autores_de("tubulao_com_base", esforco)} == {
-        "compressao": {"tcb.compressao.terzaghi"},
+        "compressao": {"tcb.compressao.terzaghi", "tcb.compressao.alonso"},
         "tombamento": {"tcb.tombamento.broms_planilha", "tcb.tombamento.broms_livro",
                        "tcb.tombamento.winkler_arenoso", "tcb.tombamento.winkler_argiloso",
                        "tcb.tombamento.broms_mod"},

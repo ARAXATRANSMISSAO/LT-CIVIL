@@ -1,0 +1,93 @@
+{
+ "tubulao_sem_base": {
+  "I": {
+   "fs": null,
+   "atende": "ATENDE",
+   "C_max_kgf": 20500,
+   "gamma_f": 1.1,
+   "PfM_kgf": 8168.140899333463,
+   "Ql_kgf": 37699.11184307752,
+   "area_m2": 0.5026548245743669,
+   "NSPT_inf": 15.0,
+   "N_usado": 15.0,
+   "sigma_adm_kgf_cm2": 5.0,
+   "sigma_adm_livro_kgf_cm2": 5.0985810648896415,
+   "sigma_sol_kgf_cm2": -1.39
+  },
+  "II": {
+   "fs": null,
+   "atende": "ATENDE",
+   "C_max_kgf": 20500,
+   "gamma_f": 1.1,
+   "PfM_kgf": 8168.140899333463,
+   "Ql_kgf": 31415.926535897932,
+   "area_m2": 0.5026548245743669,
+   "NSPT_inf": 10.0,
+   "N_usado": 10.0,
+   "sigma_adm_kgf_cm2": 3.3333333333333335,
+   "sigma_adm_livro_kgf_cm2": 3.3990540432597607,
+   "sigma_sol_kgf_cm2": -0.14
+  },
+  "III": {
+   "fs": null,
+   "atende": "ATENDE",
+   "C_max_kgf": 20500,
+   "gamma_f": 1.1,
+   "PfM_kgf": 14726.215563702153,
+   "Ql_kgf": 37699.11184307752,
+   "area_m2": 0.7853981633974483,
+   "NSPT_inf": 5.0,
+   "N_usado": 5.0,
+   "sigma_adm_kgf_cm2": 1.6666666666666667,
+   "sigma_adm_livro_kgf_cm2": 1.6995270216298803,
+   "sigma_sol_kgf_cm2": -0.05
+  }
+ },
+ "tubulao_com_base": {
+  "I": {
+   "fs": 5.681818181818182,
+   "atende": "ATENDE",
+   "C_max_kgf": 20500,
+   "gamma_f": 1.1,
+   "PfM_kgf": 14398.966328953218,
+   "Ql_kgf": 9424.77796076938,
+   "trecho_atrito_m": 1.0,
+   "area_base_m2": 3.141592653589793,
+   "NSPT_inf": 15.0,
+   "N_usado": 15.0,
+   "sigma_adm_kgf_cm2": 5.0,
+   "sigma_adm_livro_kgf_cm2": 5.0985810648896415,
+   "sigma_sol_kgf_cm2": 0.88
+  },
+  "II": {
+   "fs": 4.11522633744856,
+   "atende": "ATENDE",
+   "C_max_kgf": 20500,
+   "gamma_f": 1.1,
+   "PfM_kgf": 15577.06357404939,
+   "Ql_kgf": 12566.37061435917,
+   "trecho_atrito_m": 1.5999999999999996,
+   "area_base_m2": 3.141592653589793,
+   "NSPT_inf": 10.0,
+   "N_usado": 10.0,
+   "sigma_adm_kgf_cm2": 3.3333333333333335,
+   "sigma_adm_livro_kgf_cm2": 3.3990540432597607,
+   "sigma_sol_kgf_cm2": 0.81
+  },
+  "III": {
+   "fs": 2.525252525252525,
+   "atende": "ATENDE",
+   "C_max_kgf": 20500,
+   "gamma_f": 1.1,
+   "PfM_kgf": 21451.187337792806,
+   "Ql_kgf": 11623.892818282231,
+   "trecho_atrito_m": 1.8499999999999996,
+   "area_base_m2": 4.908738521234052,
+   "NSPT_inf": 5.0,
+   "N_usado": 5.0,
+   "sigma_adm_kgf_cm2": 1.6666666666666667,
+   "sigma_adm_livro_kgf_cm2": 1.6995270216298803,
+   "sigma_sol_kgf_cm2": 0.66
+  }
+ }
+}

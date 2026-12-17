@@ -14,7 +14,7 @@ import math
 
 # Cada autor (método) fica num arquivo próprio em motor/autores/ (fluxograma: "cada autor um código").
 # No navegador, o programa junta esses arquivos antes deste motor; rodando direto em Python, são carregados aqui.
-PARTES = ['autores/_base.py', 'autores/_maestro.py', 'autores/tubulao/estrutura_comum/calculo.py', 'autores/tubulao_com_base/compressao_terzaghi/calculo.py', 'autores/tubulao_com_base/tombamento_broms_planilha/calculo.py', 'autores/tubulao_com_base/arrancamento_biarez/calculo.py', 'autores/tubulao/estribos_n2/calculo.py', 'autores/tubulao/armadura_fuste_envoltoria/calculo.py', 'autores/tubulao_com_base/armadura_fuste_abaco/calculo.py', 'autores/tombamento_cap15/comum/calculo.py', 'autores/tombamento_cap15/broms_livro/calculo.py', 'autores/tubulao/tombamento_broms_modificado/calculo.py', 'autores/tombamento_cap15/winkler/calculo.py', 'busca/tubulao.py']
+PARTES = ['autores/_base.py', 'autores/_maestro.py', 'autores/tubulao/estrutura_comum/calculo.py', 'autores/tubulao_com_base/compressao_terzaghi/calculo.py', 'autores/tubulao_com_base/tombamento_broms_planilha/calculo.py', 'autores/tubulao_com_base/arrancamento_biarez/calculo.py', 'autores/tubulao/estribos_n2/calculo.py', 'autores/tubulao/armadura_fuste_envoltoria/calculo.py', 'autores/tubulao_com_base/armadura_fuste_abaco/calculo.py', 'autores/tombamento_cap15/comum/calculo.py', 'autores/tombamento_cap15/broms_livro/calculo.py', 'autores/tubulao/tombamento_broms_modificado/calculo.py', 'autores/tubulao/compressao_alonso/calculo.py', 'autores/tombamento_cap15/winkler/calculo.py', 'busca/tubulao.py']
 if 'PARTES_CARREGADAS' not in globals():
     import os as _os
     for _p in PARTES:
@@ -96,6 +96,7 @@ class Solo:
     coesao_kgf_m2: float
     aderencia_kgf_cm2: float
     submerso: bool = False
+    nspt_inf: float | None = None   # NSPT inferior do solo típico (Alonso); opcional
 
 
 @dataclass(frozen=True)

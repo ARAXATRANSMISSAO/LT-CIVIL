@@ -122,7 +122,7 @@ def test_autor_igual_ao_antigo(esforco):
         assert r["atende"] in ("ATENDE", "NÃO ATENDE")
         assert r["hipoteses"] and r["passos"] and isinstance(r["detalhe"], dict)
     assert {m["id"] for m in mod.autores_de("tubulao_sem_base", esforco)} == {
-        "compressao": {"tsb.compressao.terzaghi"},
+        "compressao": {"tsb.compressao.terzaghi", "tsb.compressao.alonso"},
         "tombamento": {"tsb.tombamento.broms_planilha", "tsb.tombamento.broms_livro",
                        "tsb.tombamento.winkler_arenoso", "tsb.tombamento.winkler_argiloso",
                        "tsb.tombamento.broms_mod"},
