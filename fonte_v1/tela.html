@@ -2925,7 +2925,7 @@ class Component extends DCLogic {
           head: ['Hipótese', 'FS arrancamento'], rows: tab(run, solo, 'tracao').map(x => [x.hipotese, f(x.FS_arrancamento, 2)]) }))] },
       { id: 'tombamento', nome: 'Tombamento', autores: [
         A('sapata', 'Sapata (método da planilha)', true, 'P3', r => ({ fs: r.FS_tombamento_min, hip: r.hip_tombamento, st: r.tombamento }), (run, solo, r) => ({
-          formulas: ['Mtomb = (γf·T − PfM)·A/3 + γf·H·(L + Gmáx) ;  Meq = Qrt·A/3', 'FS = Meq / Mtomb ≥ 1,0 (USBR informativo)'],
+          formulas: ['Mtomb = (γf·T − PfM)·A/3 + γf·HR·(L + Gmáx), HR = √(T² + L²) ;  Meq = Qrt·A/3', 'FS = Meq / Mtomb ≥ 1,0 (USBR informativo, com a maior componente)'],
           params: [['Qrt', f(r.Qrt_kgf, 0) + ' kgf']],
           head: ['Hipótese', 'FS tombamento', 'FS USBR (informativo)'], rows: tab(run, solo, 'tracao').map(x => [x.hipotese, f(x.FS_tombamento, 2), f(x.FS_USBR, 2)]) }))] },
       { id: 'deslizamento', nome: 'Deslizamento', autores: [
@@ -3130,8 +3130,8 @@ class Component extends DCLogic {
           P('FS por hipótese de tração', 'FS = Qrt / (γf · V)', '', '', T(['Hipótese', 'V (kgf)', 'FS arrancamento'], trac.map(h => [h.hipotese, N(h.V, 0), N(h.FS_arrancamento, 2)])))],
         conclusao: conc(ok(r.FS_arrancamento_min), 'FS mínimo = ' + N(r.FS_arrancamento_min, 2) + ' (hipótese ' + r.hip_arrancamento + ')') };
       if (esf === 'tombamento') return { dados: dadosBase,
-        passos: [P('Momentos por hipótese de tração', 'Mtomb = (γf·T − PfM)·A/3 + γf·H·(L + Gmáx) · Meq = Qrt·A/3', 'Qrt = ' + N(d.Qrt_kgf, 0) + ' kgf', '',
-            T(['Hipótese', 'V (kgf)', 'H (kgf)', 'Mtomb (kgf·m)', 'Meq (kgf·m)', 'FS', 'FS USBR'], trac.map(h => [h.hipotese, N(h.V, 0), N(h.H_max, 0), N(h.Mtomb, 0), N(h.Meq, 0), N(h.FS_tombamento, 2), N(h.FS_USBR, 2)])))],
+        passos: [P('Momentos por hipótese de tração', 'Mtomb = (γf·T − PfM)·A/3 + γf·HR·(L + Gmáx), HR = √(T² + L²) · Meq = Qrt·A/3', 'Qrt = ' + N(d.Qrt_kgf, 0) + ' kgf', '',
+            T(['Hipótese', 'V (kgf)', 'HR (kgf)', 'Mtomb (kgf·m)', 'Meq (kgf·m)', 'FS', 'FS USBR'], trac.map(h => [h.hipotese, N(h.V, 0), N(h.H_max, 0), N(h.Mtomb, 0), N(h.Meq, 0), N(h.FS_tombamento, 2), N(h.FS_USBR, 2)])))],
         conclusao: conc(ok(r.FS_tombamento_min), 'FS mínimo = Meq / Mtomb = ' + N(r.FS_tombamento_min, 2) + ' (hipótese ' + r.hip_tombamento + ') · USBR informativo') };
       if (esf === 'deslizamento') return { dados: dadosBase,
         passos: [P('Resistência ao deslizamento por hipótese', 'FS = [ (V + Pfm + Ps) · tanφ + A² · c ] / (γf · HR)', 'tanφ = ' + N(Math.tan(d.phi_graus * Math.PI / 180), 4) + ' · A² = ' + N(d.A_m * d.A_m, 3) + ' m²', '',

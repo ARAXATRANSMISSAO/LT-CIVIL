@@ -303,8 +303,9 @@ def verificar_geotecnia(s):
         col=_col(i)
         cel.update({col+str(r):v for r,v in {34:med,35:borda,42:sadm,46:sempir,160:sigmin,168:fsdes}.items()})
     for i,ca in enumerate(CARGAS_TRACAO):
-        V=ca['vertical_kgf'];h=max(ca['transversal_kgf'],ca['longitudinal_kgf'])
-        mt, tomb, meq, fs_t, fs_u = sapata_tombamento(V, h, altura, g, s, A, a, phi, gamma, qrt, COEF_GEO)   # autores/sapata_tombamento_sapata.py
+        V=ca['vertical_kgf'];h=math.hypot(ca['transversal_kgf'],ca['longitudinal_kgf'])   # resultante (decisão 17/12/2026)
+        mt, tomb, meq, fs_t, fs_u = sapata_tombamento(V, h, altura, g, s, A, a, phi, gamma, qrt, COEF_GEO,
+                                                      h_usbr=max(ca['transversal_kgf'],ca['longitudinal_kgf']))   # autores/sapata_tombamento_sapata.py
         fs_a=sapata_fs_arrancamento_biarez(qrt, V, COEF_GEO)                  # autores/sapata_arrancamento_biarez.py
         out.append(dict(tipo='Tração',hipotese=ca['hipotese'],V=V,H_max=h,Mt=mt,Mtomb=tomb,Meq=meq,FS_arrancamento=fs_a,
                         FS_tombamento=fs_t,FS_USBR=fs_u,

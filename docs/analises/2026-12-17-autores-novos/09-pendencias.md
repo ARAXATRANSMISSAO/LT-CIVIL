@@ -33,7 +33,7 @@ resultado validado · **[detalhe]** pode seguir com a proposta e ajustar depois.
 
 | # | Pergunta | Tipo |
 |---|---|---|
-| S1 | Tombamento com a resultante √(T² + L²) (planilha) ou com a maior componente (motor)? No solo I o veredito inverte (0,946 × 1,113) | [muda número] |
+| S1 | ✅ **Decidido em 17/12: resultante √(T² + L²)**, como a planilha. Implementado; USBR segue com a maior componente | feito |
 | S2 | Punção e base: d com La + Lb (planilha) e excentricidade acidental / Md mínimo? Diferença de 36–60% | [muda número] |
 | S3 | Base com h = 0,2 sai da tabela kc no solo I (o motor dá erro): limitar, avisar ou outra tabela? | [muda número] |
 

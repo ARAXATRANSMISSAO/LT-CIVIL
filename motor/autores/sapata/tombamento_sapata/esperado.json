@@ -1,46 +1,46 @@
 {
  "sapata": {
   "I": {
-   "FS_tombamento_min": 3.8962402239283547,
+   "FS_tombamento_min": 3.724999852518591,
    "hipoteses": [
     {
      "hipotese": "1",
-     "FS_tombamento": 3.8962402239283547,
+     "FS_tombamento": 3.724999852518591,
      "FS_USBR": 3.0014306596311933
     },
     {
      "hipotese": "2T",
-     "FS_tombamento": 3.9489554717506965,
-     "FS_USBR": 3.0420393367020613
+     "FS_tombamento": 3.9397373801010653,
+     "FS_USBR": 3.042039336702061
     }
    ]
   },
   "II": {
-   "FS_tombamento_min": 4.3818546121767845,
+   "FS_tombamento_min": 4.180430325857507,
    "hipoteses": [
     {
      "hipotese": "1",
-     "FS_tombamento": 4.3818546121767845,
-     "FS_USBR": 3.207344552339214
+     "FS_tombamento": 4.180430325857507,
+     "FS_USBR": 3.207344552339213
     },
     {
      "hipotese": "2T",
-     "FS_tombamento": 4.461759274913677,
+     "FS_tombamento": 4.450793639296488,
      "FS_USBR": 3.265831610313134
     }
    ]
   },
   "III": {
-   "FS_tombamento_min": 9.164793235024417,
+   "FS_tombamento_min": 8.527396616342118,
    "hipoteses": [
     {
      "hipotese": "1",
-     "FS_tombamento": 9.164793235024417,
+     "FS_tombamento": 8.527396616342118,
      "FS_USBR": 6.34259706469625
     },
     {
      "hipotese": "2T",
-     "FS_tombamento": 9.968792789166166,
+     "FS_tombamento": 9.928256544090162,
      "FS_USBR": 6.899013896079677
     }
    ]
