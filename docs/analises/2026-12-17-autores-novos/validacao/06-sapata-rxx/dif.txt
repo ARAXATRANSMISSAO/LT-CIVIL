@@ -1,0 +1,409 @@
+K6 
+  OLD: =_xlfn.CEILING.MATH(K19,0.05)-K7 
+  NEW: =ROUNDUP(K19,1)-K7
+B10 
+  OLD: =_xlfn.IFS($B$6=[1]Inputs!$B$27, [1]Inputs!B30,   $B$6=[1]Inputs!$C$27, [1]Inputs!C30,    $B$6=[1]Inputs!$D$27, [1]Inputs!D30,$B$6=[1]Inputs!$E$27, [1]Inputs!E30,       $B$6=[1]Inputs!$G$27, [1]Inputs!G30,         $B$6=[1]Inputs!$H$27, [1]Inputs!H30,           $B$6=[1]Inputs!$I$27, [1]Inputs!I30,    
+  NEW: =_xlfn.IFS($B$6='GERAR MC'!$B$26, 'GERAR MC'!B29,   $B$6='GERAR MC'!$C$26, 'GERAR MC'!C29,    $B$6='GERAR MC'!$D$26, 'GERAR MC'!D29,$B$6='GERAR MC'!$E$26, 'GERAR MC'!E29,       $B$6='GERAR MC'!$F$26, 'GERAR MC'!F29,         $B$6='GERAR MC'!$G$26, 'GERAR MC'!G29,           $B$6='GERAR MC'!$H$26, 'GER
+C10 
+  OLD: =pe_sc 
+  NEW: 
+B11 
+  OLD: =_xlfn.IFS($B$6=[1]Inputs!$B$27, [1]Inputs!B31,   $B$6=[1]Inputs!$C$27, [1]Inputs!C31,    $B$6=[1]Inputs!$D$27, [1]Inputs!D31,$B$6=[1]Inputs!$E$27, [1]Inputs!E31,       $B$6=[1]Inputs!$G$27, [1]Inputs!G31,         $B$6=[1]Inputs!$H$27, [1]Inputs!H31,           $B$6=[1]Inputs!$I$27, [1]Inputs!I31,    
+  NEW: =_xlfn.IFS($B$6='GERAR MC'!$B$26, 'GERAR MC'!B30,   $B$6='GERAR MC'!$C$26, 'GERAR MC'!C30,    $B$6='GERAR MC'!$D$26, 'GERAR MC'!D30,$B$6='GERAR MC'!$E$26, 'GERAR MC'!E30,       $B$6='GERAR MC'!$F$26, 'GERAR MC'!F30,         $B$6='GERAR MC'!$G$26, 'GERAR MC'!G30,           $B$6='GERAR MC'!$H$26, 'GER
+B12 
+  OLD: =_xlfn.IFS($B$6=[1]Inputs!$B$27, [1]Inputs!B32,   $B$6=[1]Inputs!$C$27, [1]Inputs!C32,    $B$6=[1]Inputs!$D$27, [1]Inputs!D32,$B$6=[1]Inputs!$E$27, [1]Inputs!E32,       $B$6=[1]Inputs!$G$27, [1]Inputs!G32,         $B$6=[1]Inputs!$H$27, [1]Inputs!H32,           $B$6=[1]Inputs!$I$27, [1]Inputs!I32,    
+  NEW: =_xlfn.IFS($B$6='GERAR MC'!$B$26, 'GERAR MC'!B31,   $B$6='GERAR MC'!$C$26, 'GERAR MC'!C31,    $B$6='GERAR MC'!$D$26, 'GERAR MC'!D31,$B$6='GERAR MC'!$E$26, 'GERAR MC'!E31,       $B$6='GERAR MC'!$F$26, 'GERAR MC'!F31,         $B$6='GERAR MC'!$G$26, 'GERAR MC'!G31,           $B$6='GERAR MC'!$H$26, 'GER
+B13 
+  OLD: =_xlfn.IFS($B$6=[1]Inputs!$B$27, [1]Inputs!B33,   $B$6=[1]Inputs!$C$27, [1]Inputs!C33,    $B$6=[1]Inputs!$D$27, [1]Inputs!D33,$B$6=[1]Inputs!$E$27, [1]Inputs!E33,       $B$6=[1]Inputs!$G$27, [1]Inputs!G33,         $B$6=[1]Inputs!$H$27, [1]Inputs!H33,           $B$6=[1]Inputs!$I$27, [1]Inputs!I33,    
+  NEW: =_xlfn.IFS($B$6='GERAR MC'!$B$26, 'GERAR MC'!B32,   $B$6='GERAR MC'!$C$26, 'GERAR MC'!C32,    $B$6='GERAR MC'!$D$26, 'GERAR MC'!D32,$B$6='GERAR MC'!$E$26, 'GERAR MC'!E32,       $B$6='GERAR MC'!$F$26, 'GERAR MC'!F32,         $B$6='GERAR MC'!$G$26, 'GERAR MC'!G32,           $B$6='GERAR MC'!$H$26, 'GER
+L13 
+  OLD: =K10/K13 
+  NEW: 
+B14 
+  OLD: =_xlfn.IFS($B$6=[1]Inputs!$B$27, [1]Inputs!B34,   $B$6=[1]Inputs!$C$27, [1]Inputs!C34,    $B$6=[1]Inputs!$D$27, [1]Inputs!D34,$B$6=[1]Inputs!$E$27, [1]Inputs!E34,       $B$6=[1]Inputs!$G$27, [1]Inputs!G34,         $B$6=[1]Inputs!$H$27, [1]Inputs!H34,           $B$6=[1]Inputs!$I$27, [1]Inputs!I34,    
+  NEW: =_xlfn.IFS($B$6='GERAR MC'!$B$26, 'GERAR MC'!B33,   $B$6='GERAR MC'!$C$26, 'GERAR MC'!C33,    $B$6='GERAR MC'!$D$26, 'GERAR MC'!D33,$B$6='GERAR MC'!$E$26, 'GERAR MC'!E33,       $B$6='GERAR MC'!$F$26, 'GERAR MC'!F33,         $B$6='GERAR MC'!$G$26, 'GERAR MC'!G33,           $B$6='GERAR MC'!$H$26, 'GER
+B15 
+  OLD: =[1]Parâmetros!E9*10 
+  NEW: =Parâmetros!E9*10
+B22 
+  OLD: =[1]Parâmetros!E11 
+  NEW: =Parâmetros!E11
+B23 
+  OLD: =[1]Parâmetros!E10 
+  NEW: =Parâmetros!E10
+B24 
+  OLD: =[1]Parâmetros!E12 
+  NEW: =Parâmetros!E12
+B25 
+  OLD: =[1]Parâmetros!E13 
+  NEW: =Parâmetros!E13
+B26 
+  OLD: =[1]Parâmetros!E14 
+  NEW: =Parâmetros!E14
+K27 
+  OLD: =(($K$13*$K$10*$K$10)-(((POWER($K$11,2)*($K$9))+(POWER($K$10,2)*$K$7)+($K$6/3*((POWER($K$11,2))+POWER($K$10,2)+($K$11*$K$10))))))*$C$10 
+  NEW: 
+K28 
+  OLD: =(($K$13*$K$10*$K$10)-(((POWER($K$11,2)*($K$9))+(POWER($K$10,2)*$K$7)+($K$6/3*((POWER($K$11,2))+POWER($K$10,2)+($K$11*$K$10)))))) 
+  NEW: 
+L32 
+  OLD: =K32*concreto_usinado 
+  NEW: =K32*Parâmetros!N4
+L33 
+  OLD: =K33*concreto_manual 
+  NEW: =K33*Parâmetros!N4
+L34 
+  OLD: =K34*IF(OR($B$6="I",$B$6="II",$B$6="III",$B$6="VI"),esc_mecanizada,esc_mecanizada_solo_fraco) 
+  NEW: =K34*Parâmetros!N6
+L35 
+  OLD: =K35*(aco_fornecimento+aco_preparacao) 
+  NEW: =K35*Parâmetros!N3
+B36 
+  OLD: =EXP(PI()*TAN(RADIANS($B$11)))*TAN(RADIANS(45+$B$11/2))^2 
+  NEW: =(2.7^(3.14*TAN(RADIANS($B$11))))*((TAN(RADIANS(45+($B$11/2))))^2)
+C36 
+  OLD: =EXP(PI()*TAN(RADIANS($B$11)))*TAN(RADIANS(45+$B$11/2))^2 
+  NEW: =(2.7^(3.14*TAN(RADIANS($B$11))))*((TAN(RADIANS(45+($B$11/2))))^2)
+D36 
+  OLD: =EXP(PI()*TAN(RADIANS($B$11)))*TAN(RADIANS(45+$B$11/2))^2 
+  NEW: =(2.7^(3.14*TAN(RADIANS($B$11))))*((TAN(RADIANS(45+($B$11/2))))^2)
+E36 
+  OLD: =EXP(PI()*TAN(RADIANS($B$11)))*TAN(RADIANS(45+$B$11/2))^2 
+  NEW: =(2.7^(3.14*TAN(RADIANS($B$11))))*((TAN(RADIANS(45+($B$11/2))))^2)
+L36 
+  OLD: =K36*_xlfn.IFS(OR($B$6="I",$B$6="II",$B$6="III",$B$6="VI")*(C6="Não"),reaterro_solo,OR($B$6="IV",$B$6="V")*(C6="Não"),reaterro_solo_emprestimo,OR($B$6="I",$B$6="II",$B$6="III",$B$6="IV",$B$6="V",$B$6="VI")*(C6="Sim"),reaterro_solo_cimento) 
+  NEW: =K36*Parâmetros!N7
+B37 
+  OLD: =(B36-1)*(1/TAN(RADIANS($B$11))) 
+  NEW: =(B36-1)*((TAN(RADIANS($B$11)))^-1)
+C37 
+  OLD: =(C36-1)*(1/TAN(RADIANS($B$11))) 
+  NEW: =(C36-1)*((TAN(RADIANS($B$11)))^-1)
+D37 
+  OLD: =(D36-1)*(1/TAN(RADIANS($B$11))) 
+  NEW: =(D36-1)*((TAN(RADIANS($B$11)))^-1)
+E37 
+  OLD: =(E36-1)*(1/TAN(RADIANS($B$11))) 
+  NEW: =(E36-1)*((TAN(RADIANS($B$11)))^-1)
+L37 
+  OLD: =K37*forma_madeira 
+  NEW: 
+H39 
+  OLD: =TAN(RADIANS(45+B11/2))^2 
+  NEW: 
+H40 
+  OLD: =(1/2*B10*H39*K13^2+2*B12*K13*SQRT(H39))*K10/2 
+  NEW: 
+C44 
+  OLD: =((($B$12*C37*C40)+($B$10*$K$13*C36*C39)+(0.5*$B$10*$K$10*C38*C41))/10000)/3 
+  NEW: =((($B$12*C37*C40)+($B$10*$K$13*C36*C39)+(0.5*$B$10*$K$10*C38*C41))/10000)/3*1.3
+C48 
+  OLD: =($B$13+($K$13)*$B$10/10000) 
+  NEW: =($B$13+($K$13)*$B$10/10000)*1.3
+H59 
+  OLD: =E7 
+  NEW: =B33
+I59 
+  OLD: =F7 
+  NEW: =C33
+J59 
+  OLD: =G7 
+  NEW: =D33
+K59 
+  OLD: =H7 
+  NEW: =E33
+H60 
+  OLD: =_xlfn.IFS($C$6="Não",
+E$9*($K$13+$K$17)/(H$59+$K$24+$K$26),
+$C$6="Sim",
+IF((E$9*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(H$59+$K$24+$K$27)<0,0,(E$9*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(H$59+$K$24+$K$27))) 
+  NEW: =E9*($K$13+$K$17)/(E7+$K$24+$K$26)
+I60 
+  OLD: =_xlfn.IFS($C$6="Não",
+F$9*($K$13+$K$17)/(I$59+$K$24+$K$26),
+$C$6="Sim",
+IF((F$9*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(I$59+$K$24+$K$27)<0,0,(F$9*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(I$59+$K$24+$K$27))) 
+  NEW: =F9*($K$13+$K$17)/(F7+$K$24+$K$26)
+J60 
+  OLD: =_xlfn.IFS($C$6="Não",
+G$9*($K$13+$K$17)/(J$59+$K$24+$K$26),
+$C$6="Sim",
+IF((G$9*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(J$59+$K$24+$K$27)<0,0,(G$9*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(J$59+$K$24+$K$27))) 
+  NEW: =G9*($K$13+$K$17)/(G7+$K$24+$K$26)
+K60 
+  OLD: =_xlfn.IFS($C$6="Não",
+H$9*($K$13+$K$17)/(K$59+$K$24+$K$26),
+$C$6="Sim",
+IF((H$9*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(K$59+$K$24+$K$27)<0,0,(H$9*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(K$59+$K$24+$K$27))) 
+  NEW: =H9*($K$13+$K$17)/(H7+$K$24+$K$26)
+H61 
+  OLD: =_xlfn.IFS($C$6="Não",
+E$8*($K$13+$K$17)/(H$59+$K$24+$K$26),
+$C$6="Sim",
+IF((E$8*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(H$59+$K$24+$K$27)<0,0,(E$8*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(H$59+$K$24+$K$27))) 
+  NEW: =E8*($K$13+$K$17)/(E7+$K$24+$K$26)
+I61 
+  OLD: =_xlfn.IFS($C$6="Não",
+F$8*($K$13+$K$17)/(I$59+$K$24+$K$26),
+$C$6="Sim",
+IF((F$8*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(I$59+$K$24+$K$27)<0,0,(F$8*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(I$59+$K$24+$K$27))) 
+  NEW: =F8*($K$13+$K$17)/(F7+$K$24+$K$26)
+J61 
+  OLD: =_xlfn.IFS($C$6="Não",
+G$8*($K$13+$K$17)/(J$59+$K$24+$K$26),
+$C$6="Sim",
+IF((G$8*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(J$59+$K$24+$K$27)<0,0,(G$8*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(J$59+$K$24+$K$27))) 
+  NEW: =G8*($K$13+$K$17)/(G7+$K$24+$K$26)
+K61 
+  OLD: =_xlfn.IFS($C$6="Não",
+H$8*($K$13+$K$17)/(K$59+$K$24+$K$26),
+$C$6="Sim",
+IF((H$8*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(K$59+$K$24+$K$27)<0,0,(H$8*($K$13+$K$17)-$H$40*($K$17+$K$13*2/3))/(K$59+$K$24+$K$27))) 
+  NEW: =H8*($K$13+$K$17)/(H7+$K$24+$K$26)
+H66 
+  OLD: =IF(AND(H62=0,H63=0),"Zona 1",
+
+IF(SQRT(ABS(1/6-H63)^2+ABS(-H62+1/6)^2)/H64<1,"Zona 3, 4 e 5","Zona 1")) 
+  NEW: =IF(SQRT(ABS(1/6-H63)^2+ABS(-H62+1/6)^2)/H64<1,"Zona 3, 4 e 5","Zona 1")
+I66 
+  OLD: =IF(AND(I62=0,I63=0),"Zona 1",
+
+IF(SQRT(ABS(1/6-I63)^2+ABS(-I62+1/6)^2)/I64<1,"Zona 3, 4 e 5","Zona 1")) 
+  NEW: =IF(SQRT(ABS(1/6-I63)^2+ABS(-I62+1/6)^2)/I64<1,"Zona 3, 4 e 5","Zona 1")
+J66 
+  OLD: =IF(AND(J62=0,J63=0),"Zona 1",
+IF(SQRT(ABS(1/6-J63)^2+ABS(-J62+1/6)^2)/J64<1,"Zona 3, 4 e 5","Zona 1")) 
+  NEW: =IF(SQRT(ABS(1/6-J63)^2+ABS(-J62+1/6)^2)/J64<1,"Zona 3, 4 e 5","Zona 1")
+K66 
+  OLD: =IF(AND(K62=0,K63=0),"Zona 1",
+IF(SQRT(ABS(1/6-K63)^2+ABS(-K62+1/6)^2)/K64<1,"Zona 3, 4 e 5","Zona 1")) 
+  NEW: =IF(SQRT(ABS(1/6-K63)^2+ABS(-K62+1/6)^2)/K64<1,"Zona 3, 4 e 5","Zona 1")
+H67 
+  OLD: =IF(H66="Zona 1","-",IF(INDEX([2]Parâmetros!$AD$14:$BR$44,MATCH(H63,[2]Parâmetros!$BS$14:$BS$44,0),MATCH(H62,[2]Parâmetros!$AD$45:$BR$45,0))=0,
+INDEX([2]Parâmetros!$AD$14:$BR$44,MATCH(H62,[2]Parâmetros!$BS$14:$BS$44,0),MATCH(H63,[2]Parâmetros!$AD$45:$BR$45,0)),
+INDEX([2]Parâmetros!$AD$14:$BR$44,MATC 
+  NEW: =IF(H66="Zona 1","-",IF(INDEX(Parâmetros!$AD$14:$BR$44,MATCH(H63,Parâmetros!$BS$14:$BS$44,0),MATCH(H62,Parâmetros!$AD$45:$BR$45,0))=0,
+INDEX(Parâmetros!$AD$14:$BR$44,MATCH(H62,Parâmetros!$BS$14:$BS$44,0),MATCH(H63,Parâmetros!$AD$45:$BR$45,0)),
+INDEX(Parâmetros!$AD$14:$BR$44,MATCH(H63,Parâmetros!$BS$
+I67 
+  OLD: =IF(I66="Zona 1","-",IF(INDEX([2]Parâmetros!$AD$14:$BR$44,MATCH(I63,[2]Parâmetros!$BS$14:$BS$44,0),MATCH(I62,[2]Parâmetros!$AD$45:$BR$45,0))=0,
+INDEX([2]Parâmetros!$AD$14:$BR$44,MATCH(I62,[2]Parâmetros!$BS$14:$BS$44,0),MATCH(I63,[2]Parâmetros!$AD$45:$BR$45,0)),
+INDEX([2]Parâmetros!$AD$14:$BR$44,MATC 
+  NEW: =IF(I66="Zona 1","-",IF(INDEX(Parâmetros!$AD$14:$BR$44,MATCH(I63,Parâmetros!$BS$14:$BS$44,0),MATCH(I62,Parâmetros!$AD$45:$BR$45,0))=0,
+INDEX(Parâmetros!$AD$14:$BR$44,MATCH(I62,Parâmetros!$BS$14:$BS$44,0),MATCH(I63,Parâmetros!$AD$45:$BR$45,0)),
+INDEX(Parâmetros!$AD$14:$BR$44,MATCH(I63,Parâmetros!$BS$
+J67 
+  OLD: =IF(J66="Zona 1","-",IF(INDEX([2]Parâmetros!$AD$14:$BR$44,MATCH(J63,[2]Parâmetros!$BS$14:$BS$44,0),MATCH(J62,[2]Parâmetros!$AD$45:$BR$45,0))=0,
+INDEX([2]Parâmetros!$AD$14:$BR$44,MATCH(J62,[2]Parâmetros!$BS$14:$BS$44,0),MATCH(J63,[2]Parâmetros!$AD$45:$BR$45,0)),
+INDEX([2]Parâmetros!$AD$14:$BR$44,MATC 
+  NEW: =IF(J66="Zona 1","-",IF(INDEX(Parâmetros!$AD$14:$BR$44,MATCH(J63,Parâmetros!$BS$14:$BS$44,0),MATCH(J62,Parâmetros!$AD$45:$BR$45,0))=0,
+INDEX(Parâmetros!$AD$14:$BR$44,MATCH(J62,Parâmetros!$BS$14:$BS$44,0),MATCH(J63,Parâmetros!$AD$45:$BR$45,0)),
+INDEX(Parâmetros!$AD$14:$BR$44,MATCH(J63,Parâmetros!$BS$
+K67 
+  OLD: =IF(K66="Zona 1","-",IF(INDEX([2]Parâmetros!$AD$14:$BR$44,MATCH(K63,[2]Parâmetros!$BS$14:$BS$44,0),MATCH(K62,[2]Parâmetros!$AD$45:$BR$45,0))=0,
+INDEX([2]Parâmetros!$AD$14:$BR$44,MATCH(K62,[2]Parâmetros!$BS$14:$BS$44,0),MATCH(K63,[2]Parâmetros!$AD$45:$BR$45,0)),
+INDEX([2]Parâmetros!$AD$14:$BR$44,MATC 
+  NEW: =IF(K66="Zona 1","-",IF(INDEX(Parâmetros!$AD$14:$BR$44,MATCH(K63,Parâmetros!$BS$14:$BS$44,0),MATCH(K62,Parâmetros!$AD$45:$BR$45,0))=0,
+INDEX(Parâmetros!$AD$14:$BR$44,MATCH(K62,Parâmetros!$BS$14:$BS$44,0),MATCH(K63,Parâmetros!$AD$45:$BR$45,0)),
+INDEX(Parâmetros!$AD$14:$BR$44,MATCH(K63,Parâmetros!$BS$
+H69 
+  OLD: =B44 
+  NEW: =B48
+I69 
+  OLD: =C44 
+  NEW: =C48
+J69 
+  OLD: =D44 
+  NEW: =D48
+K69 
+  OLD: =E44 
+  NEW: =E48
+J136 
+  OLD: =($K$10^2-$K$11^2)*J134*J135*  ($B$10*$K$12*TAN(RADIANS($B$11))+$B$12) 
+  NEW: =($K$10-$K$11)*J134*J135*  ($B$10*$K$12*TAN(RADIANS($B$11))+$B$12)
+K136 
+  OLD: =($K$10^2-$K$11^2)*K134*K135* ($B$10*$K$12*TAN(RADIANS($B$11))+$B$12) 
+  NEW: =($K$10-$K$11)*K134*K135*  ($B$10*$K$12*TAN(RADIANS($B$11))+$B$12)
+L136 
+  OLD: =($K$10^2-$K$11^2)*L134*L135* ($B$10*$K$12*TAN(RADIANS($B$11))+$B$12) 
+  NEW: =($K$10-$K$11)*L134*L135*  ($B$10*$K$12*TAN(RADIANS($B$11))+$B$12)
+B146 
+  OLD: 0 
+  NEW: =E11
+B153 
+  OLD: =4*$K$10*$K$12^2*$B$10*B151+$K$25+IF($C$6="Não",$K$26,$K$27) 
+  NEW: =4*$K$10*$K$12^2*$B$10*B151     +     $K$25    +   $K$26
+C153 
+  OLD: =4*$K$10*$K$12^2*$B$10*C151+$K$25+IF($C$6="Não",$K$26,$K$27) 
+  NEW: =4*$K$10*$K$12^2*$B$10*C151     +     $K$25    +   $K$26
+D153 
+  OLD: =4*$K$10*$K$12^2*$B$10*D151+$K$25+IF($C$6="Não",$K$26,$K$27) 
+  NEW: =4*$K$10*$K$12^2*$B$10*D151     +     $K$25    +   $K$26
+E153 
+  OLD: =4*$K$10*$K$12^2*$B$10*E151+$K$25+IF($C$6="Não",$K$26,$K$27) 
+  NEW: =4*$K$10*$K$12^2*$B$10*E151     +     $K$25    +   $K$26
+B180 
+  OLD: =IF((E12*$E$17-($K$25+$K$26))/($K$10^2)>0,(E12*$E$17-($K$25+$K$26))/($K$10^2),0) 
+  NEW: =(E12*$E$17-$K$25)/($K$10^2)
+C180 
+  OLD: =IF((F12*$E$17-($K$25+$K$26))/($K$10^2)>0,(F12*$E$17-($K$25+$K$26))/($K$10^2),0) 
+  NEW: =(F12*$E$17-$K$25)/($K$10^2)
+D180 
+  OLD: =IF((G12*$E$17-($K$25+$K$26))/($K$10^2)>0,(G12*$E$17-($K$25+$K$26))/($K$10^2),0) 
+  NEW: =(G12*$E$17-$K$25)/($K$10^2)
+E180 
+  OLD: =IF((H12*$E$17-($K$25+$K$26))/($K$10^2)>0,(H12*$E$17-($K$25+$K$26))/($K$10^2),0) 
+  NEW: =(H12*$E$17-$K$25)/($K$10^2)
+I180 
+  OLD: =I217 
+  NEW: 10
+I181 
+  OLD: =IF(IF(AND($C$172=B178,$C$174=Parâmetros!$V$1),MAX(B187:E187),IF(AND($C$172=B191,$C$174=Parâmetros!$V$1),MAX(B201:E201),IF(AND($C$172=B205,$C$174=Parâmetros!$V$1),MAX(B209:E209),IF(AND($C$172=B178,$C$174=Parâmetros!$V$2),MAX(B187:E188),IF(AND($C$172=B191,$C$174=Parâmetros!$V$2),MAX(B201:E202),IF(AND 
+  NEW: =IF(IF(AND($C$172=B178,$C$174=Parâmetros!$V$1),MAX(B187:E187),IF(AND($C$172=B191,$C$174=Parâmetros!$V$1),MAX(B201:E201),IF(AND($C$172=B205,$C$174=Parâmetros!$V$1),MAX(B209:E209),IF(AND($C$172=B178,$C$174=Parâmetros!$V$2),MAX(B187:E188),IF(AND($C$172=B191,$C$174=Parâmetros!$V$2),MAX(B201:E202),IF(AND
+B182 
+  OLD: = (($K$10*($K$6)^3)/12) / ($K$6/2) 
+  NEW: = (($K$10*($K$8)^3)/12) / ($K$8/2)
+C182 
+  OLD: = (($K$10*($K$6)^3)/12) / ($K$6/2) 
+  NEW: = (($K$10*($K$8)^3)/12) / ($K$8/2)
+D182 
+  OLD: = (($K$10*($K$6)^3)/12) / ($K$6/2) 
+  NEW: = (($K$10*($K$8)^3)/12) / ($K$8/2)
+E182 
+  OLD: = (($K$10*($K$6)^3)/12) / ($K$6/2) 
+  NEW: = (($K$10*($K$8)^3)/12) / ($K$8/2)
+H182 
+  OLD: =_xlfn.CEILING.MATH(2*MAX(MAX(($I180/40)*($B$16/$B$20)/(1*1*2.25*(0.7*0.3*($B$15/10)^(2/3)*10/$B$21)),25*$I180/10),0.3*MAX(($I180/40)*($B$16/$B$20)/($B$15/$B$21),25*$I180/10),10*$I180/10,10)*(MAX($B$187:$E$187)/$H$181),5) 
+  NEW: 
+B183 
+  OLD: =0.8*(1.3*0.3*($B$15/10)^(2/3)) * (($K$10*($K$6)^3)/12) / ($K$6/2)*101971.62129779 
+  NEW: =0.8*(1.3*0.3*($B$15/10)^(2/3)) * (($K$10*($K$8)^3)/12) / ($K$8/2)*101971.62129779
+C183 
+  OLD: =0.8*(1.3*0.3*($B$15/10)^(2/3)) * (($K$10*($K$6)^3)/12) / ($K$6/2)*101971.62129779 
+  NEW: =0.8*(1.3*0.3*($B$15/10)^(2/3)) * (($K$10*($K$8)^3)/12) / ($K$8/2)*101971.62129779
+D183 
+  OLD: =0.8*(1.3*0.3*($B$15/10)^(2/3)) * (($K$10*($K$6)^3)/12) / ($K$6/2)*101971.62129779 
+  NEW: =0.8*(1.3*0.3*($B$15/10)^(2/3)) * (($K$10*($K$8)^3)/12) / ($K$8/2)*101971.62129779
+E183 
+  OLD: =0.8*(1.3*0.3*($B$15/10)^(2/3)) * (($K$10*($K$6)^3)/12) / ($K$6/2)*101971.62129779 
+  NEW: =0.8*(1.3*0.3*($B$15/10)^(2/3)) * (($K$10*($K$8)^3)/12) / ($K$8/2)*101971.62129779
+B184 
+  OLD: =$K$6*100-$B$22-1.5*$I$180/10 
+  NEW: =$K$8*100-$B$22-1.5*$I$180/10
+C184 
+  OLD: =$K$6*100-$B$22-1.5*$I$180/10 
+  NEW: =$K$8*100-$B$22-1.5*$I$180/10
+D184 
+  OLD: =$K$6*100-$B$22-1.5*$I$180/10 
+  NEW: =$K$8*100-$B$22-1.5*$I$180/10
+E184 
+  OLD: =$K$6*100-$B$22-1.5*$I$180/10 
+  NEW: =$K$8*100-$B$22-1.5*$I$180/10
+B185 
+  OLD: =($K$11*100*B184^2)/(MAX(B181)*0.980665) 
+  NEW: =($K$11*100*B184^2)/(MAX(B181:B183)*0.980665)
+C185 
+  OLD: =($K$11*100*C184^2)/(MAX(C181)*0.980665) 
+  NEW: =($K$11*100*C184^2)/(MAX(C181:C183)*0.980665)
+D185 
+  OLD: =($K$11*100*D184^2)/(MAX(D181)*0.980665) 
+  NEW: =($K$11*100*D184^2)/(MAX(D181:D183)*0.980665)
+E185 
+  OLD: =($K$11*100*E184^2)/(MAX(E181)*0.980665) 
+  NEW: =($K$11*100*E184^2)/(MAX(E181:E183)*0.980665)
+B187 
+  OLD: =ROUND(B186*MAX(B181)/B184,2) 
+  NEW: =ROUND(B186*MAX(B181:B183)/B184,2)
+C187 
+  OLD: =ROUND(C186*MAX(C181)/C184,2) 
+  NEW: =ROUND(C186*MAX(C181:C183)/C184,2)
+D187 
+  OLD: =ROUND(D186*MAX(D181)/D184,2) 
+  NEW: =ROUND(D186*MAX(D181:D183)/D184,2)
+E187 
+  OLD: =ROUND(E186*MAX(E181)/E184,2) 
+  NEW: =ROUND(E186*MAX(E181:E183)/E184,2)
+B188 
+  OLD: =0.0015*0.67*$K$10*100*$K$6*100 
+  NEW: =0.0015*0.67*$K$10*100*$K$8*100
+C188 
+  OLD: =0.0015*0.67*$K$10*100*$K$6*100 
+  NEW: =0.0015*0.67*$K$10*100*$K$8*100
+D188 
+  OLD: =0.0015*0.67*$K$10*100*$K$6*100 
+  NEW: =0.0015*0.67*$K$10*100*$K$8*100
+E188 
+  OLD: =0.0015*0.67*$K$10*100*$K$6*100 
+  NEW: =0.0015*0.67*$K$10*100*$K$8*100
+I218 
+  OLD: =IF(IF(AND($C$172=B215,$C$174=Parâmetros!$V$1),MAX(B224:E224),IF(AND($C$172=B228,$C$174=Parâmetros!$V$1),MAX(B238:E238),IF(AND($C$172=B242,$C$174=Parâmetros!$V$1),MAX(B246:E246),IF(AND($C$172=B215,$C$174=Parâmetros!$V$2),MAX(B224:E225),IF(AND($C$172=B228,$C$174=Parâmetros!$V$2),MAX(B238:E239),IF(AND 
+  NEW: =IF(IF(AND($C$172=B215,$C$174=Parâmetros!$V$1),MAX(B224:E224),IF(AND($C$172=B228,$C$174=Parâmetros!$V$1),MAX(B238:E238),IF(AND($C$172=B242,$C$174=Parâmetros!$V$1),MAX(B246:E246),IF(AND($C$172=B215,$C$174=Parâmetros!$V$2),MAX(B224:E225),IF(AND($C$172=B228,$C$174=Parâmetros!$V$2),MAX(B238:E239),IF(AND
+H219 
+  OLD: =_xlfn.CEILING.MATH(2*MAX(MAX(($I217/40)*($B$16/$B$20)/(1*1*2.25*(0.7*0.3*($B$15/10)^(2/3)*10/$B$21)),25*$I217/10),0.3*MAX(($I217/40)*($B$16/$B$20)/($B$15/$B$21),25*$I217/10),10*$I217/10,10)*(MAX($B$224:$E$224)/$H$218),5) 
+  NEW: 
+B222 
+  OLD: =($K$10*100*B221^2)/(MAX(B218)*0.980665) 
+  NEW: =($K$11*100*B221^2)/(MAX(B218:B220)*0.980665)
+C222 
+  OLD: =($K$10*100*C221^2)/(MAX(C218)*0.980665) 
+  NEW: =($K$11*100*C221^2)/(MAX(C218:C220)*0.980665)
+D222 
+  OLD: =($K$10*100*D221^2)/(MAX(D218)*0.980665) 
+  NEW: =($K$11*100*D221^2)/(MAX(D218:D220)*0.980665)
+E222 
+  OLD: =($K$10*100*E221^2)/(MAX(E218)*0.980665) 
+  NEW: =($K$11*100*E221^2)/(MAX(E218:E220)*0.980665)
+B224 
+  OLD: =ROUND(B223*MAX(B218)/B221,2) 
+  NEW: =ROUND(B223*MAX(B218:B220)/B221,2)
+C224 
+  OLD: =ROUND(C223*MAX(C218)/C221,2) 
+  NEW: =ROUND(C223*MAX(C218:C220)/C221,2)
+D224 
+  OLD: =ROUND(D223*MAX(D218)/D221,2) 
+  NEW: =ROUND(D223*MAX(D218:D220)/D221,2)
+E224 
+  OLD: =ROUND(E223*MAX(E218)/E221,2) 
+  NEW: =ROUND(E223*MAX(E218:E220)/E221,2)
+H261 
+  OLD: =_xlfn.CEILING.MATH(2*MAX(MAX(($I258/40)*($B$16/$B$20)/(1*1*2.25*(0.7*0.3*($B$15/10)^(2/3)*10/$B$21)),25*$I258/10),0.3*MAX(($I258/40)*($B$16/$B$20)/($B$15/$B$21),25*$I258/10),10*$I258/10,10)*(MAX($B$267:$E$267)/$H$259),5) 
+  NEW: 
+I264 
+  OLD: =TRANSPOSE($E$8:$H$8)*$E$17/1000*($K$17+$K$9) 
+  NEW: =TRANSPOSE($E$8:$H$8)/1000*($K$17+$K$9)
+J264 
+  OLD: =TRANSPOSE($E$9:$H$9)*$E$17/1000*($K$17+$K$9) 
+  NEW: =TRANSPOSE($E$9:$H$9)/1000*($K$17+$K$9)
+I269 
+  OLD: =TRANSPOSE($E$13:$H$13)*$E$17/1000*($K$17+$K$9) 
+  NEW: =TRANSPOSE($E$13:$H$13)/1000*($K$17+$K$9)
+J269 
+  OLD: =TRANSPOSE($E$14:$H$14)*$E$17/1000*($K$17+$K$9) 
+  NEW: =TRANSPOSE($E$14:$H$14)/1000*($K$17+$K$9)
+J281 
+  OLD: =IF($I$258=H281,IF(I281>=$K$258,"OK","X"),"") 
+  NEW: =IF($I$217=H281,IF(I281>=$K$217,"OK","X"),"")
+J282 
+  OLD: =IF($I$258=H282,IF(I282>=$K$258,"OK","X"),"") 
+  NEW: =IF($I$217=H282,IF(I282>=$K$217,"OK","X"),"")
+J283 
+  OLD: =IF($I$258=H283,IF(I283>=$K$258,"OK","X"),"") 
+  NEW: =IF($I$217=H283,IF(I283>=$K$217,"OK","X"),"")
+J285 
+  OLD: =IF($I$258=H285,IF(I285>=$K$258,"OK","X"),"") 
+  NEW: =IF($I$217=H285,IF(I285>=$K$217,"OK","X"),"")
+J286 
+  OLD: =IF($I$258=H286,IF(I286>=$K$258,"OK","X"),"") 
+  NEW: =IF($I$217=H286,IF(I286>=$K$217,"OK","X"),"")
+J287 
+  OLD: =IF($I$258=H287,IF(I287>=$K$258,"OK","X"),"") 
+  NEW: =IF($I$217=H287,IF(I287>=$K$217,"OK","X"),"")
+C344 
+  OLD: =C184/100 
+  NEW: =C195/100
+D344 
+  OLD: =D184/100 
+  NEW: =D195/100
+E344 
+  OLD: =E184/100 
+  NEW: =E195/100

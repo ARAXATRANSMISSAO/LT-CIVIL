@@ -1,0 +1,100 @@
+{
+ "tipo": "sapata",
+ "nome_torre": "RXX-S-V",
+ "tipo_fundacao": "S",
+ "stub_sapata": {
+  "h_mm": 678,
+  "H_mm": 669,
+  "enterrado_vertical_mm": 2270,
+  "nivel_concreto_mm": 20,
+  "sec_beta": 1.013167,
+  "sec_alfa_long": 1.008444,
+  "sec_alfa_trans": 1.004764
+ },
+ "materiais": {
+  "fck_mpa": 25.0,
+  "fck_kgf_cm2": 250,
+  "fyk_kgf_cm2": 5000,
+  "gamma_c": 1.4,
+  "gamma_s": 1.15,
+  "gamma_concreto": 2500,
+  "gamma_aco": 7850,
+  "cob_cm": 5
+ },
+ "coef_geo": 1.1,
+ "coef_estr": 1.1,
+ "solos": [
+  {
+   "nome": "I",
+   "gamma": 1700,
+   "phi": 34,
+   "coesao": 0,
+   "solo_cimento": "Não",
+   "sigma_adm": 4,
+   "gamma_sc": 1800,
+   "A": 2.3,
+   "a": 0.6,
+   "La": 0.4,
+   "Lb": 0.2,
+   "Lf": 1.4,
+   "gmin": 0.3,
+   "gmax": 1.8,
+   "barra_base_mm": 10,
+   "barra_fuste_mm": 10,
+   "barras_extra_base": 0
+  }
+ ],
+ "geometrias": {},
+ "cargas_compressao": [
+  {
+   "hipotese": "9 I D 0",
+   "vertical_kgf": 23207,
+   "transversal_kgf": 1038,
+   "longitudinal_kgf": 1060
+  },
+  {
+   "hipotese": "9 i D 5",
+   "vertical_kgf": 21626,
+   "transversal_kgf": 1598,
+   "longitudinal_kgf": 1533
+  },
+  {
+   "hipotese": "9 I D 2",
+   "vertical_kgf": 22061,
+   "transversal_kgf": 1517,
+   "longitudinal_kgf": 1549
+  },
+  {
+   "hipotese": "9 i D 5",
+   "vertical_kgf": 21671,
+   "transversal_kgf": 1591,
+   "longitudinal_kgf": 1533
+  }
+ ],
+ "cargas_tracao": [
+  {
+   "hipotese": "9 RI D 0",
+   "vertical_kgf": 17703,
+   "transversal_kgf": 1045,
+   "longitudinal_kgf": 1036
+  },
+  {
+   "hipotese": "9 D 4",
+   "vertical_kgf": 15531,
+   "transversal_kgf": 1495,
+   "longitudinal_kgf": 1469
+  },
+  {
+   "hipotese": "9 R D 4",
+   "vertical_kgf": 16529,
+   "transversal_kgf": 1480,
+   "longitudinal_kgf": 1471
+  },
+  {
+   "hipotese": "9 D 4",
+   "vertical_kgf": 15486,
+   "transversal_kgf": 1502,
+   "longitudinal_kgf": 1469
+  }
+ ]
+}
