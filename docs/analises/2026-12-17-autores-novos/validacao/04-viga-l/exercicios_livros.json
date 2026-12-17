@@ -1,0 +1,231 @@
+[
+ {
+  "id": "LIVRO-LT-p85-grelha-cat1",
+  "fonte": "Fundações para LT – Dimensionamento e Execução, PDF p.85–88 (grelha 2,40×2,40, solo cat. 1)",
+  "entrada": {
+   "B_m": 2.4,
+   "D_m": 2.2,
+   "gamma_kN_m3": 16,
+   "c_kN_m2": 20,
+   "phi_graus": 10,
+   "P_kN": 3.5,
+   "q0": 0,
+   "alfa_graus": 11.25,
+   "Re": "pb/8"
+  },
+  "esperado": {
+   "Re_m": 1.2,
+   "Dc_m": 6.0,
+   "D_R": 1.83,
+   "f_H": 0.87,
+   "Mc": 0.56,
+   "Mphi_gamma": 0.067,
+   "Mq": 0.26,
+   "Qft_kN": 492.6
+  },
+  "tolerancia": {
+   "abs_padrao": 0.011,
+   "rel": 0.035,
+   "obs": "o livro arredonda f/H=0,876 para 0,87 e Mco para 0,69; com isso Mc cai de 0,579 para 0,56 e Qft de 500,3 para 492,6 kN (−1,5 %)"
+  },
+  "calculado_python": {
+   "Re_m": 1.2,
+   "Dc_m": 6.0,
+   "D_R": 1.8333,
+   "f_H": 0.8759,
+   "Mc": 0.5785,
+   "Mphi_gamma": 0.0669,
+   "Mq": 0.2647,
+   "Qft_kN": 500.3308
+  },
+  "confere": true
+ },
+ {
+  "id": "LIVRO-LT-p88-grelha-cat2",
+  "fonte": "Fundações para LT – Dimensionamento e Execução, PDF p.88–91 (grelha 2,50×2,50, solo cat. 2, α=−φ/4)",
+  "entrada": {
+   "B_m": 2.5,
+   "D_m": 2.3,
+   "gamma_kN_m3": 16,
+   "c_kN_m2": 15,
+   "phi_graus": 25,
+   "P_kN": 3.8,
+   "q0": 0,
+   "alfa_graus": -6.25,
+   "Re": "pb/(2π) (o livro escreve pb/8, mas o número 1,59 é pb/2π)"
+  },
+  "esperado": {
+   "Re_m": 1.59,
+   "Dc_m": 7.95,
+   "D_R": 1.45,
+   "f_H": 0.77,
+   "Mc": 0.83,
+   "Mphi_gamma": 0.22,
+   "Mq": 0.27,
+   "Qft_kN": 706.4
+  },
+  "tolerancia": {
+   "abs_padrao": 0.011,
+   "Qft_kN": 3.0,
+   "Dc_m": 0.02
+  },
+  "calculado_python": {
+   "Re_m": 1.5915,
+   "Dc_m": 7.9577,
+   "D_R": 1.4451,
+   "f_H": 0.77,
+   "Mc": 0.8297,
+   "Mphi_gamma": 0.2198,
+   "Mq": 0.2687,
+   "Qft_kN": 706.0722
+  },
+  "confere": true
+ },
+ {
+  "id": "LIVRO-LT-p92-sapata-cat1-D>Dc",
+  "fonte": "Fundações para LT – Dimensionamento e Execução, PDF p.92–95 (sapata 1,30 / fuste 0,50, submersa, q0=20)",
+  "entrada": {
+   "B_m": 1.3,
+   "b_fuste_m": 0.5,
+   "D_m": 2.3,
+   "gamma_kN_m3": 16,
+   "gamma_sub": 6,
+   "c_kN_m2": 15,
+   "phi_graus": 10,
+   "q0_kN_m2": 20,
+   "alfa_base": 11.25,
+   "alfa_fuste": -1.25,
+   "D/R da base": "Dc/Re",
+   "Re_fuste": "pf/(2π)"
+  },
+  "esperado": {
+   "Dc_m": 2.0,
+   "P_kN": 15.0,
+   "Dc_Re": 3.08,
+   "Mc1": 0.5,
+   "Mphi_gamma1": 0.06,
+   "Mq1": 0.23,
+   "Qbase_kN": 154.9,
+   "Mc2": 0.92,
+   "Mphi_gamma2": 0.09,
+   "Mq2": 0.14,
+   "Qfuste_kN": 10.1,
+   "Qft_kN": 180.0
+  },
+  "tolerancia": {
+   "abs_padrao": 0.015,
+   "rel": 0.02,
+   "obs": "coeficientes do livro lidos das tabelas X.1–X.6; pelas fórmulas Mc1=0,491 (tab. 0,50)"
+  },
+  "calculado_python": {
+   "Dc_m": 2.0,
+   "P_kN": 14.9625,
+   "Dc_Re": 3.0769,
+   "Mc1": 0.491,
+   "Mphi_gamma1": 0.0606,
+   "Mq1": 0.2246,
+   "Qbase_kN": 152.3651,
+   "Mc2": 0.9226,
+   "Mphi_gamma2": 0.0867,
+   "Mq2": 0.1406,
+   "Qfuste_kN": 10.0851,
+   "Qft_kN": 177.4128
+  },
+  "confere": true
+ },
+ {
+  "id": "LIVRO-LT-p95-tubulao-base",
+  "fonte": "Fundações para LT – Dimensionamento e Execução, PDF p.95–98 (tubulão Db=1,80, Df=0,80, D=5,50, cat. 2)",
+  "entrada": {
+   "R_m": 0.9,
+   "Rf_m": 0.4,
+   "D_m": 5.5,
+   "gamma_kN_m3": 17,
+   "c_kN_m2": 20,
+   "phi_graus": 25,
+   "P_kN": 97.8
+  },
+  "esperado": {
+   "Mphi_loc": 11.7,
+   "m": 0.75,
+   "Qbase_loc_kN": 1139.6,
+   "Mc_ger": 1.03,
+   "Mphi_gamma_ger": 0.26,
+   "Qft_generalizada_kN": 1685.5,
+   "Qfuste_kN": 596.8,
+   "Qft_localizada_kN": 1834.2
+  },
+  "tolerancia": {
+   "abs_padrao": 0.02,
+   "rel": 0.012,
+   "obs": "o livro usa coeficientes de tabela (Mc=1,03, Mφγ=0,26, M=11,7); pelas fórmulas, 1,026, 0,255 e 11,64"
+  },
+  "calculado_python": {
+   "Mphi_loc": 11.6403,
+   "m": 0.75,
+   "Qbase_loc_kN": 1133.8231,
+   "Mc_ger": 1.0261,
+   "Mphi_gamma_ger": 0.2554,
+   "Qft_generalizada_kN": 1669.585,
+   "Qfuste_kN": 596.4424,
+   "Qft_localizada_kN": 1828.0655
+  },
+  "confere": true
+ },
+ {
+  "id": "LIVRO-LT-p362-tabelas-X11-X12",
+  "fonte": "Fundações para LT – Dimensionamento e Execução, PDF p.362–363 (Tab. X.11 Rf/R=0 e Tab. X.12)",
+  "entrada": {
+   "phi_graus": [
+    20,
+    25,
+    30
+   ]
+  },
+  "esperado": {
+   "X11_phi20": 26.9,
+   "X11_phi25": 25.0,
+   "X11_phi30": 23.3,
+   "X12_phi20": 8.0,
+   "X12_phi25": 7.3,
+   "X12_phi30": 6.6
+  },
+  "tolerancia": {
+   "abs_padrao": 0.06
+  },
+  "calculado_python": {
+   "X11_phi20": 26.8542,
+   "X11_phi25": 25.0188,
+   "X11_phi30": 23.2776,
+   "X12_phi20": 7.9953,
+   "X12_phi25": 7.2534,
+   "X12_phi30": 6.5899
+  },
+  "confere": true
+ },
+ {
+  "id": "LIVRO-Alonso-p158-Kp",
+  "fonte": "Alonso, Exercícios de Fundações (2ª ed.) PDF p.158, Tab. 7.1 (δ=0); Fundações de Torres de LT (2004) PDF p.99, eq. 6.13–6.14",
+  "entrada": {
+   "phi_graus": [
+    25,
+    30,
+    35
+   ]
+  },
+  "esperado": {
+   "Kp_25": 2.46,
+   "Kp_30": 3.0,
+   "Kp_35": 3.7
+  },
+  "tolerancia": {
+   "abs_padrao": 0.01
+  },
+  "calculado_python": {
+   "Kp_25": 2.4639,
+   "Kp_30": 3.0,
+   "Kp_35": 3.6902
+  },
+  "confere": true
+ }
+]

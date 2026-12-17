@@ -1,0 +1,298 @@
+[
+ {
+  "id": "BM-AREIA-I",
+  "fonte": "2.0/referencia/tubulao (2).xlsm, aba M2SP-T-I, seção 3b 'Solos não-coesivos (Tubulão s/ base)'",
+  "pagina": "células I221:I224 (valores em cache)",
+  "entrada": {
+   "gamma_kgf_m3": 1700,
+   "phi_graus": 34,
+   "D_m": 0.8,
+   "Lent_m": 4.5,
+   "Gmax_m": 1.8,
+   "HR_kgf": 6704.06
+  },
+  "esperado": {
+   "Kp": 3.537132,
+   "Md_kgfm": 42235.578,
+   "Mr_kgfm": 219178.387,
+   "FS": 5.189426
+  },
+  "tolerancia": "1e-6 relativo"
+ },
+ {
+  "id": "BM-AREIA-II",
+  "fonte": "2.0/referencia/tubulao (2).xlsm, aba M2SP-T-II, seção 3b 'Solos não-coesivos (Tubulão s/ base)'",
+  "pagina": "células I221:I224 (valores em cache)",
+  "entrada": {
+   "gamma_kgf_m3": 1500,
+   "phi_graus": 31,
+   "D_m": 0.8,
+   "Lent_m": 5,
+   "Gmax_m": 1.8,
+   "HR_kgf": 6704.06
+  },
+  "esperado": {
+   "Kp": 3.124035,
+   "Md_kgfm": 45587.608,
+   "Mr_kgfm": 234302.632,
+   "FS": 5.139612
+  },
+  "tolerancia": "1e-6 relativo"
+ },
+ {
+  "id": "BM-AREIA-III",
+  "fonte": "2.0/referencia/tubulao (2).xlsm, aba M2SP-T-III, seção 3b 'Solos não-coesivos (Tubulão s/ base)'",
+  "pagina": "células I221:I224 (valores em cache)",
+  "entrada": {
+   "gamma_kgf_m3": 1300,
+   "phi_graus": 28,
+   "D_m": 0.8,
+   "Lent_m": 5.5,
+   "Gmax_m": 1.8,
+   "HR_kgf": 6704.06
+  },
+  "esperado": {
+   "Kp": 2.769826,
+   "Md_kgfm": 48939.638,
+   "Mr_kgfm": 239631.513,
+   "FS": 4.896471
+  },
+  "tolerancia": "1e-6 relativo"
+ },
+ {
+  "id": "BM-AREIA-IV",
+  "fonte": "2.0/referencia/tubulao (2).xlsm, aba M2SP-T-IV, seção 3b 'Solos não-coesivos (Tubulão s/ base)'",
+  "pagina": "células I221:I224 (valores em cache)",
+  "entrada": {
+   "gamma_kgf_m3": 1100,
+   "phi_graus": 25,
+   "D_m": 0.8,
+   "Lent_m": 6.5,
+   "Gmax_m": 1.8,
+   "HR_kgf": 6704.06
+  },
+  "esperado": {
+   "Kp": 2.463913,
+   "Md_kgfm": 55643.698,
+   "Mr_kgfm": 297726.905,
+   "FS": 5.350595
+  },
+  "tolerancia": "1e-6 relativo"
+ },
+ {
+  "id": "BM-AREIA-V",
+  "fonte": "2.0/referencia/tubulao (2).xlsm, aba M2SP-T-V, seção 3b 'Solos não-coesivos (Tubulão s/ base)'",
+  "pagina": "células I221:I224 (valores em cache)",
+  "entrada": {
+   "gamma_kgf_m3": 1000,
+   "phi_graus": 22,
+   "D_m": 0.8,
+   "Lent_m": 8,
+   "Gmax_m": 1.8,
+   "HR_kgf": 6704.06
+  },
+  "esperado": {
+   "Kp": 2.197987,
+   "Md_kgfm": 65699.788,
+   "Mr_kgfm": 450147.743,
+   "FS": 6.851586
+  },
+  "tolerancia": "1e-6 relativo"
+ },
+ {
+  "id": "BM-ARG-tsb-20kPa",
+  "fonte": "montado (sem resposta publicada): geometria/cargas de motor/autores/tubulao_sem_base/tombamento_broms_planilha/exemplo.json, solo I; cu da Tab. 3.2 de 'Fundações para LT - Dimensionamento e Execução' (Tipo I 20 kPa, Tipo III 10 kPa) e um caso mole 2 kPa",
+  "pagina": "p. 61 (só a coesão)",
+  "entrada": {
+   "cu_kgf_m2": 2039.43,
+   "D_m": 0.8,
+   "L_m": 5.0,
+   "G_m": 1.5,
+   "Hmax_kgf": 3448.2,
+   "gamma_f": 1.1,
+   "HR_kgf": 3793.02,
+   "Mu_kgfm": 25214.10274681178
+  },
+  "esperado": {
+   "hipotese_planilha": 4,
+   "Lmin_planilha_m": 2.4,
+   "FS_L_planilha": 2.0833,
+   "Lmin_mecanismo_exato_m": 2.4205,
+   "FS_L_exato": 2.0657,
+   "Hu_curta_kgf": 13880.1,
+   "z_rotacao_m": 3.439,
+   "FS_H_curta": 3.6594,
+   "Mmax_sob_HR_kgfm": 7282.0,
+   "Hu_longa_kgf": 10519.4,
+   "Hu_kgf": 10519.4,
+   "FS_H": 2.7734,
+   "caso": "longa",
+   "comparacao_Broms_livro_Hu_curta_kgf": 11070.1
+  },
+  "tolerancia": "1e-3 m em L; 0,5 kgf em Hu; 1e-3 em FS"
+ },
+ {
+  "id": "BM-ARG-tsb-10kPa",
+  "fonte": "montado (sem resposta publicada): geometria/cargas de motor/autores/tubulao_sem_base/tombamento_broms_planilha/exemplo.json, solo I; cu da Tab. 3.2 de 'Fundações para LT - Dimensionamento e Execução' (Tipo I 20 kPa, Tipo III 10 kPa) e um caso mole 2 kPa",
+  "pagina": "p. 61 (só a coesão)",
+  "entrada": {
+   "cu_kgf_m2": 1019.72,
+   "D_m": 0.8,
+   "L_m": 5.0,
+   "G_m": 1.5,
+   "Hmax_kgf": 3448.2,
+   "gamma_f": 1.1,
+   "HR_kgf": 3793.02,
+   "Mu_kgfm": 25214.10274681178
+  },
+  "esperado": {
+   "hipotese_planilha": 2,
+   "Lmin_planilha_m": 3.5279,
+   "FS_L_planilha": 1.4173,
+   "Lmin_mecanismo_exato_m": 3.5279,
+   "FS_L_exato": 1.4173,
+   "Hu_curta_kgf": 6940.1,
+   "z_rotacao_m": 3.439,
+   "FS_H_curta": 1.8297,
+   "Mmax_sob_HR_kgfm": 8382.8,
+   "Hu_longa_kgf": 9020.9,
+   "Hu_kgf": 6940.1,
+   "FS_H": 1.8297,
+   "caso": "curta",
+   "comparacao_Broms_livro_Hu_curta_kgf": 5535.1
+  },
+  "tolerancia": "1e-3 m em L; 0,5 kgf em Hu; 1e-3 em FS"
+ },
+ {
+  "id": "BM-ARG-tsb-2kPa",
+  "fonte": "montado (sem resposta publicada): geometria/cargas de motor/autores/tubulao_sem_base/tombamento_broms_planilha/exemplo.json, solo I; cu da Tab. 3.2 de 'Fundações para LT - Dimensionamento e Execução' (Tipo I 20 kPa, Tipo III 10 kPa) e um caso mole 2 kPa",
+  "pagina": "p. 61 (só a coesão)",
+  "entrada": {
+   "cu_kgf_m2": 203.94,
+   "D_m": 0.8,
+   "L_m": 5.0,
+   "G_m": 1.5,
+   "Hmax_kgf": 3448.2,
+   "gamma_f": 1.1,
+   "HR_kgf": 3793.02,
+   "Mu_kgfm": 25214.10274681178
+  },
+  "esperado": {
+   "hipotese_planilha": 1,
+   "Lmin_planilha_m": 9.995,
+   "FS_L_planilha": 0.5002,
+   "Lmin_planilha_sem_gf_duplo_m": 9.6192,
+   "FS_L_sem_gf_duplo": 0.5198,
+   "Lmin_mecanismo_exato_m": 9.6192,
+   "FS_L_exato": 0.5198,
+   "Hu_curta_kgf": 1388.0,
+   "z_rotacao_m": 3.439,
+   "FS_H_curta": 0.3659,
+   "Mmax_sob_HR_kgfm": 13671.8,
+   "Hu_longa_kgf": 5816.1,
+   "Hu_kgf": 1388.0,
+   "FS_H": 0.3659,
+   "caso": "curta",
+   "comparacao_Broms_livro_Hu_curta_kgf": 1107.0
+  },
+  "tolerancia": "1e-3 m em L; 0,5 kgf em Hu; 1e-3 em FS"
+ },
+ {
+  "id": "BM-ARG-tcb-20kPa",
+  "fonte": "montado (sem resposta publicada): geometria/cargas de motor/autores/tubulao_com_base/tombamento_broms_planilha/exemplo.json, solo I; cu da Tab. 3.2 de 'Fundações para LT - Dimensionamento e Execução' (Tipo I 20 kPa, Tipo III 10 kPa) e um caso mole 2 kPa",
+  "pagina": "p. 61 (só a coesão)",
+  "entrada": {
+   "cu_kgf_m2": 2039.43,
+   "D_m": 1.0,
+   "L_m": 4.0,
+   "G_m": 1.8,
+   "Hmax_kgf": 3448.2,
+   "gamma_f": 1.1,
+   "HR_kgf": 3793.02,
+   "Mu_kgfm": 48973.45164052114
+  },
+  "esperado": {
+   "hipotese_planilha": 4,
+   "Lmin_planilha_m": 3.0,
+   "FS_L_planilha": 1.3333,
+   "Lmin_mecanismo_exato_m": 2.3966,
+   "FS_L_exato": 1.6691,
+   "Hu_curta_kgf": 10120.2,
+   "z_rotacao_m": 2.856,
+   "FS_H_curta": 2.6681,
+   "Mmax_sob_HR_kgfm": 8214.7,
+   "Hu_longa_kgf": 16694.8,
+   "Hu_kgf": 10120.2,
+   "FS_H": 2.6681,
+   "caso": "curta",
+   "comparacao_Broms_livro_Hu_curta_kgf": 6188.5
+  },
+  "tolerancia": "1e-3 m em L; 0,5 kgf em Hu; 1e-3 em FS"
+ },
+ {
+  "id": "BM-ARG-tcb-10kPa",
+  "fonte": "montado (sem resposta publicada): geometria/cargas de motor/autores/tubulao_com_base/tombamento_broms_planilha/exemplo.json, solo I; cu da Tab. 3.2 de 'Fundações para LT - Dimensionamento e Execução' (Tipo I 20 kPa, Tipo III 10 kPa) e um caso mole 2 kPa",
+  "pagina": "p. 61 (só a coesão)",
+  "entrada": {
+   "cu_kgf_m2": 1019.72,
+   "D_m": 1.0,
+   "L_m": 4.0,
+   "G_m": 1.8,
+   "Hmax_kgf": 3448.2,
+   "gamma_f": 1.1,
+   "HR_kgf": 3793.02,
+   "Mu_kgfm": 48973.45164052114
+  },
+  "esperado": {
+   "hipotese_planilha": 4,
+   "Lmin_planilha_m": 3.0,
+   "FS_L_planilha": 1.3333,
+   "Lmin_mecanismo_exato_m": 3.4106,
+   "FS_L_exato": 1.1728,
+   "Hu_curta_kgf": 5060.1,
+   "z_rotacao_m": 2.856,
+   "FS_H_curta": 1.3341,
+   "Mmax_sob_HR_kgfm": 9239.4,
+   "Hu_longa_kgf": 14269.4,
+   "Hu_kgf": 5060.1,
+   "FS_H": 1.3341,
+   "caso": "curta",
+   "comparacao_Broms_livro_Hu_curta_kgf": 3094.3
+  },
+  "tolerancia": "1e-3 m em L; 0,5 kgf em Hu; 1e-3 em FS"
+ },
+ {
+  "id": "BM-ARG-tcb-2kPa",
+  "fonte": "montado (sem resposta publicada): geometria/cargas de motor/autores/tubulao_com_base/tombamento_broms_planilha/exemplo.json, solo I; cu da Tab. 3.2 de 'Fundações para LT - Dimensionamento e Execução' (Tipo I 20 kPa, Tipo III 10 kPa) e um caso mole 2 kPa",
+  "pagina": "p. 61 (só a coesão)",
+  "entrada": {
+   "cu_kgf_m2": 203.94,
+   "D_m": 1.0,
+   "L_m": 4.0,
+   "G_m": 1.8,
+   "Hmax_kgf": 3448.2,
+   "gamma_f": 1.1,
+   "HR_kgf": 3793.02,
+   "Mu_kgfm": 48973.45164052114
+  },
+  "esperado": {
+   "hipotese_planilha": 1,
+   "Lmin_planilha_m": 9.11,
+   "FS_L_planilha": 0.4391,
+   "Lmin_planilha_sem_gf_duplo_m": 8.8117,
+   "FS_L_sem_gf_duplo": 0.4539,
+   "Lmin_mecanismo_exato_m": 8.8117,
+   "FS_L_exato": 0.4539,
+   "Hu_curta_kgf": 1012.0,
+   "z_rotacao_m": 2.856,
+   "FS_H_curta": 0.2668,
+   "Mmax_sob_HR_kgfm": 14279.6,
+   "Hu_longa_kgf": 9139.1,
+   "Hu_kgf": 1012.0,
+   "FS_H": 0.2668,
+   "caso": "curta",
+   "comparacao_Broms_livro_Hu_curta_kgf": 618.8
+  },
+  "tolerancia": "1e-3 m em L; 0,5 kgf em Hu; 1e-3 em FS"
+ }
+]

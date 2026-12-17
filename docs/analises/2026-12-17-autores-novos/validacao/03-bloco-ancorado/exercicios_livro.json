@@ -1,0 +1,255 @@
+[
+ {
+  "id": "livro2004-7.45-reacao-chumbadores-M5AH-A5_11HR",
+  "fonte": "Fund. Torres LT (2004) eq. 7.45, p.181 PDF (159 do livro) - DERIVADO, dados da planilha",
+  "entrada": {
+   "T_kgf": 51033,
+   "HTT_kgf": 7149,
+   "HTL_kgf": 11517,
+   "coef_carga": 1.1,
+   "A_m": 2.4,
+   "a_m": 0.8,
+   "La_m": 0.8,
+   "Gmin_m": 0.3,
+   "Lfmin_m": 1.2,
+   "Gmax_m": 1.8,
+   "Lfmax_m": 2.3,
+   "gamma_c_kgf_m3": 2500,
+   "n_chumbadores": 8,
+   "coord_m": [
+    [
+     -1.05,
+     1.05
+    ],
+    [
+     0,
+     1.05
+    ],
+    [
+     1.05,
+     1.05
+    ],
+    [
+     1.05,
+     0
+    ],
+    [
+     1.05,
+     -1.05
+    ],
+    [
+     0,
+     -1.05
+    ],
+    [
+     -1.05,
+     -1.05
+    ],
+    [
+     -1.05,
+     0
+    ]
+   ]
+  },
+  "esperado": {
+   "P_kgf": 42216.3,
+   "Mx_kgf_m": 62076.63,
+   "My_kgf_m": 38533.11,
+   "sum_x2_m2": 6.615,
+   "Ni_kgf": [
+    9014.104167,
+    15130.47083,
+    21246.8375,
+    11393.40417,
+    1539.970833,
+    -4576.395833,
+    -10692.7625,
+    -839.3291667
+   ],
+   "Nmax_kgf": 21246.8375
+  },
+  "tolerancia": {
+   "relativa": 1e-06
+  },
+  "obs": "Nmax deve coincidir com a planilha R48/E90 = 21246.8375"
+ },
+ {
+  "id": "livro2004-7.59-aco-chumbador",
+  "fonte": "eq. 7.59/7.60, p.184 PDF - DERIVADO",
+  "entrada": {
+   "phi_cm": 2.5,
+   "barras_por_furo": 2,
+   "fyd_kgf_cm2": 4347.826087,
+   "Nat_kgf": 21246.8375
+  },
+  "esperado": {
+   "As_cm2": 9.817477042,
+   "Nu_kgf": 42684.68279,
+   "gamma_f_disponivel": 2.00898994
+  },
+  "tolerancia": {
+   "relativa": 1e-06
+  },
+  "obs": "planilha usa fyd,chumb = fyk/1,75*0,9 = 2571,4 -> FS 1,188; livro (fyd=fyk/1,15) -> 2,009"
+ },
+ {
+  "id": "livro2004-7.61-7.62-aderencia-aco-nata",
+  "fonte": "eq. 7.61/7.62, p.184 PDF; tau_bu = fbd NBR 6118 com fck nata 15 MPa - DERIVADO",
+  "entrada": {
+   "phi_cm": 2.5,
+   "fyd_kgf_cm2": 4347.826087,
+   "fck_nata_kgf_cm2": 150,
+   "eta1": 2.25,
+   "eta2": 1,
+   "eta3": 1,
+   "gamma_c": 1.4,
+   "Nat_kgf": 21246.8375,
+   "Nk_kgf": 42684.68279
+  },
+  "esperado": {
+   "tau_bu_kgf_cm2": 20.52743174,
+   "lb1_cm": 132.3785332,
+   "lb_cm": 65.89307921,
+   "FS_comprimento_Lb455": 6.90512578
+  },
+  "tolerancia": {
+   "relativa": 1e-06
+  },
+  "obs": "planilha R95 = 132,38 (= lb1), R99 = 115 (usa As,calc/As,ef com fyd,chumb e arredonda a 5 cm)"
+ },
+ {
+  "id": "livro2004-7.63-nata-rocha-planilha_VIb_tau_ar_1.8",
+  "fonte": "eq. 7.63, p.186 PDF (164 do livro) - DERIVADO, gamma_f = 1",
+  "entrada": {
+   "phiB_cm": 10.0,
+   "tau_RA_kgf_cm2": 1.8,
+   "Nat_kgf": 21246.8375,
+   "gamma_f": 1.0
+  },
+  "esperado": {
+   "lbB_cm": 375.7265792,
+   "FS_comprimento_Lb455": 1.210986992
+  },
+  "tolerancia": {
+   "relativa": 1e-06
+  },
+  "obs": "com tau=1,8 deve reproduzir planilha E117 = 375,727 e E119 = 1,2110"
+ },
+ {
+  "id": "livro2004-7.63-nata-rocha-livro_alterada_0.15MPa",
+  "fonte": "eq. 7.63, p.186 PDF (164 do livro) - DERIVADO, gamma_f = 1",
+  "entrada": {
+   "phiB_cm": 10.0,
+   "tau_RA_kgf_cm2": 1.5295743,
+   "Nat_kgf": 21246.8375,
+   "gamma_f": 1.0
+  },
+  "esperado": {
+   "lbB_cm": 442.1542926,
+   "FS_comprimento_Lb455": 1.029052545
+  },
+  "tolerancia": {
+   "relativa": 1e-06
+  },
+  "obs": "com tau=1,8 deve reproduzir planilha E117 = 375,727 e E119 = 1,2110"
+ },
+ {
+  "id": "livro2004-7.63-nata-rocha-livro_semi_alterada_0.38MPa",
+  "fonte": "eq. 7.63, p.186 PDF (164 do livro) - DERIVADO, gamma_f = 1",
+  "entrada": {
+   "phiB_cm": 10.0,
+   "tau_RA_kgf_cm2": 3.87492156,
+   "Nat_kgf": 21246.8375,
+   "gamma_f": 1.0
+  },
+  "esperado": {
+   "lbB_cm": 174.5345892,
+   "FS_comprimento_Lb455": 2.606933113
+  },
+  "tolerancia": {
+   "relativa": 1e-06
+  },
+  "obs": "com tau=1,8 deve reproduzir planilha E117 = 375,727 e E119 = 1,2110"
+ },
+ {
+  "id": "livro2004-7.63-nata-rocha-livro_sa_0.60MPa",
+  "fonte": "eq. 7.63, p.186 PDF (164 do livro) - DERIVADO, gamma_f = 1",
+  "entrada": {
+   "phiB_cm": 10.0,
+   "tau_RA_kgf_cm2": 6.1182972,
+   "Nat_kgf": 21246.8375,
+   "gamma_f": 1.0
+  },
+  "esperado": {
+   "lbB_cm": 110.5385732,
+   "FS_comprimento_Lb455": 4.116210179
+  },
+  "tolerancia": {
+   "relativa": 1e-06
+  },
+  "obs": "com tau=1,8 deve reproduzir planilha E117 = 375,727 e E119 = 1,2110"
+ },
+ {
+  "id": "livro2004-cone30-planilha_VIb_tau_br_0.3",
+  "fonte": "texto p.186 PDF: cone com geratriz a ~30 graus do eixo, tau 0,10-0,25 MPa (sem formula explicita) - DERIVADO",
+  "entrada": {
+   "Lb_cm": 455,
+   "tau_kgf_cm2": 0.3,
+   "semiangulo_graus": 30,
+   "Nat_kgf": 21246.8375
+  },
+  "esperado": {
+   "area_lateral_cm2": 433592.1461,
+   "R_cone_kgf": 130077.6438,
+   "FS_forca": 6.122212015,
+   "lc_min_cm": 183.8896194,
+   "FS_comprimento": 2.474310412
+  },
+  "tolerancia": {
+   "relativa": 1e-06
+  },
+  "obs": "planilha usa 2,1 no lugar de pi*tan30/cos30 = 2,0944: com tau=0,3 a planilha da lc=183,644 (E124)"
+ },
+ {
+  "id": "livro2004-cone30-livro_min_0.10MPa",
+  "fonte": "texto p.186 PDF: cone com geratriz a ~30 graus do eixo, tau 0,10-0,25 MPa (sem formula explicita) - DERIVADO",
+  "entrada": {
+   "Lb_cm": 455,
+   "tau_kgf_cm2": 1.0197162,
+   "semiangulo_graus": 30,
+   "Nat_kgf": 21246.8375
+  },
+  "esperado": {
+   "area_lateral_cm2": 433592.1461,
+   "R_cone_kgf": 442140.9355,
+   "FS_forca": 20.80972924,
+   "lc_min_cm": 99.74202517,
+   "FS_comprimento": 4.561768214
+  },
+  "tolerancia": {
+   "relativa": 1e-06
+  },
+  "obs": "planilha usa 2,1 no lugar de pi*tan30/cos30 = 2,0944: com tau=0,3 a planilha da lc=183,644 (E124)"
+ },
+ {
+  "id": "livro2004-cone30-livro_max_0.25MPa",
+  "fonte": "texto p.186 PDF: cone com geratriz a ~30 graus do eixo, tau 0,10-0,25 MPa (sem formula explicita) - DERIVADO",
+  "entrada": {
+   "Lb_cm": 455,
+   "tau_kgf_cm2": 2.5492905,
+   "semiangulo_graus": 30,
+   "Nat_kgf": 21246.8375
+  },
+  "esperado": {
+   "area_lateral_cm2": 433592.1461,
+   "R_cone_kgf": 1105352.339,
+   "FS_forca": 52.0243231,
+   "lc_min_cm": 63.08239559,
+   "FS_comprimento": 7.212788857
+  },
+  "tolerancia": {
+   "relativa": 1e-06
+  },
+  "obs": "planilha usa 2,1 no lugar de pi*tan30/cos30 = 2,0944: com tau=0,3 a planilha da lc=183,644 (E124)"
+ }
+]
