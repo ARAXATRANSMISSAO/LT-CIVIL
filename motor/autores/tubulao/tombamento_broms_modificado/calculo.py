@@ -20,17 +20,25 @@ def broms_mod_lmin(cu, D, G, HR, gf, hipotese, gf_duplo=True):
         lmin = f + 2 * math.sqrt(HR * (G + f - yp) / (9 * lam))
         return lmin, {"n": n, "f": f, "yp": yp}
     if hipotese == "2a":
-        f = (6 / (7 * cu)) * (math.sqrt(lam ** 2 + 7 * HR * cu / 6) - lam)
-        l2 = 7 * cu * f / 3 + 2 * lam
-        yp = f * (4 * lam + l2) / (3 * (2 * lam + l2))
-        m = 3 * D - f
-        yq = m * (2 * l2 + 9 * lam) / (3 * (l2 + 9 * lam))
-        Q = A - HR
-        h = math.sqrt(Q ** 2 / (162 * lam ** 2) + (HR * (G + f - yp) - Q * yq) / (9 * lam))
-        lmin = 3 * D - Q / (9 * lam) + 2 * h
-        return lmin, {"f": f, "l_linha": l2, "yp": yp, "yq": yq, "h": h, "Q_kgf": Q,
-                      "cond_esq": Q * yq + Q ** 2 / (18 * lam), "cond_dir": HR * (G + f - yp)}
+        d = broms_mod_cond_2a(cu, D, G, HR)
+        h = math.sqrt(d["Q_kgf"] ** 2 / (162 * lam ** 2) + (d["cond_dir"] - d["Q_kgf"] * d["yq"]) / (9 * lam))
+        lmin = 3 * D - d["Q_kgf"] / (9 * lam) + 2 * h
+        return lmin, dict(d, h=h)
     return 3 * D, {}                                        # 4ª hipótese: Lmín = 3D (atalho da planilha)
+
+
+def broms_mod_cond_2a(cu, D, G, HR):
+    """Termos da 2ª hipótese sem a raiz de h, para a condição B188 ≤ B189 (Q·yq + Q²/18λ ≤ HR·(G + f − yp)).
+    Quando a condição vale, o radicando de h é positivo; quando falha, a planilha vai para a 4ª sem calcular h."""
+    lam = cu * D
+    A = 33 * lam * D / 2
+    f = (6 / (7 * cu)) * (math.sqrt(lam ** 2 + 7 * HR * cu / 6) - lam)
+    l2 = 7 * cu * f / 3 + 2 * lam
+    yp = f * (4 * lam + l2) / (3 * (2 * lam + l2))
+    yq = (3 * D - f) * (2 * l2 + 9 * lam) / (3 * (l2 + 9 * lam))
+    Q = A - HR
+    return {"f": f, "l_linha": l2, "yp": yp, "yq": yq, "Q_kgf": Q,
+            "cond_esq": Q * yq + Q ** 2 / (18 * lam), "cond_dir": HR * (G + f - yp)}
 
 
 def broms_modificado(cu, D, G, Lent, gf, pares_H, gf_duplo=True):
@@ -43,14 +51,17 @@ def broms_modificado(cu, D, G, Lent, gf, pares_H, gf_duplo=True):
     else:
         ok2 = True
         for _, h in pares_H:
-            _, d = broms_mod_lmin(cu, D, G, gf * h, gf, "2a")
+            d = broms_mod_cond_2a(cu, D, G, gf * h)
             ok2 = ok2 and d["cond_esq"] <= d["cond_dir"]
         caso = "2a" if ok2 else "4a"
     linhas = []
     for nome, h in pares_H:
+        if h <= 0:      # par sem carga horizontal: não tomba (na planilha a coluna dá #DIV/0! e não entra no MIN)
+            linhas.append({"hipotese": nome, "H_kgf": h, "HR_kgf": 0.0, "Lmin_m": None, "fs": None})
+            continue
         lmin, d = broms_mod_lmin(cu, D, G, gf * h, gf, caso, gf_duplo)
         linhas.append({"hipotese": nome, "H_kgf": h, "HR_kgf": gf * h, "Lmin_m": lmin, "fs": Lent / lmin, **d})
-    gov = min(linhas, key=lambda x: x["fs"])
+    gov = min((x for x in linhas if x["fs"] is not None), key=lambda x: x["fs"])
     return {"caso": caso, "lambda_kgf_m": lam, "A_kgf": A, "HR_max_kgf": HRmax, "Lent_m": Lent, "linhas": linhas, "governa": gov}
 
 
@@ -75,8 +86,12 @@ def _calc_broms_mod(pacote):
         return {"fs": None, "atende": "NA", "hipotese": "", "hipoteses": [], "detalhe": {}, "campos": {}, "passos": [],
                 "nao_aplica": "solo sem coesão (o Broms modificado da planilha é o ramo de solos coesivos)"}
     D, G, Lent, gf = geo["diametro_m"], geo["afloramento_max_m"], geo["comprimento_enterrado_m"], mat["coef_geotecnico"]
-    r = broms_modificado(cu, D, G, Lent, gf, _pares(pacote))
-    sem_duplo = broms_modificado(cu, D, G, Lent, gf, _pares(pacote), gf_duplo=False) if r["caso"] == "1a" else None
+    pares = _pares(pacote)
+    if not any(h > 0 for _, h in pares):
+        return {"fs": None, "atende": "NA", "hipotese": "", "hipoteses": [], "detalhe": {}, "campos": {}, "passos": [],
+                "nao_aplica": "sem carga horizontal nas hipóteses"}
+    r = broms_modificado(cu, D, G, Lent, gf, pares)
+    sem_duplo = broms_modificado(cu, D, G, Lent, gf, pares, gf_duplo=False) if r["caso"] == "1a" else None
     fs = r["governa"]["fs"]
     atende = "ATENDE" if fs > 1.0 else "NÃO ATENDE"           # planilha: IF(MIN(FS) > 1; "OK"; "X")
     nome_caso = {"1a": "1ª hipótese (A ≤ HR)", "2a": "2ª hipótese (A > HR)", "4a": "4ª hipótese (Lmín = 3D)"}[r["caso"]]
@@ -95,7 +110,8 @@ def _calc_broms_mod(pacote):
               "4ª hipótese: Lmín = 3D",
               "FS = Lent / Lmín (atende se FS > 1)"]
     return {"fs": fs, "atende": atende, "hipotese": r["governa"]["hipotese"],
-            "hipoteses": [{"nome": x["hipotese"], "fs": x["fs"], "atende": "ATENDE" if x["fs"] > 1.0 else "NÃO ATENDE"} for x in r["linhas"]],
+            "hipoteses": [{"nome": x["hipotese"], "fs": x["fs"],
+                           "atende": "NA" if x["fs"] is None else "ATENDE" if x["fs"] > 1.0 else "NÃO ATENDE"} for x in r["linhas"]],
             "detalhe": detalhe, "campos": {}, "passos": passos,
             "informacao": nome_caso + " · FS em comprimento (Lent/Lmín), como a planilha"}
 

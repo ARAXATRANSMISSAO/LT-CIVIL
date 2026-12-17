@@ -66,3 +66,40 @@ def test_pacote_com_coesao_usa_o_pior_par_de_hipoteses():
     r = NS["calc_tsb_tombamento_broms_mod"](pac)
     assert r["fs"] == min(h["fs"] for h in r["hipoteses"])
     assert r["atende"] in ("ATENDE", "NÃO ATENDE")
+
+
+# --- robustez (revisão independente de 17/12): o autor não pode cair onde a planilha não cai ---
+
+def _pacote(coesao=2000, D=None, G=None, hs=None):
+    pac = json.loads((MOTOR / "autores" / "tubulao_sem_base" / "tombamento_broms_planilha" / "pacote.json").read_text(encoding="utf-8"))
+    pac["solo"]["coesao_kgf_m2"] = coesao
+    if D is not None:
+        pac["geometria"]["diametro_m"] = D
+    if G is not None:
+        pac["geometria"]["afloramento_max_m"] = G
+    if hs is not None:
+        pac["cargas_compressao"] = [dict(pac["cargas_compressao"][0], hipotese=str(i + 1), horizontal_kgf=h) for i, h in enumerate(hs)]
+        pac["cargas_tracao"] = [dict(pac["cargas_tracao"][0], hipotese=str(i + 5), horizontal_kgf=h) for i, h in enumerate(hs)]
+    return pac
+
+
+@pytest.mark.parametrize("kw", [dict(D=1.2), dict(D=1.0, G=0.3), dict(hs=[400.0, 300.0])], ids=["D1.2", "D1.0-G0.3", "H-pequeno"])
+def test_condicao_da_2a_falha_vai_para_a_4a_sem_erro(kw):
+    # a condição da 2ª falha e a raiz de h ficaria negativa: a planilha vai para a 4ª (B183 não depende de h)
+    r = NS["calc_tsb_tombamento_broms_mod"](_pacote(**kw))
+    assert "erro" not in r
+    assert r["detalhe"]["caso"].startswith("4ª")
+
+
+def test_par_com_h_zero_nao_derruba_e_nao_governa():
+    # 1ª hipótese (A ≤ HR) com um par sem carga horizontal: esse par não tomba (a planilha dá #DIV/0! só naquela coluna)
+    r = NS["calc_tsb_tombamento_broms_mod"](_pacote(coesao=400, hs=[19875.1, 0.0]))
+    assert "erro" not in r and r["detalhe"]["caso"].startswith("1ª")
+    assert r["fs"] == min(h["fs"] for h in r["hipoteses"] if h["fs"] is not None)
+
+
+def test_sem_cargas_nao_se_aplica():
+    pac = _pacote()
+    pac["cargas_compressao"], pac["cargas_tracao"] = [], []
+    r = NS["calc_tsb_tombamento_broms_mod"](pac)
+    assert r["atende"] == "NA" and r["nao_aplica"]
