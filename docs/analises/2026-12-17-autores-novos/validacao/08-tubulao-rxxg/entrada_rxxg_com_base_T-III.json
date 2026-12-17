@@ -1,0 +1,130 @@
+{
+ "nome_torre": "MS2L",
+ "stub": {
+  "codigo": "RXXg-MS2L",
+  "altura_real_mm": 678,
+  "altura_vertical_mm": 669,
+  "altura_enterrada_mm": 2270,
+  "espessura_mm": 15.2,
+  "nivel_concreto_mm": 20,
+  "secante_beta_real": 1.013167,
+  "secante_alfa_transversal": 1.008444,
+  "secante_alfa_longitudinal": 1.004764,
+  "e_real_mm": 999,
+  "e_trans_mm": 999,
+  "e_long_mm": 555,
+  "e_horiz_mm": null
+ },
+ "materiais": {
+  "fck_mpa": 25,
+  "fyk_mpa": 500,
+  "gamma_aco": 1.15,
+  "gamma_concreto": 2.2,
+  "peso_especifico_concreto_kgf_m3": 2500,
+  "peso_especifico_aco_kgf_m3": 7850,
+  "cobrimento_cm": 5,
+  "coef_geotecnico": 1.1,
+  "coef_estrutural": 1.1
+ },
+ "cargas_compressao": [
+  {
+   "hipotese": "1",
+   "vertical_kgf": 33393,
+   "transversal_kgf": 14353,
+   "longitudinal_kgf": 13748
+  },
+  {
+   "hipotese": "2",
+   "vertical_kgf": 33393,
+   "transversal_kgf": 14353,
+   "longitudinal_kgf": 13748
+  },
+  {
+   "hipotese": "3",
+   "vertical_kgf": 33393,
+   "transversal_kgf": 14353,
+   "longitudinal_kgf": 13748
+  },
+  {
+   "hipotese": "4",
+   "vertical_kgf": 33393,
+   "transversal_kgf": 14353,
+   "longitudinal_kgf": 13748
+  }
+ ],
+ "cargas_tracao": [
+  {
+   "hipotese": "5",
+   "vertical_kgf": 33393,
+   "transversal_kgf": 14353,
+   "longitudinal_kgf": 13748
+  },
+  {
+   "hipotese": "6",
+   "vertical_kgf": 33393,
+   "transversal_kgf": 14353,
+   "longitudinal_kgf": 13748
+  },
+  {
+   "hipotese": "7",
+   "vertical_kgf": 33393,
+   "transversal_kgf": 14353,
+   "longitudinal_kgf": 13748
+  },
+  {
+   "hipotese": "8",
+   "vertical_kgf": 33393,
+   "transversal_kgf": 14353,
+   "longitudinal_kgf": 13748
+  }
+ ],
+ "armaduras": {
+  "bitolas_longitudinais_disponiveis_mm": [
+   12.5
+  ],
+  "bitolas_estribos_disponiveis_mm": [
+   6.3,
+   8
+  ],
+  "espacamento_longitudinal_min_cm": 7,
+  "espacamento_longitudinal_ideal_min_cm": 10,
+  "espacamento_longitudinal_ideal_max_cm": 12,
+  "espacamento_longitudinal_max_cm": 15,
+  "espacamentos_estribo_permitidos_cm": [
+   10,
+   15
+  ]
+ },
+ "excentricidade_horizontal_mm": 0,
+ "acrescimo_nivelamento_n1_m": 0.0,
+ "tipo": "tubulao_com_base",
+ "tipo_fundacao": "TB",
+ "solos": [
+  {
+   "nome": "III",
+   "gamma_kgf_m3": 1200,
+   "phi_graus": 25,
+   "coesao_kgf_m2": 1200,
+   "aderencia_kgf_cm2": 0.2,
+   "submerso": false,
+   "ordem": 2
+  }
+ ],
+ "geometrias": {
+  "III": {
+   "profundidade_tensao_admissivel": "total",
+   "diametro_m": 1,
+   "diametro_base_m": 2,
+   "comprimento_enterrado_m": 7.5,
+   "altura_rodape_m": 0.2,
+   "angulo_base_graus": 60,
+   "afloramento_min_m": 0.4,
+   "afloramento_max_m": 1.54
+  }
+ },
+ "afloramentos_cm": {
+  "III": [
+   40
+  ]
+ }
+}
