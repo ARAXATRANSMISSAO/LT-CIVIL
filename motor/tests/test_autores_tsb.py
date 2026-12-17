@@ -124,7 +124,8 @@ def test_autor_igual_ao_antigo(esforco):
     assert {m["id"] for m in mod.autores_de("tubulao_sem_base", esforco)} == {
         "compressao": {"tsb.compressao.terzaghi"},
         "tombamento": {"tsb.tombamento.broms_planilha", "tsb.tombamento.broms_livro",
-                       "tsb.tombamento.winkler_arenoso", "tsb.tombamento.winkler_argiloso"},
+                       "tsb.tombamento.winkler_arenoso", "tsb.tombamento.winkler_argiloso",
+                       "tsb.tombamento.broms_mod"},
         "arrancamento": {"tsb.arrancamento.biarez"}}[esforco]
 
 
@@ -165,7 +166,8 @@ def test_autores_cap15_registrados_e_compat_igual_ao_golden(exemplo):
     for s, linha in r["resultados"].items():
         aut = linha["autores"]["tombamento"]
         assert list(aut)[0] == "tsb.tombamento.broms_planilha"
-        assert {"tsb.tombamento.broms_livro", "tsb.tombamento.winkler_arenoso", "tsb.tombamento.winkler_argiloso"} <= set(aut)
+        assert {"tsb.tombamento.broms_livro", "tsb.tombamento.winkler_arenoso", "tsb.tombamento.winkler_argiloso",
+                       "tsb.tombamento.broms_mod"} <= set(aut)
         # a chave antiga saiu da saída; a tela a remonta de autores.tombamento (linhaTb) e deve dar o mesmo do golden
         assert "autores_tombamento" not in linha
         assert comparar(_formato_antigo(aut), gr[s]["autores_tombamento"]) == []

@@ -19,6 +19,7 @@ Cada pasta é um método de cálculo (autor) com código separado, como pede o f
 | `tubulao/estribos_n2` | estribos | Estribos (N2) · NBR 6118, cisalhamento (modelo I) | tubulão sem base e com base | validado (planilha) |
 | `tubulao/armadura_fuste_envoltoria` | armadura do fuste | Armadura do fuste (N1) · envoltória, NBR 6118 | tubulão sem base e com base | validado (planilha) |
 | `tubulao/estrutura_comum` | — | Helpers da estrutura dos tubulões (momento no fuste, ábacos); não registra autor | tubulão sem base e com base | — |
+| `tubulao/tombamento_broms_modificado` | tombamento | Tombamento · Broms modificado (argila), planilha RXXg seção 3a | tubulão sem base e com base | método novo, validar |
 | `tombamento_cap15/broms_livro` | tombamento | Tombamento · Broms (Velloso e Lopes) | tubulão sem base e com base | método novo, validar |
 | `tombamento_cap15/winkler` | tombamento | Tombamento · Winkler (≤ 25 mm) | tubulão sem base e com base | método novo, validar |
 | `tombamento_cap15/comum` | — | Tabelas de solo e auxiliares do cap. 15 | tubulão sem base e com base | — |

@@ -72,7 +72,8 @@ def test_autor_igual_ao_antigo_tcb(esforco, caso):
     assert {m["id"] for m in mod.autores_de("tubulao_com_base", esforco)} == {
         "compressao": {"tcb.compressao.terzaghi"},
         "tombamento": {"tcb.tombamento.broms_planilha", "tcb.tombamento.broms_livro",
-                       "tcb.tombamento.winkler_arenoso", "tcb.tombamento.winkler_argiloso"},
+                       "tcb.tombamento.winkler_arenoso", "tcb.tombamento.winkler_argiloso",
+                       "tcb.tombamento.broms_mod"},
         "arrancamento": {"tcb.arrancamento.biarez"}}[esforco]
 
 

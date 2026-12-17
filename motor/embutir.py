@@ -41,6 +41,7 @@ PARTES = {
         "autores/tubulao_sem_base/armadura_fuste_abaco/calculo.py",
         "autores/tombamento_cap15/comum/calculo.py",
         "autores/tombamento_cap15/broms_livro/calculo.py",
+        "autores/tubulao/tombamento_broms_modificado/calculo.py",
         "autores/tombamento_cap15/winkler/calculo.py",
         "busca/tubulao.py"
     ],
@@ -56,6 +57,7 @@ PARTES = {
         "autores/tubulao_com_base/armadura_fuste_abaco/calculo.py",
         "autores/tombamento_cap15/comum/calculo.py",
         "autores/tombamento_cap15/broms_livro/calculo.py",
+        "autores/tubulao/tombamento_broms_modificado/calculo.py",
         "autores/tombamento_cap15/winkler/calculo.py",
         "busca/tubulao.py"
     ],

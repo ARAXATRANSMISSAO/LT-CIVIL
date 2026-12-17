@@ -1,0 +1,124 @@
+{
+ "tubulao_sem_base": {
+  "I": {
+   "caso": "4ª hipótese (Lmín = 3D)",
+   "cu_kgf_m2": 2000,
+   "D_m": 0.8,
+   "G_max_m": 1.5,
+   "Lent_m": 5,
+   "gamma_f": 1.1,
+   "lambda_kgf_m": 1600.0,
+   "A_kgf": 21120.0,
+   "HR_max_kgf": 3793.02,
+   "Lmin_m": 2.4000000000000004,
+   "hipoteses": [
+    {
+     "hipotese": "1",
+     "H_kgf": 3278.4,
+     "HR_kgf": 3606.2400000000002,
+     "Lmin_m": 2.4000000000000004,
+     "fs": 2.083333333333333
+    },
+    {
+     "hipotese": "2",
+     "H_kgf": 3448.2,
+     "HR_kgf": 3793.02,
+     "Lmin_m": 2.4000000000000004,
+     "fs": 2.083333333333333
+    }
+   ]
+  },
+  "II": {
+   "caso": "4ª hipótese (Lmín = 3D)",
+   "cu_kgf_m2": 1600,
+   "D_m": 0.8,
+   "G_max_m": 1.5,
+   "Lent_m": 5,
+   "gamma_f": 1.1,
+   "lambda_kgf_m": 1280.0,
+   "A_kgf": 16896.0,
+   "HR_max_kgf": 3793.02,
+   "Lmin_m": 2.4000000000000004,
+   "hipoteses": [
+    {
+     "hipotese": "1",
+     "H_kgf": 3278.4,
+     "HR_kgf": 3606.2400000000002,
+     "Lmin_m": 2.4000000000000004,
+     "fs": 2.083333333333333
+    },
+    {
+     "hipotese": "2",
+     "H_kgf": 3448.2,
+     "HR_kgf": 3793.02,
+     "Lmin_m": 2.4000000000000004,
+     "fs": 2.083333333333333
+    }
+   ]
+  },
+  "III": {
+   "nao_aplica": "solo sem coesão (o Broms modificado da planilha é o ramo de solos coesivos)"
+  }
+ },
+ "tubulao_com_base": {
+  "I": {
+   "caso": "4ª hipótese (Lmín = 3D)",
+   "cu_kgf_m2": 2000,
+   "D_m": 1.0,
+   "G_max_m": 1.8,
+   "Lent_m": 4,
+   "gamma_f": 1.1,
+   "lambda_kgf_m": 2000.0,
+   "A_kgf": 33000.0,
+   "HR_max_kgf": 3793.02,
+   "Lmin_m": 3.0,
+   "hipoteses": [
+    {
+     "hipotese": "1",
+     "H_kgf": 3278.4,
+     "HR_kgf": 3606.2400000000002,
+     "Lmin_m": 3.0,
+     "fs": 1.3333333333333333
+    },
+    {
+     "hipotese": "2",
+     "H_kgf": 3448.2,
+     "HR_kgf": 3793.02,
+     "Lmin_m": 3.0,
+     "fs": 1.3333333333333333
+    }
+   ]
+  },
+  "II": {
+   "caso": "4ª hipótese (Lmín = 3D)",
+   "cu_kgf_m2": 1600,
+   "D_m": 1.0,
+   "G_max_m": 1.8,
+   "Lent_m": 4.6,
+   "gamma_f": 1.1,
+   "lambda_kgf_m": 1600.0,
+   "A_kgf": 26400.0,
+   "HR_max_kgf": 3793.02,
+   "Lmin_m": 3.0,
+   "hipoteses": [
+    {
+     "hipotese": "1",
+     "H_kgf": 3278.4,
+     "HR_kgf": 3606.2400000000002,
+     "Lmin_m": 3.0,
+     "fs": 1.5333333333333332
+    },
+    {
+     "hipotese": "2",
+     "H_kgf": 3448.2,
+     "HR_kgf": 3793.02,
+     "Lmin_m": 3.0,
+     "fs": 1.5333333333333332
+    }
+   ]
+  },
+  "III": {
+   "nao_aplica": "solo sem coesão (o Broms modificado da planilha é o ramo de solos coesivos)"
+  }
+ }
+}
