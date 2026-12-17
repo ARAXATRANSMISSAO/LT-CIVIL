@@ -1,0 +1,111 @@
+{
+ "id": "mastro-sapata-iiib",
+ "fonte": "2.0/referencia/01-CCCC-SAPATA MASTRO - RXX.xlsx, aba \"SAPATA IIIb\" (valores em cache do Excel; refeito em Python: 38 células, 0 divergências)",
+ "entrada": {
+  "gamma": 1000,
+  "phi": 19,
+  "c": 700,
+  "sigma_adm": 1,
+  "tau_cs": 0.1,
+  "fck": 200,
+  "fyk": 5000,
+  "gamma_conc": 2500,
+  "gamma_aco": 7850,
+  "gamma_s": 1.15,
+  "gamma_c": 1.4,
+  "cob_cm": 5,
+  "La": 0.3,
+  "Lb": 0.2,
+  "Lf": 1,
+  "Gmax": 0.3,
+  "Gmin": 0.3,
+  "A": 1.6,
+  "B": 1.6,
+  "A_placa": 3.5,
+  "a": 0.6,
+  "b": 0.6,
+  "SC": 0.5,
+  "h_placa": 0.2,
+  "coef_geo": 1.1,
+  "coef_estr": 1.1,
+  "C": 86552,
+  "HT": 4073,
+  "HL": 7,
+  "T": 0,
+  "HTT": 0,
+  "HLT": 0,
+  "hipoteses_fuste": [
+   {
+    "nome": 1,
+    "V": -88273,
+    "HT": 1442,
+    "HL": 7
+   },
+   {
+    "nome": 10,
+    "V": -86552,
+    "HT": 4073,
+    "HL": 7
+   },
+   {
+    "nome": "8AR",
+    "V": -50676,
+    "HT": 126,
+    "HL": 4888
+   }
+  ],
+  "omega_abaco_T": 0.2
+ },
+ "esperado": {
+  "V_conc_m3": 1.368,
+  "PfM_kgf": 3420.0,
+  "PS_kgf": 2472.0,
+  "Pplacas_kgf": 6125.0,
+  "Cd": 95207,
+  "sigma_c": 0.875298,
+  "sigma_Mtrans": 0.112857,
+  "sigma_Mlong": 0.000194,
+  "sigma_max": 0.988348,
+  "sigma_min": 2.669258,
+  "Nq": 5.752407,
+  "Nc": 13.801993,
+  "Ngamma": 3.161495,
+  "sigma_adm_teorico": 0.677112,
+  "FS_comp_teorico": 0.685095,
+  "FS_comp_empirico_sem_1_3": 1.011789,
+  "biarez": {
+   "Qft_a": 9389,
+   "Qft_b_com_PfM": 11830.0,
+   "Qft_c": 7537.926493
+  },
+  "tomb_hipotese": "8AR",
+  "Mtomb": 9681.454941,
+  "Meq": 43276.8,
+  "FS_tomb": 4.470072,
+  "q_sup": 1335.9375,
+  "Md_base_sup": 3194.349301,
+  "As_base_sup": 4.410689,
+  "q_inf": 36110.9375,
+  "Md_base_inf": 10538.825,
+  "As_base_inf": 15.024359,
+  "T_bielas": 46222.0,
+  "As_bielas": 11.694166,
+  "As_base_min": 12.0,
+  "l_placa_cm": 95.0,
+  "M_placa": 858535.062449,
+  "As_placa": 16.455255,
+  "As_placa_min": 5.25,
+  "puncao_sapata": {
+   "Sd": 7.933933,
+   "Srd": 35.485714
+  },
+  "puncao_placa": {
+   "Sd": 7.944406,
+   "Srd": 35.485714
+  }
+ },
+ "tolerancia": {
+  "relativa": 1e-06,
+  "nota": "Excel reproduzido literalmente, inclusive os defeitos de referência (ver relatório)"
+ }
+}
