@@ -60,7 +60,7 @@ Já decidido: FS mínimo, FS em força, aço do chumbador do livro, correção d
 | R5 | ω do ábaco × 1,15 (item 12) | ✅ 18/12: **tirar** o × 1,15 (era uma calibração com o PCalc; agora a armadura do fuste segue a envoltória resistente) |
 | R6 | Peso de terra com γ da rocha (item 13) | ✅ 18/12: **γ da rocha** (o bloco está ancorado na rocha), da tabela "Rochas da tipificação" (γt), separada dos solos |
 | R7 | Classe VIc sem parâmetros (item 14) | ✅ 18/12: **parâmetros da tabela "Rochas da tipificação"** (γt, σr, τar, τbr, Φ), digitados pelo engenheiro; não há classes fixas (VIc deixa de ser problema) |
-| R8 | Cone do grupo com 0,25·Lb (item 15) | Onde está: aba `M5AH-VIb (0A)`, linha 130 "SL" (seção "Cisalhamento da rocha p/ os chumbadores"), C130:F130 = (4·(1,15·Lb·(L1 + **0,25·Lb**)) + 2,1·Lb²)·10⁴, Lb = L12 = 4,55, L1 = L13 = 2,1. Falta decidir |
+| R8 | Cone do grupo com 0,25·Lb (item 15) | ✅ 18/12: **deduzir pela geometria de 30°**. A planilha já é um cone de 30° com cantos arredondados: 1,15·Lb = Lb/cos 30° (geratriz) e 2,1·Lb² = π·(Lb·tg 30°)·(Lb/cos 30°) (os 4 quartos de cone dos cantos). Pela geometria, as 4 faces planas têm largura L1 (o lado do grupo), sem o + 0,25·Lb: SL = 4·(Lb/cos 30°)·L1 + π·tg 30°/cos 30°·Lb². No caso M5AH: SL 111,2 → 87,5 m² (−21 %); FS do cone 1,963 → 1,544 (hip. A5 11HR) |
 | R9 | Reação por furo sem peso de terra e sem excentricidade (item 16) | ✅ 18/12: **incluir, como no livro** |
 | R10 | σmín ≥ 0 e a coluna fixa de 7,8 kgf/cm² (item 17) | ✅ 18/12: **desconsiderar** a coluna 7,8 (era uma validação em paralelo); vale σmáx ≤ σr da tabela de rochas |
 | R11 | Deslizamento não verificado (item 18) | ✅ 18/12: **incluir** |
