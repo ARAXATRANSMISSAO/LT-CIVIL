@@ -46,7 +46,7 @@
     const TB = run.ft === 'tcb', nomeF = run.tipo || 'Tubulão sem base', nomeFl = nomeF.toLowerCase();
     // autor escolhido para a compressão (aba Autores → "Usar no relatório"); Alonso troca a metodologia e os valores
     // autor escolhido por esforço (aba Autores → "Usar no relatório"): fora do padrão, metodologia e valores passam a ser os dele
-    const RELID = run.autoresRelIds || {}, PADRAO = { compressao: 'terzaghi', tombamento: 'broms', arrancamento: 'biarez' };
+    const RELID = run.autoresRelIds || {}, PADRAO = run.ft === 'sap' ? { compressao: 'terzaghi', tombamento: 'sapata', arrancamento: 'biarez', deslizamento: 'sapata' } : { compressao: 'terzaghi', tombamento: 'broms', arrancamento: 'biarez' };
     const curto = id => { const k = String(id).split('.').pop(); return k === 'broms_planilha' ? 'broms' : k; };
     const AUT = (esf, n) => { const a = ((R(n) || {}).autores || {})[esf] || {}, k = Object.keys(a).find(x => curto(x) === RELID[esf]); return k ? a[k] : {}; };
     const OUTRO = esf => !!RELID[esf] && RELID[esf] !== PADRAO[esf];
@@ -188,17 +188,24 @@
       B.push(H2('Aço'));
       B.push(TAB('Características Físicas e de Resistência do Aço', ['Tipo', 'Simb.', 'Unid.', 'Valor'], [['Resistência Característica do Aço à Tração', 'f<sub>yk</sub>', 'MPa', F(fykM, 0)], ['Resistência de Cálculo', 'f<sub>yd</sub>', 'MPa', F(fykM / MS.gamma_s, 2)], ['Coeficiente de Minoração de Resistência do Aço', 'γ<sub>s</sub>', '-', F(MS.gamma_s, 2)], ['Peso Específico do Aço', 'γ<sub>aço</sub>', 'kgf/m³', F(MS.gamma_aco, 0)]], { left: true, cols: ['56%', '14%', '14%', '16%'] }));
       B.push(H2('Parâmetros do solo'));
-      B.push(TAB('Parâmetros geotécnicos para solos' + (ent.tipificacao ? ' – ' + E(ent.tipificacao) : ''), ['Tipos'].concat(SS.map(x => E(x.nome))), [['Peso específico (kgf/m³)'].concat(SS.map(x => F(x.gamma, 0))), ['Coesão (kgf/m²)'].concat(SS.map(x => F(x.coesao, 0))), ['Ângulo de atrito (°)'].concat(SS.map(x => F(x.phi, 0))), ['Tensão admissível de referência (kgf/cm²)'].concat(SS.map(x => F(x.sigma_adm, 2))), ['Solo-cimento no reaterro'].concat(SS.map(x => E(x.solo_cimento))), ['Peso específico solo-cimento (kgf/m³)'].concat(SS.map(x => F(x.gamma_sc, 0)))], { left: true }));
+      B.push(TAB('Parâmetros geotécnicos para solos' + (ent.tipificacao ? ' – ' + E(ent.tipificacao) : ''), ['Tipos'].concat(SS.map(x => E(x.nome))), [['Peso específico (kgf/m³)'].concat(SS.map(x => F(x.gamma, 0))), ['Coesão (kgf/m²)'].concat(SS.map(x => F(x.coesao, 0))), ['Ângulo de atrito (°)'].concat(SS.map(x => F(x.phi, 0)))].concat(ALONSO ? [['N<sub>SPT</sub> (limite inferior)'].concat(SS.map(x => x.nspt_inf == null ? '—' : F(x.nspt_inf, 0)))] : []).concat([['Tensão admissível de referência (kgf/cm²)'].concat(SS.map(x => F(x.sigma_adm, 2))), ['Solo-cimento no reaterro'].concat(SS.map(x => E(x.solo_cimento))), ['Peso específico solo-cimento (kgf/m³)'].concat(SS.map(x => F(x.gamma_sc, 0)))]), { left: true }));
       B.push(H1('Metodologia de cálculo'));
     if (run.autoresRel && run.autoresRel.length) B.push(TAB('Métodos de cálculo adotados (autores)', ['Esforço', 'Autor (método)'], run.autoresRel.map(([e, n]) => [E(e), E(n)]), { left: true }));
       B.push(P('Nos itens seguintes são apresentadas as expressões empregadas no dimensionamento das fundações em sapata, conforme a planilha de referência.'));
       B.push(H2('Verificação à compressão'));
       B.push(EQ('σ<sub>méd</sub> = (γ<sub>f</sub> · V + P<sub>fM</sub> + P<sub>s</sub>) / A²'));
       B.push(EQ('σ<sub>borda</sub> = (γ<sub>f</sub> · V + P<sub>fM</sub> + P<sub>s</sub>) / A² + 6 · (T + L<sub>g</sub>) · (L + G<sub>máx</sub>) / A³'));
+      if (ALONSO) {
+        B.push(P('Quando a excentricidade relativa caracteriza contato parcial, a tensão de borda é obtida pela tabela de coeficientes k de contato da referência. A tensão admissível foi obtida pelo método semi-empírico de Alonso [1], a partir do índice de resistência à penetração (N<sub>SPT</sub>) do solo, adotando-se o limite inferior da faixa de N<sub>SPT</sub> de cada tipo de solo. A tensão de borda é limitada a 1,3·σ<sub>adm</sub> em todas as hipóteses:'));
+        B.push(EQ('σ<sub>adm</sub> = N<sub>SPT</sub> / 5 &nbsp;(kgf/cm²) &nbsp;&nbsp;(≅ N<sub>SPT</sub> / 50 MPa)'));
+        B.push(EQ('FS = mín( σ<sub>adm</sub> / σ<sub>méd</sub> ; 1,3 · σ<sub>adm</sub> / σ<sub>borda</sub> ) ≥ 1,0'));
+      } else if (OUTRO('compressao')) metodoGenerico('compressao');
+      else {
       B.push(P('Quando a excentricidade relativa caracteriza contato parcial, a tensão de borda é obtida pela tabela de coeficientes k de contato da referência. A tensão admissível é calculada por:'));
       B.push(EQ('σ<sub>adm</sub> = [ c · N<sub>c</sub> · S<sub>c</sub> + γ · L · N<sub>q</sub> · S<sub>q</sub> + ½ · γ · A · N<sub>γ</sub> · 0,6 ] / 3'));
       B.push(EQ('FS = mín( σ<sub>adm</sub> / σ<sub>méd</sub> ; 1,3 · σ<sub>adm</sub> / σ<sub>borda</sub> ) ≥ 1,0'));
-      B.push(P('Adicionalmente verifica-se o critério empírico σ<sub>emp</sub> = σ<sub>adm,ref</sub> + γ · L, com as mesmas relações de tensão média e de borda.'));
+      }
+      if (!OUTRO('compressao')) B.push(P('Adicionalmente verifica-se o critério empírico σ<sub>emp</sub> = σ<sub>adm,ref</sub> + γ · L, com as mesmas relações de tensão média e de borda.'));
       B.push(H2('Verificação ao deslizamento'));
       B.push(EQ('FS = [ (V + P<sub>fm</sub> + P<sub>s</sub>) · tanϕ + A² · c ] / (γ<sub>f</sub> · H<sub>R</sub>) ≥ 1,0'));
       B.push(H2('Verificação ao arrancamento (Biarez)'));
@@ -222,10 +229,19 @@
       B.push(H2('Geometria da sapata'));
       B.push(TT('Geometria adotada por tipo de solo', [['A_m', 'A', 'm', 2], ['a_m', 'a', 'm', 2], ['La_m', 'L<sub>a</sub>', 'm', 2], ['Lb_m', 'L<sub>b</sub>', 'm', 2], ['Lf_m', 'L<sub>f</sub>', 'm', 2], ['L_m', 'L', 'm', 2], ['D_m', 'D', 'm', 2], ['Dc_m', 'D<sub>c</sub>', 'm', 2], ['rigidez', 'Rigidez', '-', null], ['vent_m3', 'V<sub>enterrado</sub>', 'm³', 3], ['reaterro_m3', 'V<sub>reaterro</sub>', 'm³', 3], ['Pmin_kgf', 'P<sub>fm</sub>', 'kgf', 0], ['Pmax_kgf', 'P<sub>fM</sub>', 'kgf', 0], ['Ps_kgf', 'P<sub>s</sub>', 'kgf', 0]]));
       B.push(H2('Verificações geotécnicas'));
-      B.push(TT('Compressão e deslizamento', [['sigma_adm_calc', 'σ<sub>adm</sub>', 'kgf/cm²', 3], ['sigma_empirica', 'σ<sub>emp</sub>', 'kgf/cm²', 3], ['sigma_media_max', 'σ<sub>méd,máx</sub>', 'kgf/cm²', 3], ['sigma_borda_max', 'σ<sub>borda,máx</sub>', 'kgf/cm²', 3], ['FS_compressao_min', 'FS compressão', '-', 2], ['FS_empirico_min', 'FS empírico', '-', 2], ['compressao', 'Situação', '-', null], ['FS_deslizamento_min', 'FS deslizamento', '-', 2], ['deslizamento', 'Situação', '-', null]]));
+      if (OUTRO('compressao')) {
+        const d = n => AL(n).detalhe || {};
+        if (ALONSO) B.push(TT('Verificação à compressão (Alonso)', [[(r, n) => d(n).N_usado, 'N<sub>SPT</sub> adotado', 'golpes', 0], ['sigma_media_max', 'σ<sub>méd,máx</sub>', 'kgf/cm²', 3], ['sigma_borda_max', 'σ<sub>borda,máx</sub>', 'kgf/cm²', 3],
+          [(r, n) => d(n).sigma_adm_kgf_cm2, 'σ<sub>adm</sub> = N<sub>SPT</sub>/5', 'kgf/cm²', 3], [(r, n) => AL(n).fs, 'FS compressão', '-', 2], [(r, n) => AST(AL(n)), 'Situação', '-', null]]));
+        else B.push(TT('Verificação à compressão (' + E(nomeAut('compressao')) + ')', [[(r, n) => AL(n).hipotese, 'Hipótese crítica', '-', null], [(r, n) => AL(n).fs, 'FS', '-', 2], [(r, n) => AST(AL(n)), 'Situação', '-', null]]));
+        B.push(naTxt('compressao', nomeAut('compressao')));
+        B.push(TT('Deslizamento', [['FS_deslizamento_min', 'FS deslizamento', '-', 2], ['deslizamento', 'Situação', '-', null]]));
+      } else B.push(TT('Compressão e deslizamento', [['sigma_adm_calc', 'σ<sub>adm</sub>', 'kgf/cm²', 3], ['sigma_empirica', 'σ<sub>emp</sub>', 'kgf/cm²', 3], ['sigma_media_max', 'σ<sub>méd,máx</sub>', 'kgf/cm²', 3], ['sigma_borda_max', 'σ<sub>borda,máx</sub>', 'kgf/cm²', 3], ['FS_compressao_min', 'FS compressão', '-', 2], ['FS_empirico_min', 'FS empírico', '-', 2], ['compressao', 'Situação', '-', null], ['FS_deslizamento_min', 'FS deslizamento', '-', 2], ['deslizamento', 'Situação', '-', null]]));
       B.push(TT('Arrancamento e tombamento', [['Qrt_kgf', 'Q<sub>rt</sub>', 'kgf', 0], ['FS_arrancamento_min', 'FS arrancamento', '-', 2], ['arrancamento', 'Situação', '-', null], ['FS_tombamento_min', 'FS tombamento', '-', 2], ['FS_USBR_min', 'FS USBR', '-', 2], ['tombamento', 'Situação', '-', null]]));
       solos.forEach(n => { const T = TBL[n]; if (!T) return; B.push(H3('Solo ' + n + ' – verificações por hipótese'));
-        B.push(tabH('Compressão por hipótese – solo ' + E(n), T.compressao, [['hipotese', 'Hipótese'], ['sigma_media', 'σ<sub>méd</sub>', 3], ['sigma_borda', 'σ<sub>borda</sub>', 3], ['sigma_min_linear', 'σ<sub>mín</sub>', 3], ['FS_compressao', 'FS comp.', 2], ['FS_empirico', 'FS emp.', 2], ['FS_deslizamento', 'FS desl.', 2], ['resultado', 'Resultado']], { cls: 'q' }));
+        if (ALONSO) { const hs = ((AL(n).detalhe || {}).hipoteses) || [], fsA = h => { const x = hs.find(y => String(y.nome) === String(h)); return x ? x.fs : null; };
+          B.push(tabH('Compressão por hipótese – solo ' + E(n), T.compressao.map(rw => Object.assign({}, rw, { FS_alonso: fsA(rw.hipotese) })), [['hipotese', 'Hipótese'], ['sigma_media', 'σ<sub>méd</sub>', 3], ['sigma_borda', 'σ<sub>borda</sub>', 3], ['sigma_min_linear', 'σ<sub>mín</sub>', 3], ['FS_alonso', 'FS comp. (Alonso)', 2], ['FS_deslizamento', 'FS desl.', 2]], { cls: 'q' })); }
+        else B.push(tabH('Compressão por hipótese – solo ' + E(n), T.compressao, [['hipotese', 'Hipótese'], ['sigma_media', 'σ<sub>méd</sub>', 3], ['sigma_borda', 'σ<sub>borda</sub>', 3], ['sigma_min_linear', 'σ<sub>mín</sub>', 3], ['FS_compressao', 'FS comp.', 2], ['FS_empirico', 'FS emp.', 2], ['FS_deslizamento', 'FS desl.', 2], ['resultado', 'Resultado']], { cls: 'q' }));
         B.push(tabH('Tração por hipótese – solo ' + E(n), T.tracao, [['hipotese', 'Hipótese'], ['FS_arrancamento', 'FS arrancamento', 2], ['FS_tombamento', 'FS tombamento', 2], ['FS_USBR', 'FS USBR', 2], ['resultado', 'Resultado']])); });
       B.push(H2('Armadura da base'));
       solos.forEach(n => { const T = TBL[n]; if (T) B.push(tabH('Base – hipóteses de cálculo – solo ' + E(n), T.base, [['marca', 'Marca'], ['hipotese', 'Hipótese'], ['Md_kgfm', 'M<sub>d</sub> (kgf·m)', 0], ['Mdmin_kgfm', 'M<sub>d,mín</sub>', 0], ['d_cm', 'd (cm)', 1], ['kc', 'k<sub>c</sub>', 2], ['ks', 'k<sub>s</sub>', 3], ['As_calc_cm2', 'A<sub>s,calc</sub>', 2], ['As_min_cm2', 'A<sub>s,mín</sub>', 2]], { cls: 'q' })); });
@@ -244,7 +260,7 @@
       B.push(H2('Armaduras adotadas'));
       B.push(TAB('Resumo das armaduras adotadas', ['Solo', 'Base N3/N4 (por direção)', 'Transpasse N3/N4 (cm)', 'Fuste N1', 'M<sub>d</sub>/M<sub>Rd</sub> N1', 'Transpasse N1 (cm)', 'Estribos N2'], solos.map(n => { const x = R(n); return [n, E(x.base_txt) + ' cm', F(x.N3_transpasse_cm, 0) + ' / ' + F(x.N4_transpasse_cm, 0), E(x.N1_txt) + ' mm', F(x.N1_utilizacao, 2), F(x.N1_transpasse_cm, 0), E(x.N2_txt) + ' cm']; })));
       B.push(H2('Resumo das verificações'));
-      B.push(TAB('Resumo das verificações por tipo de solo', ['Solo', 'Compressão', 'Deslizamento', 'Arrancamento', 'Tombamento', 'Punção', 'Rigidez'], solos.map(n => { const x = R(n); return [n, ST(x.compressao), ST(x.deslizamento), ST(x.arrancamento), ST(x.tombamento), ST(x.puncao), ST(x.rigidez)]; })));
+      B.push(TAB('Resumo das verificações por tipo de solo', ['Solo', 'Compressão', 'Deslizamento', 'Arrancamento', 'Tombamento', 'Punção', 'Rigidez'], solos.map(n => { const x = R(n); return [n, resumoAut('compressao', x, n, ST(x.compressao)), resumoAut('deslizamento', x, n, ST(x.deslizamento)), resumoAut('arrancamento', x, n, ST(x.arrancamento)), resumoAut('tombamento', x, n, ST(x.tombamento)), ST(x.puncao), ST(x.rigidez)]; })));
       B.push(H2('Tabelas de quantitativos'));
       solos.forEach(n => { const q = res.quantitativos[n]; if (!q) return;
         B.push(TAB('SAPATA — ' + E(torre) + '-' + E(tipo) + '-' + E(n) + ' — POR FUNDAÇÃO',

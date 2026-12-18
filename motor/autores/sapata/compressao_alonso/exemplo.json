@@ -1,0 +1,132 @@
+{
+ "tipo": "sapata",
+ "nome_torre": "SINT1",
+ "tipo_fundacao": "S",
+ "stub": {
+  "codigo": "SINT-001",
+  "altura_real_mm": 740,
+  "altura_vertical_mm": 736.4,
+  "altura_enterrada_mm": 200,
+  "espessura_mm": 10.2,
+  "nivel_concreto_mm": 0,
+  "secante_beta_real": 1.0088,
+  "secante_alfa_transversal": 1.0038,
+  "secante_alfa_longitudinal": 1.005,
+  "e_real_mm": null,
+  "e_trans_mm": null,
+  "e_long_mm": null,
+  "e_horiz_mm": null
+ },
+ "stub_sapata": {
+  "h_mm": 740,
+  "H_mm": 736.4,
+  "enterrado_vertical_mm": 200,
+  "nivel_concreto_mm": 0,
+  "sec_beta": 1.0088,
+  "sec_alfa_long": 1.005,
+  "sec_alfa_trans": 1.0038
+ },
+ "materiais": {
+  "fck_mpa": 25,
+  "fck_kgf_cm2": 250,
+  "fyk_kgf_cm2": 5000,
+  "gamma_c": 1.4,
+  "gamma_s": 1.15,
+  "gamma_concreto": 2500,
+  "gamma_aco": 7850,
+  "cob_cm": 5
+ },
+ "coef_geo": 1.1,
+ "coef_estr": 1.1,
+ "solos": [
+  {
+   "nome": "I",
+   "gamma": 1700,
+   "phi": 30,
+   "coesao": 0,
+   "solo_cimento": "Sim",
+   "sigma_adm": 4,
+   "gamma_sc": 1800,
+   "A": 2.7,
+   "a": 0.8,
+   "La": 0.45,
+   "Lb": 0.2,
+   "Lf": 1.9,
+   "gmin": 0.3,
+   "gmax": 1.8,
+   "barra_base_mm": 12.5,
+   "barra_fuste_mm": 16,
+   "barras_extra_base": 1,
+   "nspt_inf": 20
+  },
+  {
+   "nome": "II",
+   "gamma": 1500,
+   "phi": 31,
+   "coesao": 0,
+   "solo_cimento": "Sim",
+   "sigma_adm": 3,
+   "gamma_sc": 1800,
+   "A": 2.8,
+   "a": 0.8,
+   "La": 0.5,
+   "Lb": 0.2,
+   "Lf": 1.9,
+   "gmin": 0.3,
+   "gmax": 1.8,
+   "barra_base_mm": 12.5,
+   "barra_fuste_mm": 16,
+   "barras_extra_base": 1,
+   "nspt_inf": 10
+  },
+  {
+   "nome": "III",
+   "gamma": 1300,
+   "phi": 26,
+   "coesao": 0,
+   "solo_cimento": "Não",
+   "sigma_adm": 2,
+   "gamma_sc": 1800,
+   "A": 3.4,
+   "a": 0.8,
+   "La": 0.7,
+   "Lb": 0.2,
+   "Lf": 1.9,
+   "gmin": 0.3,
+   "gmax": 1.6,
+   "barra_base_mm": 12.5,
+   "barra_fuste_mm": 16,
+   "barras_extra_base": 0,
+   "nspt_inf": 4
+  }
+ ],
+ "geometrias": {},
+ "cargas_compressao": [
+  {
+   "hipotese": "1",
+   "vertical_kgf": 20500,
+   "transversal_kgf": 1800,
+   "longitudinal_kgf": 2740
+  },
+  {
+   "hipotese": "2",
+   "vertical_kgf": 20480,
+   "transversal_kgf": 3160,
+   "longitudinal_kgf": 1380
+  }
+ ],
+ "cargas_tracao": [
+  {
+   "hipotese": "1",
+   "vertical_kgf": 16170,
+   "transversal_kgf": 2730,
+   "longitudinal_kgf": 960
+  },
+  {
+   "hipotese": "2T",
+   "vertical_kgf": 13620,
+   "transversal_kgf": 3210,
+   "longitudinal_kgf": 230
+  }
+ ]
+}

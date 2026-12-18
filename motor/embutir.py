@@ -24,10 +24,13 @@ UUID_TIPIF = "7a1d0c55-71f0-4c1e-9b1a-71b0a1f1e0aa"
 # mesma lista de MOTORES.partes na tela (fonte_v1/tela.html)
 PARTES = {
     "sapata.py": [
+        "autores/_base.py",
+        "autores/_maestro.py",
         "autores/sapata/compressao_terzaghi/calculo.py",
         "autores/sapata/deslizamento_sapata/calculo.py",
         "autores/sapata/arrancamento_biarez/calculo.py",
-        "autores/sapata/tombamento_sapata/calculo.py"
+        "autores/sapata/tombamento_sapata/calculo.py",
+        "autores/sapata/compressao_alonso/calculo.py"
     ],
     "tubulao_sem_base.py": [
         "autores/_base.py",

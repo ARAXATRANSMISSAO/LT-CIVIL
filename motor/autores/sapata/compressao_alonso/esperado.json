@@ -1,0 +1,91 @@
+{
+ "sapata": {
+  "I": {
+   "fs": 3.5860621490768083,
+   "atende": "ATENDE",
+   "hipotese": "1",
+   "NSPT_inf": 20.0,
+   "N_usado": 20.0,
+   "sigma_adm_kgf_cm2": 4.0,
+   "sigma_adm_livro_kgf_cm2": 4.078864851911713,
+   "hipoteses": [
+    {
+     "nome": "1",
+     "fs": 3.5860621490768083,
+     "FS_media": 4.829221759983042,
+     "FS_borda": 3.5860621490768083,
+     "sigma_media_kgf_cm2": 0.8282908093278463,
+     "sigma_borda_kgf_cm2": 1.4500585276634657,
+     "atende": "ATENDE"
+    },
+    {
+     "nome": "2",
+     "fs": 3.5868086284755853,
+     "FS_media": 4.830981902041737,
+     "FS_borda": 3.5868086284755853,
+     "sigma_media_kgf_cm2": 0.8279890260631,
+     "sigma_borda_kgf_cm2": 1.4497567443987194,
+     "atende": "ATENDE"
+    }
+   ]
+  },
+  "II": {
+   "fs": 1.8851955443811295,
+   "atende": "ATENDE",
+   "hipotese": "1",
+   "NSPT_inf": 10.0,
+   "N_usado": 10.0,
+   "sigma_adm_kgf_cm2": 2.0,
+   "sigma_adm_livro_kgf_cm2": 2.0394324259558565,
+   "hipoteses": [
+    {
+     "nome": "1",
+     "fs": 1.8851955443811295,
+     "FS_media": 2.5884411575350383,
+     "FS_borda": 1.8851955443811295,
+     "sigma_media_kgf_cm2": 0.7726658163265305,
+     "sigma_borda_kgf_cm2": 1.3791672740524783,
+     "atende": "ATENDE"
+    },
+    {
+     "nome": "2",
+     "fs": 1.8855791937182598,
+     "FS_media": 2.589381553959211,
+     "FS_borda": 1.8855791937182598,
+     "sigma_media_kgf_cm2": 0.7723852040816326,
+     "sigma_borda_kgf_cm2": 1.3788866618075803,
+     "atende": "ATENDE"
+    }
+   ]
+  },
+  "III": {
+   "fs": 1.0845546361760967,
+   "atende": "ATENDE",
+   "hipotese": "1",
+   "NSPT_inf": 4.0,
+   "N_usado": 4.0,
+   "sigma_adm_kgf_cm2": 0.8,
+   "sigma_adm_livro_kgf_cm2": 0.8157729703823426,
+   "hipoteses": [
+    {
+     "nome": "1",
+     "fs": 1.0845546361760967,
+     "FS_media": 1.223292289431379,
+     "FS_borda": 1.0845546361760967,
+     "sigma_media_kgf_cm2": 0.6539728950403692,
+     "sigma_borda_kgf_cm2": 0.9589189565099397,
+     "atende": "ATENDE"
+    },
+    {
+     "nome": "2",
+     "fs": 1.0847699245504547,
+     "FS_media": 1.2236483810387426,
+     "FS_borda": 1.0847699245504547,
+     "sigma_media_kgf_cm2": 0.6537825836216841,
+     "sigma_borda_kgf_cm2": 0.9587286450912547,
+     "atende": "ATENDE"
+    }
+   ]
+  }
+ }
+}

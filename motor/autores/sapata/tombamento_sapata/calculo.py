@@ -20,3 +20,28 @@ def sapata_tombamento(V, h, altura, g, s, A, a, phi, gamma, qrt, coef_geo, h_usb
     fs_t=meq/tomb if tomb>0 else math.inf
     fs_u=meq_usbr/tomb_usbr if tomb_usbr>0 else math.inf
     return mt, tomb, meq, fs_t, fs_u
+
+
+def calc_sap_tombamento_sapata(pacote):
+    s, g, cg = pacote["solo"], pacote["geometria"], pacote["coef_geo"]
+    phi = math.radians(s["phi"]); altura = g["L"] + s["gmax"]
+    qrt = pacote["Qrt_kgf"]   # Biarez, calculado pelo motor (o mesmo de sap.arrancamento.biarez)
+    hips = []
+    for h in pacote["tracao"]:
+        hr = math.hypot(h["T"], h["L_carga"])
+        mt, tomb, meq, fs, fsu = sapata_tombamento(h["V"], hr, altura, g, s, s["A"], s["a"], phi, s["gamma"], qrt, cg,
+                                                   h_usbr=max(h["T"], h["L_carga"]))
+        hips.append({"nome": h["hipotese"], "fs": fs, "FS_USBR": fsu, "HR_kgf": hr, "Mtomb_kgfm": tomb, "Meq_kgfm": meq,
+                     "atende": "ATENDE" if fs >= 1 else "NÃO ATENDE"})
+    v = [h for h in hips if math.isfinite(h["fs"])]
+    m = min(v, key=lambda h: h["fs"]) if v else None
+    return {"fs": m["fs"] if m else None, "atende": "ATENDE" if (m is None or m["fs"] >= 1) else "NÃO ATENDE", "hipotese": m["nome"] if m else "",
+            "hipoteses": hips, "detalhe": {"Qrt_kgf": qrt, "altura_m": altura},
+            "passos": ["Mtomb = (γf·T − PfM)·A/3 + γf·HR·(L + Gmáx), HR = √(T² + L²)", "Meq = Qrt·A/3", "FS = Meq / Mtomb ≥ 1,0 (USBR informativo)"],
+            "campos": {}}
+
+
+if "registrar" in globals():
+    registrar({"id": "sap.tombamento.sapata", "esforco": "tombamento", "tipos": ["sapata"], "nome": "Sapata (método da planilha)",
+               "fonte": "Planilha de referência da sapata (linhas 81–94)", "situacao": "validado (planilha)", "padrao": True,
+               "relatorio": True, "ordem": 10, "precisa": []}, calc_sap_tombamento_sapata)

@@ -1,0 +1,51 @@
+# Motor de autor (cada autor um código). Na página, este arquivo é juntado ao motor do tipo de fundação antes dele;
+# rodando em Python, o motor o carrega com exec. Para validar: python -X utf8 motor/autores/sapata/compressao_alonso/validar.py
+# Sapata · compressão · Alonso (tensão admissível pelo SPT)
+#
+# Livro: U. R. Alonso, Exercícios de Fundações, 2ª ed., cap. 4, "4º Método" (PDF p.112): σs ≅ SPT(médio)/50 (MPa).
+# Verificação com momento (liv. p.12): σmáx ≤ 1,3·σs e σméd ≤ σs — 1,3 SEMPRE (decisão da usuária em 18/12/2026, A7).
+# Convenção de unidade igual à do Alonso do tubulão (N/30 MPa -> N/3 kgf/cm², como a planilha RXXg): N/50 MPa -> N/5 kgf/cm².
+# Sem limite de N (decisão 18/12, A4). N = NSPT inferior do solo (provisório: a usuária quer o NSPT das sondagens, A1).
+import math
+
+ALONSO_SAP_MPA_KGF_CM2 = 10.197162129779283
+
+
+def _alonso_sap_n(solo):
+    n = solo.get("nspt_inf")
+    if n is None or isinstance(n, bool):
+        return None
+    try:
+        n = float(n)
+    except (TypeError, ValueError):
+        return None
+    return n if math.isfinite(n) and n > 0 else None
+
+
+def calc_sap_compressao_alonso(pacote):
+    n = _alonso_sap_n(pacote["solo"])
+    if n is None:
+        return {"fs": None, "atende": "NA", "hipotese": "", "hipoteses": [], "detalhe": {}, "passos": [], "campos": {},
+                "nao_aplica": "NSPT inferior do solo típico vazio ou não numérico/positivo (aba Tipificação; use só o número, ex.: 20)"}
+    adm = n / 5
+    hips = []
+    for h in pacote["compressao"]:
+        fm, fb = adm / h["sigma_media"], 1.3 * adm / h["sigma_borda"]
+        fs = min(fm, fb)
+        hips.append({"nome": h["hipotese"], "fs": fs, "FS_media": fm, "FS_borda": fb, "sigma_media_kgf_cm2": h["sigma_media"],
+                     "sigma_borda_kgf_cm2": h["sigma_borda"], "atende": "ATENDE" if fs >= 1 else "NÃO ATENDE"})
+    m = min(hips, key=lambda h: h["fs"]) if hips else None
+    return {"fs": m["fs"] if m else None, "atende": "ATENDE" if (m is None or m["fs"] >= 1) else "NÃO ATENDE", "hipotese": m["nome"] if m else "",
+            "hipoteses": [{"nome": h["nome"], "fs": h["fs"], "atende": h["atende"]} for h in hips],
+            "detalhe": {"NSPT_inf": n, "N_usado": n, "sigma_adm_kgf_cm2": adm, "sigma_adm_livro_kgf_cm2": n / 50 * ALONSO_SAP_MPA_KGF_CM2,
+                        "hipoteses": hips},
+            "passos": ["σadm = N/5 (kgf/cm²), N = NSPT inferior do solo (livro: N/50 MPa)",
+                       "σméd ≤ σadm e σborda ≤ 1,3·σadm (sempre, como o livro)", "FS = mín(σadm/σméd ; 1,3·σadm/σborda)"],
+            "informacao": "N/5 kgf/cm²; pelo livro (N/50 MPa) seria " + f"{n / 50 * ALONSO_SAP_MPA_KGF_CM2:.2f}".replace(".", ",") + " kgf/cm²",
+            "campos": {}}
+
+
+if "registrar" in globals():
+    registrar({"id": "sap.compressao.alonso", "esforco": "compressao", "tipos": ["sapata"], "nome": "Alonso",
+               "fonte": "Alonso, Exercícios de Fundações, cap. 4 (4º método, SPT/50) e liv. p.12 (σmáx ≤ 1,3σs)",
+               "situacao": "método novo, validar", "padrao": False, "relatorio": True, "ordem": 40, "precisa": []}, calc_sap_compressao_alonso)

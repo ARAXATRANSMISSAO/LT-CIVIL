@@ -13,7 +13,7 @@ import pandas as pd
 
 # Cada autor (método) fica num arquivo próprio em motor/autores/ (fluxograma: "cada autor um código").
 # No navegador, o programa junta esses arquivos antes deste motor; rodando direto em Python, são carregados aqui.
-PARTES = ['autores/sapata/compressao_terzaghi/calculo.py', 'autores/sapata/deslizamento_sapata/calculo.py', 'autores/sapata/arrancamento_biarez/calculo.py', 'autores/sapata/tombamento_sapata/calculo.py']
+PARTES = ['autores/_base.py', 'autores/_maestro.py', 'autores/sapata/compressao_terzaghi/calculo.py', 'autores/sapata/deslizamento_sapata/calculo.py', 'autores/sapata/arrancamento_biarez/calculo.py', 'autores/sapata/tombamento_sapata/calculo.py', 'autores/sapata/compressao_alonso/calculo.py']
 if 'PARTES_CARREGADAS' not in globals():
     import os as _os
     for _p in PARTES:
@@ -851,6 +851,18 @@ def _padronizar_transpasses(resultados):
             r[chave.replace("_cm", "_calculado_cm")] = r[chave]
             r[chave] = maior
 
+# Pacote de um solo para os autores (contrato em autores/_base.py): solo, geometria, γf e, por hipótese, as solicitações
+# que o motor calcula (σméd e σborda com o contato parcial, na compressão; V, T, L, na tração).
+ESFORCOS_SAPATA = ("compressao", "arrancamento", "tombamento", "deslizamento")
+
+
+def montar_pacote_sapata(s, g, comp, qrt):
+    return {"tipo_fundacao": "sapata", "solo": dict(s), "geometria": dict(g), "coef_geo": COEF_GEO, "Qrt_kgf": qrt,
+            "compressao": [{k: r[k] for k in ("hipotese", "tipo_carga", "V", "T", "L_carga", "sigma_media", "sigma_borda", "sigma_borda_linear")}
+                           for r in comp.to_dict("records")],
+            "tracao": [{"hipotese": c["hipotese"], "V": c["vertical_kgf"], "T": c["transversal_kgf"], "L_carga": c["longitudinal_kgf"]} for c in CARGAS_TRACAO]}
+
+
 def rodar(entrada_json):
     global NOME_TORRE, COEF_GEO, COEF_ESTR, MATERIAIS, CARGAS_COMPRESSAO, CARGAS_TRACAO, STUB_DADOS, METODO_N1
     e = json.loads(entrada_json)
@@ -896,6 +908,8 @@ def rodar(entrada_json):
                        N3_transpasse_cm=ab["N3"]["transpasse_cm"], N4_transpasse_cm=ab["N4"]["transpasse_cm"])
             res["N1_txt"] = f"{n1['n']} Ø {n1['phi_mm']:g}"; res["N2_txt"] = f"Ø {n2['phi_mm']:g} c/{n2['esp_cm']:g}"
             res["base_txt"] = f"{ab['N4']['n_por_direcao']} Ø {ab['N4']['phi_mm']:g} c/{ab['N4']['esp_cm']:.1f}"
+            pac = montar_pacote_sapata(s, g, comp, cel["B153"])
+            res["autores"] = _guardar_autores({esf: rodar_autores("sapata", esf, pac) for esf in ESFORCOS_SAPATA})
             resultados[nome] = res
             tabelas[nome] = dict(compressao=comp.to_dict("records"), tracao=trac.to_dict("records"),
                                  base=r["base"].to_dict("records"), fuste=r["fuste"].to_dict("records"),

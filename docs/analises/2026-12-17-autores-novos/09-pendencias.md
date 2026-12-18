@@ -12,13 +12,13 @@ resultado validado · **[detalhe]** pode seguir com a proposta e ajustar depois.
 
 | # | Pergunta | Como ficou por ora |
 |---|---|---|
-| A1 | De onde vem o N: NSPT inferior, médio (inf+sup)/2 ou a sondagem metro a metro da torre (bulbo de 2·Db, como o livro)? | NSPT inferior, como a planilha RXXg |
-| A2 | σadm = N/3 kgf/cm² (planilha) ou N/30 MPa (livro, cerca de 2% maior)? | N/3; o valor do livro aparece no detalhe |
-| A3 | Carga: a do Terzaghi (γf·C + peso próprio − atrito) ou P puro, como o livro (sem peso e sem atrito)? | A do Terzaghi, como a planilha |
-| A4 | NSPT > 20: limitar a 20, não aplicar ou só avisar? E N < 5? | Limita a 20 e avisa; N baixo calcula normalmente |
-| A5 | Tubulão sem base: aplicar com o D do fuste (o livro só fala em base)? | Sim |
-| A6 | **[trava]** Sapata: o motor da sapata ainda não tem a estrutura "um autor, um motor". Converto a sapata para essa estrutura (Terzaghi, Biarez, tombamento e deslizamento viram autores registrados, sem mudar números) e então o Alonso N/50 entra como autor próprio? Ou o Alonso só alimenta o σadm de referência do critério empírico que já existe? | Não feito |
-| A7 | Sapata: borda ≤ 1,3·σadm sempre (livro) ou só nas hipóteses de vento (como o Terzaghi do programa)? | — |
+| A1 | De onde vem o N? **Resposta 18/12: das sondagens que o engenheiro digita na tipificação.** Falta definir como juntar as sondagens das torres de cada tipo de solo (ver pergunta na conversa) | Por ora: NSPT inferior |
+| A2 | σadm = N/3 kgf/cm² ou N/30 MPa? **Resposta 18/12: "3,0 2,0 1,0 0,8, variam conforme o solo, editáveis pelo engenheiro"** — a confirmar o que são esses valores | Por ora: N/3 (tubulão) e N/5 (sapata) |
+| A3 | Carga com peso próprio e atrito (Terzaghi) ou só P (livro)? **A explicar de novo (18/12)** | A do Terzaghi |
+| A4 | ✅ **18/12: não limitar o NSPT** | feito |
+| A5 | ✅ **18/12: sim**, tubulão sem base com o D do fuste | feito |
+| A6 | ✅ **18/12: converter a sapata para um motor por autor** (sem mudar números) e o Alonso N/50 como autor próprio | feito |
+| A7 | ✅ **18/12: borda ≤ 1,3·σadm sempre** (livro), no Alonso da sapata | feito |
 
 ## 2. Tubulão (planilha RXXg × motores atuais) — ver 08-tubulao-rxxg.md §3
 
