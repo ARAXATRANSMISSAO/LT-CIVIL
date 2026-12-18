@@ -53,18 +53,18 @@ Já decidido: FS mínimo, FS em força, aço do chumbador do livro, correção d
 
 | # | Item da planilha | Proposta |
 |---|---|---|
-| R1 | σ no aço com a tração média e τ misturando H da compressão (item 7) | Nt do furo crítico, H da mesma hipótese |
-| R2 | Ábaco do fuste não interpola (item 8) | Interpolar de verdade |
-| R3 | Cisalhamento da base com d = 2,35 m num bloco de 0,8 m (item 9) | d = La − cob − φ |
-| R4 | +11 barras fixas na face superior (item 10) | Tirar ou explicar |
-| R5 | ω do ábaco × 1,15 (item 12) | Manter ou tirar |
-| R6 | Peso de terra com γ da rocha (item 13) | γ do solo da tipificação |
-| R7 | Classe VIc sem parâmetros (item 14) | Preencher pelo livro ou não oferecer |
-| R8 | Cone do grupo com 0,25·Lb (item 15) | Explicar ou deduzir pela geometria de 30° |
-| R9 | Reação por furo sem peso de terra e sem excentricidade (item 16) | Incluir, como o livro |
-| R10 | σmín ≥ 0 e a coluna fixa de 7,8 kgf/cm² (item 17) | Manter σmáx, retirar a coluna |
-| R11 | Deslizamento não verificado (item 18) | Incluir H ≤ μ·N |
-| R12 | Fendilhamento do mastro sem tração dá #DIV/0! (item 21) | Tratar T = 0 |
+| R1 | σ no aço com a tração média e τ misturando H da compressão (item 7) | **A explicar de novo (18/12).** Aba `M5AH-VIb (0A)`, C138:F141: σ = T·1,1/(8·As) divide a tração da hipótese igualmente entre os 8 chumbadores; τ = MAX(HTR; HCR)·1,1/(8·As) pega a maior horizontal entre a hipótese de tração (linha 12) e a de compressão (linha 7) |
+| R2 | Ábaco do fuste não interpola (item 8) | ✅ 18/12: **interpolar de verdade** |
+| R3 | Cisalhamento da base com d = 2,35 m num bloco de 0,8 m (item 9) | ✅ 18/12: **d = La − cob − φ** |
+| R4 | +11 barras fixas na face superior (item 10) | ✅ 18/12: **tirar** |
+| R5 | ω do ábaco × 1,15 (item 12) | Onde está: aba `M5AH-VIb (0A)`, linha 158 (ω): C158 = H344 × $G$158, com **G158 = 1,15** (e D158:F158 igual). Falta decidir: manter ou tirar |
+| R6 | Peso de terra com γ da rocha (item 13) | ✅ 18/12: **γ da rocha** (o bloco está ancorado na rocha), da tabela "Rochas da tipificação" (γt), separada dos solos |
+| R7 | Classe VIc sem parâmetros (item 14) | ✅ 18/12: **parâmetros da tabela "Rochas da tipificação"** (γt, σr, τar, τbr, Φ), digitados pelo engenheiro; não há classes fixas (VIc deixa de ser problema) |
+| R8 | Cone do grupo com 0,25·Lb (item 15) | Onde está: aba `M5AH-VIb (0A)`, linha 130 "SL" (seção "Cisalhamento da rocha p/ os chumbadores"), C130:F130 = (4·(1,15·Lb·(L1 + **0,25·Lb**)) + 2,1·Lb²)·10⁴, Lb = L12 = 4,55, L1 = L13 = 2,1. Falta decidir |
+| R9 | Reação por furo sem peso de terra e sem excentricidade (item 16) | ✅ 18/12: **incluir, como no livro** |
+| R10 | σmín ≥ 0 e a coluna fixa de 7,8 kgf/cm² (item 17) | Onde está: aba `M5AH-VIb (0A)`, H108:K109: H108 = **6·1,3** = 7,8 e H109 = H108/σmáx, uma 2ª coluna de FS ao lado da que usa σr (C13 = 8, da aba PARÂMETROS). Falta decidir: retirar? |
+| R11 | Deslizamento não verificado (item 18) | ✅ 18/12: **incluir** |
+| R12 | Fendilhamento do mastro sem tração dá #DIV/0! (item 21) | ✅ 18/12: **não considerar o fendilhamento do mastro por enquanto** |
 | R13 | γf do aço: proposta no fim do 03b | Confirmar |
 
 ## 6. Estaiadas: estai em tubulão, tirante e mastro — ver 05-estai-tubuloes-tirante.md §6 e 07-mastro-viga-l-rxx.md
