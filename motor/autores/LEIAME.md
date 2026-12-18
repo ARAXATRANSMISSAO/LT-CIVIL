@@ -20,11 +20,14 @@ Cada pasta é um método de cálculo (autor) com código separado, como pede o f
 | `tubulao/armadura_fuste_envoltoria` | armadura do fuste | Armadura do fuste (N1) · envoltória, NBR 6118 | tubulão sem base e com base | validado (planilha) |
 | `tubulao/estrutura_comum` | — | Helpers da estrutura dos tubulões (momento no fuste, ábacos); não registra autor | tubulão sem base e com base | — |
 | `tubulao/tombamento_broms_modificado` | tombamento | Tombamento · Broms modificado (argila), planilha RXXg seção 3a | tubulão sem base e com base | método novo, validar |
-| `tubulao/compressao_alonso` | compressao | Compressão · Alonso (σadm = N/3 kgf/cm², N = NSPT inferior; livro N/30 MPa), planilha RXXg semi-empírico | tubulão sem base e com base | método novo, validar |
+| `tubulao/compressao_alonso` | compressao | Compressão · Alonso (σadm = N/5 kgf/cm², N = NSPT inferior; livro N/30 MPa) | tubulão sem base e com base | método novo, validar |
 | `sapata/compressao_alonso` | compressao | Compressão · Alonso (σadm = N/5 kgf/cm², borda ≤ 1,3·σadm sempre; livro N/50 MPa) | sapata | método novo, validar |
 | `tombamento_cap15/broms_livro` | tombamento | Tombamento · Broms (Velloso e Lopes) | tubulão sem base e com base | método novo, validar |
 | `tombamento_cap15/winkler` | tombamento | Tombamento · Winkler (≤ 25 mm) | tubulão sem base e com base | método novo, validar |
 | `tombamento_cap15/comum` | — | Tabelas de solo e auxiliares do cap. 15 | tubulão sem base e com base | — |
+| `viga_l/arrancamento_grenoble` | arrancamento | Arrancamento da viga L · Grenoble, placa retangular (VIGA L.xlsm) | viga L (estai) | método novo, validar |
+| `viga_l/lateral_rankine` | lateral | Empuxo lateral da viga L · Rankine | viga L (estai) | método novo, validar |
+| `viga_l/lateral_tensao_admissivel` | lateral | Empuxo lateral da viga L · tensão admissível (alternativa) | viga L (estai) | método novo, validar |
 
 O ábaco de cada tubulão (`tubulao_sem_base/armadura_fuste_abaco`, `tubulao_com_base/armadura_fuste_abaco`) é informativo; a armadura do fuste que vale é a da envoltória.
 

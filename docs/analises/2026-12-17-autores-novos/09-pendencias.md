@@ -92,9 +92,21 @@ As que travam o motor:
 | V2 | Categoria do solo pela digitada ou derivada de φ (o livro só aceita categoria 1 com φ ≤ 15°)? ✅ 18/12: **digitada** |
 | V3 | Ruptura localizada: Mφ de placa circular (planilha) ou retangular (livro, cerca de 3,5× menor)? ✅ 18/12: **circular** (como a planilha) |
 | V4 | Na categoria 2: escolher o regime por D × Dc ou calcular os dois e ficar com o menor (livro)? ✅ 18/12: **calcular os dois e ficar com o menor** |
-| V5 | Carga do arrancamento: V digitado ou Tr·cos β (com qual β)? ✅ 18/12: **V digitado** (resposta em branco; entendido pela linha marcada no arquivo, confirmar) |
+| V5 | Carga do arrancamento: V digitado ou Tr·cos β (com qual β)? ✅ 18/12: **V digitado** (confirmado pela usuária em 18/12) |
 | V6 | FS mínimos: 1,35 (arrancamento) e 1,2 (empuxo) da aba SOLO, já com o 1,1 na carga? ✅ 18/12: **sim** |
 | V7 | Espessura da placa: o W está por placa inteira e o M por cm (com W por cm o FS cai de 21,6 para 1,08) ✅ 18/12: **W por cm** |
+
+**Motor da viga L feito em 18/12** (`motor/viga_l.py` e `motor/autores/viga_l/`, ainda sem tela). Confere com as
+células da planilha nos 15 casos (erro 4e-16); difere só onde as decisões V4 e V7 pedem. A revisão independente
+levantou estas questões de método (hoje o motor segue a planilha):
+
+| # | Pergunta | Tipo |
+|---|---|---|
+| V8 | Submerso: só o concreto perde 1000 kgf/m³. O solo, o solo-cimento, o Rankine e o alívio da flexão seguem com γ natural. Usar γ submerso em todos? | [muda número] |
+| V9 | Rankine: média de σp em D = H − c e em H. A face vertical vai de H − A até H (média em H − A/2). No solo I da 0Aa o Fp sai ≈ 8 % maior, contra a segurança. Corrigir para a face real? | [muda número] |
+| V10 | D com solo-cimento: H − c sem e H − A/2 com, o que dá um salto (sc 0 → 2,35 m; sc 0,01 → 2,245 m). Qual referência? | [muda número] |
+| V11 | Flexão das abas: aplicar As ≥ As,mín (b·h na aba horizontal, a·h na vertical), como a célula A157? Hoje sai a As calculada e o domínio 4 (x > 0,628·d) é marcado como NÃO ATENDE, sem armadura dupla | [detalhe] |
+| V12 | Papel de a e b na flexão (a longitudinal da aba horizontal divide por l·a; a transversal por l·b) e a bitola N1 no d da transversal da aba vertical: hoje não muda número porque a = b | [detalhe] |
 
 As outras 12 (D com solo-cimento, α π/16 × arctg 0,2, empuxo integrado, NA, As mín, rótulos CRup/CEsc…) podem seguir
 com a proposta do 04-viga-l.md e ser revistas depois.

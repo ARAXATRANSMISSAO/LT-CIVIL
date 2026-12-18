@@ -1,0 +1,100 @@
+{
+ "nome_torre": "M2EL",
+ "fonte": "VIGA L.xlsm, aba 'M2EL'",
+ "coef_geo": 1.1,
+ "coef_estr": 1.1,
+ "cargas_kgf": {
+  "V": 9175,
+  "HTT": 4700,
+  "HLT": 4024
+ },
+ "viga": {
+  "a": 0.5,
+  "b": 0.5,
+  "l": 1.2,
+  "c": 0.15,
+  "d": 0.4
+ },
+ "materiais": {
+  "gamma_concreto": 2500,
+  "gamma_solo_cimento": 1800,
+  "fck_kgf_cm2": 250,
+  "fyk_kgf_cm2": 5000,
+  "gamma_c": 1.4,
+  "gamma_s": 1.15,
+  "cobrimento_cm": 4
+ },
+ "placa_cm": {
+  "L": 20,
+  "e": 1.587,
+  "h_adotada": 25
+ },
+ "bitolas_mm": {
+  "N1": 10,
+  "N1v": 10,
+  "N3": 6.3,
+  "N4": 6.3
+ },
+ "solos": [
+  {
+   "nome": "I",
+   "categoria": 2,
+   "tipo": "arenoso",
+   "gamma_kgf_m3": 1700,
+   "phi_graus": 34,
+   "c_kgf_m2": 0,
+   "sadm_kgf_cm2": 4,
+   "submerso": false,
+   "H_m": 2,
+   "solo_cimento_m": 0
+  },
+  {
+   "nome": "II",
+   "categoria": 2,
+   "tipo": "arenoso",
+   "gamma_kgf_m3": 1500,
+   "phi_graus": 31,
+   "c_kgf_m2": 0,
+   "sadm_kgf_cm2": 3,
+   "submerso": false,
+   "H_m": 2.5,
+   "solo_cimento_m": 0
+  },
+  {
+   "nome": "III",
+   "categoria": 2,
+   "tipo": "arenoso",
+   "gamma_kgf_m3": 1300,
+   "phi_graus": 28,
+   "c_kgf_m2": 0,
+   "sadm_kgf_cm2": 2,
+   "submerso": false,
+   "H_m": 2.3,
+   "solo_cimento_m": 0.2
+  },
+  {
+   "nome": "IV",
+   "categoria": 2,
+   "tipo": "arenoso",
+   "gamma_kgf_m3": 1100,
+   "phi_graus": 25,
+   "c_kgf_m2": 0,
+   "sadm_kgf_cm2": 1,
+   "submerso": false,
+   "H_m": 2.5,
+   "solo_cimento_m": 0.2
+  },
+  {
+   "nome": "V",
+   "categoria": 1,
+   "tipo": "arenoso",
+   "gamma_kgf_m3": 1000,
+   "phi_graus": 22,
+   "c_kgf_m2": 0,
+   "sadm_kgf_cm2": 0.6,
+   "submerso": false,
+   "H_m": 3,
+   "solo_cimento_m": 0.2
+  }
+ ]
+}

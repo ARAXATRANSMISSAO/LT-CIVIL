@@ -1,0 +1,143 @@
+{
+ "M2EL (0Aa)": {
+  "I": {
+   "fs": 3.5262896290533448,
+   "atende": "ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 1.1343367734299878,
+   "sigma_adm_kgf_cm2": 4.0,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  },
+  "II": {
+   "fs": 2.6447172217900086,
+   "atende": "ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 1.1343367734299878,
+   "sigma_adm_kgf_cm2": 3.0,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  },
+  "III": {
+   "fs": 3.2912036537831217,
+   "atende": "ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 0.6076804143374935,
+   "sigma_adm_kgf_cm2": 2.0,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  },
+  "IV": {
+   "fs": 1.6456018268915609,
+   "atende": "ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 0.6076804143374935,
+   "sigma_adm_kgf_cm2": 1.0,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  },
+  "V": {
+   "fs": 1.93945929597934,
+   "atende": "ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 0.3093645745718148,
+   "sigma_adm_kgf_cm2": 0.6,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  }
+ },
+ "M2EL": {
+  "I": {
+   "fs": 3.5262896290533448,
+   "atende": "ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 1.1343367734299878,
+   "sigma_adm_kgf_cm2": 4.0,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  },
+  "II": {
+   "fs": 2.6447172217900086,
+   "atende": "ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 1.1343367734299878,
+   "sigma_adm_kgf_cm2": 3.0,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  },
+  "III": {
+   "fs": 3.2912036537831217,
+   "atende": "ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 0.6076804143374935,
+   "sigma_adm_kgf_cm2": 2.0,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  },
+  "IV": {
+   "fs": 1.6456018268915609,
+   "atende": "ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 0.6076804143374935,
+   "sigma_adm_kgf_cm2": 1.0,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  },
+  "V": {
+   "fs": 0.9873610961349365,
+   "atende": "NÃO ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 0.6076804143374935,
+   "sigma_adm_kgf_cm2": 0.6,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  }
+ },
+ "M2EL (0Ab)": {
+  "I": {
+   "fs": 3.5262896290533448,
+   "atende": "ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 1.1343367734299878,
+   "sigma_adm_kgf_cm2": 4.0,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  },
+  "II": {
+   "fs": 2.6447172217900086,
+   "atende": "ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 1.1343367734299878,
+   "sigma_adm_kgf_cm2": 3.0,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  },
+  "III": {
+   "fs": 2.4684027403373414,
+   "atende": "ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 0.8102405524499914,
+   "sigma_adm_kgf_cm2": 2.0,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  },
+  "IV": {
+   "fs": 1.4325551618029213,
+   "atende": "ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 0.6980533990338387,
+   "sigma_adm_kgf_cm2": 1.0,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  },
+  "V": {
+   "fs": 1.7587369524903556,
+   "atende": "ATENDE",
+   "hipotese": "Tensão admissível",
+   "sigma_kgf_cm2": 0.341153916821049,
+   "sigma_adm_kgf_cm2": 0.6,
+   "HRT_d_kgf": 6806.020640579927,
+   "FS_min": 1.2
+  }
+ }
+}

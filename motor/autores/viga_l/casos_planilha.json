@@ -1,0 +1,1592 @@
+[
+ {
+  "id": "VL-M2EL-0Aa-soloI",
+  "fonte": "VIGA L.xlsm, aba 'M2EL (0Aa)', coluna do solo I",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 2.5,
+    "solo_cimento": 0,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 2,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1700,
+    "phi_graus": 34,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 4,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 0,
+   "Vsolo_m3": 1.3225,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 0,
+   "PS_kgf": 2248.25,
+   "D_m": 2.35,
+   "Dc_m": 2.70563,
+   "condicao": "D < Dc",
+   "ramo_grenoble": "cat2_are_D<Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 23968.46,
+   "FS_arrancamento": 2.37488,
+   "FS_ramos": {
+    "cat1_D<=Dc": 0.5881,
+    "cat1_D>Dc": 0.69273,
+    "cat2_arg_D<Dc": 1.31831,
+    "cat2_are_D<Dc": 2.37488,
+    "cat2_D>Dc": 3.55724
+   },
+   "FS_lateral_rankine": 1.28549,
+   "FS_lateral_tensao_adm": 3.52629,
+   "As_long_aba_horizontal_cm2": 1.24627,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 3.7218,
+     "G": 1.5073,
+     "F": 2,
+     "H": 2.5,
+     "Escavacao": 1.74,
+     "Reaterro": 1.5625
+    },
+    "X=25": {
+     "LHASTE": 4.9366,
+     "G": 2.1755,
+     "F": 3.0145,
+     "H": 3.5251,
+     "Escavacao": 1.9217,
+     "Reaterro": 1.7442
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python (viga_l.py); confere com a planilha em todas as grandezas"
+  }
+ },
+ {
+  "id": "VL-M2EL-0Aa-soloII",
+  "fonte": "VIGA L.xlsm, aba 'M2EL (0Aa)', coluna do solo II",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 3,
+    "solo_cimento": 0,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 2,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1500,
+    "phi_graus": 31,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 3,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 0,
+   "Vsolo_m3": 1.6225,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 0,
+   "PS_kgf": 2433.75,
+   "D_m": 2.85,
+   "Dc_m": 2.70563,
+   "condicao": "D > Dc",
+   "ramo_grenoble": "cat2_D>Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 35795.62,
+   "FS_arrancamento": 3.54675,
+   "FS_ramos": {
+    "cat1_D<=Dc": 0.6481,
+    "cat1_D>Dc": 0.63912,
+    "cat2_arg_D<Dc": 1.57039,
+    "cat2_are_D<Dc": 2.81901,
+    "cat2_D>Dc": 3.54675
+   },
+   "FS_lateral_rankine": 1.20835,
+   "FS_lateral_tensao_adm": 2.64472,
+   "As_long_aba_horizontal_cm2": 1.22097,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 4.3205,
+     "G": 1.8366,
+     "F": 2.5,
+     "H": 3,
+     "Escavacao": 2.1822,
+     "Reaterro": 2.0047
+    },
+    "X=25": {
+     "LHASTE": 5.8008,
+     "G": 2.6509,
+     "F": 3.7361,
+     "H": 4.226,
+     "Escavacao": 2.438,
+     "Reaterro": 2.2605
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python (viga_l.py); confere com a planilha em todas as grandezas"
+  }
+ },
+ {
+  "id": "VL-M2EL-0Aa-soloIII",
+  "fonte": "VIGA L.xlsm, aba 'M2EL (0Aa)', coluna do solo III",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 3,
+    "solo_cimento": 0.2,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 2,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1300,
+    "phi_graus": 28,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 2,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 0.6065,
+   "Vsolo_m3": 2.576,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 1091.7,
+   "PS_kgf": 3348.8,
+   "D_m": 2.65,
+   "Dc_m": 3.66056,
+   "condicao": "D < Dc",
+   "ramo_grenoble": "cat2_are_D<Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 23211.1,
+   "FS_arrancamento": 2.29984,
+   "FS_ramos": {
+    "cat1_D<=Dc": 0.93245,
+    "cat1_D>Dc": 1.33973,
+    "cat2_arg_D<Dc": 1.58847,
+    "cat2_are_D<Dc": 2.29984,
+    "cat2_D>Dc": 4.91543
+   },
+   "FS_lateral_rankine": 1.67394,
+   "FS_lateral_tensao_adm": 3.2912,
+   "As_long_aba_horizontal_cm2": 1.27251,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 4.3205,
+     "G": 1.8366,
+     "F": 2.3,
+     "H": 3,
+     "Escavacao": 3.6519,
+     "Reaterro": 2.8679
+    },
+    "X=25": {
+     "LHASTE": 5.8008,
+     "G": 2.6509,
+     "F": 3.5361,
+     "H": 4.226,
+     "Escavacao": 3.9591,
+     "Reaterro": 3.1751
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python (viga_l.py); confere com a planilha em todas as grandezas"
+  }
+ },
+ {
+  "id": "VL-M2EL-0Aa-soloIV",
+  "fonte": "VIGA L.xlsm, aba 'M2EL (0Aa)', coluna do solo IV",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 3.5,
+    "solo_cimento": 0.2,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 2,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1100,
+    "phi_graus": 25,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 1,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 0.6065,
+   "Vsolo_m3": 3.136,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 1091.7,
+   "PS_kgf": 3449.6,
+   "D_m": 3.15,
+   "Dc_m": 3.66056,
+   "condicao": "D < Dc",
+   "ramo_grenoble": "cat2_are_D<Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 24520.05,
+   "FS_arrancamento": 2.42953,
+   "FS_ramos": {
+    "cat1_D<=Dc": 0.96406,
+    "cat1_D>Dc": 1.1288,
+    "cat2_arg_D<Dc": 1.69568,
+    "cat2_are_D<Dc": 2.42953,
+    "cat2_D>Dc": 4.52999
+   },
+   "FS_lateral_rankine": 1.48298,
+   "FS_lateral_tensao_adm": 1.6456,
+   "As_long_aba_horizontal_cm2": 1.27432,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 4.9193,
+     "G": 2.166,
+     "F": 2.8,
+     "H": 3.5,
+     "Escavacao": 4.367,
+     "Reaterro": 3.583
+    },
+    "X=25": {
+     "LHASTE": 6.6649,
+     "G": 3.1263,
+     "F": 4.2578,
+     "H": 4.9269,
+     "Escavacao": 4.7629,
+     "Reaterro": 3.9789
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python (viga_l.py); confere com a planilha em todas as grandezas"
+  }
+ },
+ {
+  "id": "VL-M2EL-0Aa-soloV",
+  "fonte": "VIGA L.xlsm, aba 'M2EL (0Aa)', coluna do solo V",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 3.5,
+    "solo_cimento": 0.5,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 1,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1000,
+    "phi_graus": 22,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 0.6,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 2.0225,
+   "Vsolo_m3": 5.5,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 3640.5,
+   "PS_kgf": 5500.0,
+   "D_m": 3,
+   "Dc_m": 4,
+   "condicao": "D < Dc",
+   "ramo_grenoble": "cat1_D<=Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 15594.74,
+   "FS_arrancamento": 1.54518,
+   "FS_ramos": {
+    "cat1_D<=Dc": 1.54518,
+    "cat1_D>Dc": 2.00838,
+    "cat2_arg_D<Dc": 2.10882,
+    "cat2_are_D<Dc": 2.55988,
+    "cat2_D>Dc": 6.94164
+   },
+   "FS_lateral_rankine": 2.30907,
+   "FS_lateral_tensao_adm": 1.93946,
+   "As_long_aba_horizontal_cm2": 1.30469,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 4.9193,
+     "G": 2.166,
+     "F": 2.5,
+     "H": 3.5,
+     "Escavacao": 8.0044,
+     "Reaterro": 5.8044
+    },
+    "X=25": {
+     "LHASTE": 6.6649,
+     "G": 3.1263,
+     "F": 3.9578,
+     "H": 4.9269,
+     "Escavacao": 8.5845,
+     "Reaterro": 6.3845
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python (viga_l.py); confere com a planilha em todas as grandezas"
+  }
+ },
+ {
+  "id": "VL-M2EL-soloI",
+  "fonte": "VIGA L.xlsm, aba 'M2EL', coluna do solo I",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 2,
+    "solo_cimento": 0,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 2,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1700,
+    "phi_graus": 34,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 4,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 0,
+   "Vsolo_m3": 1.0225,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 0,
+   "PS_kgf": 1738.25,
+   "D_m": 1.85,
+   "Dc_m": 2.70563,
+   "condicao": "D < Dc",
+   "ramo_grenoble": "cat2_are_D<Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 13981.81,
+   "FS_arrancamento": 1.38537,
+   "FS_ramos": {
+    "cat1_D<=Dc": 0.43989,
+    "cat1_D>Dc": 0.69466,
+    "cat2_arg_D<Dc": 0.84324,
+    "cat2_are_D<Dc": 1.38537,
+    "cat2_D>Dc": 2.80974
+   },
+   "FS_lateral_rankine": 1.02044,
+   "FS_lateral_tensao_adm": 3.52629,
+   "As_long_aba_horizontal_cm2": 1.3233,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 3.1231,
+     "G": 1.1779,
+     "F": 1.5,
+     "H": 2,
+     "Escavacao": 1.3307,
+     "Reaterro": 1.1532
+    },
+    "X=25": {
+     "LHASTE": 4.0724,
+     "G": 1.7001,
+     "F": 2.2928,
+     "H": 2.8242,
+     "Escavacao": 1.4529,
+     "Reaterro": 1.2754
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python (viga_l.py); confere com a planilha em todas as grandezas"
+  }
+ },
+ {
+  "id": "VL-M2EL-soloII",
+  "fonte": "VIGA L.xlsm, aba 'M2EL', coluna do solo II",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 2.5,
+    "solo_cimento": 0,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 2,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1500,
+    "phi_graus": 31,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 3,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 0,
+   "Vsolo_m3": 1.3225,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 0,
+   "PS_kgf": 1983.75,
+   "D_m": 2.35,
+   "Dc_m": 2.70563,
+   "condicao": "D < Dc",
+   "ramo_grenoble": "cat2_are_D<Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 18248.93,
+   "FS_arrancamento": 1.80817,
+   "FS_ramos": {
+    "cat1_D<=Dc": 0.52199,
+    "cat1_D>Dc": 0.61362,
+    "cat2_arg_D<Dc": 1.08482,
+    "cat2_are_D<Dc": 1.80817,
+    "cat2_D>Dc": 2.93223
+   },
+   "FS_lateral_rankine": 1.00179,
+   "FS_lateral_tensao_adm": 2.64472,
+   "As_long_aba_horizontal_cm2": 1.28882,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 3.7218,
+     "G": 1.5073,
+     "F": 2,
+     "H": 2.5,
+     "Escavacao": 1.74,
+     "Reaterro": 1.5625
+    },
+    "X=25": {
+     "LHASTE": 4.9366,
+     "G": 2.1755,
+     "F": 3.0145,
+     "H": 3.5251,
+     "Escavacao": 1.9217,
+     "Reaterro": 1.7442
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python (viga_l.py); confere com a planilha em todas as grandezas"
+  }
+ },
+ {
+  "id": "VL-M2EL-soloIII",
+  "fonte": "VIGA L.xlsm, aba 'M2EL', coluna do solo III",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 2.3,
+    "solo_cimento": 0.2,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 2,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1300,
+    "phi_graus": 28,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 2,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 0.6065,
+   "Vsolo_m3": 1.792,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 1091.7,
+   "PS_kgf": 2329.6,
+   "D_m": 1.95,
+   "Dc_m": 3.66056,
+   "condicao": "D < Dc",
+   "ramo_grenoble": "cat2_are_D<Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 12764.11,
+   "FS_arrancamento": 1.26471,
+   "FS_ramos": {
+    "cat1_D<=Dc": 0.65404,
+    "cat1_D>Dc": 1.33822,
+    "cat2_arg_D<Dc": 0.96065,
+    "cat2_are_D<Dc": 1.26471,
+    "cat2_D>Dc": 3.62863
+   },
+   "FS_lateral_rankine": 1.25916,
+   "FS_lateral_tensao_adm": 3.2912,
+   "As_long_aba_horizontal_cm2": 1.35513,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 3.4823,
+     "G": 1.3755,
+     "F": 1.6,
+     "H": 2.3,
+     "Escavacao": 2.706,
+     "Reaterro": 1.922
+    },
+    "X=25": {
+     "LHASTE": 4.5909,
+     "G": 1.9854,
+     "F": 2.5258,
+     "H": 3.2447,
+     "Escavacao": 2.9135,
+     "Reaterro": 2.1295
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python (viga_l.py); confere com a planilha em todas as grandezas"
+  }
+ },
+ {
+  "id": "VL-M2EL-soloIV",
+  "fonte": "VIGA L.xlsm, aba 'M2EL', coluna do solo IV",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 2.5,
+    "solo_cimento": 0.2,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 2,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1100,
+    "phi_graus": 25,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 1,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 0.6065,
+   "Vsolo_m3": 2.016,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 1091.7,
+   "PS_kgf": 2217.6,
+   "D_m": 2.15,
+   "Dc_m": 3.66056,
+   "condicao": "D < Dc",
+   "ramo_grenoble": "cat2_are_D<Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 11695.81,
+   "FS_arrancamento": 1.15886,
+   "FS_ramos": {
+    "cat1_D<=Dc": 0.63054,
+    "cat1_D>Dc": 1.1217,
+    "cat2_arg_D<Dc": 0.90758,
+    "cat2_are_D<Dc": 1.15886,
+    "cat2_D>Dc": 3.10586
+   },
+   "FS_lateral_rankine": 1.03697,
+   "FS_lateral_tensao_adm": 1.6456,
+   "As_long_aba_horizontal_cm2": 1.37426,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 3.7218,
+     "G": 1.5073,
+     "F": 1.8,
+     "H": 2.5,
+     "Escavacao": 2.9697,
+     "Reaterro": 2.1857
+    },
+    "X=25": {
+     "LHASTE": 4.9366,
+     "G": 2.1755,
+     "F": 2.8145,
+     "H": 3.5251,
+     "Escavacao": 3.2028,
+     "Reaterro": 2.4188
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python (viga_l.py); confere com a planilha em todas as grandezas"
+  }
+ },
+ {
+  "id": "VL-M2EL-soloV",
+  "fonte": "VIGA L.xlsm, aba 'M2EL', coluna do solo V",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 3,
+    "solo_cimento": 0.2,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 1,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1000,
+    "phi_graus": 22,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 0.6,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 0.6065,
+   "Vsolo_m3": 2.576,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 1091.7,
+   "PS_kgf": 2576.0,
+   "D_m": 2.65,
+   "Dc_m": 2.875,
+   "condicao": "D < Dc",
+   "ramo_grenoble": "cat1_D<=Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 7226.85,
+   "FS_arrancamento": 0.71606,
+   "FS_ramos": {
+    "cat1_D<=Dc": 0.71606,
+    "cat1_D>Dc": 0.77071,
+    "cat2_arg_D<Dc": 1.07033,
+    "cat2_are_D<Dc": 1.36917,
+    "cat2_D>Dc": 3.14583
+   },
+   "FS_lateral_rankine": 1.02181,
+   "FS_lateral_tensao_adm": 0.98736,
+   "As_long_aba_horizontal_cm2": 1.35013,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 4.3205,
+     "G": 1.8366,
+     "F": 2.3,
+     "H": 3,
+     "Escavacao": 3.6519,
+     "Reaterro": 2.8679
+    },
+    "X=25": {
+     "LHASTE": 5.8008,
+     "G": 2.6509,
+     "F": 3.5361,
+     "H": 4.226,
+     "Escavacao": 3.9591,
+     "Reaterro": 3.1751
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python (viga_l.py); confere com a planilha em todas as grandezas"
+  }
+ },
+ {
+  "id": "VL-M2EL-0Ab-soloI",
+  "fonte": "VIGA L.xlsm, aba 'M2EL (0Ab)', coluna do solo I",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 2.4,
+    "solo_cimento": 0,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 2,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1700,
+    "phi_graus": 34,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 4,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 0,
+   "Vsolo_m3": 1.2625,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 0,
+   "PS_kgf": 2146.25,
+   "D_m": 2.25,
+   "Dc_m": 2.70563,
+   "condicao": "D < Dc",
+   "ramo_grenoble": "cat2_are_D<Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 21684.19,
+   "FS_arrancamento": 2.14855,
+   "FS_ramos": {
+    "cat1_D<=Dc": 0.55848,
+    "cat1_D>Dc": 0.69311,
+    "cat2_arg_D<Dc": 1.21332,
+    "cat2_are_D<Dc": 2.14855,
+    "cat2_D>Dc": 3.40774
+   },
+   "FS_lateral_rankine": 1.23248,
+   "FS_lateral_tensao_adm": 3.52629,
+   "As_long_aba_horizontal_cm2": 1.26164,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 3.6021,
+     "G": 1.3914,
+     "F": 1.9,
+     "H": 2.4,
+     "Escavacao": 1.6555,
+     "Reaterro": 1.478
+    },
+    "X=25": {
+     "LHASTE": 4.7235,
+     "G": 2.0083,
+     "F": 2.8365,
+     "H": 3.3544,
+     "Escavacao": 1.8198,
+     "Reaterro": 1.6423
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python; confere, EXCETO quantitativos do solo I nesta aba: a tabela usa a fórmula antiga de LHASTE/G (ver relatório), valores esperados = os da planilha"
+  }
+ },
+ {
+  "id": "VL-M2EL-0Ab-soloII",
+  "fonte": "VIGA L.xlsm, aba 'M2EL (0Ab)', coluna do solo II",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 3,
+    "solo_cimento": 0,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 2,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1500,
+    "phi_graus": 31,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 3,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 0,
+   "Vsolo_m3": 1.6225,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 0,
+   "PS_kgf": 2433.75,
+   "D_m": 2.85,
+   "Dc_m": 2.70563,
+   "condicao": "D > Dc",
+   "ramo_grenoble": "cat2_D>Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 35795.62,
+   "FS_arrancamento": 3.54675,
+   "FS_ramos": {
+    "cat1_D<=Dc": 0.6481,
+    "cat1_D>Dc": 0.63912,
+    "cat2_arg_D<Dc": 1.57039,
+    "cat2_are_D<Dc": 2.81901,
+    "cat2_D>Dc": 3.54675
+   },
+   "FS_lateral_rankine": 1.20835,
+   "FS_lateral_tensao_adm": 2.64472,
+   "As_long_aba_horizontal_cm2": 1.22097,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 4.3205,
+     "G": 1.8366,
+     "F": 2.5,
+     "H": 3,
+     "Escavacao": 2.1822,
+     "Reaterro": 2.0047
+    },
+    "X=25": {
+     "LHASTE": 5.8008,
+     "G": 2.6509,
+     "F": 3.7361,
+     "H": 4.226,
+     "Escavacao": 2.438,
+     "Reaterro": 2.2605
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python (viga_l.py); confere com a planilha em todas as grandezas"
+  }
+ },
+ {
+  "id": "VL-M2EL-0Ab-soloIII",
+  "fonte": "VIGA L.xlsm, aba 'M2EL (0Ab)', coluna do solo III",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 3,
+    "solo_cimento": 0.1,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 2,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1300,
+    "phi_graus": 28,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 2,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 0.3265,
+   "Vsolo_m3": 2.016,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 587.7,
+   "PS_kgf": 2620.8,
+   "D_m": 2.7,
+   "Dc_m": 3.1831,
+   "condicao": "D < Dc",
+   "ramo_grenoble": "cat2_are_D<Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 21305.78,
+   "FS_arrancamento": 2.11105,
+   "FS_ramos": {
+    "cat1_D<=Dc": 0.73614,
+    "cat1_D>Dc": 0.88206,
+    "cat2_arg_D<Dc": 1.381,
+    "cat2_are_D<Dc": 2.11105,
+    "cat2_D>Dc": 3.7665
+   },
+   "FS_lateral_rankine": 1.26656,
+   "FS_lateral_tensao_adm": 2.4684,
+   "As_long_aba_horizontal_cm2": 1.27251,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 4.3205,
+     "G": 1.8366,
+     "F": 2.4,
+     "H": 3,
+     "Escavacao": 2.8555,
+     "Reaterro": 2.3515
+    },
+    "X=25": {
+     "LHASTE": 5.8008,
+     "G": 2.6509,
+     "F": 3.6361,
+     "H": 4.226,
+     "Escavacao": 3.1316,
+     "Reaterro": 2.6276
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python (viga_l.py); confere com a planilha em todas as grandezas"
+  }
+ },
+ {
+  "id": "VL-M2EL-0Ab-soloIV",
+  "fonte": "VIGA L.xlsm, aba 'M2EL (0Ab)', coluna do solo IV",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 3.5,
+    "solo_cimento": 0.15,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 2,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1100,
+    "phi_graus": 25,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 1,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 0.45625,
+   "Vsolo_m3": 2.77875,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 821.25,
+   "PS_kgf": 3056.625,
+   "D_m": 3.175,
+   "Dc_m": 3.42183,
+   "condicao": "D < Dc",
+   "ramo_grenoble": "cat2_are_D<Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 23455.45,
+   "FS_arrancamento": 2.32405,
+   "FS_ramos": {
+    "cat1_D<=Dc": 0.85473,
+    "cat1_D>Dc": 0.92363,
+    "cat2_arg_D<Dc": 1.58159,
+    "cat2_are_D<Dc": 2.32405,
+    "cat2_D>Dc": 3.98021
+   },
+   "FS_lateral_rankine": 1.29584,
+   "FS_lateral_tensao_adm": 1.43256,
+   "As_long_aba_horizontal_cm2": 1.27432,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 4.9193,
+     "G": 2.166,
+     "F": 2.85,
+     "H": 3.5,
+     "Escavacao": 3.886,
+     "Reaterro": 3.2522
+    },
+    "X=25": {
+     "LHASTE": 6.6649,
+     "G": 3.1263,
+     "F": 4.3078,
+     "H": 4.9269,
+     "Escavacao": 4.2648,
+     "Reaterro": 3.631
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python (viga_l.py); confere com a planilha em todas as grandezas"
+  }
+ },
+ {
+  "id": "VL-M2EL-0Ab-soloV",
+  "fonte": "VIGA L.xlsm, aba 'M2EL (0Ab)', coluna do solo V",
+  "entrada": {
+   "geometria_m": {
+    "a": 0.5,
+    "b": 0.5,
+    "l": 1.2,
+    "c": 0.15,
+    "d": 0.4,
+    "H": 3.5,
+    "solo_cimento": 0.45,
+    "G_haste": 0.8,
+    "canaleta": 0.2,
+    "beta_graus": 33.3737
+   },
+   "solo": {
+    "categoria": 1,
+    "tipo": "arenoso",
+    "gamma_kgf_m3": 1000,
+    "phi_graus": 22,
+    "c_kgf_m2": 0,
+    "sadm_kgf_cm2": 0.6,
+    "NA": "nao"
+   },
+   "cargas_kgf": {
+    "V": 9175,
+    "HTT": 4700,
+    "HLT": 4024
+   },
+   "coef_geotecnico": 1.1,
+   "coef_estrutural": 1.1,
+   "materiais": {
+    "gamma_concreto": 2500,
+    "gamma_solo_cimento": 1800,
+    "fck_kgf_cm2": 250,
+    "fyk_kgf_cm2": 5000,
+    "gamma_c": 1.4,
+    "gamma_s": 1.15,
+    "cobrimento_cm": 4
+   },
+   "placa_cm": {
+    "L": 20,
+    "e": 1.587,
+    "y": 6,
+    "xinf": 10,
+    "h_adotada": 25
+   }
+  },
+  "esperado": {
+   "Vconc_m3": 0.1775,
+   "Vsc_m3": 1.71775,
+   "Vsolo_m3": 5.08725,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 3091.95,
+   "PS_kgf": 5087.25,
+   "D_m": 3.025,
+   "Dc_m": 3.8125,
+   "condicao": "D < Dc",
+   "ramo_grenoble": "cat1_D<=Dc",
+   "Td_kgf": 10092.5,
+   "Qft_kgf": 14335.93,
+   "FS_arrancamento": 1.42045,
+   "FS_ramos": {
+    "cat1_D<=Dc": 1.42045,
+    "cat1_D>Dc": 1.75354,
+    "cat2_arg_D<Dc": 1.98335,
+    "cat2_are_D<Dc": 2.44051,
+    "cat2_D>Dc": 6.35103
+   },
+   "FS_lateral_rankine": 2.10196,
+   "FS_lateral_tensao_adm": 1.75874,
+   "As_long_aba_horizontal_cm2": 1.30469,
+   "As_long_aba_vertical_cm2": 1.09185,
+   "quantitativos": {
+    "X=0": {
+     "LHASTE": 4.9193,
+     "G": 2.166,
+     "F": 2.55,
+     "H": 3.5,
+     "Escavacao": 7.3088,
+     "Reaterro": 5.4135
+    },
+    "X=25": {
+     "LHASTE": 6.6649,
+     "G": 3.1263,
+     "F": 4.0078,
+     "H": 4.9269,
+     "Escavacao": 7.8468,
+     "Reaterro": 5.9516
+    }
+   },
+   "estrutural_por_aba": {
+    "FSemb": 7.1294,
+    "FScp_c": 5.86782,
+    "FSplaca": 21.58946,
+    "As_transv_aba_h_cm2": 2.27542,
+    "As_transv_aba_v_cm2": 1.54911,
+    "As_fretagem_cm2": 0.41997
+   }
+  },
+  "tolerancia": {
+   "relativa": 1e-06,
+   "observacao": "refeito em Python (viga_l.py); confere com a planilha em todas as grandezas"
+  }
+ }
+]

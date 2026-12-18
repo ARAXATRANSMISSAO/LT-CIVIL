@@ -1,0 +1,602 @@
+{
+ "M2EL (0Aa)": {
+  "I": {
+   "fs": 2.3748786121250403,
+   "atende": "ATENDE",
+   "hipotese": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "categoria": 2,
+   "D_m": 2.35,
+   "Dc_m": 2.705634032562221,
+   "condicao": "D < Dc",
+   "perimetro_m": 3.4,
+   "area_m2": 0.6,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 0.0,
+   "PS_kgf": 2248.25,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 23968.462392871967,
+   "regime": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "regimes": [
+    {
+     "nome": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+     "Qft_kgf": 23968.462392871967,
+     "fs": 2.3748786121250403,
+     "atende": "ATENDE",
+     "mu": -62.0,
+     "f_H": 1.0085024766023467,
+     "Mc": 2.464624368542765,
+     "Mq": 0.0,
+     "Mphi_gamma": 0.6665547952735653,
+     "alfa_graus": -34.0,
+     "R_m": 0.5411268065124442,
+     "D_R": 4.342789844668244
+    },
+    {
+     "nome": "Categoria 2, ruptura localizada (placa circular)",
+     "Qft_kgf": 35901.49422398117,
+     "fs": 3.5572449070082905,
+     "atende": "ATENDE",
+     "Mphi_localizada": 21.930858413843367
+    }
+   ]
+  },
+  "II": {
+   "fs": 2.8190093987559335,
+   "atende": "ATENDE",
+   "hipotese": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "categoria": 2,
+   "D_m": 2.85,
+   "Dc_m": 2.705634032562221,
+   "condicao": "D > Dc",
+   "perimetro_m": 3.4,
+   "area_m2": 0.6,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 0.0,
+   "PS_kgf": 2433.7499999999995,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 28450.85235694426,
+   "regime": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "regimes": [
+    {
+     "nome": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+     "Qft_kgf": 28450.85235694426,
+     "fs": 2.8190093987559335,
+     "atende": "ATENDE",
+     "mu": -60.5,
+     "f_H": 0.9862134819909968,
+     "Mc": 2.582302654035276,
+     "Mq": 0.0,
+     "Mphi_gamma": 0.6173447602446426,
+     "alfa_graus": -31.0,
+     "R_m": 0.5411268065124442,
+     "D_R": 5.266787683959359
+    },
+    {
+     "nome": "Categoria 2, ruptura localizada (placa circular)",
+     "Qft_kgf": 35795.61983891405,
+     "fs": 3.5467545047227196,
+     "atende": "ATENDE",
+     "Mphi_localizada": 22.937774516815114
+    }
+   ]
+  },
+  "III": {
+   "fs": 2.299836018104534,
+   "atende": "ATENDE",
+   "hipotese": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "categoria": 2,
+   "D_m": 2.65,
+   "Dc_m": 3.660563691113593,
+   "condicao": "D < Dc",
+   "perimetro_m": 4.6,
+   "area_m2": 1.1199999999999999,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 1091.6999999999998,
+   "PS_kgf": 3348.8000000000006,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 23211.09501272001,
+   "regime": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "regimes": [
+    {
+     "nome": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+     "Qft_kgf": 23211.09501272001,
+     "fs": 2.299836018104534,
+     "atende": "ATENDE",
+     "mu": -59.0,
+     "f_H": 0.9688122929755234,
+     "Mc": 1.9623039733767569,
+     "Mq": 0.0,
+     "Mphi_gamma": 0.4364100820873187,
+     "alfa_graus": -28.0,
+     "R_m": 0.7321127382227185,
+     "D_R": 3.619661100875197
+    },
+    {
+     "nome": "Categoria 2, ruptura localizada (placa circular)",
+     "Qft_kgf": 49608.96261473306,
+     "fs": 4.915428547409765,
+     "atende": "ATENDE",
+     "Mphi_localizada": 23.96493793772232
+    }
+   ]
+  },
+  "IV": {
+   "fs": 2.4295322336132,
+   "atende": "ATENDE",
+   "hipotese": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "categoria": 2,
+   "D_m": 3.15,
+   "Dc_m": 3.660563691113593,
+   "condicao": "D < Dc",
+   "perimetro_m": 4.6,
+   "area_m2": 1.1199999999999999,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 1091.6999999999998,
+   "PS_kgf": 3449.6,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 24520.05406774122,
+   "regime": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "regimes": [
+    {
+     "nome": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+     "Qft_kgf": 24520.05406774122,
+     "fs": 2.4295322336132,
+     "atende": "ATENDE",
+     "mu": -57.5,
+     "f_H": 0.9558840025283382,
+     "Mc": 2.003171401411538,
+     "Mq": 0.0,
+     "Mphi_gamma": 0.3890826647175934,
+     "alfa_graus": -25.0,
+     "R_m": 0.7321127382227185,
+     "D_R": 4.30261602556863
+    },
+    {
+     "nome": "Categoria 2, ruptura localizada (placa circular)",
+     "Qft_kgf": 45718.93559735752,
+     "fs": 4.529991141675256,
+     "atende": "ATENDE",
+     "Mphi_localizada": 25.01879737190474
+    }
+   ]
+  },
+  "V": {
+   "fs": 1.545181083970496,
+   "atende": "ATENDE",
+   "hipotese": "Categoria 1, D ≤ Dc",
+   "categoria": 1,
+   "D_m": 3.0,
+   "Dc_m": 4.0,
+   "condicao": "D < Dc",
+   "perimetro_m": 6.4,
+   "area_m2": 2.2,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 3640.5,
+   "PS_kgf": 5500.000000000001,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 15594.74008997223,
+   "regime": "Categoria 1, D ≤ Dc",
+   "regimes": [
+    {
+     "nome": "Categoria 1, D ≤ Dc",
+     "Qft_kgf": 15594.74008997223,
+     "fs": 1.545181083970496,
+     "atende": "ATENDE",
+     "mu": -22.75,
+     "f_H": 0.7152167247215349,
+     "Mc": 0.31182125070788097,
+     "Mq": 0.2507098368822738,
+     "Mphi_gamma": 0.1043487862842401,
+     "alfa_graus": 11.25,
+     "R_m": 0.8,
+     "D_R": 3.75
+    }
+   ]
+  }
+ },
+ "M2EL": {
+  "I": {
+   "fs": 1.3853665438906007,
+   "atende": "ATENDE",
+   "hipotese": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "categoria": 2,
+   "D_m": 1.85,
+   "Dc_m": 2.705634032562221,
+   "condicao": "D < Dc",
+   "perimetro_m": 3.4,
+   "area_m2": 0.6,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 0.0,
+   "PS_kgf": 1738.25,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 13981.811844215887,
+   "regime": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "regimes": [
+    {
+     "nome": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+     "Qft_kgf": 13981.811844215887,
+     "fs": 1.3853665438906007,
+     "atende": "ATENDE",
+     "mu": -62.0,
+     "f_H": 1.0085024766023467,
+     "Mc": 2.1530021624698357,
+     "Mq": 0.0,
+     "Mphi_gamma": 0.5964908512624266,
+     "alfa_graus": -34.0,
+     "R_m": 0.5411268065124442,
+     "D_R": 3.418792005377128
+    },
+    {
+     "nome": "Categoria 2, ruptura localizada (placa circular)",
+     "Qft_kgf": 28357.293325261777,
+     "fs": 2.8097392445144194,
+     "atende": "ATENDE",
+     "Mphi_localizada": 21.930858413843367
+    }
+   ]
+  },
+  "II": {
+   "fs": 1.8081672683736776,
+   "atende": "ATENDE",
+   "hipotese": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "categoria": 2,
+   "D_m": 2.35,
+   "Dc_m": 2.705634032562221,
+   "condicao": "D < Dc",
+   "perimetro_m": 3.4,
+   "area_m2": 0.6,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 0.0,
+   "PS_kgf": 1983.75,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 18248.92815606134,
+   "regime": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "regimes": [
+    {
+     "nome": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+     "Qft_kgf": 18248.92815606134,
+     "fs": 1.8081672683736776,
+     "atende": "ATENDE",
+     "mu": -60.5,
+     "f_H": 0.9862134819909968,
+     "Mc": 2.304705697186982,
+     "Mq": 0.0,
+     "Mphi_gamma": 0.5617457338006316,
+     "alfa_graus": -31.0,
+     "R_m": 0.5411268065124442,
+     "D_R": 4.342789844668244
+    },
+    {
+     "nome": "Categoria 2, ruptura localizada (placa circular)",
+     "Qft_kgf": 29593.53741103439,
+     "fs": 2.9322306079796276,
+     "atende": "ATENDE",
+     "Mphi_localizada": 22.937774516815114
+    }
+   ]
+  },
+  "III": {
+   "fs": 1.264712772280274,
+   "atende": "NÃO ATENDE",
+   "hipotese": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "categoria": 2,
+   "D_m": 1.9499999999999997,
+   "Dc_m": 3.660563691113593,
+   "condicao": "D < Dc",
+   "perimetro_m": 4.6,
+   "area_m2": 1.1199999999999999,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 1091.6999999999998,
+   "PS_kgf": 2329.6,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 12764.113654238665,
+   "regime": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "regimes": [
+    {
+     "nome": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+     "Qft_kgf": 12764.113654238665,
+     "fs": 1.264712772280274,
+     "atende": "NÃO ATENDE",
+     "mu": -59.0,
+     "f_H": 0.9688122929755234,
+     "Mc": 1.7081104709753492,
+     "Mq": 0.0,
+     "Mphi_gamma": 0.3913577211893543,
+     "alfa_graus": -28.0,
+     "R_m": 0.7321127382227185,
+     "D_R": 2.66352420630439
+    },
+    {
+     "nome": "Categoria 2, ruptura localizada (placa circular)",
+     "Qft_kgf": 36621.92532027526,
+     "fs": 3.62862772556604,
+     "atende": "ATENDE",
+     "Mphi_localizada": 23.96493793772232
+    }
+   ]
+  },
+  "IV": {
+   "fs": 1.1588614425937747,
+   "atende": "NÃO ATENDE",
+   "hipotese": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "categoria": 2,
+   "D_m": 2.15,
+   "Dc_m": 3.660563691113593,
+   "condicao": "D < Dc",
+   "perimetro_m": 4.6,
+   "area_m2": 1.1199999999999999,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 1091.6999999999998,
+   "PS_kgf": 2217.6,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 11695.809109377671,
+   "regime": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "regimes": [
+    {
+     "nome": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+     "Qft_kgf": 11695.809109377671,
+     "fs": 1.1588614425937747,
+     "atende": "NÃO ATENDE",
+     "mu": -57.5,
+     "f_H": 0.9558840025283382,
+     "Mc": 1.6847042898523195,
+     "Mq": 0.0,
+     "Mphi_gamma": 0.3395814470540714,
+     "alfa_graus": -25.0,
+     "R_m": 0.7321127382227185,
+     "D_R": 2.9367061761817634
+    },
+    {
+     "nome": "Categoria 2, ruptura localizada (placa circular)",
+     "Qft_kgf": 31345.860804545606,
+     "fs": 3.1058569040917123,
+     "atende": "ATENDE",
+     "Mphi_localizada": 25.01879737190474
+    }
+   ]
+  },
+  "V": {
+   "fs": 0.716061703450625,
+   "atende": "NÃO ATENDE",
+   "hipotese": "Categoria 1, D ≤ Dc",
+   "categoria": 1,
+   "D_m": 2.65,
+   "Dc_m": 2.875,
+   "condicao": "D < Dc",
+   "perimetro_m": 4.6,
+   "area_m2": 1.1199999999999999,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 1091.6999999999998,
+   "PS_kgf": 2576.0000000000005,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 7226.852742075433,
+   "regime": "Categoria 1, D ≤ Dc",
+   "regimes": [
+    {
+     "nome": "Categoria 1, D ≤ Dc",
+     "Qft_kgf": 7226.852742075433,
+     "fs": 0.716061703450625,
+     "atende": "NÃO ATENDE",
+     "mu": -22.75,
+     "f_H": 0.7152167247215349,
+     "Mc": 0.26935127675565923,
+     "Mq": 0.21656322173726944,
+     "Mphi_gamma": 0.09644164694461689,
+     "alfa_graus": 11.25,
+     "R_m": 0.575,
+     "D_R": 4.608695652173913
+    }
+   ]
+  }
+ },
+ "M2EL (0Ab)": {
+  "I": {
+   "fs": 2.148545433426745,
+   "atende": "ATENDE",
+   "hipotese": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "categoria": 2,
+   "D_m": 2.25,
+   "Dc_m": 2.705634032562221,
+   "condicao": "D < Dc",
+   "perimetro_m": 3.4,
+   "area_m2": 0.6,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 0.0,
+   "PS_kgf": 2146.25,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 21684.194786859425,
+   "regime": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "regimes": [
+    {
+     "nome": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+     "Qft_kgf": 21684.194786859425,
+     "fs": 2.148545433426745,
+     "atende": "ATENDE",
+     "mu": -62.0,
+     "f_H": 1.0085024766023467,
+     "Mc": 2.402299927328179,
+     "Mq": 0.0,
+     "Mphi_gamma": 0.6525420064713375,
+     "alfa_graus": -34.0,
+     "R_m": 0.5411268065124442,
+     "D_R": 4.15799027681002
+    },
+    {
+     "nome": "Categoria 2, ruptura localizada (placa circular)",
+     "Qft_kgf": 34392.65404423729,
+     "fs": 3.4077437745095165,
+     "atende": "ATENDE",
+     "Mphi_localizada": 21.930858413843367
+    }
+   ]
+  },
+  "II": {
+   "fs": 2.8190093987559335,
+   "atende": "ATENDE",
+   "hipotese": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "categoria": 2,
+   "D_m": 2.85,
+   "Dc_m": 2.705634032562221,
+   "condicao": "D > Dc",
+   "perimetro_m": 3.4,
+   "area_m2": 0.6,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 0.0,
+   "PS_kgf": 2433.7499999999995,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 28450.85235694426,
+   "regime": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "regimes": [
+    {
+     "nome": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+     "Qft_kgf": 28450.85235694426,
+     "fs": 2.8190093987559335,
+     "atende": "ATENDE",
+     "mu": -60.5,
+     "f_H": 0.9862134819909968,
+     "Mc": 2.582302654035276,
+     "Mq": 0.0,
+     "Mphi_gamma": 0.6173447602446426,
+     "alfa_graus": -31.0,
+     "R_m": 0.5411268065124442,
+     "D_R": 5.266787683959359
+    },
+    {
+     "nome": "Categoria 2, ruptura localizada (placa circular)",
+     "Qft_kgf": 35795.61983891405,
+     "fs": 3.5467545047227196,
+     "atende": "ATENDE",
+     "Mphi_localizada": 22.937774516815114
+    }
+   ]
+  },
+  "III": {
+   "fs": 2.1110510353989698,
+   "atende": "ATENDE",
+   "hipotese": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "categoria": 2,
+   "D_m": 2.7,
+   "Dc_m": 3.183098861837907,
+   "condicao": "D < Dc",
+   "perimetro_m": 4.0,
+   "area_m2": 0.84,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 587.7,
+   "PS_kgf": 2620.7999999999993,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 21305.782574764104,
+   "regime": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "regimes": [
+    {
+     "nome": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+     "Qft_kgf": 21305.782574764104,
+     "fs": 2.1110510353989698,
+     "atende": "ATENDE",
+     "mu": -59.0,
+     "f_H": 0.9688122929755234,
+     "Mc": 2.1275297499376715,
+     "Mq": 0.0,
+     "Mphi_gamma": 0.46569411667099553,
+     "alfa_graus": -28.0,
+     "R_m": 0.6366197723675814,
+     "D_R": 4.241150082346221
+    },
+    {
+     "nome": "Categoria 2, ruptura localizada (placa circular)",
+     "Qft_kgf": 38013.393601824326,
+     "fs": 3.7664992421921553,
+     "atende": "ATENDE",
+     "Mphi_localizada": 23.96493793772232
+    }
+   ]
+  },
+  "IV": {
+   "fs": 2.3240477475998578,
+   "atende": "ATENDE",
+   "hipotese": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "categoria": 2,
+   "D_m": 3.175,
+   "Dc_m": 3.42183127647575,
+   "condicao": "D < Dc",
+   "perimetro_m": 4.3,
+   "area_m2": 0.9750000000000001,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 821.2500000000001,
+   "PS_kgf": 3056.625,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 23455.451892651563,
+   "regime": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+   "regimes": [
+    {
+     "nome": "Categoria 2, ruptura generalizada (arenoso, α = −φ)",
+     "Qft_kgf": 23455.451892651563,
+     "fs": 2.3240477475998578,
+     "atende": "ATENDE",
+     "mu": -57.5,
+     "f_H": 0.9558840025283382,
+     "Mc": 2.0816772475168333,
+     "Mq": 0.0,
+     "Mphi_gamma": 0.40128529046720574,
+     "alfa_graus": -25.0,
+     "R_m": 0.6843662552951499,
+     "D_R": 4.639328686115159
+    },
+    {
+     "nome": "Categoria 2, ruptura localizada (placa circular)",
+     "Qft_kgf": 40170.22290669498,
+     "fs": 3.980205390804556,
+     "atende": "ATENDE",
+     "Mphi_localizada": 25.01879737190474
+    }
+   ]
+  },
+  "V": {
+   "fs": 1.4204536449519152,
+   "atende": "ATENDE",
+   "hipotese": "Categoria 1, D ≤ Dc",
+   "categoria": 1,
+   "D_m": 3.025,
+   "Dc_m": 3.8125,
+   "condicao": "D < Dc",
+   "perimetro_m": 6.1,
+   "area_m2": 1.9949999999999999,
+   "Pf_kgf": 443.75,
+   "Psc_kgf": 3091.9500000000003,
+   "PS_kgf": 5087.25,
+   "Td_kgf": 10092.5,
+   "FS_min": 1.35,
+   "Qft_kgf": 14335.928411677203,
+   "regime": "Categoria 1, D ≤ Dc",
+   "regimes": [
+    {
+     "nome": "Categoria 1, D ≤ Dc",
+     "Qft_kgf": 14335.928411677203,
+     "fs": 1.4204536449519152,
+     "atende": "ATENDE",
+     "mu": -22.75,
+     "f_H": 0.7152167247215349,
+     "Mc": 0.30107817159442213,
+     "Mq": 0.24207221001741386,
+     "Mphi_gamma": 0.10234861968224784,
+     "alfa_graus": 11.25,
+     "R_m": 0.7625,
+     "D_R": 3.9672131147540983
+    }
+   ]
+  }
+ }
+}
