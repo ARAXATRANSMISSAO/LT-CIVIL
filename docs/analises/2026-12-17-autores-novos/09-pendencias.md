@@ -65,7 +65,7 @@ Já decidido: FS mínimo, FS em força, aço do chumbador do livro, correção d
 | R10 | σmín ≥ 0 e a coluna fixa de 7,8 kgf/cm² (item 17) | ✅ 18/12: **desconsiderar** a coluna 7,8 (era uma validação em paralelo); vale σmáx ≤ σr da tabela de rochas |
 | R11 | Deslizamento não verificado (item 18) | ✅ 18/12: **incluir** |
 | R12 | Fendilhamento do mastro sem tração dá #DIV/0! (item 21) | ✅ 18/12: **não considerar o fendilhamento do mastro por enquanto** |
-| R13 | γf do aço: proposta no fim do 03b | Confirmar |
+| R13 | γf do aço: proposta no fim do 03b | ✅ 18/12: **1,75 no aço do chumbador, conforme normativa** (como a planilha, C17 "FSchumb"), no lugar do fyk/1,15 do livro decidido em 17/12. Em aberto: o × 0,9 da planilha (C10 = fyk/1,75·0,9) continua? A carga segue com o 1,1 (C14)? |
 
 ## 6. Estaiadas: estai em tubulão, tirante e mastro — ver 05-estai-tubuloes-tirante.md §6 e 07-mastro-viga-l-rxx.md
 
