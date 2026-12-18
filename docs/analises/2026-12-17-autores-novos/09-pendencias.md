@@ -12,8 +12,8 @@ resultado validado · **[detalhe]** pode seguir com a proposta e ajustar depois.
 
 | # | Pergunta | Como ficou por ora |
 |---|---|---|
-| A1 | De onde vem o N? **Resposta 18/12: das sondagens que o engenheiro digita na tipificação.** Falta definir como juntar as sondagens das torres de cada tipo de solo (ver pergunta na conversa) | Por ora: NSPT inferior |
-| A2 | σadm = N/3 kgf/cm² ou N/30 MPa? **Resposta 18/12: "3,0 2,0 1,0 0,8, variam conforme o solo, editáveis pelo engenheiro"** — a confirmar o que são esses valores | Por ora: N/3 (tubulão) e N/5 (sapata) |
+| A1 | ✅ **18/12: o NSPT inferior que o engenheiro digita na tabela de solos da tipificação** | feito (já era assim) |
+| A2 | ✅ **18/12: σadm = tensão admissível do solo na tipificação** (coluna nova; em branco, NSPT inferior / 5, como a planilha de tipificação; editável, ex.: 3,0 2,0 1,0 0,8) | feito |
 | A3 | Carga com peso próprio e atrito (Terzaghi) ou só P (livro)? **A explicar de novo (18/12)** | A do Terzaghi |
 | A4 | ✅ **18/12: não limitar o NSPT** | feito |
 | A5 | ✅ **18/12: sim**, tubulão sem base com o D do fuste | feito |
@@ -24,8 +24,8 @@ resultado validado · **[detalhe]** pode seguir com a proposta e ajustar depois.
 
 | # | Pergunta | Tipo |
 |---|---|---|
-| T1 | Teto de 6 kgf/cm² no σadm de Terzaghi (a RXXg limita; o motor não) | [muda número] |
-| T2 | Atrito do tubulão com base fora de 1,5·D (RXXg) ou de 1,5·Db (motor) | [muda número] |
+| T1 | ✅ **18/12: não limitar a 6 kgf/cm²** | o motor já não limitava |
+| T2 | ✅ **18/12: 1,5·Db** | o motor já usava |
 | T3 | N1: γf dentro da raiz no momento de projeto e braço do caso coesivo (RXXg) × motor | [muda número] |
 | T4 | Estribos N2: critério da RXXg e estribo mínimo; no solo T-II o motor não acha combinação | [muda número] |
 

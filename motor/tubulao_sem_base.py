@@ -96,6 +96,7 @@ class Solo:
     aderencia_kgf_cm2: float
     submerso: bool = False
     nspt_inf: float | None = None   # NSPT inferior do solo típico (Alonso); opcional
+    sigma_adm_kgf_cm2: float | None = None   # tensão admissível do solo na tipificação (Alonso); em branco = NSPT/5
 
 
 @dataclass(frozen=True)

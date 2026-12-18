@@ -7,6 +7,7 @@
    "NSPT_inf": 20.0,
    "N_usado": 20.0,
    "sigma_adm_kgf_cm2": 4.0,
+   "origem_sigma_adm": "NSPT inferior / 5",
    "sigma_adm_livro_kgf_cm2": 4.078864851911713,
    "hipoteses": [
     {
@@ -36,6 +37,7 @@
    "NSPT_inf": 10.0,
    "N_usado": 10.0,
    "sigma_adm_kgf_cm2": 2.0,
+   "origem_sigma_adm": "NSPT inferior / 5",
    "sigma_adm_livro_kgf_cm2": 2.0394324259558565,
    "hipoteses": [
     {
@@ -65,6 +67,7 @@
    "NSPT_inf": 4.0,
    "N_usado": 4.0,
    "sigma_adm_kgf_cm2": 0.8,
+   "origem_sigma_adm": "NSPT inferior / 5",
    "sigma_adm_livro_kgf_cm2": 0.8157729703823426,
    "hipoteses": [
     {

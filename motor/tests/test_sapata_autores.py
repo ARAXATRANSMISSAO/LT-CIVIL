@@ -57,6 +57,15 @@ def test_alonso_sapata_conta_a_mao(tmp_path):
         assert all(math.isclose(h["FS_borda"], 1.3 * adm / h["sigma_borda_kgf_cm2"]) for h in a["detalhe"]["hipoteses"])
 
 
+def test_alonso_sapata_sigma_digitada(tmp_path):
+    e = json.loads(EXEMPLO.read_text(encoding="utf-8"))
+    e["solos"][0]["nspt_inf"] = 20; e["solos"][0]["sigma_adm_kgf_cm2"] = 0.8
+    caminho = tmp_path / "e.json"; caminho.write_text(json.dumps(e), encoding="utf-8")
+    r = rodar_motor("sapata", caminho)
+    a = r["resultados"][e["solos"][0]["nome"]]["autores"]["compressao"]["sap.compressao.alonso"]
+    assert a["detalhe"]["sigma_adm_kgf_cm2"] == 0.8 and a["detalhe"]["origem_sigma_adm"] == "digitada na tipificação"
+
+
 def test_alonso_sapata_sem_nspt_nao_se_aplica():
     r = rodar_motor("sapata", EXEMPLO)
     for lin in r["resultados"].values():

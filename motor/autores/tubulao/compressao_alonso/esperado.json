@@ -10,7 +10,8 @@
    "area_m2": 0.5026548245743669,
    "NSPT_inf": 15.0,
    "N_usado": 15.0,
-   "sigma_adm_kgf_cm2": 5.0,
+   "sigma_adm_kgf_cm2": 3.0,
+   "origem_sigma_adm": "NSPT inferior / 5",
    "sigma_adm_livro_kgf_cm2": 5.0985810648896415,
    "sigma_sol_kgf_cm2": -1.39
   },
@@ -24,7 +25,8 @@
    "area_m2": 0.5026548245743669,
    "NSPT_inf": 10.0,
    "N_usado": 10.0,
-   "sigma_adm_kgf_cm2": 3.3333333333333335,
+   "sigma_adm_kgf_cm2": 2.0,
+   "origem_sigma_adm": "NSPT inferior / 5",
    "sigma_adm_livro_kgf_cm2": 3.3990540432597607,
    "sigma_sol_kgf_cm2": -0.14
   },
@@ -38,14 +40,15 @@
    "area_m2": 0.7853981633974483,
    "NSPT_inf": 5.0,
    "N_usado": 5.0,
-   "sigma_adm_kgf_cm2": 1.6666666666666667,
+   "sigma_adm_kgf_cm2": 1.0,
+   "origem_sigma_adm": "NSPT inferior / 5",
    "sigma_adm_livro_kgf_cm2": 1.6995270216298803,
    "sigma_sol_kgf_cm2": -0.05
   }
  },
  "tubulao_com_base": {
   "I": {
-   "fs": 5.681818181818182,
+   "fs": 3.409090909090909,
    "atende": "ATENDE",
    "C_max_kgf": 20500,
    "gamma_f": 1.1,
@@ -55,12 +58,13 @@
    "area_base_m2": 3.141592653589793,
    "NSPT_inf": 15.0,
    "N_usado": 15.0,
-   "sigma_adm_kgf_cm2": 5.0,
+   "sigma_adm_kgf_cm2": 3.0,
+   "origem_sigma_adm": "NSPT inferior / 5",
    "sigma_adm_livro_kgf_cm2": 5.0985810648896415,
    "sigma_sol_kgf_cm2": 0.88
   },
   "II": {
-   "fs": 4.11522633744856,
+   "fs": 2.4691358024691357,
    "atende": "ATENDE",
    "C_max_kgf": 20500,
    "gamma_f": 1.1,
@@ -70,12 +74,13 @@
    "area_base_m2": 3.141592653589793,
    "NSPT_inf": 10.0,
    "N_usado": 10.0,
-   "sigma_adm_kgf_cm2": 3.3333333333333335,
+   "sigma_adm_kgf_cm2": 2.0,
+   "origem_sigma_adm": "NSPT inferior / 5",
    "sigma_adm_livro_kgf_cm2": 3.3990540432597607,
    "sigma_sol_kgf_cm2": 0.81
   },
   "III": {
-   "fs": 2.525252525252525,
+   "fs": 1.5151515151515151,
    "atende": "ATENDE",
    "C_max_kgf": 20500,
    "gamma_f": 1.1,
@@ -85,7 +90,8 @@
    "area_base_m2": 4.908738521234052,
    "NSPT_inf": 5.0,
    "N_usado": 5.0,
-   "sigma_adm_kgf_cm2": 1.6666666666666667,
+   "sigma_adm_kgf_cm2": 1.0,
+   "origem_sigma_adm": "NSPT inferior / 5",
    "sigma_adm_livro_kgf_cm2": 1.6995270216298803,
    "sigma_sol_kgf_cm2": 0.66
   }

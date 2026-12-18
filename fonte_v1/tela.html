@@ -732,12 +732,12 @@ label{justify-content:space-between}
         <span style="font:600 13px 'Inter',sans-serif">Solos da tipificação <span style="font:400 11px 'Inter',sans-serif;color:var(--ax-texto3)">· {{ tipAtualNome }}</span></span>
         <button sc-camel-on-click="{{ addSolo }}" style="border:1px solid var(--ax-borda-forte);background:var(--ax-card);border-radius:8px;padding:4px 10px;white-space:nowrap;font:500 12px 'Inter',sans-serif">+ Solo</button>
       </div>
-      <div style="overflow-x:auto"><div style="min-width:680px">
-        <div style="display:grid;grid-template-columns:80px 80px 80px repeat(4,minmax(96px,1fr)) 90px 40px;gap:8px;padding:8px 16px;background:var(--ax-cab);font:600 11px/1.3 'Inter',sans-serif;color:var(--ax-texto2);align-items:end">
-          <span>Categoria</span><span style="text-align:right">NSPT inf.</span><span style="text-align:right">NSPT sup.</span><span style="text-align:right">γ <span style="font-weight:400">kgf/m³</span></span><span style="text-align:right">φ <span style="font-weight:400">graus</span></span><span style="text-align:right">Coesão <span style="font-weight:400">kgf/m²</span></span><span style="text-align:right">Aderência <span style="font-weight:400">kgf/cm²</span></span><span style="text-align:center">Submerso</span><span></span>
+      <div style="overflow-x:auto"><div style="min-width:780px">
+        <div style="display:grid;grid-template-columns:80px 80px 80px repeat(5,minmax(96px,1fr)) 90px 40px;gap:8px;padding:8px 16px;background:var(--ax-cab);font:600 11px/1.3 'Inter',sans-serif;color:var(--ax-texto2);align-items:end">
+          <span>Categoria</span><span style="text-align:right">NSPT inf.</span><span style="text-align:right">NSPT sup.</span><span style="text-align:right">γ <span style="font-weight:400">kgf/m³</span></span><span style="text-align:right">φ <span style="font-weight:400">graus</span></span><span style="text-align:right">Coesão <span style="font-weight:400">kgf/m²</span></span><span style="text-align:right">Aderência <span style="font-weight:400">kgf/cm²</span></span><span style="text-align:right" title="Tensão admissível do solo (Alonso). Em branco: NSPT inferior / 5">σadm <span style="font-weight:400">kgf/cm²</span></span><span style="text-align:center">Submerso</span><span></span>
         </div>
         <sc-for list="{{ soloRows }}" as="s" hint-placeholder-count="5">
-          <div style="display:grid;grid-template-columns:80px 80px 80px repeat(4,minmax(96px,1fr)) 90px 40px;gap:8px;padding:5px 16px;align-items:center;border-bottom:1px solid var(--ax-borda)">
+          <div style="display:grid;grid-template-columns:80px 80px 80px repeat(5,minmax(96px,1fr)) 90px 40px;gap:8px;padding:5px 16px;align-items:center;border-bottom:1px solid var(--ax-borda)">
             <input value="{{ s.nome }}" sc-camel-on-change="{{ s.onNome }}" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:600 12.5px 'JetBrains Mono',monospace;width:100%;min-width:0">
             <input inputmode="decimal" value="{{ s.nInf }}" sc-camel-on-change="{{ s.onNInf }}" title="NSPT inferior da faixa deste solo" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;width:100%;min-width:0;text-align:right">
             <input inputmode="decimal" value="{{ s.nSup }}" sc-camel-on-change="{{ s.onNSup }}" title="NSPT superior da faixa deste solo" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;width:100%;min-width:0;text-align:right">
@@ -745,6 +745,7 @@ label{justify-content:space-between}
             <input inputmode="decimal" value="{{ s.phi }}" sc-camel-on-change="{{ s.onPhi }}" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;text-align:right;width:100%;min-width:0">
             <input inputmode="decimal" value="{{ s.c }}" sc-camel-on-change="{{ s.onC }}" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;text-align:right;width:100%;min-width:0">
             <input inputmode="decimal" value="{{ s.ad }}" sc-camel-on-change="{{ s.onAd }}" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;text-align:right;width:100%;min-width:0">
+            <input inputmode="decimal" value="{{ s.sAdm }}" placeholder="{{ s.sAdmPadrao }}" sc-camel-on-change="{{ s.onSAdm }}" title="Tensão admissível do solo (Alonso). Em branco: NSPT inferior / 5" style="height:28px;padding:0 8px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;text-align:right;width:100%;min-width:0">
             <button sc-camel-on-click="{{ s.onSub }}" style="justify-self:center;height:26px;padding:0 12px;border-radius:13px;border:1px solid var(--ax-borda-forte);background:{{ s.subBg }};color:{{ s.subC }};font:500 11.5px 'JetBrains Mono',monospace">{{ s.subT }}</button>
             <button sc-camel-on-click="{{ s.onDel }}" style="border:0;background:transparent;color:var(--ax-texto3);font:500 16px/1 'Inter',sans-serif" style-hover="color:var(--ax-erro)">×</button>
           </div>
@@ -3157,7 +3158,7 @@ class Component extends DCLogic {
     const materiais = { fck_mpa: chk(M.fck_mpa, 'fck'), fyk_mpa: chk(M.fyk_mpa, 'fyk'), gamma_aco: chk(M.gamma_aco, 'γs'), gamma_concreto: chk(M.gamma_concreto_tubulao, 'γc tubulão'), peso_especifico_concreto_kgf_m3: chk(M.peso_especifico_concreto_kgf_m3, 'γ concreto'), peso_especifico_aco_kgf_m3: chk(M.peso_especifico_aco_kgf_m3, 'γ aço'), cobrimento_cm: chk(M.cobrimento_cm, 'cobrimento'), coef_geotecnico: chk(M.coef_geotecnico, 'γf geotécnico'), coef_estrutural: chk(M.coef_estrutural, 'γf estrutural') };
     if (!tip) bad.push('estrutura sem tipificação de solo');
     const calcOff = (F.calcSolos && tip && F.calcSolos[tip.id]) || {};
-    const solos = (tip ? tip.solos : []).map((s, ordem) => ({ s, ordem })).filter(x => this.ft() === 'sap' || calcOff[x.s.nome] !== false).map(({ s, ordem }) => ({ ordem, nome: String(s.nome), gamma_kgf_m3: chk(s.gamma_kgf_m3, 'γ solo ' + s.nome), phi_graus: chk(s.phi_graus, 'φ solo ' + s.nome), coesao_kgf_m2: chk(s.coesao_kgf_m2, 'c solo ' + s.nome), aderencia_kgf_cm2: chk(s.aderencia_kgf_cm2, 'aderência solo ' + s.nome), submerso: !!s.submerso, nspt_inf: (x => isFinite(x) && x > 0 ? x : null)(n(s.nspt_inf)) }));
+    const solos = (tip ? tip.solos : []).map((s, ordem) => ({ s, ordem })).filter(x => this.ft() === 'sap' || calcOff[x.s.nome] !== false).map(({ s, ordem }) => ({ ordem, nome: String(s.nome), gamma_kgf_m3: chk(s.gamma_kgf_m3, 'γ solo ' + s.nome), phi_graus: chk(s.phi_graus, 'φ solo ' + s.nome), coesao_kgf_m2: chk(s.coesao_kgf_m2, 'c solo ' + s.nome), aderencia_kgf_cm2: chk(s.aderencia_kgf_cm2, 'aderência solo ' + s.nome), submerso: !!s.submerso, nspt_inf: (x => isFinite(x) && x > 0 ? x : null)(n(s.nspt_inf)), sigma_adm_kgf_cm2: (x => isFinite(x) && x > 0 ? x : null)(n(s.sigma_adm_kgf_cm2)) }));
     const geometrias = {};
     const ft = this.ft(), TBd = this.tbDe(F);
     if (ft === 'tcb') solos.forEach(s => { const g = this.geoTB(F, s.nome, tip && tip.id, s.ordem); geometrias[s.nome] = { profundidade_tensao_admissivel: g.profundidade_tensao_admissivel === 'total' ? 'total' : 'fuste' }; ['diametro_m', 'diametro_base_m', 'comprimento_enterrado_m', 'altura_rodape_m', 'angulo_base_graus', 'afloramento_min_m', 'afloramento_max_m'].forEach(k => geometrias[s.nome][k] = chk(g[k], k + ' solo ' + s.nome)); });
@@ -3185,7 +3186,7 @@ class Component extends DCLogic {
       const ss = [];
       (tip ? tip.solos : []).forEach(so => {
         const p = this.sapSolo(F, tip.id, so.nome); if (!p.calc) return;
-        const o = { nome: String(so.nome), gamma: chk(so.gamma_kgf_m3, 'γ solo ' + so.nome), phi: chk(so.phi_graus, 'φ solo ' + so.nome), coesao: chk(so.coesao_kgf_m2, 'c solo ' + so.nome), solo_cimento: p.solo_cimento === 'Sim' ? 'Sim' : 'Não', nspt_inf: (x => isFinite(x) && x > 0 ? x : null)(n(so.nspt_inf)) };
+        const o = { nome: String(so.nome), gamma: chk(so.gamma_kgf_m3, 'γ solo ' + so.nome), phi: chk(so.phi_graus, 'φ solo ' + so.nome), coesao: chk(so.coesao_kgf_m2, 'c solo ' + so.nome), solo_cimento: p.solo_cimento === 'Sim' ? 'Sim' : 'Não', nspt_inf: (x => isFinite(x) && x > 0 ? x : null)(n(so.nspt_inf)), sigma_adm_kgf_cm2: (x => isFinite(x) && x > 0 ? x : null)(n(so.sigma_adm_kgf_cm2)) };
         ['sigma_adm', 'gamma_sc', 'A', 'a', 'La', 'Lb', 'Lf', 'gmin', 'gmax', 'barra_base_mm', 'barra_fuste_mm', 'barras_extra_base'].forEach(k => o[k] = chk(p[k], k + ' solo ' + so.nome));
         ss.push(o);
       });
@@ -3816,6 +3817,7 @@ class Component extends DCLogic {
       return {
         nome: String(so.nome), gamma: String(so.gamma_kgf_m3), phi: String(so.phi_graus), c: String(so.coesao_kgf_m2), ad: String(so.aderencia_kgf_cm2),
         nInf: so.nspt_inf == null ? '' : String(so.nspt_inf), nSup: so.nspt_sup == null ? '' : String(so.nspt_sup), onNInf: set('nspt_inf'), onNSup: set('nspt_sup'),
+        sAdm: so.sigma_adm_kgf_cm2 == null ? '' : String(so.sigma_adm_kgf_cm2), onSAdm: set('sigma_adm_kgf_cm2'), sAdmPadrao: (x => isFinite(x) && x > 0 ? this.fmt(x / 5, 2) : '')(this.num(so.nspt_inf)),
         onNome: set('nome'), onGamma: set('gamma_kgf_m3'), onPhi: set('phi_graus'), onC: set('coesao_kgf_m2'), onAd: set('aderencia_kgf_cm2'),
         subT: so.submerso ? 'Sim' : 'Não', subBg: so.submerso ? 'var(--ax-primaria-suave)' : 'var(--ax-card)', subC: so.submerso ? 'var(--ax-primaria-escura)' : 'var(--ax-texto2)',
         onSub: () => this.upd(p.concat(['submerso']), !so.submerso),

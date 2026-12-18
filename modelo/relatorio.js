@@ -196,8 +196,8 @@
       B.push(EQ('σ<sub>méd</sub> = (γ<sub>f</sub> · V + P<sub>fM</sub> + P<sub>s</sub>) / A²'));
       B.push(EQ('σ<sub>borda</sub> = (γ<sub>f</sub> · V + P<sub>fM</sub> + P<sub>s</sub>) / A² + 6 · (T + L<sub>g</sub>) · (L + G<sub>máx</sub>) / A³'));
       if (ALONSO) {
-        B.push(P('Quando a excentricidade relativa caracteriza contato parcial, a tensão de borda é obtida pela tabela de coeficientes k de contato da referência. A tensão admissível foi obtida pelo método semi-empírico de Alonso [1], a partir do índice de resistência à penetração (N<sub>SPT</sub>) do solo, adotando-se o limite inferior da faixa de N<sub>SPT</sub> de cada tipo de solo. A tensão de borda é limitada a 1,3·σ<sub>adm</sub> em todas as hipóteses:'));
-        B.push(EQ('σ<sub>adm</sub> = N<sub>SPT</sub> / 5 &nbsp;(kgf/cm²) &nbsp;&nbsp;(≅ N<sub>SPT</sub> / 50 MPa)'));
+        B.push(P('Quando a excentricidade relativa caracteriza contato parcial, a tensão de borda é obtida pela tabela de coeficientes k de contato da referência. A tensão admissível foi obtida pelo método semi-empírico de Alonso [1], a partir do índice de resistência à penetração (N<sub>SPT</sub>) do solo, adotando-se a tensão admissível de cada tipo de solo definida na tipificação, estimada pelo limite inferior da faixa de N<sub>SPT</sub>. A tensão de borda é limitada a 1,3·σ<sub>adm</sub> em todas as hipóteses:'));
+        B.push(EQ('σ<sub>adm</sub> ≅ N<sub>SPT</sub> / 5 &nbsp;(kgf/cm²) &nbsp;&nbsp;(≅ N<sub>SPT</sub> / 50 MPa), &nbsp;salvo valor adotado na tipificação'));
         B.push(EQ('FS = mín( σ<sub>adm</sub> / σ<sub>méd</sub> ; 1,3 · σ<sub>adm</sub> / σ<sub>borda</sub> ) ≥ 1,0'));
       } else if (OUTRO('compressao')) metodoGenerico('compressao');
       else {
@@ -232,7 +232,7 @@
       if (OUTRO('compressao')) {
         const d = n => AL(n).detalhe || {};
         if (ALONSO) B.push(TT('Verificação à compressão (Alonso)', [[(r, n) => d(n).N_usado, 'N<sub>SPT</sub> adotado', 'golpes', 0], ['sigma_media_max', 'σ<sub>méd,máx</sub>', 'kgf/cm²', 3], ['sigma_borda_max', 'σ<sub>borda,máx</sub>', 'kgf/cm²', 3],
-          [(r, n) => d(n).sigma_adm_kgf_cm2, 'σ<sub>adm</sub> = N<sub>SPT</sub>/5', 'kgf/cm²', 3], [(r, n) => AL(n).fs, 'FS compressão', '-', 2], [(r, n) => AST(AL(n)), 'Situação', '-', null]]));
+          [(r, n) => d(n).sigma_adm_kgf_cm2, 'σ<sub>adm</sub>', 'kgf/cm²', 3], [(r, n) => d(n).origem_sigma_adm, 'Origem de σ<sub>adm</sub>', '-', null], [(r, n) => AL(n).fs, 'FS compressão', '-', 2], [(r, n) => AST(AL(n)), 'Situação', '-', null]]));
         else B.push(TT('Verificação à compressão (' + E(nomeAut('compressao')) + ')', [[(r, n) => AL(n).hipotese, 'Hipótese crítica', '-', null], [(r, n) => AL(n).fs, 'FS', '-', 2], [(r, n) => AST(AL(n)), 'Situação', '-', null]]));
         B.push(naTxt('compressao', nomeAut('compressao')));
         B.push(TT('Deslizamento', [['FS_deslizamento_min', 'FS deslizamento', '-', 2], ['deslizamento', 'Situação', '-', null]]));
@@ -295,7 +295,7 @@
       ['Resistência Característica do Aço à Tração', 'f<sub>yk</sub>', 'MPa', F(M.fyk_mpa, 0)], ['Resistência de Cálculo', 'f<sub>yd</sub>', 'MPa', F(fyd, 2)], ['Coeficiente de Minoração de Resistência do Aço', 'γ<sub>s</sub>', '-', F(M.gamma_aco, 2)], ['Peso Específico do Aço', 'γ<sub>aço</sub>', 'kgf/m³', F(M.peso_especifico_aco_kgf_m3, 0)]], { left: true, cols: ['56%', '14%', '14%', '16%'] }));
     B.push(H2('Parâmetros do solo'));
     B.push(TAB('Parâmetros geotécnicos para solos' + (ent.tipificacao ? ' – ' + E(ent.tipificacao) : ''), ['Tipos'].concat(ent.solos.map(s => E(s.nome))), [
-      ['Peso específico (kgf/m³)'].concat(ent.solos.map(s => F(s.gamma_kgf_m3, 0))), ['Coesão (kgf/m²)'].concat(ent.solos.map(s => F(s.coesao_kgf_m2, 0))), ['Ângulo de atrito (°)'].concat(ent.solos.map(s => F(s.phi_graus, 0))), ['Tensão de aderência (kgf/cm²)'].concat(ent.solos.map(s => F(s.aderencia_kgf_cm2, 2)))].concat(ALONSO ? [['N<sub>SPT</sub> (limite inferior)'].concat(ent.solos.map(s => s.nspt_inf == null ? '—' : F(s.nspt_inf, 0)))] : []).concat([['Solo submerso'].concat(ent.solos.map(s => s.submerso ? 'Sim' : 'Não'))]), { left: true }));
+      ['Peso específico (kgf/m³)'].concat(ent.solos.map(s => F(s.gamma_kgf_m3, 0))), ['Coesão (kgf/m²)'].concat(ent.solos.map(s => F(s.coesao_kgf_m2, 0))), ['Ângulo de atrito (°)'].concat(ent.solos.map(s => F(s.phi_graus, 0))), ['Tensão de aderência (kgf/cm²)'].concat(ent.solos.map(s => F(s.aderencia_kgf_cm2, 2)))].concat(ALONSO ? [['N<sub>SPT</sub> (limite inferior)'].concat(ent.solos.map(s => s.nspt_inf == null ? '—' : F(s.nspt_inf, 0))), ['Tensão admissível adotada (kgf/cm²)'].concat(ent.solos.map(s => s.sigma_adm_kgf_cm2 == null ? (s.nspt_inf == null ? '—' : F(s.nspt_inf / 5, 2)) : F(s.sigma_adm_kgf_cm2, 2)))] : []).concat([['Solo submerso'].concat(ent.solos.map(s => s.submerso ? 'Sim' : 'Não'))]), { left: true }));
 
     B.push(H1('Metodologia de cálculo'));
     if (run.autoresRel && run.autoresRel.length) B.push(TAB('Métodos de cálculo adotados (autores)', ['Esforço', 'Autor (método)'], run.autoresRel.map(([e, n]) => [E(e), E(n)]), { left: true }));
@@ -307,8 +307,8 @@
     if (TB) B.push(P('No tubulão com base, A<sub>b</sub> é a área da base alargada (π·D<sub>b</sub>²/4) e o peso próprio considera fuste, tronco de cone do alargamento e rodapé cilíndrico. O atrito lateral é desconsiderado no trecho de 1,5·D<sub>b</sub> acima da ponta.'));
     if (OUTRO('compressao') && !ALONSO) metodoGenerico('compressao');
     else if (ALONSO) {
-      B.push(P('A tensão admissível foi obtida pelo método semi-empírico de Alonso [1], a partir do índice de resistência à penetração (N<sub>SPT</sub>) do solo. Adota-se o limite inferior da faixa de N<sub>SPT</sub> de cada tipo de solo:'));
-      B.push(EQ('σ<sub>adm</sub> = N<sub>SPT</sub> / 3 &nbsp;(kgf/cm²) &nbsp;&nbsp;(≅ N<sub>SPT</sub> / 30 MPa)'));
+      B.push(P('A tensão admissível foi obtida pelo método semi-empírico de Alonso [1], a partir do índice de resistência à penetração (N<sub>SPT</sub>) do solo: adota-se a tensão admissível de cada tipo de solo definida na tipificação, estimada pelo limite inferior da faixa de N<sub>SPT</sub>:'));
+      B.push(EQ('σ<sub>adm</sub> ≅ N<sub>SPT</sub> / 5 &nbsp;(kgf/cm²), &nbsp;salvo valor adotado na tipificação'));
       B.push(EQ('FS = σ<sub>adm</sub> / σ<sub>sol</sub> &nbsp;≥&nbsp; 1,0'));
     } else {
       B.push(P('A tensão admissível foi obtida pela expressão de capacidade de carga com fatores de forma, adotando-se fator de segurança igual a 3:'));
@@ -399,7 +399,7 @@
     else if (ALONSO) {
       const d = n => AL(n).detalhe || {};
       B.push(TT('Verificação à compressão (Alonso)', [[(r, n) => d(n).N_usado, 'N<sub>SPT</sub> adotado', 'golpes', 0], [(r, n) => d(n).sigma_sol_kgf_cm2, 'σ<sub>sol</sub>', 'kgf/cm²', 2],
-        [(r, n) => d(n).sigma_adm_kgf_cm2, 'σ<sub>adm</sub> = N<sub>SPT</sub>/3', 'kgf/cm²', 2], [(r, n) => AL(n).fs, 'FS', '-', 2], [(r, n) => AL_ST(AL(n)), 'Situação', '-', null]]));
+        [(r, n) => d(n).sigma_adm_kgf_cm2, 'σ<sub>adm</sub>', 'kgf/cm²', 2], [(r, n) => d(n).origem_sigma_adm, 'Origem de σ<sub>adm</sub>', '-', null], [(r, n) => AL(n).fs, 'FS', '-', 2], [(r, n) => AL_ST(AL(n)), 'Situação', '-', null]]));
       const na = solos.filter(n => AL(n).nao_aplica || AL(n).erro);
       if (na.length) B.push(P('Solo(s) ' + na.map(E).join(', ') + ': método de Alonso não aplicável — ' + E(AL(na[0]).nao_aplica || AL(na[0]).erro) + '.'));
       if (solos.some(n => (d(n).sigma_sol_kgf_cm2 || 0) <= 0 && !AL(n).nao_aplica)) B.push(P('Onde σ<sub>sol</sub> ≤ 0, o atrito lateral resiste a toda a carga e não há compressão na base.'));
