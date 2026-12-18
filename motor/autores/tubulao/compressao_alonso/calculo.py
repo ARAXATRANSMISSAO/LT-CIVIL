@@ -10,7 +10,7 @@
 # (N/30 MPa = 0,3399·N kgf/cm²) no detalhe. Decisões em aberto: docs/analises/2026-12-17-autores-novos/01-alonso.md.
 import math
 
-ALONSO_N_MAX = 20                  # validade da fórmula no livro (SPT ≤ 20)
+ALONSO_N_MAX = None                # o livro limita a 20; a usuária decidiu não limitar (18/12/2026)
 ALONSO_MPA_KGF_CM2 = 10.197162129779283
 
 
@@ -27,9 +27,9 @@ def alonso_n_spt(solo):
 
 
 def alonso_sigma_adm_tubulao(n):
-    """σadm (kgf/cm²) = N/3 com N limitado a 20 -> (σadm, N usado, σ do livro N/30 MPa em kgf/cm², limitou?)."""
-    nu = min(n, ALONSO_N_MAX)
-    return nu / 3, nu, nu / 30 * ALONSO_MPA_KGF_CM2, n > ALONSO_N_MAX
+    """σadm (kgf/cm²) = N/3 -> (σadm, N usado, σ do livro N/30 MPa em kgf/cm², limitou?). Sem limite de N (decisão 18/12)."""
+    nu = n if ALONSO_N_MAX is None else min(n, ALONSO_N_MAX)
+    return nu / 3, nu, nu / 30 * ALONSO_MPA_KGF_CM2, nu < n
 
 
 def _alonso_nao_aplica(motivo):
@@ -49,11 +49,11 @@ def _alonso_resultado(pacote, sigma_sol, detalhe_sol, passos_sol):
     campos = {"sigma_solicitante_kgf_cm2": sigma_sol, "sigma_admissivel_kgf_cm2": adm, "detalhe_compressao": detalhe}
     r = {"fs": fs, "atende": atende, "hipotese": "Alonso", "hipoteses": [{"nome": "Alonso", "fs": fs, "atende": atende}],
          "detalhe": detalhe, "campos": campos,
-         "passos": passos_sol + ["σadm = N/3 (kgf/cm²), N = NSPT inferior do solo, limitado a 20 (livro: N/30 MPa)",
+         "passos": passos_sol + ["σadm = N/3 (kgf/cm²), N = NSPT inferior do solo, sem limite (livro: N/30 MPa, N ≤ 20)",
                                  "FS = σadm / σsol"],
          "informacao": "N/3 kgf/cm² como a planilha RXXg; pelo livro (N/30 MPa) seria " + f"{adm_livro:.2f}".replace(".", ",") + " kgf/cm²"}
     if limitou:
-        r["informacao"] += f" · NSPT {n:g} > 20: usado 20 (limite do livro)"
+        r["informacao"] += f" · NSPT {n:g} limitado a {nu:g}"
     if sigma_sol <= 0:
         r["informacao"] += " · σsol ≤ 0 (o atrito vence a carga): sem compressão na ponta"
     return r

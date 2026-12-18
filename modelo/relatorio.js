@@ -291,8 +291,8 @@
     if (TB) B.push(P('No tubulão com base, A<sub>b</sub> é a área da base alargada (π·D<sub>b</sub>²/4) e o peso próprio considera fuste, tronco de cone do alargamento e rodapé cilíndrico. O atrito lateral é desconsiderado no trecho de 1,5·D<sub>b</sub> acima da ponta.'));
     if (OUTRO('compressao') && !ALONSO) metodoGenerico('compressao');
     else if (ALONSO) {
-      B.push(P('A tensão admissível foi obtida pelo método semi-empírico de Alonso [1], a partir do índice de resistência à penetração (N<sub>SPT</sub>) do solo. Adota-se o limite inferior da faixa de N<sub>SPT</sub> de cada tipo de solo, limitado a 20 (domínio de validade da expressão):'));
-      B.push(EQ('σ<sub>adm</sub> = N<sub>SPT</sub> / 3 &nbsp;(kgf/cm²) &nbsp;&nbsp;(≅ N<sub>SPT</sub> / 30 MPa) ; &nbsp; N<sub>SPT</sub> ≤ 20'));
+      B.push(P('A tensão admissível foi obtida pelo método semi-empírico de Alonso [1], a partir do índice de resistência à penetração (N<sub>SPT</sub>) do solo. Adota-se o limite inferior da faixa de N<sub>SPT</sub> de cada tipo de solo:'));
+      B.push(EQ('σ<sub>adm</sub> = N<sub>SPT</sub> / 3 &nbsp;(kgf/cm²) &nbsp;&nbsp;(≅ N<sub>SPT</sub> / 30 MPa)'));
       B.push(EQ('FS = σ<sub>adm</sub> / σ<sub>sol</sub> &nbsp;≥&nbsp; 1,0'));
     } else {
       B.push(P('A tensão admissível foi obtida pela expressão de capacidade de carga com fatores de forma, adotando-se fator de segurança igual a 3:'));

@@ -5,7 +5,7 @@
 ## Fórmula
 
 - σadm = N/3 (kgf/cm²), como o critério "semi-empírico" da planilha `09-CCCC-TUBULÃO - RXXg` (`$B$5/3`).
-- N = NSPT **inferior** do solo típico (aba Tipificação), como a planilha. Limitado a 20 (validade da fórmula no livro).
+- N = NSPT **inferior** do solo típico (aba Tipificação), como a planilha. Sem limite de N (decisão da usuária em 18/12/2026; o livro limita a 20).
 - Livro: U. R. Alonso, *Exercícios de Fundações*, 2ª ed., cap. 4, 3º método dos tubulões (PDF p.112-113):
   σs ≅ SPT médio/30 MPa = 0,3399·N kgf/cm². Aparece no detalhe como `sigma_adm_livro_kgf_cm2` (cerca de 2% acima).
 - σsol = a mesma do Terzaghi do tipo: (γf·C + PfM − Ql)/A. Sem base: Ql em todo L e A do fuste. Com base: Ql em

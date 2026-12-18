@@ -33,9 +33,10 @@ def test_livro_n30_mpa_e_planilha_n3():
     assert perto(adm, 5.0) and nu == 15 and math.isclose(livro, 5.0986, rel_tol=1e-4) and not lim
 
 
-def test_n_acima_de_20_limita():
+def test_n_acima_de_20_nao_limita():
+    # decisão da usuária em 18/12/2026: não limitar a 20
     adm, nu, livro, lim = NS["alonso_sigma_adm_tubulao"](35)
-    assert perto(adm, 20 / 3) and nu == 20 and lim
+    assert perto(adm, 35 / 3) and nu == 35 and not lim
 
 
 def test_tubulao_sem_base_conta_a_mao():
