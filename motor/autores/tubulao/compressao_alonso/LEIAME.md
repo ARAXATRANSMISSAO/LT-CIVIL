@@ -4,8 +4,8 @@
 
 ## Fórmula
 
-- σadm = tensão admissível do solo na tipificação (coluna σadm da tabela de solos), que o engenheiro pode alterar.
-  Em branco: NSPT inferior / 5 kgf/cm², a fórmula da planilha de tipificação (decisão da usuária em 18/12/2026, A2).
+- σadm = NSPT inferior / 5 kgf/cm², a fórmula da planilha de tipificação (decisão da usuária em 18/12/2026, A2).
+  A coluna σadm editável que chegou a entrar na tabela de solos da tipificação foi retirada a pedido da usuária (18/12).
   Antes (17/12) era N/3, como o semi-empírico da planilha RXXg.
 - N sem limite (decisão de 18/12, A4).
 - Livro: U. R. Alonso, *Exercícios de Fundações*, 2ª ed., cap. 4, 3º método dos tubulões: σs ≅ SPT/30 MPa

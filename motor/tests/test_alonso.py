@@ -27,13 +27,13 @@ def pacote(tipo, **solo):
     return p
 
 
-def test_sigma_adm_da_tipificacao_ou_nspt_sobre_5():
-    # decisão da usuária em 18/12/2026 (A2): σadm do solo na tipificação; em branco, NSPT inferior / 5; sem limite de N
+def test_sigma_adm_nspt_sobre_5():
+    # decisão da usuária em 18/12/2026 (A2): σadm = NSPT inferior / 5, sem limite de N; sem coluna digitada (retirada 18/12)
     f = NS["alonso_sigma_adm"]
     assert f({"nspt_inf": 15}) == (3.0, "NSPT inferior / 5", 15.0)
     assert f({"nspt_inf": 35})[0] == 7.0
-    assert f({"nspt_inf": 15, "sigma_adm_kgf_cm2": 0.8}) == (0.8, "digitada na tipificação", 15.0)
-    assert f({"sigma_adm_kgf_cm2": 2.0})[0] == 2.0
+    assert f({"nspt_inf": 15, "sigma_adm_kgf_cm2": 0.8}) == (3.0, "NSPT inferior / 5", 15.0)   # valor digitado é ignorado
+    assert f({"sigma_adm_kgf_cm2": 2.0}) is None
     assert f({"sigma_adm_kgf_cm2": None, "nspt_inf": None}) is None
 
 
@@ -47,10 +47,10 @@ def test_tubulao_sem_base_conta_a_mao():
 
 def test_tubulao_com_base_conta_a_mao():
     # D = 1; Db = 2; L = 4 -> trecho 4 − 3 = 1 m; Ql = 0,3·10⁴·π·1·1 = 9424,78
-    # σsol = (22550 + 14398,97 − 9424,78) / π / 10⁴ = 0,876 -> 0,88 ; σadm digitada 1,0 ; FS = 1,0/0,88
-    r = NS["calc_tcb_compressao_alonso"](pacote("tubulao_com_base", nspt_inf=10, sigma_adm_kgf_cm2=1.0))
+    # σsol = (22550 + 14398,97 − 9424,78) / π / 10⁴ = 0,876 -> 0,88 ; σadm = 10/5 = 2 ; FS = 2/0,88
+    r = NS["calc_tcb_compressao_alonso"](pacote("tubulao_com_base", nspt_inf=10))
     assert perto(r["detalhe"]["sigma_sol_kgf_cm2"], 0.88)
-    assert perto(r["fs"], 1.0 / 0.88) and r["detalhe"]["origem_sigma_adm"] == "digitada na tipificação"
+    assert perto(r["fs"], 2.0 / 0.88) and r["detalhe"]["origem_sigma_adm"] == "NSPT inferior / 5"
 
 
 def test_mesma_sigma_sol_do_terzaghi():

@@ -4,9 +4,8 @@
 #
 # Livro: U. R. Alonso, Exercícios de Fundações, 2ª ed., cap. 4, "3º Método" dos tubulões (PDF p.112-113, liv. p.101-102):
 #   σs ≅ SPT(médio)/30 (MPa), para SPT ≤ 20.
-# Tensão admissível (decisão da usuária em 18/12/2026, A2): a "Tensão adm (kgf/cm²)" do solo na tipificação, que vale
-# NSPT inferior / 5 (fórmula da planilha de tipificação) e pode ser alterada pelo engenheiro (ex.: 3,0 2,0 1,0 0,8).
-# Em branco, o motor usa NSPT inferior / 5. N sem limite (A4). σsol = a mesma do Terzaghi do tipo (A3 em aberto).
+# Tensão admissível (decisão da usuária em 18/12/2026, A2): σadm = NSPT inferior / 5 kgf/cm², a fórmula da planilha de
+# tipificação. A coluna σadm editável na tabela de solos foi retirada (pedido da usuária, 18/12). N sem limite (A4). σsol = a mesma do Terzaghi do tipo (A3 em aberto).
 # O valor do livro para tubulões (N/30 MPa) fica no detalhe, para comparação.
 import math
 
@@ -26,18 +25,9 @@ def alonso_n_spt(solo):
 
 
 def alonso_sigma_adm(solo):
-    """(σadm kgf/cm², origem, NSPT) — σadm digitada na tipificação ou NSPT inferior / 5; None se não há nenhum dos dois."""
-    sd = solo.get("sigma_adm_kgf_cm2") if isinstance(solo, dict) else getattr(solo, "sigma_adm_kgf_cm2", None)
+    """(σadm kgf/cm², origem, NSPT) — σadm = NSPT inferior / 5; None se o solo não tem NSPT."""
     n = alonso_n_spt(solo)
-    try:
-        sd = None if sd is None or isinstance(sd, bool) else float(sd)
-    except (TypeError, ValueError):
-        sd = None
-    if sd is not None and math.isfinite(sd) and sd > 0:
-        return sd, "digitada na tipificação", n
-    if n is not None:
-        return n / 5, "NSPT inferior / 5", n
-    return None
+    return (n / 5, "NSPT inferior / 5", n) if n is not None else None
 
 
 def _alonso_nao_aplica(motivo):
@@ -48,7 +38,7 @@ def _alonso_nao_aplica(motivo):
 def _alonso_resultado(pacote, sigma_sol, detalhe_sol, passos_sol):
     x = alonso_sigma_adm(pacote["solo"])
     if x is None:
-        return _alonso_nao_aplica("sem tensão admissível nem NSPT inferior no solo típico (aba Tipificação; use só o número)")
+        return _alonso_nao_aplica("sem NSPT inferior no solo típico (aba Tipificação; use só o número)")
     adm, origem, n = x
     fs = adm / sigma_sol if sigma_sol > 0 else None
     atende = "ATENDE" if (fs is None or fs >= 1) else "NÃO ATENDE"
@@ -57,7 +47,7 @@ def _alonso_resultado(pacote, sigma_sol, detalhe_sol, passos_sol):
     campos = {"sigma_solicitante_kgf_cm2": sigma_sol, "sigma_admissivel_kgf_cm2": adm, "detalhe_compressao": detalhe}
     r = {"fs": fs, "atende": atende, "hipotese": "Alonso", "hipoteses": [{"nome": "Alonso", "fs": fs, "atende": atende}],
          "detalhe": detalhe, "campos": campos,
-         "passos": passos_sol + ["σadm = tensão admissível do solo na tipificação (em branco: NSPT inferior / 5, em kgf/cm²)",
+         "passos": passos_sol + ["σadm = NSPT inferior / 5 (kgf/cm²)",
                                  "FS = σadm / σsol"],
          "informacao": "σadm " + f"{adm:.2f}".replace(".", ",") + " kgf/cm² (" + origem + ")"}
     if sigma_sol <= 0:
@@ -93,5 +83,5 @@ def calc_tcb_compressao_alonso(pacote):
 for _t, _f in (("tsb", calc_tsb_compressao_alonso), ("tcb", calc_tcb_compressao_alonso)):
     registrar({"id": f"{_t}.compressao.alonso", "esforco": "compressao",
                "tipos": ["tubulao_sem_base" if _t == "tsb" else "tubulao_com_base"], "nome": "Alonso",
-               "fonte": "Alonso, Exercícios de Fundações, cap. 4; tensão admissível do solo na tipificação (NSPT inferior / 5)",
+               "fonte": "Alonso, Exercícios de Fundações, cap. 4; σadm = NSPT inferior / 5 (fórmula da planilha de tipificação)",
                "situacao": "método novo, validar", "padrao": False, "relatorio": True, "ordem": 40, "precisa": []}, _f)

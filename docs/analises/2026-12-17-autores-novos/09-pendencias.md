@@ -13,7 +13,7 @@ resultado validado · **[detalhe]** pode seguir com a proposta e ajustar depois.
 | # | Pergunta | Como ficou por ora |
 |---|---|---|
 | A1 | ✅ **18/12: o NSPT inferior que o engenheiro digita na tabela de solos da tipificação** | feito (já era assim) |
-| A2 | ✅ **18/12: σadm = tensão admissível do solo na tipificação** (coluna nova; em branco, NSPT inferior / 5, como a planilha de tipificação; editável, ex.: 3,0 2,0 1,0 0,8) | feito |
+| A2 | ✅ **18/12: σadm = NSPT inferior / 5** (fórmula da planilha de tipificação). A coluna σadm editável na tabela de solos da tipificação chegou a entrar (6ad9ec4) e foi **retirada a pedido da usuária** no mesmo dia | feito |
 | A3 | Carga com peso próprio e atrito (Terzaghi) ou só P (livro)? **A explicar de novo (18/12)** | A do Terzaghi |
 | A4 | ✅ **18/12: não limitar o NSPT** | feito |
 | A5 | ✅ **18/12: sim**, tubulão sem base com o D do fuste | feito |
@@ -88,13 +88,13 @@ As que travam o motor:
 
 | # | Pergunta |
 |---|---|
-| V1 | Qual arquivo é a referência: `VIGA L.xlsm` (12/2026) ou o RXX (01/2026)? E o que é "POWER RAT42"? |
-| V2 | Categoria do solo pela digitada ou derivada de φ (o livro só aceita categoria 1 com φ ≤ 15°)? |
-| V3 | Ruptura localizada: Mφ de placa circular (planilha) ou retangular (livro, cerca de 3,5× menor)? |
-| V4 | Na categoria 2: escolher o regime por D × Dc ou calcular os dois e ficar com o menor (livro)? |
-| V5 | Carga do arrancamento: V digitado ou Tr·cos β (com qual β)? |
-| V6 | FS mínimos: 1,35 (arrancamento) e 1,2 (empuxo) da aba SOLO, já com o 1,1 na carga? |
-| V7 | Espessura da placa: o W está por placa inteira e o M por cm (com W por cm o FS cai de 21,6 para 1,08) |
+| V1 | Qual arquivo é a referência: `VIGA L.xlsm` (12/2026) ou o RXX (01/2026)? E o que é "POWER RAT42"? ✅ 18/12: **VIGA L.xlsm** |
+| V2 | Categoria do solo pela digitada ou derivada de φ (o livro só aceita categoria 1 com φ ≤ 15°)? ✅ 18/12: **digitada** |
+| V3 | Ruptura localizada: Mφ de placa circular (planilha) ou retangular (livro, cerca de 3,5× menor)? ✅ 18/12: **circular** (como a planilha) |
+| V4 | Na categoria 2: escolher o regime por D × Dc ou calcular os dois e ficar com o menor (livro)? ✅ 18/12: **calcular os dois e ficar com o menor** |
+| V5 | Carga do arrancamento: V digitado ou Tr·cos β (com qual β)? ✅ 18/12: **V digitado** (resposta em branco; entendido pela linha marcada no arquivo, confirmar) |
+| V6 | FS mínimos: 1,35 (arrancamento) e 1,2 (empuxo) da aba SOLO, já com o 1,1 na carga? ✅ 18/12: **sim** |
+| V7 | Espessura da placa: o W está por placa inteira e o M por cm (com W por cm o FS cai de 21,6 para 1,08) ✅ 18/12: **W por cm** |
 
 As outras 12 (D com solo-cimento, α π/16 × arctg 0,2, empuxo integrado, NA, As mín, rótulos CRup/CEsc…) podem seguir
 com a proposta do 04-viga-l.md e ser revistas depois.

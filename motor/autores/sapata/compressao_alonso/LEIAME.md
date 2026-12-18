@@ -4,8 +4,8 @@
 
 ## Fórmula
 
-- σadm = tensão admissível do solo na tipificação (coluna σadm da tabela de solos), que o engenheiro pode alterar; em
-  branco, NSPT inferior / 5 kgf/cm², a fórmula da planilha de tipificação (decisão de 18/12/2026, A2). Livro: σs ≅ SPT/50 MPa.
+- σadm = NSPT inferior / 5 kgf/cm², a fórmula da planilha de tipificação (decisão de 18/12/2026, A2). Livro: σs ≅ SPT/50 MPa.
+  A coluna σadm editável que chegou a entrar na tabela de solos da tipificação foi retirada a pedido da usuária (18/12).
 - N sem limite (A4).
 - Solicitações: σméd e σborda (com o contato parcial pela tabela k) que o motor da sapata já calcula.
 - FS = mín(σadm/σméd ; 1,3·σadm/σborda), com **1,3 em todas as hipóteses**, inclusive as sem vento (livro, liv. p.12;
