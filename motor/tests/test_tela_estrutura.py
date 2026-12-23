@@ -120,10 +120,26 @@ def test_perfil_da_linha_e_subaba_da_tipificacao():
     assert "{{ tipifPerfilSvg }}" in _bloco("tipifAbaPerfil")
     assert "{{ tipifRows }}" in _bloco("tipifAbaTorres") and "{{ tipifPagTxt }}" in _bloco("tipifAbaTorres")
     assert "{{ tipifRows }}" not in _bloco("tipifAbaPerfil")
-    # filtros e contadores valem para as duas sub-abas: ficam fora delas, dentro de tipifTem
+    # filtros e contadores valem para as duas sub-abas da planilha: ficam fora delas, dentro de tipifTem
     tem = _bloco("tipifTem")
-    for marca in ("{{ tipifAbas }}", "{{ tipifEstSel }}", "{{ tipifTipoSel }}", "{{ tipifKpis }}"):
+    for marca in ("{{ tipifEstSel }}", "{{ tipifTipoSel }}", "{{ tipifKpis }}"):
         assert marca in tem and marca not in _bloco("tipifAbaTorres") and marca not in _bloco("tipifAbaPerfil"), marca
+    # a faixa de sub-abas (Dimensionadas, Torres, Perfil) fica sempre visível com uma tipificação escolhida
+    assert "{{ tipifAbas }}" in _bloco("tipifMostraAbas") and "{{ tipifAbas }}" not in tem
+
+
+def test_tipificacao_da_lt_escolhe_a_tipificacao_e_agrupa_as_dimensionadas():
+    """Linha → Tipificação → Estrutura (23/12): a aba escolhe a tipificação; a planilha é guardada por tipificação."""
+    v = _metodo("tipifVals")
+    assert "tipifTipSel: this.sel(TP.id" in v and "(s.tipifLT || {})[TP.id]" in v
+    assert "this.tipifImportar(e, TP.id)" in v and "this.tipifRemover(TP.id)" in v
+    assert "{{ tipifTipSel }}" in TELA.read_text(encoding="utf-8")
+    d = _metodo("tipifDimensionadas")
+    assert "(t.tips || []).indexOf(TP.id) >= 0" in d and "r.tipId === TP.id" in d
+    assert "{{ dimRows }}" in _bloco("tipifAbaDim")
+    m = _metodo("migrarTipLinha")
+    assert "linhaId" in m and "m.tipifLT = o" in m
+    assert "this.migrarTipLinha(m)" in _metodo("restaurar")
 
 
 def test_perfil_so_e_montado_com_a_subaba_visivel():
