@@ -683,6 +683,13 @@ button[style*="background: var(--ax-primaria);"]{
 .app-main .ax-gt-cel input:focus{outline:none;border-color:var(--ax-primaria)!important;background:var(--ax-card);box-shadow:0 0 0 3px var(--ax-primaria-suave)}
 .ax-gt-cel button{height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--ax-borda-forte);font:500 11.5px 'JetBrains Mono',monospace;white-space:nowrap}
 .ax-gt-nota{padding:8px 14px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3);border-top:1px dashed var(--ax-borda);text-wrap:pretty}
+.ax-esqch{border-top:1px solid var(--ax-borda)}
+.ax-esqch>summary{padding:10px 14px;cursor:pointer;font:600 12.5px 'Inter',sans-serif;color:var(--ax-primaria-texto);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.ax-esqch[open]>summary{border-bottom:1px dashed var(--ax-borda)}
+.ax-esqch-corpo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding:14px;background:var(--ax-cab)}
+.ax-esqch-corpo figure{margin:0;display:flex;flex-direction:column;gap:6px;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:10px;padding:10px}
+.ax-esqch-corpo figcaption{font:600 12px 'Inter',sans-serif;color:var(--ax-texto2)}
+.ax-esqch-corpo svg{width:100%;height:auto;max-height:520px}
 .ax-mais{background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden}
 .ax-mais>summary{padding:11px 14px;background:var(--ax-cab);cursor:pointer;font:600 13px 'Inter',sans-serif;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 .ax-mais-r{font-style:normal;font:400 11.5px 'JetBrains Mono',monospace;color:var(--ax-texto3)}
@@ -961,6 +968,10 @@ button[style*="background: var(--ax-primaria);"]{
           <span style="font:500 11px 'Inter',sans-serif;color:var(--ax-texto2)">Nome</span>
           <input value="{{ tipNomeF.value }}" sc-camel-on-change="{{ tipNomeF.onChange }}" style="height:30px;padding:0 8px;border:1px solid var(--ax-borda-forte);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;width:100%;min-width:0">
         </label>
+        <label style="flex:0 1 220px;display:flex;flex-direction:column;gap:5px">
+          <span style="font:500 11px 'Inter',sans-serif;color:var(--ax-texto2)">Linha <span style="color:var(--ax-texto3)">· a tipificação pertence a uma linha</span></span>
+          {{ tipLinhaSel }}
+        </label>
         <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:6px">
           <span style="font:500 11px 'Inter',sans-serif;color:var(--ax-texto2)">Estruturas nesta tipificação</span>
           <div style="display:flex;flex-wrap:wrap;gap:6px">
@@ -1136,6 +1147,15 @@ button[style*="background: var(--ax-primaria);"]{
             </sc-for>
           </div></div>
           <sc-for list="{{ gtNotas }}" as="gn"><div class="ax-gt-nota">{{ gn }}</div></sc-for>
+          <sc-if value="{{ temEsqCh }}">
+          <details class="ax-esqch">
+            <summary><b>Esquema das cotas</b> <i class="ax-mais-r">{{ esqChSub }}</i></summary>
+            <div class="ax-esqch-corpo">
+              <figure><figcaption>Corte longitudinal</figcaption>{{ esqChCorte }}</figure>
+              <figure><figcaption>Seção transversal · planta do bloco</figcaption>{{ esqChPlanta }}</figure>
+            </div>
+          </details>
+          </sc-if>
         </section>
         </sc-if>
         <sc-if value="{{ temGTVazio }}"><div style="padding:14px;border:1px dashed var(--ax-borda-forte);border-radius:10px;font:400 12.5px/1.5 'Inter',sans-serif;color:var(--ax-texto2)">{{ gtVazioMsg }}</div></sc-if>
@@ -1676,9 +1696,9 @@ button[style*="background: var(--ax-primaria);"]{
     <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;padding:12px 16px">
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
-          <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em">LINHA</span>
-          <sc-if value="{{ tipifVariasLinhas }}">{{ tipifLinhaSel }}</sc-if>
-          <sc-if value="{{ tipifUmaLinha }}"><span style="font:600 13px 'Inter',sans-serif">{{ tipifLinhaNome }}</span></sc-if>
+          <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em">TIPIFICAÇÃO</span>
+          <sc-if value="{{ tipifTemTip }}">{{ tipifTipSel }}</sc-if>
+          <sc-if value="{{ tipifSemTip }}"><span style="font:400 12.5px 'Inter',sans-serif;color:var(--ax-texto2)">Nenhuma tipificação: crie uma em Solos típicos.</span></sc-if>
           <sc-if value="{{ tipifTemDados }}"><span style="font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2)">{{ tipifInfo }}</span></sc-if>
         </div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
@@ -1691,26 +1711,63 @@ button[style*="background: var(--ax-primaria);"]{
       <sc-if value="{{ tipifTemAvisos }}"><div style="margin:0 16px 14px;padding:9px 12px;border-left:3px solid var(--ax-aviso);background:var(--ax-aviso-suave);border-radius:0 4px 4px 0;font:400 12px/1.5 'Inter',sans-serif;color:var(--ax-texto)">Avisos da leitura:<sc-for list="{{ tipifAvisos }}" as="av"><div>{{ av }}</div></sc-for></div></sc-if>
     </section>
 
-    <sc-if value="{{ tipifVazio }}">
-    <section style="background:var(--ax-card);border:1px dashed var(--ax-borda-forte);border-radius:12px;padding:28px 24px;display:flex;flex-direction:column;gap:10px;max-width:780px">
-      <div style="font:600 15px 'Inter',sans-serif">Nenhuma tipificação importada para {{ tipifLinhaNome }}</div>
-      <p style="margin:0;font:400 13px/1.6 'Inter',sans-serif;color:var(--ax-texto2)">Importe a planilha de tipificação da LT (.xlsx ou .xlsm). O programa lê só a aba <b>“Tipif.”</b>, achando as colunas pelo cabeçalho:</p>
-      <ul style="margin:0;padding-left:20px;font:400 13px/1.7 'Inter',sans-serif;color:var(--ax-texto2)">
-        <li>nº e tipo de cada estrutura, coordenadas E/N (progressiva) e extensão;</li>
-        <li>sondagem: boletim, distância, solo característico, NA e NSPT por metro;</li>
-        <li>códigos de fundação do mastro, do estai e da autoportante (principal e alternativas I e II), como <span style="font:500 12.5px 'JetBrains Mono',monospace">M5AM-TB-IV</span> = estrutura · tipo · solo.</li>
-      </ul>
-      <p style="margin:0;font:400 12.5px/1.6 'Inter',sans-serif;color:var(--ax-texto3)">A aba “Parâmetros” não é usada: o código liga cada torre à Série de estruturas e aos Solos típicos, e o selo mostra se o cálculo salvo atende. Arquivo .xls (Excel antigo) não é lido — salve como .xlsx antes. Cada linha (LT) guarda a sua tipificação.</p>
-    </section>
-    </sc-if>
-
-    <sc-if value="{{ tipifTem }}">
+    <sc-if value="{{ tipifMostraAbas }}">
     <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
       <div style="display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--ax-borda);overflow-x:auto;overflow-y:hidden;scrollbar-width:none">
         <sc-for list="{{ tipifAbas }}" as="a">
           <button sc-camel-on-click="{{ a.onClick }}" title="{{ a.dica }}" style="border:0;background:transparent;padding:10px 14px;font:{{ a.w }} 13px 'Inter',sans-serif;color:{{ a.c }};border-bottom:2px solid {{ a.bc }};margin-bottom:-1px;white-space:nowrap">{{ a.label }}</button>
         </sc-for>
       </div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ tipifAbaDim }}">
+    <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--ax-borda)">
+        <sc-for list="{{ dimKpis }}" as="kp"><span style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:9999px;background:{{ kp.bg }};color:{{ kp.c }};font:500 11.5px 'Inter',sans-serif"><b style="font:600 12px 'JetBrains Mono',monospace">{{ kp.n }}</b>{{ kp.t }}</span></sc-for>
+      </div>
+      <div style="padding:10px 16px;border-bottom:1px solid var(--ax-borda);font:400 12px/1.5 'Inter',sans-serif;color:var(--ax-texto2)">{{ dimNota }}</div>
+      <sc-if value="{{ dimVazio }}"><div style="padding:18px 16px;font:400 12.5px 'Inter',sans-serif;color:var(--ax-texto2)">Nenhuma estrutura nesta tipificação. Marque-a em Série de estruturas → Conjuntos de solos.</div></sc-if>
+      <div style="overflow-x:auto">
+        <div style="min-width:900px">
+          <div style="display:grid;grid-template-columns:{{ dimCols }};gap:0 12px;padding:8px 16px;background:var(--ax-cab);font:600 11px/1.3 'Inter',sans-serif;color:var(--ax-texto2)">
+            <sc-for list="{{ dimHead }}" as="h"><span>{{ h }}</span></sc-for>
+          </div>
+          <sc-for list="{{ dimRows }}" as="dr">
+            <div style="display:grid;grid-template-columns:{{ dimCols }};gap:0 12px;align-items:start;padding:8px 16px;border-top:1px solid var(--ax-borda)">
+              <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                <span style="font:600 12.5px 'JetBrains Mono',monospace;overflow-wrap:anywhere">{{ dr.nome }}</span>
+                <span style="font:400 11px 'Inter',sans-serif;color:var(--ax-texto3)">{{ dr.est }}</span>
+              </div>
+              <sc-for list="{{ dr.cells }}" as="dc">
+                <button sc-camel-on-click="{{ dc.onClick }}" title="{{ dc.dica }}" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;padding:4px 6px;margin:-4px -6px;border:0;border-radius:6px;background:transparent;text-align:left;cursor:{{ dc.cur }}">
+                  <sc-for list="{{ dc.solos }}" as="so"><span style="display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:9999px;background:{{ so.bg }};color:{{ so.c }};font:600 11px 'JetBrains Mono',monospace;white-space:nowrap">{{ so.t }}<sc-if value="{{ so.temFs }}"><span style="font-weight:500">{{ so.fs }}</span></sc-if></span></sc-for>
+                  <sc-if value="{{ dc.temRun }}"><span style="font:400 10.5px 'Inter',sans-serif;color:var(--ax-texto3)">{{ dc.quando }}</span></sc-if>
+                  <span style="font:400 12px 'Inter',sans-serif;color:{{ dc.c }}">{{ dc.txt }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ tipifVazio }}">
+    <section style="background:var(--ax-card);border:1px dashed var(--ax-borda-forte);border-radius:12px;padding:28px 24px;display:flex;flex-direction:column;gap:10px;max-width:780px">
+      <div style="font:600 15px 'Inter',sans-serif">Nenhuma planilha importada para {{ tipifTipNome }}</div>
+      <p style="margin:0;font:400 13px/1.6 'Inter',sans-serif;color:var(--ax-texto2)">Importe a planilha de tipificação da LT (.xlsx ou .xlsm). O programa lê só a aba <b>“Tipif.”</b>, achando as colunas pelo cabeçalho:</p>
+      <ul style="margin:0;padding-left:20px;font:400 13px/1.7 'Inter',sans-serif;color:var(--ax-texto2)">
+        <li>nº e tipo de cada estrutura, coordenadas E/N (progressiva) e extensão;</li>
+        <li>sondagem: boletim, distância, solo característico, NA e NSPT por metro;</li>
+        <li>códigos de fundação do mastro, do estai e da autoportante (principal e alternativas I e II), como <span style="font:500 12.5px 'JetBrains Mono',monospace">M5AM-TB-IV</span> = estrutura · tipo · solo.</li>
+      </ul>
+      <p style="margin:0;font:400 12.5px/1.6 'Inter',sans-serif;color:var(--ax-texto3)">A aba “Parâmetros” não é usada: o código liga cada torre à Série de estruturas e aos Solos típicos, e o selo mostra se o cálculo salvo atende. Arquivo .xls (Excel antigo) não é lido — salve como .xlsx antes. Cada tipificação guarda a sua planilha; uma linha pode ter várias tipificações.</p>
+    </section>
+    </sc-if>
+
+    <sc-if value="{{ tipifTem }}">
+    <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 16px;border-bottom:1px solid var(--ax-borda)">
         <input value="{{ tipifBusca.value }}" sc-camel-on-change="{{ tipifBusca.onChange }}" placeholder="Buscar nº, estrutura ou código" style="height:30px;width:240px;max-width:100%;padding:0 10px;border:1px solid var(--ax-borda-forte);border-radius:8px;background:var(--ax-card);color:var(--ax-texto);font:400 12.5px 'Inter',sans-serif">
         {{ tipifEstSel }}
@@ -1963,7 +2020,7 @@ class Component extends DCLogic {
       torres: [this.defTorre()], torreId: 't1',
       linhas: [{ id: 'l1', nome: 'LT 1' }], tipSel: 'tp1', tipFund: {}, motOk: {},
       mat: { fck_mpa: 25, fyk_mpa: 500, peso_especifico_concreto_kgf_m3: 2500, peso_especifico_aco_kgf_m3: 7850, cobrimento_cm: 5, gamma_concreto_tubulao: 2.2, gamma_concreto_demais: 1.4, gamma_aco: 1.15, coef_geotecnico: 1.1, coef_estrutural: 1.1 },
-      tipificacoes: [{ id: 'tp1', nome: 'Tipificação 1', solos: [
+      tipificacoes: [{ id: 'tp1', nome: 'Tipificação 1', linhaId: 'l1', solos: [
         { nome: 'I', gamma_kgf_m3: 1700, phi_graus: 30, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.30, submerso: false },
         { nome: 'II', gamma_kgf_m3: 1500, phi_graus: 31, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.25, submerso: false },
         { nome: 'III', gamma_kgf_m3: 1300, phi_graus: 26, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.20, submerso: false },
@@ -1993,12 +2050,32 @@ class Component extends DCLogic {
         if (!s.mat) { const f0 = s.fund && Object.values(s.fund)[0], x = f0 && f0.materiais; if (x) m.mat = Object.assign({}, m.mat, { fck_mpa: x.fck_mpa, fyk_mpa: x.fyk_mpa, gamma_aco: x.gamma_aco, gamma_concreto_tubulao: x.gamma_concreto, peso_especifico_concreto_kgf_m3: x.peso_especifico_concreto_kgf_m3, peso_especifico_aco_kgf_m3: x.peso_especifico_aco_kgf_m3, cobrimento_cm: x.cobrimento_cm, coef_geotecnico: x.coef_geotecnico, coef_estrutural: x.coef_estrutural }); }
         m.torres = m.torres.map(t => this.normT(t));
         if (!m.tipifLT || typeof m.tipifLT !== 'object' || Array.isArray(m.tipifLT)) m.tipifLT = {};
+        this.migrarTipLinha(m);
         // estado do Python e da tela: não vem do arquivo
         ['tipifOk', 'tipifErro', 'dxfOk', 'dxfErro', 'tipifUi', 'cmpSolo'].forEach(k => { delete m[k]; });
         return m;
       }
     } catch (e) {}
     return d;
+  }
+  // Linha → Tipificação → Estrutura: cada tipificação pertence a uma linha (uma linha pode ter várias) e a planilha
+  // da Tipificação da LT é guardada por tipificação. Projetos antigos: a tipificação sem linha herda a linha das
+  // estruturas que a usam (ou a 1ª linha); a planilha importada numa linha vai para a 1ª tipificação dessa linha.
+  migrarTipLinha(m) {
+    const linhas = m.linhas && m.linhas.length ? m.linhas : [{ id: 'l1' }], ids = linhas.map(l => l.id);
+    m.tipificacoes = (m.tipificacoes || []).map(x => {
+      if (x.linhaId && ids.indexOf(x.linhaId) >= 0) return x;
+      const ts = (m.torres || []).filter(t => (t.tips || []).indexOf(x.id) >= 0 && ids.indexOf(t.linhaId) >= 0);
+      return Object.assign({}, x, { linhaId: ts.length ? ts[0].linhaId : ids[0] });
+    });
+    const tipIds = m.tipificacoes.map(x => x.id), o = {};
+    Object.keys(m.tipifLT || {}).forEach(k => {
+      if (tipIds.indexOf(k) >= 0) { o[k] = m.tipifLT[k]; return; }
+      if (ids.indexOf(k) < 0) return;
+      const alvo = m.tipificacoes.find(x => x.linhaId === k && !m.tipifLT[x.id] && !o[x.id]);
+      if (alvo) o[alvo.id] = m.tipifLT[k];
+    });
+    m.tipifLT = o;
   }
   componentDidMount() {
     this.initPy();
@@ -2660,6 +2737,17 @@ class Component extends DCLogic {
     for (let k = 0; k < m; k++) lado.push(-x0 + 2 * x0 * k / m);
     return [].concat(lado.map(t => [t, x0]), lado.map(t => [x0, -t]), lado.map(t => [-t, -x0]), lado.map(t => [-x0, t]));
   }
+  // entradas do bloco (rocha nome) no formato de run.entrada, para desenhar o esquema antes do cálculo
+  baRunEntrada(nome) {
+    const F = this.fundAtual(), tip = this.tipFund(), T = this.torre(), B = this.baDe(F), n = v => this.num(v) || 0;
+    if (!tip) return null;
+    const p = this.baRocha(F, tip.id, nome), incl = B.inclinado !== 'Não';
+    const g = { A_m: n(p.A), a_m: n(p.a), Gmin_m: n(p.gmin), Gmax_m: n(p.gmax), Lfmin_m: n(p.lfmin), Lfmax_m: n(p.lfmax), La_m: n(p.La), Lb_m: n(p.Lb), L1_m: n(p.L1),
+      D_furo_m: n(p.furo_mm) / 1000, phi_chumbador_m: n(p.ch_mm) / 1000, n_furos: Math.round(n(p.n)) || 4,
+      tan_alfa_long: incl ? this.tgSec(T.stub.secante_alfa_longitudinal) : 0, tan_alfa_trans: incl ? this.tgSec(T.stub.secante_alfa_transversal) : 0 };
+    if (!(g.A_m > 0 && g.a_m > 0 && g.La_m > 0)) return null;
+    return { entrada: { geometrias: { [nome]: g }, materiais: { cobrimento_m: n(this.state.mat.cobrimento_cm) / 100 || 0.05 } } };
+  }
   esquemaBA(run, nome) {
     const g = ((run.entrada || {}).geometrias || {})[nome];
     if (!g) return null;
@@ -3076,13 +3164,14 @@ class Component extends DCLogic {
     return w.length ? Math.min.apply(null, w) : null;
   }
   // selo de um código: cálculo salvo mais recente da mesma estrutura e tipo, com o solo do código
-  seloFund(c) {
+  seloFund(c, tipId) {
     if (!c.ft) return { k: 'nc', t: 'tipo não calculado', fs: '', dica: 'Tipo ' + (c.tipo || '—') + ' ainda não é dimensionado pelo programa' };
     const est = c.estrutura.toUpperCase(), solo = c.solo == null ? '' : String(c.solo);
     let run = null;
     (this.state.runs || []).forEach(r => {
       const res = r && r.res && r.res.resultados;
       if (!res || String(r.torreNome || '').trim().toUpperCase() !== est || (r.ft || 'tsb') !== c.ft) return;
+      if (tipId && r.tipId && r.tipId !== tipId) return;
       if (!Object.prototype.hasOwnProperty.call(res, solo) || !res[solo]) return;
       if (!run || (r.t || 0) > (run.t || 0)) run = r;
     });
@@ -3092,15 +3181,15 @@ class Component extends DCLogic {
     return { k: ok ? 'ok' : 'nok', t: ok ? 'atende' : 'não atende', fs: fs == null ? '' : 'FS ' + this.fmt(fs, 2), dica: (run.tipo || nome) + ' · solo ' + solo + (run.tipNome ? ' · ' + run.tipNome : '') + ' · calculado em ' + new Date(run.t).toLocaleString('pt-BR') };
   }
   tipifUiSet(p) { this.setState(st => ({ tipifUi: Object.assign({}, st.tipifUi, p) })); }
-  tipifImportar(e, linhaId) {
+  tipifImportar(e, tipId) {
     const arq = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!arq) return;
     if (/\.xls$/i.test(arq.name)) { this.tipifUiSet({ erro: 'O arquivo "' + arq.name + '" é .xls (Excel antigo), que não é lido. Abra no Excel, salve como .xlsx ou .xlsm e importe de novo.' }); return; }
     if (this.state.rodando || (this.state.tipifUi || {}).rodando) { this.tipifUiSet({ erro: 'Aguarde o cálculo em andamento terminar e importe de novo.' }); return; }
     if (!this.state.tipifOk || !this._worker) { this.tipifUiSet({ erro: this.state.tipifErro ? 'O leitor da planilha não carregou: ' + this.state.tipifErro : 'O leitor da planilha ainda está carregando (Python). Aguarde alguns segundos e tente de novo.' }); return; }
-    const ant = (this.state.tipifLT || {})[linhaId], L = (this.state.linhas || []).find(l => l.id === linhaId);
-    if (ant && ant.torres && ant.torres.length && !window.confirm('Substituir a tipificação de ' + (L ? L.nome : 'esta linha') + ' (' + ant.torres.length + ' torres, ' + (ant.arquivo || 'planilha') + ') pela de "' + arq.name + '"?')) return;
+    const ant = (this.state.tipifLT || {})[tipId], TP = (this.state.tipificacoes || []).find(x => x.id === tipId);
+    if (ant && ant.torres && ant.torres.length && !window.confirm('Substituir a planilha de ' + (TP ? TP.nome : 'esta tipificação') + ' (' + ant.torres.length + ' torres, ' + (ant.arquivo || 'planilha') + ') pela de "' + arq.name + '"?')) return;
     this.tipifUiSet({ rodando: true, erro: '' });
     arq.arrayBuffer().then(buf => {
       const u8 = new Uint8Array(buf);
@@ -3115,32 +3204,33 @@ class Component extends DCLogic {
       const torres = Array.isArray(r.torres) ? r.torres : [], avisos = Array.isArray(r.avisos) ? r.avisos : [];
       if (!torres.length) throw new Error('Nenhuma torre encontrada na aba \'Tipif.\'' + (avisos.length ? ' — ' + avisos.join(' · ') : '') + '. A importação anterior foi mantida.');
       this.setState(st => ({
-        tipifLT: Object.assign({}, st.tipifLT, { [linhaId]: { arquivo: arq.name, importadoEm: new Date().toISOString(), torres, avisos } }),
+        tipifLT: Object.assign({}, st.tipifLT, { [tipId]: { arquivo: arq.name, importadoEm: new Date().toISOString(), torres, avisos } }),
         tipifUi: Object.assign({}, st.tipifUi, { rodando: false, erro: '', pag: 0, busca: '', est: '', solo: '', tipo: '' })
       }));
       this.avisoProj(torres.length + ' torres importadas de ' + arq.name);
     }).catch(err => this.tipifUiSet({ rodando: false, erro: 'Não foi possível importar "' + arq.name + '": ' + String((err && err.message) || err).split('\n').filter(Boolean).slice(-1)[0] }));
   }
-  tipifRemover(linhaId) {
-    const d = (this.state.tipifLT || {})[linhaId];
+  tipifRemover(tipId) {
+    const d = (this.state.tipifLT || {})[tipId];
     if (!d) return;
     if (!window.confirm('Remover a tipificação importada (' + (d.arquivo || 'planilha') + ')? Os cálculos salvos não mudam.')) return;
-    this.setState(st => { const o = Object.assign({}, st.tipifLT); delete o[linhaId]; return { tipifLT: o, tipifUi: Object.assign({}, st.tipifUi, { pag: 0, erro: '' }) }; });
+    this.setState(st => { const o = Object.assign({}, st.tipifLT); delete o[tipId]; return { tipifLT: o, tipifUi: Object.assign({}, st.tipifUi, { pag: 0, erro: '' }) }; });
   }
   // valores da tela "Tipificação da LT" (tabela paginada de 50 em 50, busca e filtros)
-  tipifVals(s, linhaPadrao) {
-    if (s.tela !== 'tipifLT') return { tipifLinhaSel: null, tipifLinhaNome: '', tipifVariasLinhas: false, tipifUmaLinha: false, tipifTemDados: false, tipifTem: false, tipifVazio: false, tipifInfo: '',
+  tipifVals(s, tipPadrao) {
+    if (s.tela !== 'tipifLT') return { tipifTipSel: null, tipifTipNome: '', tipifTemTip: false, tipifMostraAbas: false, tipifSemTip: false, tipifAbaDim: false, dimKpis: [], dimHead: [], dimCols: '', dimRows: [], dimVazio: false, dimNota: '', tipifTemDados: false, tipifTem: false, tipifVazio: false, tipifInfo: '',
       tipifImportar: () => {}, tipifImpOff: true, tipifImpBg: 'var(--ax-texto3)', tipifImpCursor: 'default', tipifImpLabel: '', tipifImpDica: '', tipifRemover: () => {},
       tipifLeitor: '', tipifTemLeitor: false, tipifErroMsg: '', tipifTemErro: false, tipifAvisos: [], tipifTemAvisos: false, tipifBusca: { value: '', onChange: () => {} },
       tipifEstSel: null, tipifSoloSel: null, tipifTipoSel: null, tipifTemFiltro: false, tipifLimpar: () => {}, tipifTotal: '', tipifKpis: [], tipifSemFiltro: false, tipifCols: '', tipifHead: [], tipifRows: [],
       tipifPagTxt: '', tipifAnt: () => {}, tipifProx: () => {}, tipifAntOff: true, tipifProxOff: true, tipifAntC: 'var(--ax-texto3)', tipifProxC: 'var(--ax-texto3)',
       tipifAbas: [], tipifAbaTorres: false, tipifAbaPerfil: false, tipifPerfilSvg: null, tipifPerfilNota: '', tipifPerfilLeg: [], tipifNsptLeg: [] };
-    const ui = s.tipifUi || {}, f = this.fmt.bind(this), linhas = s.linhas || [];
-    const L = linhas.find(l => l.id === ui.linhaId) || linhaPadrao || linhas[0] || { id: 'l1', nome: 'LT 1' }, nomeL = L.nome || 'esta linha';
-    const dados = (s.tipifLT || {})[L.id] || null, torres = dados && Array.isArray(dados.torres) ? dados.torres : [];
+    const ui = s.tipifUi || {}, f = this.fmt.bind(this), linhas = s.linhas || [], tips = s.tipificacoes || [];
+    const nomeLinha = id => (linhas.find(l => l.id === id) || {}).nome || '—', rotTip = x => nomeLinha(x.linhaId) + ' · ' + (x.nome || '(sem nome)');
+    const TP = tips.find(x => x.id === ui.tipId) || tipPadrao || tips[0] || { id: '', nome: '—', linhaId: '' }, L = linhas.find(l => l.id === TP.linhaId) || { id: '', nome: '—' }, nomeL = rotTip(TP);
+    const dados = (s.tipifLT || {})[TP.id] || null, torres = dados && Array.isArray(dados.torres) ? dados.torres : [];
     const GR = { mastro: 'Mastro', estai: 'Estai', autoportante: '' };
     const SEL = { ok: ['var(--ax-sucesso-suave)', 'var(--ax-sucesso)', 'transparent'], nok: ['var(--ax-erro-suave)', 'var(--ax-erro)', 'transparent'], sem: ['var(--ax-cab)', 'var(--ax-texto2)', 'var(--ax-borda)'], nc: ['transparent', 'var(--ax-texto3)', 'var(--ax-borda-forte)'] };
-    const selos = {}, selo = c => selos[c.codigo] || (selos[c.codigo] = this.seloFund(c));
+    const selos = {}, selo = c => selos[c.codigo] || (selos[c.codigo] = this.seloFund(c, TP.id));
     const item = (g, x) => {
       const c = x && this.codigoFund(x.codigo);
       if (!c) return null;
@@ -3182,16 +3272,18 @@ class Component extends DCLogic {
     const leitor = s.tipifErro ? 'Leitor da planilha indisponível: ' + s.tipifErro : s.tipifOk ? '' : s.py === 'erro' ? 'Python com erro — use “Tentar novamente” no menu para carregar o leitor da planilha.' : 'Carregando o leitor da planilha (Python)…';
     const impOff = !s.tipifOk || !!ui.rodando || !!s.rodando, primeiro = filtradas.length ? pag * POR + 1 : 0;
     // sub-abas Torres / Perfil (estado de tela em tipifUi, não salvo); o perfil só é montado com a sub-aba aberta
-    const abaPerfil = ui.aba === 'perfil', filtrando = !!(busca || ui.est || ui.solo || ui.tipo);
-    const perf = abaPerfil ? this.tipifPerfil(lin, filtradas, L.id, filtrando) : null;
+    const abaDim = !ui.aba || ui.aba === 'dim', abaPerfil = ui.aba === 'perfil', filtrando = !!(busca || ui.est || ui.solo || ui.tipo);
+    const perf = abaPerfil ? this.tipifPerfil(lin, filtradas, TP.id, filtrando) : null;
+    const dim = abaDim ? this.tipifDimensionadas(s, TP) : null;
     return {
-      tipifLinhaSel: this.sel(L.id, linhas.map(l => ({ v: l.id, t: l.nome })), v => this.tipifUiSet({ linhaId: v, pag: 0, busca: '', est: '', solo: '', tipo: '', erro: '' }), 150),
-      tipifLinhaNome: nomeL, tipifVariasLinhas: linhas.length > 1, tipifUmaLinha: linhas.length <= 1,
-      tipifTemDados: !!dados, tipifTem: torres.length > 0, tipifVazio: !torres.length,
+      tipifTipSel: this.sel(TP.id, tips.slice().sort((a, b) => rotTip(a).localeCompare(rotTip(b), 'pt-BR', { numeric: true })).map(x => ({ v: x.id, t: rotTip(x) })), v => this.tipifUiSet({ tipId: v, pag: 0, busca: '', est: '', solo: '', tipo: '', erro: '' }), 240),
+      tipifTipNome: nomeL, tipifTemTip: !!TP.id, tipifMostraAbas: !!TP.id, tipifSemTip: !TP.id,
+      tipifTemDados: !!dados, tipifTem: torres.length > 0 && !abaDim, tipifVazio: !torres.length && !abaDim && !!TP.id, tipifAbaDim: abaDim && !!TP.id,
+      dimKpis: dim ? dim.kpis : [], dimHead: dim ? dim.head : [], dimCols: dim ? dim.cols : '', dimRows: dim ? dim.rows : [], dimVazio: !!(dim && !dim.rows.length), dimNota: dim ? dim.nota : '',
       tipifInfo: dados ? (dados.arquivo || 'planilha') + ' · importada em ' + (dados.importadoEm ? new Date(dados.importadoEm).toLocaleString('pt-BR') : '—') + ' · ' + torres.length + ' torres' : '',
-      tipifImportar: e => this.tipifImportar(e, L.id), tipifImpOff: impOff, tipifImpBg: impOff ? 'var(--ax-texto3)' : 'var(--ax-primaria)', tipifImpCursor: impOff ? 'default' : 'pointer',
+      tipifImportar: e => this.tipifImportar(e, TP.id), tipifImpOff: impOff, tipifImpBg: impOff ? 'var(--ax-texto3)' : 'var(--ax-primaria)', tipifImpCursor: impOff ? 'default' : 'pointer',
       tipifImpLabel: ui.rodando ? 'Lendo a planilha…' : dados ? 'Importar de novo (.xlsx/.xlsm)' : 'Importar planilha de tipificação (.xlsx/.xlsm)',
-      tipifImpDica: s.rodando && !ui.rodando ? 'Aguarde o cálculo em andamento terminar' : 'Lê a aba “Tipif.” da planilha de tipificação desta linha', tipifRemover: () => this.tipifRemover(L.id),
+      tipifImpDica: s.rodando && !ui.rodando ? 'Aguarde o cálculo em andamento terminar' : 'Lê a aba “Tipif.” da planilha desta tipificação', tipifRemover: () => this.tipifRemover(TP.id),
       tipifLeitor: leitor, tipifTemLeitor: !!leitor, tipifErroMsg: ui.erro || '', tipifTemErro: !!ui.erro,
       tipifAvisos: dados && Array.isArray(dados.avisos) ? dados.avisos.map(String) : [], tipifTemAvisos: !!(dados && Array.isArray(dados.avisos) && dados.avisos.length),
       tipifBusca: { value: ui.busca || '', onChange: e => set({ busca: e.target.value }) },
@@ -3207,17 +3299,47 @@ class Component extends DCLogic {
       tipifPagTxt: primeiro + '–' + Math.min(filtradas.length, pag * POR + POR) + ' de ' + filtradas.length + ' · página ' + (pag + 1) + ' de ' + nPag,
       tipifAnt: () => this.tipifUiSet({ pag: pag - 1 }), tipifProx: () => this.tipifUiSet({ pag: pag + 1 }),
       tipifAntOff: pag <= 0, tipifProxOff: pag >= nPag - 1, tipifAntC: pag <= 0 ? 'var(--ax-texto3)' : 'var(--ax-texto)', tipifProxC: pag >= nPag - 1 ? 'var(--ax-texto3)' : 'var(--ax-texto)',
-      tipifAbas: [['torres', 'Torres', 'Tabela das torres, 50 por página'], ['perfil', 'Perfil', 'Perfil da linha ao longo da progressiva, com as mesmas busca e filtros']].map(([id, label, dica]) => {
-        const on = (id === 'perfil') === abaPerfil;
+      tipifAbas: [['dim', 'Dimensionadas', 'Estruturas desta tipificação e o último cálculo salvo de cada fundação'], ['torres', 'Torres', 'Tabela das torres da planilha, 50 por página'], ['perfil', 'Perfil', 'Perfil da linha ao longo da progressiva, com as mesmas busca e filtros']].map(([id, label, dica]) => {
+        const on = id === 'dim' ? abaDim : id === 'perfil' ? abaPerfil : !abaDim && !abaPerfil;
         return { label, dica, onClick: () => this.tipifUiSet({ aba: id }), w: on ? 600 : 500, c: on ? 'var(--ax-texto)' : 'var(--ax-texto2)', bc: on ? 'var(--ax-primaria-texto)' : 'transparent' };
       }),
-      tipifAbaTorres: !abaPerfil, tipifAbaPerfil: abaPerfil,
+      tipifAbaTorres: !abaPerfil && !abaDim, tipifAbaPerfil: abaPerfil,
       tipifPerfilSvg: perf ? perf.svg : null, tipifPerfilNota: perf ? perf.nota : '', tipifPerfilLeg: perf ? perf.leg : [], tipifNsptLeg: perf ? perf.nsptLeg : []
     };
   }
   // perfil da linha (sub-aba Perfil da Tipificação): progressiva no eixo x em escala fixa, com rolagem horizontal;
   // terreno pela cota Z (interpolada entre as torres que têm Z; sem Z = linha reta); torre + quadrado na cor do tipo
   // da fundação principal; faixa do NSPT médio até 6 m; torres fora da busca/filtros ficam apagadas
+  tipifDimensionadas(s, TP) {
+    const f = this.fmt.bind(this), fts = Object.keys(this.MOTORES), linhaN = (s.linhas.find(l => l.id === TP.linhaId) || {}).nome || '—';
+    const SEL = { ok: ['var(--ax-sucesso-suave)', 'var(--ax-sucesso)'], nok: ['var(--ax-erro-suave)', 'var(--ax-erro)'] };
+    const torres = s.torres.filter(t => (t.tips || []).indexOf(TP.id) >= 0).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR', { numeric: true }));
+    const cont = { ok: 0, nok: 0, sem: 0 };
+    const abrir = (t, ft, run) => () => this.setState(st => ({ tela: 'fundacoes', torreId: t.id, fundTipo: ft, runAtivo: run ? run.id : null, dimNivel: 'fundacao', aba: 'autores', tipFund: Object.assign({}, st.tipFund, { [t.id]: TP.id }) }));
+    const rows = torres.map(t => {
+      let algum = false;
+      const cells = fts.map(ft => {
+        const run = (s.runs || []).filter(r => r.torreId === t.id && (r.ft || 'tsb') === ft && (r.tipId ? r.tipId === TP.id : (r.tipNome || '') === (TP.nome || '')) && r.res && r.res.resultados)
+          .reduce((a, r) => !a || (r.t || 0) > (a.t || 0) ? r : a, null);
+        const serve = this.serveEstrutura(ft, t);
+        if (!run) return { temRun: false, txt: serve ? 'sem cálculo' : '—', c: serve ? 'var(--ax-texto2)' : 'var(--ax-texto3)', onClick: serve ? abrir(t, ft, null) : () => {}, cur: serve ? 'pointer' : 'default', dica: serve ? 'Abrir ' + this.MOTORES[ft].nome.toLowerCase() + ' de ' + t.nome + ' no Dimensionamento' : 'Não se aplica a esta estrutura', solos: [] };
+        algum = true;
+        const nomes = run.res.solos || Object.keys(run.res.resultados), solos = nomes.map(n => {
+          const r = run.res.resultados[n], ok = !!r && this.geralSolo(r) === 'ATENDE', fs = r ? this.fsMinSolo(r) : null, cor = SEL[ok ? 'ok' : 'nok'];
+          return { t: n + (ok ? ' ✓' : ' ✗'), fs: fs == null ? '' : f(fs, 2), temFs: fs != null, bg: cor[0], c: cor[1] };
+        });
+        const todos = solos.length && nomes.every(n => run.res.resultados[n] && this.geralSolo(run.res.resultados[n]) === 'ATENDE');
+        cont[todos ? 'ok' : 'nok']++;
+        return { temRun: true, txt: '', c: 'var(--ax-texto2)', onClick: abrir(t, ft, run), cur: 'pointer', dica: (run.tipo || this.MOTORES[ft].nome) + ' · ' + (run.sistema || '') + ' · calculado em ' + new Date(run.t).toLocaleString('pt-BR') + ' · clique para abrir', solos, quando: new Date(run.t).toLocaleDateString('pt-BR') };
+      });
+      if (!algum) cont.sem++;
+      return { nome: t.nome, est: t.tipoEstrutura === 'estaiada' ? 'estaiada' : 'autoportante', cells };
+    });
+    const kpis = [[String(torres.length), 'estruturas', 'var(--ax-cab)', 'var(--ax-texto)'], [String(cont.ok), 'cálculos atendem', SEL.ok[0], SEL.ok[1]], [String(cont.nok), 'cálculos a revisar', SEL.nok[0], SEL.nok[1]], [String(cont.sem), 'estruturas sem cálculo', 'var(--ax-cab)', 'var(--ax-texto2)']]
+      .map(([n, t, bg, c]) => ({ n, t, bg, c }));
+    return { kpis, rows, head: ['Estrutura'].concat(fts.map(k => this.MOTORES[k].nome)), cols: '150px repeat(' + fts.length + ',minmax(150px,1fr))',
+      nota: linhaN + ' · ' + (TP.nome || '') + ' — estruturas marcadas nesta tipificação (Série de estruturas → Conjuntos de solos). Em cada fundação, o último cálculo salvo com esta tipificação: selo por solo (✓ atende, ✗ revisar) e o menor FS. Clique para abrir no Dimensionamento.' };
+  }
   tipifPerfil(lin, filtradas, chave, filtrando) {
     const h = React.createElement, f = this.fmt.bind(this), num = v => typeof v === 'number' && isFinite(v);
     const COR = { tsb: '#2563EB', tcb: '#7C3AED', sap: '#D97706' }, OUTRO = '#9CA3AF';
@@ -4423,15 +4545,16 @@ class Component extends DCLogic {
     const excluirLinha = (l, ts) => {
       if (s.linhas.length < 2 && ts.length) { window.alert('Não é possível excluir o único empreendimento enquanto houver estruturas nele.'); return; }
       if (ts.length && ts.length >= s.torres.length) { window.alert('Crie outro empreendimento antes: é preciso manter pelo menos uma estrutura.'); return; }
-      const tpL = (s.tipifLT || {})[l.id], tpMsg = tpL ? ' A tipificação importada (' + (tpL.arquivo || 'planilha') + ', ' + ((tpL.torres || []).length) + ' torres) também será removida.' : '';
+      const tpN = s.tipificacoes.filter(x => x.linhaId === l.id).length, tpMsg = tpN ? ' As ' + tpN + ' tipificação(ões) dele passam para outro empreendimento.' : '';
       const msg = (ts.length ? 'Excluir o empreendimento ' + l.nome + ' e suas ' + ts.length + ' estrutura(s) (' + ts.map(t => t.nome).join(', ') + ')? Os cálculos dessas estruturas também serão removidos.' : 'Excluir o empreendimento ' + l.nome + '?') + tpMsg;
       if (!window.confirm(msg)) return;
       const ids = ts.map(t => t.id);
       this.setState(st => {
         const linhas = st.linhas.filter(x => x.id !== l.id), torres = st.torres.filter(t => ids.indexOf(t.id) < 0);
         const fund = Object.assign({}, st.fund); ids.forEach(id => delete fund[id]);
-        const tipifLT = Object.assign({}, st.tipifLT); delete tipifLT[l.id];
-        return { linhas: linhas.length ? linhas : [{ id: 'l' + Date.now(), nome: 'LT 1' }], torres, fund, tipifLT, runs: st.runs.filter(r => ids.indexOf(r.torreId) < 0), torreId: torres.some(t => t.id === st.torreId) ? st.torreId : torres[0].id, runAtivo: null };
+        const ls = linhas.length ? linhas : [{ id: 'l' + Date.now(), nome: 'LT 1' }];
+        const tipificacoes = st.tipificacoes.map(x => x.linhaId === l.id ? Object.assign({}, x, { linhaId: ls[0].id }) : x);
+        return { linhas: ls, torres, fund, tipificacoes, runs: st.runs.filter(r => ids.indexOf(r.torreId) < 0), torreId: torres.some(t => t.id === st.torreId) ? st.torreId : torres[0].id, runAtivo: null };
       });
     };
     const linhaList = s.linhas.map(l => { const ts = s.torres.filter(t => (t.linhaId || s.linhas[0].id) === l.id || (!s.linhas.some(x => x.id === t.linhaId) && l === s.linhas[0])); return { nome: l.nome || '(sem nome)', vazia: ts.length === 0, onAdd: () => novaTorreEm(l.id), onDel: () => excluirLinha(l, ts), torres: ts.map(t => { const c = t.cargas || { ort: { compressao: [], tracao: [] }, ret: { compressao: [], tracao: [] } }; return { nome: t.nome || '(sem nome)', sub: (t.tipoEstrutura === 'estaiada' ? 'Estaiada · ' : '') + (c.ort.compressao.length + c.ort.tracao.length) + ' obl. · ' + (c.ret.compressao.length + c.ret.tracao.length) + ' ret. · ' + (t.tips || []).length + ' conj.', onClick: () => this.setState({ torreId: t.id, runAtivo: null }), bg: t.id === T.id ? 'var(--ax-cab)' : 'transparent', bd: t.id === T.id ? 'var(--ax-primaria-texto)' : 'var(--ax-borda)' }; }) }; });
@@ -4617,6 +4740,9 @@ class Component extends DCLogic {
       gtUnid: FT === 'ba' ? 'Rocha' : 'Solo', gtCols: 'minmax(170px,1.6fr) repeat(' + Math.max(1, gtNomes.length) + ',minmax(66px,1fr))', gtMinW: (180 + gtNomes.length * 70) + 'px',
       gtHead: gtNomes.map(nm => ({ t: (FT === 'ba' ? 'Rocha ' : 'Solo ') + nm, onClick: () => this.setState({ v3dSolo: nm }), bg: corCol(nm), sh: nm === nomeV3d ? 'inset 0 -2px 0 var(--ax-primaria)' : 'none' })),
       gtLinhas, gtNotas,
+      ...(() => { if (FT !== 'ba' || !gtNomes.length) return { temEsqCh: false }; let rr = null, c = null, pl = null;
+        try { rr = this.baRunEntrada(nomeV3d); if (rr) { c = this.esquemaBA(rr, nomeV3d); pl = this.plantaBA(rr, nomeV3d); } } catch (e) { c = pl = null; }
+        return { temEsqCh: !!(c || pl), esqChCorte: c, esqChPlanta: pl, esqChSub: 'rocha ' + nomeV3d + ' · clique no nome da rocha para trocar' }; })(),
       tipSelect: this.selCmd(tipF ? tipF.id : '', tipsT.map(x => ({ v: x.id, t: x.nome })), v => this.setState(st => ({ tipFund: Object.assign({}, st.tipFund, { [T.id]: v }), runAtivo: null }))),
       tipSub: !tipF ? 'Estrutura sem tipificação: vincule em Estruturas ou Solos' : tipF.solos.length + ' solos · ' + tipF.solos.map(x => x.nome).join(' ') + (nRo ? ' · ' + nRo + (nRo > 1 ? ' rochas' : ' rocha') : ''),
       tipSubC: tipF ? 'var(--ax-texto2)' : 'var(--ax-erro)',
@@ -4725,14 +4851,15 @@ class Component extends DCLogic {
       novaLinha: () => { const id = 'l' + Date.now(); this.setState(st => ({ linhas: st.linhas.concat([{ id, nome: 'LT ' + (st.linhas.length + 1) }]) })); },
       linhaSelect: this.sel(linhaT ? linhaT.id : '', s.linhas.map(l => ({ v: l.id, t: l.nome })), v => this.upd(tp.concat(['linhaId']), v), 150),
       lNome: this.fld(linhaT ? linhaT.nome : '', v => this.upd(['linhas', liI, 'nome'], v)),
-      tipToggles: s.tipificacoes.map(x => Object.assign({ t: x.nome, onClick: () => this.togTip(x.id, T.id) }, this.chip((T.tips || []).indexOf(x.id) >= 0))),
-      tipTabs: s.tipificacoes.map(x => Object.assign({ nome: x.nome || '(sem nome)', sub: x.solos.length + ' solos · ' + s.torres.filter(t => (t.tips || []).indexOf(x.id) >= 0).length + ' estruturas', onClick: () => this.setState({ tipSel: x.id }) }, this.chip(x.id === tipE.id))),
+      tipToggles: s.tipificacoes.filter(x => x.linhaId === T.linhaId || (T.tips || []).indexOf(x.id) >= 0).map(x => Object.assign({ t: x.nome, onClick: () => this.togTip(x.id, T.id) }, this.chip((T.tips || []).indexOf(x.id) >= 0))),
+      tipTabs: s.tipificacoes.map(x => Object.assign({ nome: x.nome || '(sem nome)', sub: ((s.linhas.find(l => l.id === x.linhaId) || {}).nome || '—') + ' · ' + x.solos.length + ' solos · ' + s.torres.filter(t => (t.tips || []).indexOf(x.id) >= 0).length + ' estruturas', onClick: () => this.setState({ tipSel: x.id }) }, this.chip(x.id === tipE.id))),
       tipAtualNome: tipE.nome,
       tipNomeF: this.fld(tipE.nome, v => this.upd(['tipificacoes', teI, 'nome'], v)),
-      tipTorres: s.torres.map(t => Object.assign({ t: t.nome, onClick: () => this.togTip(tipE.id, t.id) }, this.chip((t.tips || []).indexOf(tipE.id) >= 0))),
-      novaTip: () => { const id = 'tp' + Date.now(); this.setState(st => ({ tipificacoes: st.tipificacoes.concat([{ id, nome: 'Tipificação ' + (st.tipificacoes.length + 1), solos: JSON.parse(JSON.stringify(this.defaults().tipificacoes[0].solos)) }]), tipSel: id })); },
-      dupTip: () => { const id = 'tp' + Date.now(); this.setState(st => ({ tipificacoes: st.tipificacoes.concat([{ id, nome: tipE.nome + ' (cópia)', solos: JSON.parse(JSON.stringify(tipE.solos)) }]), tipSel: id })); },
-      excTip: () => { if (s.tipificacoes.length < 2) return; if (!window.confirm('Excluir a tipificação ' + tipE.nome + '?')) return; this.setState(st => ({ tipificacoes: st.tipificacoes.filter(x => x.id !== tipE.id), tipSel: null, torres: st.torres.map(t => Object.assign({}, t, { tips: (t.tips || []).filter(x => x !== tipE.id) })) })); },
+      tipLinhaSel: this.sel(tipE.linhaId || '', s.linhas.map(l => ({ v: l.id, t: l.nome || '(sem nome)' })), v => this.setState(st => ({ tipificacoes: st.tipificacoes.map(x => x.id === tipE.id ? Object.assign({}, x, { linhaId: v }) : x) })), 200),
+      tipTorres: s.torres.filter(t => t.linhaId === tipE.linhaId || (t.tips || []).indexOf(tipE.id) >= 0).map(t => Object.assign({ t: t.nome, onClick: () => this.togTip(tipE.id, t.id) }, this.chip((t.tips || []).indexOf(tipE.id) >= 0))),
+      novaTip: () => { const id = 'tp' + Date.now(); this.setState(st => ({ tipificacoes: st.tipificacoes.concat([{ id, nome: 'Tipificação ' + (st.tipificacoes.length + 1), linhaId: linhaT ? linhaT.id : (st.linhas[0] || {}).id, solos: JSON.parse(JSON.stringify(this.defaults().tipificacoes[0].solos)) }]), tipSel: id })); },
+      dupTip: () => { const id = 'tp' + Date.now(); this.setState(st => ({ tipificacoes: st.tipificacoes.concat([{ id, nome: tipE.nome + ' (cópia)', linhaId: tipE.linhaId, solos: JSON.parse(JSON.stringify(tipE.solos)) }]), tipSel: id })); },
+      excTip: () => { if (s.tipificacoes.length < 2) return; if (!window.confirm('Excluir a tipificação ' + tipE.nome + '?')) return; this.setState(st => ({ tipificacoes: st.tipificacoes.filter(x => x.id !== tipE.id), tipSel: null, tipifLT: (o => { delete o[tipE.id]; return o; })(Object.assign({}, st.tipifLT)), torres: st.torres.map(t => Object.assign({}, t, { tips: (t.tips || []).filter(x => x !== tipE.id) })) })); },
       isMat: tela === 'materiais', matCarac, coefTub, coefSap, ehSap: this.ft() === 'sap', matCoef, matResumo, irMat: go('materiais'),
       tipFundChips: this.tipsDaTorre(T).map(x => Object.assign({ t: x.nome, onClick: () => this.setState(st => ({ tipFund: Object.assign({}, st.tipFund, { [T.id]: x.id }), runAtivo: null })) }, this.chip(tipF && x.id === tipF.id))),
       semTipTorre: !tipF,
@@ -4782,7 +4909,7 @@ class Component extends DCLogic {
       semRunTorre: !this.runAtual(), prevBg: this.runAtual() ? 'var(--ax-primaria)' : 'var(--ax-texto3)',
       docHint: this.runAtual() ? 'A memória usa o cálculo mais recente da torre ' + T.nome + ' (ou o selecionado em Fundações).' : 'Rode um cálculo em Fundações para a torre ' + T.nome + ' antes de gerar a memória.',
       hasPreview: !!s.preview, previewHtml: s.preview || '', frameRef: el => { this._frame = el; }, fecharPreview: () => this.setState({ preview: null }), imprimir: this.imprimir
-    }, out, this.tipifVals(s, linhaT), radar);
+    }, out, this.tipifVals(s, this.tipFund()), radar);
   }
 }
 </script>
