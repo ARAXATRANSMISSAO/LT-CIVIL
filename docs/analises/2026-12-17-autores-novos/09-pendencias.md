@@ -97,7 +97,7 @@ Ainda não feito: armadura longitudinal do fuste (N1) pela envoltória resistent
 | E10 | Mastro: verificar pino/calota/chapa? Com qual referência? | [detalhe] |
 | E11 | Tirante injetado: só em rocha, como a planilha `TIRANTE EM ROCHA` (aderência nata × rocha e cone de rocha), ou também em solo (bulbo, NBR 5629, sem planilha nem fonte)? | ✅ 23/12: **só em rocha** |
 | E12 | Estai com cargas V, T, L (E2): para que entra o ângulo digitado (E1)? Só na inclinação do tirante/tubulão (eixo da barra e comprimento na rocha) ou também em alguma verificação? | ✅ 23/12: **informativo** (não entra nas verificações) |
-| E13 | A busca da dimensão ótima ("Calcular dimensão ótima") exige compressão ATENDE e, no estai (compressão NA), reprova todas as geometrias. Ajustar quando o critério de dimensão ótima sair da espera? | [detalhe] |
+| E13 | A busca da dimensão ótima ("Calcular dimensão ótima") exige compressão ATENDE e, no estai (compressão NA), reprova todas as geometrias. Ajustar quando o critério de dimensão ótima sair da espera? | ✅ 23/12: **desconsiderar a compressão nesse caso** (commit 7e694ba) |
 
 **Estai em tubulão — feito em 23/12** (commits 9508a52 e 81bd8e4, método novo, validar). Usa os mesmos motores do tubulão sem base e com base:
 - na torre estaiada, os cartões "Estai · Tubulão sem base / com base" aparecem;
