@@ -700,7 +700,7 @@ button[style*="background: var(--ax-primaria);"]{
         <sc-if value="{{ ehEstaiada }}"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 14px;padding:0 16px 12px">
           <label style="display:flex;flex-direction:column;gap:5px"><span style="font:500 11px 'Inter',sans-serif;color:var(--ax-texto2)">Ângulo do estai <span style="font-family:'JetBrains Mono',monospace;color:var(--ax-texto3)">°</span></span>
           <input inputmode="decimal" value="{{ tAnguloEstai.value }}" sc-camel-on-change="{{ tAnguloEstai.onChange }}" style="height:30px;padding:0 8px;border:1px solid var(--ax-borda-forte);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;width:100%;min-width:0;text-align:right"></label></div></sc-if>
-        <sc-if value="{{ ehEstaiada }}"><div style="margin:0 16px 16px;padding:9px 12px;border-left:3px solid var(--ax-primaria-texto);background:var(--ax-primaria-suave);border-radius:0 4px 4px 0;font:400 12.5px 'Inter',sans-serif">Estrutura estaiada: a viga L do estai já é dimensionada (Dimensionamento → Estai · Viga L); mastro, tubulões do estai e tirante a implementar.</div></sc-if>
+        <sc-if value="{{ ehEstaiada }}"><div style="margin:0 16px 16px;padding:9px 12px;border-left:3px solid var(--ax-primaria-texto);background:var(--ax-primaria-suave);border-radius:0 4px 4px 0;font:400 12.5px 'Inter',sans-serif">Estrutura estaiada: a viga L e os tubulões do estai já são dimensionados (Dimensionamento → Estai); o tubulão do estai usa só as hipóteses de tração (V, T e L) e a compressão fica NA. Mastro e tirante a implementar.</div></sc-if>
       </section>
 
       <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px">
@@ -1990,7 +1990,7 @@ class Component extends DCLogic {
   }
 
   get MOTORES() { const ST = ["autores/_base.py", "autores/_maestro.py", "autores/tubulao/estrutura_comum/calculo.py", "autores/tubulao_sem_base/compressao_terzaghi/calculo.py", "autores/tubulao_sem_base/tombamento_broms_planilha/calculo.py", "autores/tubulao_sem_base/arrancamento_biarez/calculo.py", "autores/tubulao/estribos_n2/calculo.py", "autores/tubulao/armadura_fuste_envoltoria/calculo.py", "autores/tubulao_sem_base/armadura_fuste_abaco/calculo.py", "autores/tombamento_cap15/comum/calculo.py", "autores/tombamento_cap15/broms_livro/calculo.py", "autores/tubulao/tombamento_broms_modificado/calculo.py", "autores/tubulao/compressao_alonso/calculo.py", "autores/tombamento_cap15/winkler/calculo.py", "busca/tubulao.py"], CT = ["autores/_base.py", "autores/_maestro.py", "autores/tubulao/estrutura_comum/calculo.py", "autores/tubulao_com_base/compressao_terzaghi/calculo.py", "autores/tubulao_com_base/tombamento_broms_planilha/calculo.py", "autores/tubulao_com_base/arrancamento_biarez/calculo.py", "autores/tubulao/estribos_n2/calculo.py", "autores/tubulao/armadura_fuste_envoltoria/calculo.py", "autores/tubulao_com_base/armadura_fuste_abaco/calculo.py", "autores/tombamento_cap15/comum/calculo.py", "autores/tombamento_cap15/broms_livro/calculo.py", "autores/tubulao/tombamento_broms_modificado/calculo.py", "autores/tubulao/compressao_alonso/calculo.py", "autores/tombamento_cap15/winkler/calculo.py", "busca/tubulao.py"], S = ["autores/_base.py", "autores/_maestro.py", "autores/sapata/compressao_terzaghi/calculo.py", "autores/sapata/deslizamento_sapata/calculo.py", "autores/sapata/arrancamento_biarez/calculo.py", "autores/sapata/tombamento_sapata/calculo.py", "autores/sapata/compressao_alonso/calculo.py"], BA = ["autores/_base.py", "autores/_maestro.py", "autores/bloco_ancorado/compressao_rocha/calculo.py", "autores/bloco_ancorado/arrancamento_chumbadores/calculo.py", "autores/bloco_ancorado/deslizamento_atrito/calculo.py"], VL = ["autores/_base.py", "autores/_maestro.py", "autores/viga_l/arrancamento_grenoble/calculo.py", "autores/viga_l/lateral_rankine/calculo.py", "autores/viga_l/lateral_tensao_admissivel/calculo.py"];   // autores (cada autor um código): mesma lista de motor/embutir.py
-    return { tsb: { nome: 'Tubulão sem base', arq: 'tubulao_sem_base.py', glob: 'MOTOR_TUBULAO_SEM_BASE', partes: ST }, tcb: { nome: 'Tubulão com base', arq: 'tubulao_com_base.py', glob: 'MOTOR_TUBULAO_COM_BASE', partes: CT }, sap: { nome: 'Sapata', arq: 'sapata.py', glob: 'MOTOR_SAPATA', pkgs: ['pandas'], lazy: true, partes: S }, ba: { nome: 'Bloco ancorado em rocha', arq: 'bloco_ancorado.py', glob: 'MOTOR_BLOCO_ANCORADO', lazy: true, partes: BA }, vl: { nome: 'Viga L do estai', arq: 'viga_l.py', glob: 'MOTOR_VIGA_L', lazy: true, estai: true, partes: VL } }; }
+    return { tsb: { nome: 'Tubulão sem base', arq: 'tubulao_sem_base.py', glob: 'MOTOR_TUBULAO_SEM_BASE', ambos: true, partes: ST }, tcb: { nome: 'Tubulão com base', arq: 'tubulao_com_base.py', glob: 'MOTOR_TUBULAO_COM_BASE', ambos: true, partes: CT }, sap: { nome: 'Sapata', arq: 'sapata.py', glob: 'MOTOR_SAPATA', pkgs: ['pandas'], lazy: true, partes: S }, ba: { nome: 'Bloco ancorado em rocha', arq: 'bloco_ancorado.py', glob: 'MOTOR_BLOCO_ANCORADO', lazy: true, partes: BA }, vl: { nome: 'Viga L do estai', arq: 'viga_l.py', glob: 'MOTOR_VIGA_L', lazy: true, estai: true, partes: VL } }; }
   defSap(nome) {
     const D = { I: { sigma_adm: 4, solo_cimento: 'Sim', A: 2.7, La: 0.45, gmax: 1.8, extra: 1 }, II: { sigma_adm: 3, solo_cimento: 'Sim', A: 2.8, La: 0.5, gmax: 1.8, extra: 1 }, III: { sigma_adm: 2, solo_cimento: 'Não', A: 3.4, La: 0.7, gmax: 1.6, extra: 0 } };
     const x = D[nome] || D.III;
@@ -2770,7 +2770,7 @@ class Component extends DCLogic {
   codigoFund(codigo) {
     const t = String(codigo == null ? '' : codigo).trim();
     if (!t || t === '-') return null;
-    const FT = { T: 'tsb', TB: 'tcb', S: 'sap' }, p = t.split('-').map(x => x.trim());
+    const FT = { T: 'tsb', TB: 'tcb', TE: 'tsb', TBE: 'tcb', S: 'sap' }, p = t.split('-').map(x => x.trim());
     const tipo = p.length > 2 ? p.slice(1, -1).join('-') : null;
     return { codigo: t, estrutura: p[0], tipo, solo: p.length > 1 ? p[p.length - 1] : null, ft: tipo && Object.prototype.hasOwnProperty.call(FT, tipo.toUpperCase()) ? FT[tipo.toUpperCase()] : null };
   }
@@ -3566,7 +3566,9 @@ class Component extends DCLogic {
       if (isFinite(mn) && isFinite(mx) && mx >= mn) { for (let x = mn; x <= mx && l.length < 200; x += 10) l.push(x); if (l[l.length - 1] !== mx) l.push(mx); }
       af[s.nome] = l;
     });
-    if (!C.compressao.length || !C.tracao.length) bad.push('cargas ' + sisNome.toLowerCase() + ' (mínimo 1 hipótese de compressão e 1 de tração)');
+    const doEstai = T.tipoEstrutura === 'estaiada' && (ft === 'tsb' || ft === 'tcb');   // estai em tubulão: só tração, V/T/L como chegam (E2)
+    if (doEstai) { if (!C.tracao.length) bad.push('cargas ' + sisNome.toLowerCase() + ' (estai: mínimo 1 hipótese de tração)'); }
+    else if (!C.compressao.length || !C.tracao.length) bad.push('cargas ' + sisNome.toLowerCase() + ' (mínimo 1 hipótese de compressão e 1 de tração)');
     if (tip && !solos.length) bad.push(tip.solos.length ? 'nenhum solo marcado para calcular' : 'tipificação sem solos');
     const L = this.state.linhas.find(l => l.id === T.linhaId);
     if (ft === 'sap') {
@@ -3586,7 +3588,7 @@ class Component extends DCLogic {
       if (erroTipo) e2.__erro = erroTipo;
       return e2;
     }
-    const e = { nome_torre: T.nome, tipo_fundacao: ft === 'tcb' ? 'TB' : 'T', stub, materiais, solos, geometrias, cargas_compressao: cg(C.compressao, 'compressão'), cargas_tracao: cg(C.tracao, 'tração'), armaduras, afloramentos_cm: af, excentricidade_horizontal_mm: stub.e_horiz_mm != null ? stub.e_horiz_mm : 0, acrescimo_nivelamento_n1_m: ft === 'tcb' ? chk(TBd.nivel, 'nivelamento N1') : 0, tipificacao: tip ? tip.nome : '', sistema_cargas: sisNome, linha: L ? L.nome : '' };
+    const e = { nome_torre: T.nome, tipo_fundacao: ft === 'tcb' ? 'TB' : 'T', stub, materiais, solos, geometrias, cargas_compressao: doEstai ? [] : cg(C.compressao, 'compressão'), cargas_tracao: cg(C.tracao, 'tração'), armaduras, afloramentos_cm: af, excentricidade_horizontal_mm: stub.e_horiz_mm != null ? stub.e_horiz_mm : 0, acrescimo_nivelamento_n1_m: ft === 'tcb' ? chk(TBd.nivel, 'nivelamento N1') : 0, tipificacao: tip ? tip.nome : '', sistema_cargas: sisNome, linha: L ? L.nome : '' };
     if (bad.length) e.__erro = 'Valores inválidos: ' + bad.slice(0, 6).join(', ') + (bad.length > 6 ? '…' : '');
     if (erroTipo) e.__erro = erroTipo;
     return e;
@@ -3691,11 +3693,13 @@ class Component extends DCLogic {
     const id = this.torre().id, tip = this.tipFund(), tid = tip && tip.id, ft = this.ft(), rs = this.state.runs.filter(r => r.torreId === id && (r.ft || 'tsb') === ft && (!r.tipId || r.tipId === tid));
     return this.runEfetivo(rs.find(r => r.id === this.state.runAtivo) || rs[0] || null);
   }
+  // fundação serve à estrutura? estaiada: as do estai (viga L) e os tubulões (estai em tubulão); autoportante: as demais
+  serveEstrutura(k, T) { const m = this.MOTORES[k]; return !!m && (m.ambos || (T.tipoEstrutura === 'estaiada') === !!m.estai); }
   geralSolo(r) {
     if (!r) return 'ERRO';
     if (r.sap) return r.situacao;
     if (r.bloco_ancorado || r.viga_l) return r.situacao === 'ATENDE' ? 'ATENDE' : 'REVER';
-    const ok = ['compressao', 'tombamento', 'arrancamento', 'cisalhamento'].every(k => r[k] === 'ATENDE') && r.faixa_espacamento_n1 !== 'REVER';
+    const ok = ['compressao', 'tombamento', 'arrancamento', 'cisalhamento'].every(k => r[k] === 'ATENDE' || (k === 'compressao' && r[k] === 'NA')) && r.faixa_espacamento_n1 !== 'REVER';
     return ok ? 'ATENDE' : 'REVER';
   }
   resumoData(run) {
@@ -3714,7 +3718,7 @@ class Component extends DCLogic {
       if (!r) return { solo: nome, geral: 'ERRO', cells: [] };
       return {
         solo: nome, geral: this.geralSolo(r), cells: [
-          { t: f(r.sigma_solicitante_kgf_cm2) + ' / ' + f(r.sigma_admissivel_kgf_cm2), s: 'kgf/cm² · ' + r.compressao, c: this.cor(r.compressao) },
+          r.compressao === 'NA' ? { t: 'não se aplica', s: 'estai: só tração', c: 'var(--ax-texto2)' } : { t: f(r.sigma_solicitante_kgf_cm2) + ' / ' + f(r.sigma_admissivel_kgf_cm2), s: 'kgf/cm² · ' + r.compressao, c: this.cor(r.compressao) },
           { t: 'FS ' + f(r.fs_tombamento), s: r.tombamento, c: this.cor(r.tombamento) },
           { t: 'FS ' + f(r.fs_arrancamento), s: r.arrancamento, c: this.cor(r.arrancamento) },
           { t: 'FS ' + f(r.fs_cisalhamento), s: r.cisalhamento, c: this.cor(r.cisalhamento) },
@@ -4396,18 +4400,18 @@ class Component extends DCLogic {
       rochaRows, semRocha: rochaRows.length === 0,
       addRocha: () => this.setState(st => this.setIn(st, ['tipificacoes', teI, 'rochas'], (st.tipificacoes[teI].rochas || []).concat([{ nome: 'R' + ((st.tipificacoes[teI].rochas || []).length + 1), descricao: '', gamma_t_kgf_m3: '', sigma_r_kgf_cm2: '', tau_ar_kgf_m2: '', tau_br_kgf_m2: '', phi_arranc_graus: '' }]))),
       soloRows, addSolo: () => this.setState(st => this.setIn(st, ['tipificacoes', teI, 'solos'], st.tipificacoes[teI].solos.concat([{ nome: 'VI', gamma_kgf_m3: 1000, phi_graus: 20, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.1, submerso: false }]))),
-      tiposAtivos: Object.keys(this.MOTORES).filter(k => (T.tipoEstrutura === 'estaiada') === !!this.MOTORES[k].estai).map(k => { const on = k === this.ft(); return { k, t: this.MOTORES[k].nome, s: 'motor/' + this.MOTORES[k].arq, onClick: () => this.setState({ fundTipo: k, runAtivo: null, dimNivel: 'fundacao', aba: 'autores' }), bg: on ? 'var(--ax-primaria)' : 'var(--ax-card)', c: on ? '#fff' : 'var(--ax-texto)', bd: on ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)' }; }),
+      tiposAtivos: Object.keys(this.MOTORES).filter(k => this.serveEstrutura(k, T)).map(k => { const on = k === this.ft(); return { k, t: (T.tipoEstrutura === 'estaiada' && this.MOTORES[k].ambos ? 'Estai · ' : '') + this.MOTORES[k].nome, s: 'motor/' + this.MOTORES[k].arq, onClick: () => this.setState({ fundTipo: k, runAtivo: null, dimNivel: 'fundacao', aba: 'autores' }), bg: on ? 'var(--ax-primaria)' : 'var(--ax-card)', c: on ? '#fff' : 'var(--ax-texto)', bd: on ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)' }; }),
       isTCB, profChips, calcChips, armChips, geoHead: geoKeys.map(x => x[1]), geoCols: '40px repeat(' + geoKeys.length + ',minmax(58px,1fr))', geoMinW: isTCB ? '520px' : isSap ? '440px' : '0px', geoUnid: isTCB ? 'm · α em graus' : 'm', extraGrids, notSap: !isSap && !ehNv, fundAntiga: !ehNv, novoCampos: ehNv ? this.camposNovos(F).map(x => Object.assign({ temNota: !!x.nota }, x)) : [],
       // como no fluxograma: autoportante (tubulões, sapata, bloco ancorado); estaiada: mastro e estai
       nivTipos: (s.dimNivel || 'tipos') === 'tipos', nivFund: s.dimNivel === 'fundacao', nivAutor: s.dimNivel === 'autor',
-      nivTiposSub: T.tipoEstrutura === 'estaiada' ? 'Estrutura estaiada · ' + T.nome + ' · viga L do estai já com código; as demais fundações de mastro e estai aguardam código' : 'Estrutura autoportante · ' + T.nome + ' · clique na fundação para ver os autores e dimensionar',
+      nivTiposSub: T.tipoEstrutura === 'estaiada' ? 'Estrutura estaiada · ' + T.nome + ' · viga L e tubulões do estai (só tração, método novo, validar); mastro e tirante a implementar' : 'Estrutura autoportante · ' + T.nome + ' · clique na fundação para ver os autores e dimensionar',
       fundNome: this.MOTORES[this.ft()].nome,
       irTipos: () => this.setState({ dimNivel: 'tipos' }), irFund: () => this.setState({ dimNivel: 'fundacao', aba: 'autores' }),
       tiposPendentes: (T.tipoEstrutura === 'estaiada'
-        ? ['Mastro · Tubulão com base', 'Mastro · Sapata para mastro', 'Mastro · Bloco ancorado', 'Estai · Tubulão sem base', 'Estai · Tubulão com base', 'Estai · Tirante']
+        ? ['Mastro · Tubulão com base', 'Mastro · Sapata para mastro', 'Mastro · Bloco ancorado', 'Estai · Tirante']
         : []).map(t => ({ t })),
       irEst: go('estruturas'), daEstrutura: FT === 'vl' ? (V0 => [{ label: 'Linha · torre', val: (linhaT ? linhaT.nome + ' · ' : '') + T.nome }, { label: 'Estrutura', val: T.tipoEstrutura === 'estaiada' ? 'estaiada' : 'autoportante' }, { label: 'Ângulo do estai', val: T.angulo_estai_graus == null || T.angulo_estai_graus === '' ? '—' : T.angulo_estai_graus + '°' }, { label: 'Estai V', val: V0.V === '' ? '—' : V0.V + ' kgf' }, { label: 'Estai HT', val: V0.HT === '' ? '—' : V0.HT + ' kgf' }, { label: 'Estai HL', val: V0.HL === '' ? '—' : V0.HL + ' kgf' }])(this.vlDe(F)) : daEstrutura, geoRows, ...otimaV, armListas, armFields, aflFields, temNivel: isTCB,
-      calcular: () => this.calcular(), calcDisabled: !pronto || !motorOk || s.rodando || !tipF || (T.tipoEstrutura === 'estaiada') !== !!this.MOTORES[FT].estai, calcLabel: (T.tipoEstrutura === 'estaiada') !== !!this.MOTORES[FT].estai ? (T.tipoEstrutura === 'estaiada' ? 'Estaiada: escolha a viga L do estai' : 'Viga L: só em estrutura estaiada') : calcLabel, calcBg: pronto && motorOk && !s.rodando && tipF ? 'var(--ax-primaria)' : 'var(--ax-texto3)',
+      calcular: () => this.calcular(), calcDisabled: !pronto || !motorOk || s.rodando || !tipF || !this.serveEstrutura(FT, T), calcLabel: !this.serveEstrutura(FT, T) ? (T.tipoEstrutura === 'estaiada' ? 'Estaiada: escolha a viga L do estai' : 'Viga L: só em estrutura estaiada') : calcLabel, calcBg: pronto && motorOk && !s.rodando && tipF ? 'var(--ax-primaria)' : 'var(--ax-texto3)',
       hasErro: !!s.erro, erro: s.erro || '',
       exportXls: this.exportXls, exportPdf: this.exportPdf, exportDocx: this.exportDocx, exportDxf: this.exportDxf, dxfLabel: s.gerandoDxf ? 'Gerando DXF…' : 'Exportar DXF', docxLabel: s.gerandoDocx ? 'Gerando Word…' : 'Relatório Word',
       semRuns: cmpRuns.length === 0, cmpRuns, temCmp: sruns.length > 0, cmp,

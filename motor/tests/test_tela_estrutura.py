@@ -93,7 +93,9 @@ def test_tipificacao_da_lt_no_menu_e_no_projeto():
 
 def test_codigo_da_fundacao_decomposto_como_no_motor_python():
     m = _metodo("codigoFund")
-    assert "T: 'tsb', TB: 'tcb', S: 'sap'" in m
+    assert "T: 'tsb', TB: 'tcb', TE: 'tsb', TBE: 'tcb', S: 'sap'" in m
+    py = (TELA.parents[1] / "motor" / "tipificacao_lt.py").read_text(encoding="utf-8")
+    assert 'FT = {"T": "tsb", "TB": "tcb", "TE": "tsb", "TBE": "tcb", "S": "sap"}' in py
 
 
 def _bloco(marca):

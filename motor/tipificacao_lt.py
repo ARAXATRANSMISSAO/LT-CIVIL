@@ -16,7 +16,7 @@ import openpyxl
 
 ABA = "Tipif."
 GRUPOS = ("mastro", "estai", "autoportante")
-FT = {"T": "tsb", "TB": "tcb", "S": "sap"}
+FT = {"T": "tsb", "TB": "tcb", "TE": "tsb", "TBE": "tcb", "S": "sap"}   # TE/TBE: tubulão do estai (mesmos motores, só tração)
 
 
 def _norm(v):
