@@ -98,6 +98,18 @@ Ainda não feito: armadura longitudinal do fuste (N1) pela envoltória resistent
 | E11 | Tirante injetado: só em rocha, como a planilha `TIRANTE EM ROCHA` (aderência nata × rocha e cone de rocha), ou também em solo (bulbo, NBR 5629, sem planilha nem fonte)? | ✅ 23/12: **só em rocha** |
 | E12 | Estai com cargas V, T, L (E2): para que entra o ângulo digitado (E1)? Só na inclinação do tirante/tubulão (eixo da barra e comprimento na rocha) ou também em alguma verificação? | ✅ 23/12: **informativo** (não entra nas verificações) |
 
+**Tirante injetado em rocha** — planilha `00-CCCC-TIRANTE EM ROCHA - RXX.xlsx`; análise em 10-tirante-rocha.md
+
+| # | Pergunta | Tipo |
+|---|---|---|
+| TI1 | A planilha recebe uma só carga T; chegam V, T e L (E2). Tração no tirante = √(V² + T² + L²)? | [trava] |
+| TI2 | FS em comprimento (planilha: Lr/lad, Lr/lb, Lr/lan) ou em força (como o bloco, 17/12)? Só o cone individual muda: 1,97 → 3,88 | [trava] |
+| TI3 | A planilha calcula com a GEWI 25 fixa (I8 = U41) e escolhe outra barra (J8 = INCO LT33AI). Calcular com a barra escolhida do catálogo? | [muda número] |
+| TI4 | Volume de rocha: cone com tg α no lugar de tg² α (só igual a 45°; VIb: 22,1 × 17,3 m³, contra a segurança) e 1º termo em m⁵. Corrigir para π/3·Lr³·tg² α? | [muda número] |
+| TI5 | α do cone pela tabela de rochas (45/38/30°, como a planilha do tirante) — vale também para o bloco (R17)? | [muda número] |
+| TI6 | FS mínimo 1,5 em todas (aba de parâmetros) ou > 1 no volume e no cisalhamento do maciço (D61, D69)? | [detalhe] |
+| TI7 | Sempre um tirante por fundação de estai? | [detalhe] |
+
 ## 7. Viga L (estai) — ver 04-viga-l.md §5 (19 dúvidas)
 
 As que travam o motor:
