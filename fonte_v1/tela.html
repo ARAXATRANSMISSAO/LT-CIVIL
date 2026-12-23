@@ -1286,6 +1286,21 @@ button[style*="background: var(--ax-primaria);"]{
       </div>
 
       <div class="res-col" style="flex:10 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px">
+        <sc-if value="{{ tem3d }}">
+          <section class="ax-v3d" style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--ax-borda)">
+              <span style="font:600 13px 'Inter',sans-serif">Vista 3D · {{ v3dNome }}</span>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:2px">{{ v3dRot }}</span><sc-for list="{{ v3dChips }}" as="c"><button sc-camel-on-click="{{ c.onClick }}" style="height:26px;min-width:34px;padding:0 9px;border-radius:7px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.c }};font:600 11.5px 'JetBrains Mono',monospace">{{ c.t }}</button></sc-for></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14px 18px">
+              <div style="flex:1 1 320px;display:flex;justify-content:center">{{ v3dSvg }}</div>
+              <div style="flex:0 1 180px;display:flex;flex-direction:column;gap:2px">
+                <sc-for list="{{ v3dLeg }}" as="l"><div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--ax-borda)"><span style="font:400 12px 'Inter',sans-serif;color:var(--ax-texto2)">{{ l.k }}</span><span style="font:600 12.5px 'JetBrains Mono',monospace">{{ l.v }}</span></div></sc-for>
+                <span style="margin-top:6px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3)">Ilustração com as medidas digitadas. Arraste para girar; duplo clique volta à vista inicial.</span>
+              </div>
+            </div>
+          </section>
+        </sc-if>
         <sc-if value="{{ noRun }}">
           <div style="border:1px dashed var(--ax-borda-forte);border-radius:8px;padding:48px 28px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
             <div style="font:600 15px 'Inter',sans-serif">Nenhum cálculo para esta torre ainda</div>
@@ -2653,22 +2668,26 @@ class Component extends DCLogic {
     const ink = '#1d1f21', mute = '#6b6f74', aco = 'oklch(0.45 0.12 245)', rocha = '#dedbd3';
     const fissuras = [];
     for (let i = 0; i < 9; i++) {
-      const y = -(i + 0.6) * (-zc + 2 * fs) / 9, x0 = xmin + ((i * 0.37) % 1) * W * 0.35, x1 = xmax - ((i * 0.53) % 1) * W * 0.3;
+      const y = zb - (i + 0.6) * (zb - zc + 2 * fs) / 9, x0 = xmin + ((i * 0.37) % 1) * W * 0.35, x1 = xmax - ((i * 0.53) % 1) * W * 0.3;
       [[x0, x0 + W * 0.09], [x1 - W * 0.1, x1]].forEach(([p, q], j) => fissuras.push(h('path', { key: 'f' + i + j, d: 'M' + p + ' ' + Y(y) + ' l' + (q - p) / 3 + ' ' + fs * 0.35 + ' l' + (q - p) / 3 + ' ' + (-fs * 0.5) + ' l' + (q - p) / 3 + ' ' + fs * 0.25, fill: 'none', stroke: '#8a8e93', strokeWidth: 0.9, vectorEffect: ns })));
     }
     const fuste = [[-a / 2, zb], [a / 2, zb], [a / 2 + dx(G), G], [-a / 2 + dx(G), G]];
     const els = [
-      h('rect', { key: 'rocha', x: xmin, y: Y(0), width: W, height: H - Y(0), fill: rocha }),
+      h('rect', { key: 'rocha', x: xmin, y: Y(zb), width: W, height: H + fs * 3.2 - Y(zb), fill: rocha }),
+      h('rect', { key: 'solo', x: xmin, y: Y(0), width: W, height: Y(zb) - Y(0), fill: '#ebe6dc' }),
+      h('line', { key: 'topoRocha', x1: xmin, y1: Y(zb), x2: xmax, y2: Y(zb), stroke: '#8a8e93', strokeWidth: 1, strokeDasharray: '6 4', vectorEffect: ns }),
       ...fissuras,
       // furos com nata (abaixo do bloco) e chumbadores (do topo do bloco, menos o cobrimento, até a ponta)
       ...xs.map((x, i) => h('rect', { key: 'fu' + i, x: x - Df / 2, y: Y(zf), width: Df, height: Lb, fill: 'rgba(29,31,33,.08)', stroke: mute, strokeWidth: 0.8, strokeDasharray: '4 3', vectorEffect: ns })),
       h('rect', { key: 'bloco', x: -A / 2, y: Y(zb), width: A, height: La, fill: '#fafaf7', stroke: ink, strokeWidth: 1.5, vectorEffect: ns }),
       h('polygon', { key: 'fuste', points: fuste.map(p => p[0] + ',' + Y(p[1])).join(' '), fill: '#fafaf7', stroke: ink, strokeWidth: 1.5, vectorEffect: ns }),
       h('line', { key: 'junta', x1: -a / 2, y1: Y(zb), x2: a / 2, y2: Y(zb), stroke: '#fafaf7', strokeWidth: 2.4, vectorEffect: ns }),
-      ...xs.map((x, i) => h('line', { key: 'ch' + i, x1: x, y1: Y(zb - cob), x2: x, y2: Y(zc), stroke: aco, strokeWidth: Math.max(phi, fs * 0.16), strokeLinecap: 'round' })),
+      ...xs.map((x, i) => { const yt = zb - 50, gk = Math.min(A * 0.15, 350) * (x > 1 ? -1 : 1);
+        return h('path', { key: 'ch' + i, d: 'M' + x + ' ' + Y(zc) + ' L' + x + ' ' + Y(yt) + ' L' + (x + gk) + ' ' + Y(yt), fill: 'none', stroke: aco, strokeWidth: Math.max(phi, fs * 0.16), strokeLinecap: 'round', strokeLinejoin: 'round' }); }),
       h('line', { key: 'ter', x1: xmin, y1: Y(0), x2: xmax, y2: Y(0), stroke: '#8a6d45', strokeWidth: 2, vectorEffect: ns }),
       txt('tt', xmax - fs * 0.4, Y(0) - fs * 0.45, 'Terreno', { textAnchor: 'end', fill: '#7a5d35', stroke: '#fffefb' }),
       txt('tr', xmax - fs * 0.4, Y(zc) + fs * 1.4, 'Rocha ' + nome, { textAnchor: 'end', fill: '#5d6166', fontWeight: 600 }),
+      txt('tsc', xmax - fs * 0.4, Y(zb) - fs * 0.5, 'solo compactado', { textAnchor: 'end', fill: '#7a5d35' }),
       ...nivel('gmax', G, -A / 2 - 0.4 * fs, xmax, 'G máx = ' + this.fmt(G / 1000, 2) + ' m'),
       ...(Gmin > 0 && Gmin < G - 1 ? nivel('gmin', Gmin, -A / 2 - 0.4 * fs, xmax, 'G mín = ' + this.fmt(Gmin / 1000, 2) + ' m') : []),
       txt('tch', xs[xs.length - 1] + Df / 2 + fs * 0.5, Y(zf - Lb / 2), n + ' chumbadores Ø' + this.fmt(phi, phi % 1 ? 1 : 0), { fill: aco, fontWeight: 600 }),
@@ -2706,6 +2725,119 @@ class Component extends DCLogic {
       ...cota('cL1', -L1 / 2, L1 / 2, -A / 2 - fs * 1.1, 'L1 = ' + this.fmt(L1 / 1000, 2) + ' m'),
       txt('ta', 0, a / 2 - fs * 0.5, 'a = ' + this.fmt(a / 1000, 2) + ' m', { fontWeight: 600 }),
       txt('tn', 0, A / 2 + fs * 3.9, n + ' furos Ø' + this.fmt(Df, 0) + ' mm · chumbador Ø' + this.fmt(phi, phi % 1 ? 1 : 0), { fill: aco, fontWeight: 600 })]);
+  }
+  // ---------- vista 3D da fundação (isométrica, só ilustrativa) ----------
+  // Sólidos como "lofts" entre dois anéis horizontais (mesmo nº de vértices): caixa, cilindro, tronco e fuste inclinado.
+  // Passos: enterrado (abaixo do terreno) → solo translúcido (topo e faces da frente) → parte acima do terreno → stub.
+  v3dSolidos(ft, g, tg) {
+    const anel = (n, r, quad) => Array.from({ length: n }, (_, i) => quad ? [[-1, -1], [1, -1], [1, 1], [-1, 1]][i].map(v => v * r) : [r * Math.cos(2 * Math.PI * i / n), r * Math.sin(2 * Math.PI * i / n)]);
+    const loft = (b, z0, c0, t, z1, c1, cor) => ({ b, z0, c0, t, z1, c1, cor });
+    const C = 40, mid = (c0, c1, z0, z1, z) => [c0[0] + (c1[0] - c0[0]) * (z - z0) / (z1 - z0), c0[1] + (c1[1] - c0[1]) * (z - z0) / (z1 - z0)];
+    const fuste = (r, quad, zb, zt, cb, ct) => {          // corta no terreno
+      const n = quad ? 4 : C, R = anel(n, r, quad);
+      if (zt <= 0 || zb >= 0) return [[loft(R, zb, cb, R, zt, ct)], []];
+      const c0 = mid(cb, ct, zb, zt, 0);
+      return [[loft(R, zb, cb, R, 0, c0)], [loft(R, 0, c0, R, zt, ct)]];
+    };
+    const O = [0, 0], baixo = [], cima = [], hastes = [];
+    if (ft === 'tsb') {
+      const [b, c] = fuste(g.D / 2, false, -g.L, g.G, O, O); baixo.push(...b); cima.push(...c);
+    } else if (ft === 'tcb') {
+      const la = Math.max(0, (g.Db - g.D) / 2 * Math.tan(g.alfa * Math.PI / 180)), zr = -g.L + g.lb, zf = Math.min(zr + la, 0);
+      baixo.push(loft(anel(C, g.Db / 2), -g.L, O, anel(C, g.Db / 2), zr, O), loft(anel(C, g.Db / 2), zr, O, anel(C, g.D / 2), zf, O));
+      const [b, c] = fuste(g.D / 2, false, zf, g.G, O, O); baixo.push(...b); cima.push(...c);
+    } else if (ft === 'sap' || ft === 'ba') {
+      const top = [(g.G + g.Lf) * tg[0], (g.G + g.Lf) * tg[1]];
+      if (ft === 'sap') {
+        const zb = -(g.La + g.Lb + g.Lf);
+        baixo.push(loft(anel(4, g.A / 2, true), zb, O, anel(4, g.A / 2, true), zb + g.Lb, O), loft(anel(4, g.A / 2, true), zb + g.Lb, O, anel(4, g.a / 2, true), -g.Lf, O));
+      } else {
+        const zb = -(g.La + g.Lf), x0 = g.L1 / 2, m = Math.max(1, Math.round(g.n / 4)), lado = Array.from({ length: m }, (_, k) => -x0 + 2 * x0 * k / m);
+        [].concat(lado.map(t => [t, x0]), lado.map(t => [x0, -t]), lado.map(t => [-t, -x0]), lado.map(t => [-x0, t])).forEach(p => hastes.push([p[0], p[1], zb - g.Lb, -g.Lf - 0.05]));
+        baixo.push(loft(anel(4, g.A / 2, true), zb, O, anel(4, g.A / 2, true), -g.Lf, O));
+      }
+      const [b, c] = fuste(g.a / 2, true, -g.Lf, g.G, O, top); baixo.push(...b); cima.push(...c);
+    }
+    const all = baixo.concat(cima), topo = all[all.length - 1];
+    return { baixo, cima, hastes, topo: [topo.c1[0], topo.c1[1], topo.z1], fundo: Math.min(...all.map(s => s.z0)) - (hastes.length ? g.Lb : 0), larg: Math.max(...all.map(s => Math.max(...s.b.map(p => Math.hypot(p[0], p[1]))))) };
+  }
+  vista3D(ft, g, tgF, tg, rocha, azG, elG) {
+    const h = React.createElement, S = this.v3dSolidos(ft, g, tgF);
+    const az = (azG == null ? 38 : azG) * Math.PI / 180, el = (elG == null ? 27 : elG) * Math.PI / 180, ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
+    const rot = ([x, y, z]) => [x * ca - y * sa, x * sa + y * ca, z];                // (u, w, z): w para o fundo
+    const pr = p => { const [u, w, z] = rot(p); return [u, -z * ce - w * se]; };
+    const vis = n => { const [, nw, nz] = rot(n); return -nw * ce + nz * se; };
+    const luz = (() => { const l = [-0.5, -0.75, 0.9], m = Math.hypot(...l); return l.map(v => v / m); })();
+    const sub = (a, b) => a.map((v, i) => v - b[i]), cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const norm = v => { const m = Math.hypot(...v) || 1; return v.map(x => x / m); };
+    const tom = (rgb, n, a) => { const [u, w, z] = rot(n), k = 0.5 + 0.55 * Math.max(0, u * luz[0] + w * luz[1] + z * luz[2]); return 'rgba(' + rgb.map(c => Math.round(Math.min(255, c * k))).join(',') + ',' + (a == null ? 1 : a) + ')'; };
+    let key = 0;
+    const faces = (sol, rgb, alfa, contorno) => {
+      const out = [], n = sol.b.length, P0 = sol.b.map(p => [p[0] + sol.c0[0], p[1] + sol.c0[1], sol.z0]), P1 = sol.t.map(p => [p[0] + sol.c1[0], p[1] + sol.c1[1], sol.z1]);
+      const cen = [0, 1, 2].map(i => (P0.reduce((s, p) => s + p[i], 0) + P1.reduce((s, p) => s + p[i], 0)) / (2 * n));
+      const poly = (pts, borda) => {
+        let nn = norm(cruz(sub(pts[1], pts[0]), sub(pts[2], pts[0])));
+        const fc = [0, 1, 2].map(i => pts.reduce((s, p) => s + p[i], 0) / pts.length);
+        if (nn.reduce((s, v, i) => s + v * (fc[i] - cen[i]), 0) < 0) nn = nn.map(v => -v);
+        if (vis(nn) <= 1e-6) return;
+        const f = tom(rgb, nn, alfa);
+        out.push(h('polygon', { key: 'p' + key++, points: pts.map(p => pr(p).join(',')).join(' '), fill: f, stroke: borda ? contorno : f, strokeWidth: borda ? 1 : 0.6, strokeLinejoin: 'round', vectorEffect: 'non-scaling-stroke' }));
+      };
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; poly([P0[i], P0[j], P1[j], P1[i]], n <= 4); }
+      poly(P0.slice().reverse(), true); poly(P1, true);
+      return out;
+    };
+    const conc = [218, 224, 222], borda = 'rgba(20,32,30,.55)';
+    const R = Math.max(S.larg * 1.6 + 0.35, 1.1), disco = (z, n) => Array.from({ length: n }, (_, i) => [R * Math.cos(2 * Math.PI * i / n), R * Math.sin(2 * Math.PI * i / n), z]);
+    const plano = (key, z, rgb, a) => { const pts = disco(z, 64).map(pr); return h('polygon', { key, points: pts.map(p => p.join(',')).join(' '), fill: 'rgba(' + rgb.join(',') + ',' + a + ')', stroke: 'rgba(' + rgb.join(',') + ',.75)', strokeWidth: 1, strokeDasharray: '5 4', vectorEffect: 'non-scaling-stroke' }); };
+    // caixa do desenho que não muda ao girar: raio horizontal e faixa de cotas
+    const Rb = Math.max(R, Math.hypot(S.topo[0], S.topo[1]) + 1.1), zt = S.topo[2] + 1.2, zf = S.fundo - 0.2;
+    const x0 = -Rb * 1.05, W = Rb * 2.1, y0 = -zt * ce - Rb * se - Rb * 0.05, H = (zt - zf) * ce + 2 * Rb * se + Rb * 0.1;
+    // stub: do topo do fuste para cima, na inclinação das secantes
+    const d = norm([tg[0], tg[1], 1]), st0 = [S.topo[0] - d[0] * 0.25, S.topo[1] - d[1] * 0.25, S.topo[2] - d[2] * 0.25], st1 = [S.topo[0] + d[0] * 1.0, S.topo[1] + d[1] * 1.0, S.topo[2] + d[2] * 1.0];
+    const els = [
+      ...S.hastes.map((p, i) => { const a = pr([p[0], p[1], p[2]]), b = pr([p[0], p[1], p[3]]); return h('line', { key: 'h' + i, x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'rgb(58,110,170)', strokeWidth: 2.2, strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke' }); }),
+      ...S.baixo.flatMap(s => faces(s, conc, 1, borda)),
+      ...(rocha ? [plano('rocha', -g.Lf, [150, 156, 160], 0.22)] : []),
+      plano('terreno', 0, [196, 150, 96], 0.2),
+      ...S.cima.flatMap(s => faces(s, conc, 1, borda)),
+      (() => { const a = pr(st0), b = pr(st1); return h('line', { key: 'stub', x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'rgb(40,96,160)', strokeWidth: 4, strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke' }); })()];
+    return h('svg', { viewBox: x0 + ' ' + y0 + ' ' + W + ' ' + H, role: 'img', 'aria-label': 'Vista 3D da fundação', style: { width: '100%', maxWidth: 520, height: 'auto', maxHeight: 420, display: 'block' } }, els);
+  }
+  // vista 3D que gira: arraste na horizontal (azimute) e na vertical (inclinação); duplo clique volta à posição inicial
+  get Gira3D() {
+    if (this._Gira3D) return this._Gira3D;
+    const R = React;
+    this._Gira3D = function Gira3D(p) {
+      const [ang, setAng] = R.useState({ az: 38, el: 27 }), arr = R.useRef(null);
+      const desce = e => { arr.current = { x: e.clientX, y: e.clientY, a: ang }; e.currentTarget.setPointerCapture(e.pointerId); };
+      const move = e => { const a = arr.current; if (!a) return; setAng({ az: a.a.az - (e.clientX - a.x) * 0.5, el: Math.max(4, Math.min(75, a.a.el + (e.clientY - a.y) * 0.35)) }); };
+      const solta = () => { arr.current = null; };
+      return R.createElement('div', { onPointerDown: desce, onPointerMove: move, onPointerUp: solta, onPointerCancel: solta, onDoubleClick: () => setAng({ az: 38, el: 27 }),
+        title: 'Arraste para girar · duplo clique volta à vista inicial', style: { width: '100%', display: 'flex', justifyContent: 'center', cursor: arr.current ? 'grabbing' : 'grab', touchAction: 'none', userSelect: 'none' } }, p.desenhar(ang.az, ang.el));
+    };
+    return this._Gira3D;
+  }
+  vista3dVals() {
+    const ft = this.ft(), T = this.torre(), F = this.fundAtual(), tip = this.tipFund(), n = v => this.num(v), f = this.fmt.bind(this);
+    if (!tip || ['tsb', 'tcb', 'sap', 'ba'].indexOf(ft) < 0) return { tem3d: false };
+    const nomes = ft === 'ba' ? (tip.rochas || []).map(r => String(r.nome)) : (tip.solos || []).map(s => String(s.nome));
+    const padrao = ft === 'ba' && !nomes.length;                       // sem rochas cadastradas: medidas padrão do bloco
+    if (!nomes.length && !padrao) return { tem3d: false };
+    if (padrao) nomes.push('');
+    const nome = nomes.indexOf(this.state.v3dSolo) >= 0 ? this.state.v3dSolo : nomes[0], i = nomes.indexOf(nome);
+    const tgS = [this.tgSec(T.stub.secante_alfa_transversal), this.tgSec(T.stub.secante_alfa_longitudinal)];
+    const tgF = ft === 'sap' || (ft === 'ba' && this.baDe(F).inclinado !== 'Não') ? tgS : [0, 0];   // fuste segue o stub na sapata e no bloco
+    let g, leg;
+    if (ft === 'tsb') { const x = this.geoDe(F, nome, tip.id); g = { D: n(x.diametro_m), L: n(x.comprimento_enterrado_m), G: n(x.afloramento_max_m) }; leg = [['D', g.D], ['L', g.L], ['G máx', g.G]]; }
+    else if (ft === 'tcb') { const x = this.geoTB(F, nome, tip.id, i); g = { D: n(x.diametro_m), Db: n(x.diametro_base_m), L: n(x.comprimento_enterrado_m), lb: n(x.altura_rodape_m), alfa: n(x.angulo_base_graus), G: n(x.afloramento_max_m) }; leg = [['Df', g.D], ['Db', g.Db], ['L', g.L], ['G máx', g.G]]; }
+    else if (ft === 'sap') { const x = this.sapSolo(F, tip.id, nome); g = { A: n(x.A), a: n(x.a), La: n(x.La), Lb: n(x.Lb), Lf: n(x.Lf), G: n(x.gmax) }; leg = [['A', g.A], ['a', g.a], ['La + Lb', g.La + g.Lb], ['Lf', g.Lf], ['G máx', g.G]]; }
+    else { const x = this.baRocha(F, tip.id, nome); g = { A: n(x.A), a: n(x.a), La: n(x.La), Lb: n(x.Lb), Lf: n(x.lfmax), G: n(x.gmax), L1: n(x.L1), n: n(x.n) }; leg = [['A', g.A], ['a', g.a], ['La', g.La], ['Lb', g.Lb], ['Lf máx', g.Lf]]; }
+    if (Object.keys(g).some(k => !isFinite(g[k]))) return { tem3d: false };
+    let svg = null; try { this.vista3D(ft, g, tgF, tgS, ft === 'ba'); svg = React.createElement(this.Gira3D, { key: ft + '|' + nome, desenhar: (az, el) => this.vista3D(ft, g, tgF, tgS, ft === 'ba', az, el) }); } catch (e) { svg = null; }
+    return { tem3d: !!svg, v3dSvg: svg, v3dRot: ft === 'ba' ? 'ROCHA' : 'SOLO', v3dNome: padrao ? 'medidas padrão (cadastre as rochas em Solos típicos)' : (ft === 'ba' ? 'rocha ' : 'solo ') + nome,
+      v3dChips: (padrao ? [] : nomes).map(k => ({ t: k, onClick: () => this.setState({ v3dSolo: k }), bg: k === nome ? 'var(--ax-primaria)' : 'var(--ax-card)', c: k === nome ? '#fff' : 'var(--ax-texto)', bd: k === nome ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)' })),
+      v3dLeg: leg.map(([k, v]) => ({ k, v: f(v, 2) + ' m' })) };
   }
   // ---------- planta: seção do fuste com armadura N1 (360°) e estribo N2 ----------
   // o = { quad, dim (mm), cob (mm), phiL (mm), n, esp (cm), phiT (mm), espT (cm), stub: [[x1,y1,x2,y2,cor]], dimNome }
@@ -4316,27 +4448,38 @@ class Component extends DCLogic {
       const ln = (key, a, b, o) => h('line', Object.assign({ key, x1: a[0], y1: a[1], x2: b[0], y2: b[1], vectorEffect: ns }, o));
       const txt = (key, x, y, s, o) => h('text', Object.assign({ key, x, y, fontSize: fs, fill: mute, fontFamily: "'IBM Plex Sans', 'Inter', sans-serif", paintOrder: 'stroke', stroke: '#fffefb', strokeWidth: fs * 0.3, strokeLinejoin: 'round' }, o || {}), s);
       const t = fs * 0.3, tick = (key, p) => ln(key, [p[0] - t, p[1] + t], [p[0] + t, p[1] - t], { stroke: mute, strokeWidth: 1.2 });
-      const cota = (key, a, b, s, cor, lado) => {                // cota alinhada de a a b, deslocada para o lado (normal)
+      // etiqueta: texto horizontal sobre um fundo na cor do painel, para não cruzar linhas
+      const tag = (key, x, y, s, cor, al) => { const wt = s.length * fs * 0.56 + fs * 0.9, x0 = al === 'start' ? x : al === 'end' ? x - wt : x - wt / 2;
+        return [h('rect', { key: key + 'r', x: x0, y: y - fs * 0.8, width: wt, height: fs * 1.6, rx: fs * 0.35, fill: '#fffefb', stroke: cor, strokeOpacity: 0.35, strokeWidth: 0.8, vectorEffect: ns }),
+          h('text', { key: key + 't', x: x0 + wt / 2, y: y + fs * 0.36, fontSize: fs, fill: cor, fontWeight: 600, textAnchor: 'middle', fontFamily: "'IBM Plex Sans', 'Inter', sans-serif" }, s)]; };
+      const cota = (key, a, b, s, cor, lado, pos) => {                // cota alinhada de a a b, deslocada para o lado (normal)
         const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, nx = -dy / d * lado, ny = dx / d * lado, a2 = [a[0] + nx, a[1] + ny], b2 = [b[0] + nx, b[1] + ny];
-        const ang = Math.atan2(dy, dx) * 180 / Math.PI, rot = ang > 90 || ang < -90 ? ang + 180 : ang, mx = (a2[0] + b2[0]) / 2, my = (a2[1] + b2[1]) / 2, off = fs * 0.45 * Math.sign(lado || 1);
-        return [ln(key + 'e1', a, [a2[0] + nx * 0.15, a2[1] + ny * 0.15], { stroke: lin, strokeWidth: 0.6, strokeDasharray: '3 3' }),
-          ln(key + 'e2', b, [b2[0] + nx * 0.15, b2[1] + ny * 0.15], { stroke: lin, strokeWidth: 0.6, strokeDasharray: '3 3' }),
-          ln(key + 'l', a2, b2, { stroke: cor, strokeWidth: 1.3 }), tick(key + 'a', a2), tick(key + 'b', b2),
-          txt(key + 't', mx + nx / Math.abs(lado || 1) * off, my + ny / Math.abs(lado || 1) * off + fs * 0.35, s, { textAnchor: 'middle', fill: cor, fontWeight: 600, transform: 'rotate(' + rot + ' ' + (mx + nx / Math.abs(lado || 1) * off) + ' ' + (my + ny / Math.abs(lado || 1) * off) + ')' })];
+        const mx = (a2[0] + b2[0]) / 2, my = (a2[1] + b2[1]) / 2, ux = nx / Math.abs(lado), uy = ny / Math.abs(lado);
+        const lp = pos || [mx + ux * fs * 1.2, my + uy * fs * 1.2, Math.abs(ux) > 0.8 ? (ux > 0 ? 'start' : 'end') : 'middle'];
+        return [ln(key + 'e1', a, [a2[0] + ux * fs * 0.5, a2[1] + uy * fs * 0.5], { stroke: lin, strokeWidth: 0.6, strokeDasharray: '3 3' }),
+          ln(key + 'e2', b, [b2[0] + ux * fs * 0.5, b2[1] + uy * fs * 0.5], { stroke: lin, strokeWidth: 0.6, strokeDasharray: '3 3' }),
+          ln(key + 'l', a2, b2, { stroke: cor, strokeWidth: 1.4 }), tick(key + 'a', a2), tick(key + 'b', b2), ...tag(key + 'g', lp[0], lp[1], s, cor, lp[2])];
       };
       const n = v => (sc ? f(v, 2) : '—'), c0 = P(0, 0), c1 = P(et, el), base = L(0, 0), topo = L(et, el);
-      const xmin = -6 * fs, xmax = et + w + 8.5 * fs, ymin = -(el + w) - 3.2 * fs, ymax = 5 * fs;
-      return h('svg', { viewBox: xmin + ' ' + ymin + ' ' + (xmax - xmin) + ' ' + (ymax - ymin), role: 'img', 'aria-label': 'Planta da cantoneira do stub no contato com o concreto e no topo', style: { width: 380, maxWidth: '100%', height: 'auto', display: 'block', flex: 'none' } }, [
+      const dd0 = Math.hypot(et, el) || 1, oL = Math.max(1.8 * fs, w * Math.abs(et) / dd0 + 1.2 * fs);
+      const xmin = Math.min(-11 * fs, -el / dd0 * (oL + 1.4 * fs) - 10 * fs), xmax = et + w + 13 * fs, ymin = Math.min(-(el + w) - 4 * fs, -et / dd0 * (oL + 1.4 * fs) - el / 2 - 2 * fs), ymax = 7 * fs;
+      // E real: cota paralela à diagonal, do lado de cima/esquerda; etiqueta no meio, mais afastada
+      const dd = Math.hypot(et, el) || 1, nrx = -el / dd, nry = -et / dd, off = oL + 1.4 * fs;
+      return h('svg', { viewBox: xmin + ' ' + ymin + ' ' + (xmax - xmin) + ' ' + (ymax - ymin), role: 'img', 'aria-label': 'Planta da cantoneira do stub no contato com o concreto e no topo', style: { width: 420, maxWidth: '100%', height: 'auto', display: 'block', flex: 'none' } }, [
         // faixa varrida pela cantoneira entre as duas posições
         poly('var1', [base[1], topo[1], topo[0], base[0]], { fill: 'oklch(0.5 0.12 245 / 0.08)', stroke: 'none' }),
         poly('var2', [base[5], topo[5], topo[0], base[0]], { fill: 'oklch(0.5 0.12 245 / 0.08)', stroke: 'none' }),
-        ...[0, 1, 5].map(k => ln('g' + k, base[k], topo[k], { stroke: A, strokeWidth: 0.9 })),
-        poly('Lb', base, { fill: '#fafaf7', stroke: ink, strokeWidth: 1.5 }),
-        poly('Lt', topo, { fill: 'none', stroke: ink, strokeWidth: 1.5, strokeDasharray: '5 3' }),
-        txt('tb', c0[0], c0[1] + fs * 1.5, 'contato com o concreto', { fill: ink }),
-        txt('tt', c1[0] + w + fs * 0.6, c1[1] - w + fs * 0.4, 'topo do stub', { fill: ink }),
-        ...cota('er', c0, c1, 'E real ' + n(er), A, -2.6 * fs),
-        ...cota('et', c0, [c1[0], c0[1]], 'E transversal ' + n(et), V, 2.4 * fs),
+        ...[0, 1, 5].map(k => ln('g' + k, base[k], topo[k], { stroke: A, strokeWidth: 0.8, strokeDasharray: '6 3' })),
+        poly('Lt', topo, { fill: 'oklch(0.5 0.12 245 / 0.08)', stroke: A, strokeWidth: 1.6 }),
+        poly('Lb', base, { fill: '#fafaf7', stroke: ink, strokeWidth: 1.6 }),
+        ...tag('tb', c0[0] + w / 2, c0[1] + fs * 1.6, 'contato com o concreto', ink),
+        ...tag('tt', c1[0] + w + fs * 0.8, c1[1] - w * 0.55, 'topo do stub', A, 'start'),
+        ln('erl', [c0[0] + nrx * oL, c0[1] + nry * oL], [c1[0] + nrx * oL, c1[1] + nry * oL], { stroke: A, strokeWidth: 1.4 }),
+        ln('ere1', c0, [c0[0] + nrx * (oL + 0.5 * fs), c0[1] + nry * (oL + 0.5 * fs)], { stroke: lin, strokeWidth: 0.6, strokeDasharray: '3 3' }),
+        ln('ere2', c1, [c1[0] + nrx * (oL + 0.5 * fs), c1[1] + nry * (oL + 0.5 * fs)], { stroke: lin, strokeWidth: 0.6, strokeDasharray: '3 3' }),
+        tick('era', [c0[0] + nrx * oL, c0[1] + nry * oL]), tick('erb', [c1[0] + nrx * oL, c1[1] + nry * oL]),
+        ...tag('erg', (c0[0] + c1[0]) / 2 + nrx * off, (c0[1] + c1[1]) / 2 + nry * off, 'E real ' + n(er), A, 'end'),
+        ...cota('et', c0, [c1[0], c0[1]], 'E transversal ' + n(et), V, 3.6 * fs),
         ...cota('el', [c1[0] + w, c0[1]], [c1[0] + w, c1[1]], 'E long. ' + n(el), V, 2.4 * fs),
         ...cota('w', [c1[0], c1[1] - w], [c1[0] + w, c1[1] - w], 'aba ' + f(w, 0), mute, -1.6 * fs)]);
     })();
@@ -4574,6 +4717,7 @@ class Component extends DCLogic {
       nivTipos: (s.dimNivel || 'tipos') === 'tipos', nivFund: s.dimNivel === 'fundacao', nivAutor: s.dimNivel === 'autor',
       nivTiposSub: T.tipoEstrutura === 'estaiada' ? 'Estrutura estaiada · ' + T.nome + ' · viga L e tubulões do estai (só tração, método novo, validar); mastro e tirante a implementar' : 'Estrutura autoportante · ' + T.nome + ' · clique na fundação para ver os autores e dimensionar',
       fundNome: this.MOTORES[this.ft()].nome,
+      ...(s.dimNivel === 'fundacao' ? this.vista3dVals() : { tem3d: false }),
       irTipos: () => this.setState({ dimNivel: 'tipos' }), irFund: () => this.setState({ dimNivel: 'fundacao', aba: 'autores' }),
       tiposPendentes: (T.tipoEstrutura === 'estaiada'
         ? ['Mastro · Tubulão com base', 'Mastro · Sapata para mastro', 'Mastro · Bloco ancorado', 'Estai · Tirante']
