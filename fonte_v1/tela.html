@@ -703,6 +703,8 @@ button[style*="background: var(--ax-primaria);"]{
 .ax-esqs .e{stroke:var(--ax-texto3);stroke-width:.8;stroke-dasharray:2 2}
 .ax-esqs .t{fill:var(--ax-texto);font:600 13px 'Inter',sans-serif;paint-order:stroke;stroke:var(--ax-card);stroke-width:3px}
 .ax-esqs .s{fill:var(--ax-texto3);font:400 11px 'Inter',sans-serif}
+.ax-v3d-plano{display:flex;align-items:center;gap:8px;padding:5px 0;font:500 12px 'Inter',sans-serif;color:var(--ax-texto2)}
+.ax-v3d-plano i{flex:none;width:26px;height:12px;border-radius:50%;border:1.5px dashed}
 .ax-esqs .tc{fill:var(--ax-texto3);font:italic 600 12px 'Inter',sans-serif;paint-order:stroke;stroke:var(--ax-card);stroke-width:3px}
 .ax-esqs .sa{fill:#3E8EDB;font:500 11px 'Inter',sans-serif}
 .ax-esq-leg{margin:4px 0 0;font:400 11px/1.5 'Inter',sans-serif;color:var(--ax-texto3);text-wrap:pretty}
@@ -1338,6 +1340,7 @@ button[style*="background: var(--ax-primaria);"]{
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14px 18px">
               <div style="flex:1 1 320px;display:flex;justify-content:center">{{ v3dSvg }}</div>
               <div style="flex:0 1 180px;display:flex;flex-direction:column;gap:2px">
+                <sc-for list="{{ v3dPlanos }}" as="pl"><div class="ax-v3d-plano"><i style="background:{{ pl.bg }};border-color:{{ pl.bd }}"></i>{{ pl.t }}</div></sc-for>
                 <sc-for list="{{ v3dLeg }}" as="l"><div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--ax-borda)"><span style="font:400 12px 'Inter',sans-serif;color:var(--ax-texto2)">{{ l.k }}</span><span style="font:600 12.5px 'JetBrains Mono',monospace">{{ l.v }}</span></div></sc-for>
                 <span style="margin-top:6px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3)">Ilustração com as medidas digitadas. Arraste para girar; duplo clique volta à vista inicial.</span>
               </div>
@@ -2950,7 +2953,8 @@ class Component extends DCLogic {
     let svg = null; try { this.vista3D(ft, g, tgF, tgS, ft === 'ba'); svg = React.createElement(this.Gira3D, { key: ft + '|' + nome, desenhar: (az, el) => this.vista3D(ft, g, tgF, tgS, ft === 'ba', az, el) }); } catch (e) { svg = null; }
     return { tem3d: !!svg, v3dSvg: svg, v3dRot: ft === 'ba' ? 'ROCHA' : 'SOLO', v3dNome: padrao ? 'medidas padrão (cadastre as rochas em Solos típicos)' : (ft === 'ba' ? 'rocha ' : 'solo ') + nome,
       v3dChips: (padrao ? [] : nomes).map(k => ({ t: k, onClick: () => this.setState({ v3dSolo: k }), bg: k === nome ? 'var(--ax-primaria)' : 'var(--ax-card)', c: k === nome ? '#fff' : 'var(--ax-texto)', bd: k === nome ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)' })),
-      v3dLeg: leg.map(([k, v]) => ({ k, v: f(v, 2) + ' m' })) };
+      v3dLeg: leg.map(([k, v]) => ({ k, v: f(v, 2) + ' m' })),
+      v3dPlanos: [{ t: 'Nível do terreno', bg: 'rgba(196,150,96,.2)', bd: 'rgba(196,150,96,.85)' }].concat(ft === 'ba' ? [{ t: 'Topo da rocha', bg: 'rgba(150,156,160,.22)', bd: 'rgba(150,156,160,.85)' }] : []) };
   }
   // ---------- planta: seção do fuste com armadura N1 (360°) e estribo N2 ----------
   // o = { quad, dim (mm), cob (mm), phiL (mm), n, esp (cm), phiT (mm), espT (cm), stub: [[x1,y1,x2,y2,cor]], dimNome }
@@ -4735,7 +4739,7 @@ class Component extends DCLogic {
     const DESC_SAP = { A: 'Lado da base', a: 'Lado do fuste', La: 'Altura do talude', Lb: 'Altura da borda', Lf: 'Altura do fuste' };
     const DESC_H = { 'σadm': 'Tensão admissível', 'γsc': 'γ do solo-cimento', 'Ø base': 'Barra da base', 'Ø fuste': 'Barra do fuste', '+ barras base': 'Barras extras na base',
       'A': 'Lado do bloco', 'a': 'Lado do fuste', 'G mín': 'Afloramento mín.', 'G máx': 'Afloramento máx.', 'Lf mín': 'Fuste no reaterro mín.', 'Lf máx': 'Fuste no reaterro máx.', 'La': 'Altura do bloco',
-      'Lb': 'Chumbador na rocha', 'L1': 'Quadrado dos furos', 'Ø furo': 'Diâmetro do furo', 'Ø chumb.': 'Diâmetro do chumbador', 'Nº furos': 'Número de furos', 'μ': 'Atrito rocha × concreto',
+      'Lb': 'Chumbador na rocha', 'L1': 'Quadrado dos furos', 'Ø furo': 'Diâmetro do furo', 'Ø chumb.': 'Diâmetro do chumbador', 'Nº furos': 'Número de furos', 'μ': 'Atrito rocha × concreto', 'Chumb./furo': 'Chumbadores por furo',
       'H': 'Profundidade', 'Solo-cim.': 'Solo-cimento' };
     const gtNomes = !tipF ? [] : !ehNv ? solosF.map(so => String(so.nome)) : (extraGrids[0] ? extraGrids[0].rows.map(r => String(r.nome)) : []);
     const gtGrupos = [];
@@ -4743,7 +4747,7 @@ class Component extends DCLogic {
       linhas: geoKeys.map(([k, l], j) => ({ rot: (isSap && DESC_SAP[k]) || DESC[k] || l, sig: ({ 'L enterr.': 'L', 'G mín': 'G', 'G máx': 'G', 'α (°)': 'α °' })[l] || l, cells: geoRows.map(r => r.cells[j]) })),
       botoes: (isTCB ? [{ label: 'σadm medida em', items: profChips }] : []).concat(!isSap ? [{ label: 'Calcular', items: calcChips }] : []),
       nota: isTCB ? 'La (alargamento) e Lf (fuste reto) são calculados pelo motor. σadm: padrão L do fuste em todos os solos (a planilha de referência usa L total no solo I).' : '' });
-    extraGrids.forEach(xg => gtGrupos.push({ t: xg.titulo, u: xg.unid, linhas: xg.head.map((h, j) => ({ rot: DESC_H[h] || h, sig: ({ 'G mín': 'G', 'G máx': 'G', 'Lf mín': 'Lf', 'Lf máx': 'Lf', 'Ø furo': 'mm', 'Ø chumb.': 'mm', 'Nº furos': '', 'Solo-cim.': 'm', '+ barras base': '', 'Ø base': 'mm', 'Ø fuste': 'mm' })[h] != null ? ({ 'G mín': 'G', 'G máx': 'G', 'Lf mín': 'Lf', 'Lf máx': 'Lf', 'Ø furo': 'mm', 'Ø chumb.': 'mm', 'Nº furos': '', 'Solo-cim.': 'm', '+ barras base': '', 'Ø base': 'mm', 'Ø fuste': 'mm' })[h] : h, cells: xg.rows.map(r => r.cells[j]) })), botoes: xg.chips || [], nota: xg.nota }));
+    extraGrids.forEach(xg => gtGrupos.push({ t: xg.titulo, u: xg.unid, linhas: xg.head.map((h, j) => ({ rot: DESC_H[h] || h, sig: ({ 'G mín': 'G', 'G máx': 'G', 'Lf mín': 'Lf', 'Lf máx': 'Lf', 'Ø furo': 'mm', 'Ø chumb.': 'mm', 'Nº furos': '', 'Chumb./furo': '', 'Solo-cim.': 'm', '+ barras base': '', 'Ø base': 'mm', 'Ø fuste': 'mm' })[h] != null ? ({ 'G mín': 'G', 'G máx': 'G', 'Lf mín': 'Lf', 'Lf máx': 'Lf', 'Ø furo': 'mm', 'Ø chumb.': 'mm', 'Nº furos': '', 'Chumb./furo': '', 'Solo-cim.': 'm', '+ barras base': '', 'Ø base': 'mm', 'Ø fuste': 'mm' })[h] : h, cells: xg.rows.map(r => r.cells[j]) })), botoes: xg.chips || [], nota: xg.nota }));
     const nomeV3d = gtNomes.indexOf(s.v3dSolo) >= 0 ? s.v3dSolo : gtNomes[0];
     const corCol = nm => nm === nomeV3d ? 'var(--ax-primaria-suave)' : 'transparent';
     const limpa = (x, nm) => { let u = String(x == null ? '' : x); if (nm != null && u.indexOf(nm) === 0) u = u.slice(nm.length).replace(/^\s*·?\s*/, ''); return u === '✓' ? 'Sim' : u === '—' ? 'Não' : u; };
