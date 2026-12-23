@@ -683,6 +683,13 @@ button[style*="background: var(--ax-primaria);"]{
 .app-main .ax-gt-cel input:focus{outline:none;border-color:var(--ax-primaria)!important;background:var(--ax-card);box-shadow:0 0 0 3px var(--ax-primaria-suave)}
 .ax-gt-cel button{height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--ax-borda-forte);font:500 11.5px 'JetBrains Mono',monospace;white-space:nowrap}
 .ax-gt-nota{padding:8px 14px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3);border-top:1px dashed var(--ax-borda);text-wrap:pretty}
+.ax-info{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:7px;border-radius:50%;border:1px solid var(--ax-borda-forte);font:600 10px/1 'Inter',sans-serif;color:var(--ax-texto2);cursor:help;vertical-align:1px;text-transform:none;letter-spacing:0}
+.ax-info:hover{border-color:var(--ax-primaria);color:var(--ax-primaria-texto)}
+.ax-erro-box{padding:10px 12px;border-radius:8px;background:var(--ax-erro-suave);color:var(--ax-erro);font:500 12.5px/1.45 'Inter',sans-serif;display:flex;flex-direction:column;gap:8px}
+.ax-erro-l{display:flex;flex-wrap:wrap;gap:6px}
+.ax-erro-l button{height:28px;padding:0 10px;border-radius:14px;border:1px solid currentColor;background:transparent;color:inherit;font:500 12px 'Inter',sans-serif}
+.ax-erro-l button:hover{background:var(--ax-card)}
+.ax-desatual{padding:10px 14px;border-radius:8px;border:1px solid var(--ax-atencao,#C98A1B);background:color-mix(in srgb,#E8A23A 14%,transparent);font:400 12.5px/1.45 'Inter',sans-serif;color:var(--ax-texto)}
 .ax-esqch{border-top:1px solid var(--ax-borda)}
 .ax-esqch>summary{padding:10px 14px;cursor:pointer;font:600 12.5px 'Inter',sans-serif;color:var(--ax-primaria-texto);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 .ax-esqch[open]>summary{border-bottom:1px dashed var(--ax-borda)}
@@ -1124,8 +1131,7 @@ button[style*="background: var(--ax-primaria);"]{
         <label class="ax-sel"><span>Solos da tipificação</span>{{ tipSelect }}<small style="color:{{ tipSubC }}">{{ tipSub }}</small></label>
         <label class="ax-sel"><span>Sistema de cargas</span>{{ sisSelect }}<small>{{ sisSub }}</small></label>
         <div class="ax-cmd-acoes">
-          <sc-if value="{{ fundAntiga }}"><button class="ax-cmd-otima" sc-camel-on-click="{{ onOtima }}" disabled="{{ otimaBtnDis }}" title="{{ otimaBtnDica }}">{{ otimaBtnT }}</button></sc-if>
-          <button class="ax-cmd-calc" sc-camel-on-click="{{ calcular }}" disabled="{{ calcDisabled }}" style="background:{{ calcBg }}">{{ calcLabel }}</button>
+          <button class="ax-cmd-calc" sc-camel-on-click="{{ calcular }}" disabled="{{ calcDisabled }}" title="{{ calcDica }}" style="background:{{ calcBg }}">{{ calcLabel }}</button>
         </div>
       </div>
       <div class="ax-cmd-l2">
@@ -1134,7 +1140,10 @@ button[style*="background: var(--ax-primaria);"]{
       </div>
     </div>
     <sc-if value="{{ hasErro }}">
-      <div style="padding:10px 12px;border-radius:5px;background:var(--ax-erro-suave);color:var(--ax-erro);font:500 12px/1.45 'JetBrains Mono',monospace;word-break:break-word">{{ erro }}</div>
+      <div class="ax-erro-box">
+        <sc-if value="{{ temErroItens }}"><b>Corrija antes de calcular (clique para ir ao campo):</b><div class="ax-erro-l"><sc-for list="{{ erroItens }}" as="ei"><button sc-camel-on-click="{{ ei.onClick }}" style="cursor:{{ ei.cur }}">{{ ei.t }}</button></sc-for></div></sc-if>
+        <sc-if value="{{ semErroItens }}">{{ erro }}</sc-if>
+      </div>
     </sc-if>
 
     <div style="display:flex;flex-direction:column;gap:20px">
@@ -1146,25 +1155,24 @@ button[style*="background: var(--ax-primaria);"]{
           <div style="overflow-x:auto"><div style="min-width:{{ gtMinW }}">
             <div class="ax-gt-cab" style="grid-template-columns:{{ gtCols }}">
               <span>{{ gtUnid }}</span>
-              <sc-for list="{{ gtHead }}" as="gh"><button sc-camel-on-click="{{ gh.onClick }}" title="Ver na vista 3D" style="background:{{ gh.bg }};box-shadow:{{ gh.sh }}">{{ gh.t }}</button></sc-for>
+              <sc-for list="{{ gtHead }}" as="gh"><button sc-camel-on-click="{{ gh.onClick }}" title="Ver na vista 3D" style="background:{{ gh.bg }};box-shadow:{{ gh.sh }};opacity:{{ gh.op }}">{{ gh.t }}</button></sc-for>
             </div>
             <sc-for list="{{ gtLinhas }}" as="gl">
-              <sc-if value="{{ gl.grp }}"><div class="ax-gt-grp">{{ gl.t }} <i class="ax-gt-u">{{ gl.u }}</i></div></sc-if>
+              <sc-if value="{{ gl.grp }}"><div class="ax-gt-grp">{{ gl.t }}<sc-if value="{{ gl.temNota }}"><span class="ax-info" title="{{ gl.nota }}">i</span></sc-if></div></sc-if>
               <sc-if value="{{ gl.inp }}">
                 <div class="ax-gt-lin" style="grid-template-columns:{{ gtCols }}">
                   <span class="ax-gt-rot">{{ gl.rot }} <u>{{ gl.sig }}</u></span>
-                  <sc-for list="{{ gl.cells }}" as="gc"><span class="ax-gt-cel" style="background:{{ gc.bg }}"><input inputmode="decimal" value="{{ gc.value }}" sc-camel-on-change="{{ gc.onChange }}"></span></sc-for>
+                  <sc-for list="{{ gl.cells }}" as="gc"><span class="ax-gt-cel" style="background:{{ gc.bg }};opacity:{{ gc.op }}"><input inputmode="decimal" value="{{ gc.value }}" sc-camel-on-change="{{ gc.onChange }}" data-k="{{ gc.k }}" data-n="{{ gc.n }}"></span></sc-for>
                 </div>
               </sc-if>
               <sc-if value="{{ gl.btn }}">
                 <div class="ax-gt-lin" style="grid-template-columns:{{ gtCols }}">
-                  <span class="ax-gt-rot">{{ gl.rot }}</span>
-                  <sc-for list="{{ gl.items }}" as="pc"><span class="ax-gt-cel" style="background:{{ pc.cel }}"><button sc-camel-on-click="{{ pc.onClick }}" style="background:{{ pc.bg }};color:{{ pc.c }}">{{ pc.t }}</button></span></sc-for>
+                  <span class="ax-gt-rot">{{ gl.rot }}<sc-if value="{{ gl.temNota }}"><span class="ax-info" title="{{ gl.nota }}">i</span></sc-if></span>
+                  <sc-for list="{{ gl.items }}" as="pc"><span class="ax-gt-cel" style="background:{{ pc.cel }};opacity:{{ pc.op }}"><button sc-camel-on-click="{{ pc.onClick }}" style="background:{{ pc.bg }};color:{{ pc.c }}">{{ pc.t }}</button></span></sc-for>
                 </div>
               </sc-if>
             </sc-for>
           </div></div>
-          <sc-for list="{{ gtNotas }}" as="gn"><div class="ax-gt-nota">{{ gn }}</div></sc-for>
           <sc-if value="{{ temEsqCh }}">
           <details class="ax-esqch">
             <summary><b>Esquema das cotas</b> <i class="ax-mais-r">o que cada letra mede</i></summary>
@@ -1338,8 +1346,8 @@ button[style*="background: var(--ax-primaria);"]{
               <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:2px">{{ v3dRot }}</span><sc-for list="{{ v3dChips }}" as="c"><button sc-camel-on-click="{{ c.onClick }}" style="height:26px;min-width:34px;padding:0 9px;border-radius:7px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.c }};font:600 11.5px 'JetBrains Mono',monospace">{{ c.t }}</button></sc-for></div>
             </div>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14px 18px">
-              <div style="flex:1 1 320px;display:flex;justify-content:center">{{ v3dSvg }}</div>
-              <div style="flex:0 1 180px;display:flex;flex-direction:column;gap:2px">
+              <div style="flex:1 1 200px;display:flex;justify-content:center">{{ v3dSvg }}</div>
+              <div style="flex:0 0 150px;display:flex;flex-direction:column;gap:2px">
                 <sc-for list="{{ v3dPlanos }}" as="pl"><div class="ax-v3d-plano"><i style="background:{{ pl.bg }};border-color:{{ pl.bd }}"></i>{{ pl.t }}</div></sc-for>
                 <sc-for list="{{ v3dLeg }}" as="l"><div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--ax-borda)"><span style="font:400 12px 'Inter',sans-serif;color:var(--ax-texto2)">{{ l.k }}</span><span style="font:600 12.5px 'JetBrains Mono',monospace">{{ l.v }}</span></div></sc-for>
                 <span style="margin-top:6px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3)">Ilustração com as medidas digitadas. Arraste para girar; duplo clique volta à vista inicial.</span>
@@ -1373,6 +1381,9 @@ button[style*="background: var(--ax-primaria);"]{
               </sc-if>
             </div>
           </div>
+          <sc-if value="{{ entradaMudou }}">
+            <div class="ax-desatual"><b>Entradas alteradas depois deste cálculo.</b> Os resultados abaixo são do cálculo anterior: clique em Calcular para atualizar.</div>
+          </sc-if>
           <sc-if value="{{ hasErrosSolo }}">
             <div style="padding:10px 12px;border-radius:5px;background:var(--ax-erro-suave);color:var(--ax-erro);font:500 12px/1.5 'JetBrains Mono',monospace;display:flex;flex-direction:column;gap:2px">
               <sc-for list="{{ errosSolo }}" as="e"><span>{{ e }}</span></sc-for>
@@ -2217,7 +2228,7 @@ class Component extends DCLogic {
     const opc = v => (String(v == null ? '' : v).trim() === '' || isNaN(n(v)) ? null : n(v));
     const L = this.state.linhas.find(l => l.id === T.linhaId), sisNome = sis === 'ret' ? 'Retangulares' : 'Oblíquas';
     if (!tip) bad.push('estrutura sem tipificação');
-    const fim = e => { if (bad.length) e.__erro = 'Valores inválidos: ' + bad.slice(0, 6).join(', ') + (bad.length > 6 ? '…' : ''); return e; };
+    const fim = e => { e.__bad = bad; if (bad.length) e.__erro = 'Valores inválidos: ' + bad.slice(0, 6).join(', ') + (bad.length > 6 ? '…' : ''); return e; };
     const fck = chk(M.fck_mpa, 'fck') * 10, fyk = chk(M.fyk_mpa, 'fyk') * 10;
     const base = { nome_torre: T.nome, tipificacao: tip ? tip.nome : '', linha: L ? L.nome : '' };
     if (ft === 'ba') {
@@ -2273,7 +2284,7 @@ class Component extends DCLogic {
     if (ft === 'ba') {
       const B = this.baDe(F), ro = tipF.rochas || [];
       const set = (nome, patch) => this.updFund(['ba'], this.setIn(B, ['rochas', tipF.id, nome], Object.assign({}, this.baRocha(F, tipF.id, nome), patch)));
-      const grade = (titulo, unid, ks, head, nota, chips) => ({ titulo, unid, rot: 'Rocha', head, cols: '48px repeat(' + ks.length + ',minmax(58px,1fr))', minW: (60 + ks.length * 64) + 'px',
+      const grade = (titulo, unid, ks, head, nota, chips) => ({ titulo, unid, ks, rot: 'Rocha', head, cols: '48px repeat(' + ks.length + ',minmax(58px,1fr))', minW: (60 + ks.length * 64) + 'px',
         rows: ro.map(r => { const p = this.baRocha(F, tipF.id, String(r.nome)); return { nome: String(r.nome), cells: ks.map(k => ({ value: String(p[k] == null ? '' : p[k]), onChange: e => set(String(r.nome), { [k]: e.target.value }) })) }; }), chips: chips || [], nota });
       if (!ro.length) return [{ titulo: 'Geometria por rocha', unid: '', rot: 'Rocha', head: [], cols: '1fr', minW: '0px', rows: [], chips: [], nota: 'A tipificação ' + tipF.nome + ' não tem rochas. Cadastre-as em Solos típicos (tabela "Rochas da tipificação": γt, σr, τar, τbr e Φ).' }];
       return [grade('Geometria do bloco por rocha', 'm', ['A', 'a', 'gmin', 'gmax', 'lfmin', 'lfmax', 'La'], ['A', 'a', 'G mín', 'G máx', 'Lf mín', 'Lf máx', 'La'], 'A lado do bloco · a lado do fuste · G afloramento · Lf fuste enterrado no reaterro · La altura do bloco. Rocha (γt, σr, τar, τbr, Φ) vem da tabela de rochas da tipificação.',
@@ -2282,7 +2293,7 @@ class Component extends DCLogic {
     }
     const V = this.vlDe(F), so = tipF.solos || [];
     const set = (s0, patch) => this.updFund(['vl'], this.setIn(V, ['solos', tipF.id, String(s0.nome)], Object.assign({}, this.vlSolo(F, tipF.id, s0), patch)));
-    return [{ titulo: 'Parâmetros da viga L por solo', unid: 'H · solo-cimento m · σadm kgf/cm²', rot: 'Solo', head: ['H', 'Solo-cim.', 'σadm'], cols: '40px repeat(3,minmax(58px,1fr))', minW: '0px',
+    return [{ titulo: 'Parâmetros da viga L por solo', ks: ['H', 'sc', 'sadm'], unid: 'H · solo-cimento m · σadm kgf/cm²', rot: 'Solo', head: ['H', 'Solo-cim.', 'σadm'], cols: '40px repeat(3,minmax(58px,1fr))', minW: '0px',
       rows: so.map(s0 => { const p = this.vlSolo(F, tipF.id, s0); return { nome: String(s0.nome), cells: ['H', 'sc', 'sadm'].map(k => ({ value: String(p[k] == null ? '' : p[k]), onChange: e => set(s0, { [k]: e.target.value }) })) }; }),
       chips: [
         { label: 'Categoria (Grenoble)', items: so.map(s0 => { const p = this.vlSolo(F, tipF.id, s0), um = +p.categoria === 1; return Object.assign({ t: s0.nome + ' · ' + (um ? '1' : '2'), onClick: () => set(s0, { categoria: um ? 2 : 1 }) }, suave(um)); }) },
@@ -2883,6 +2894,10 @@ class Component extends DCLogic {
         baixo.push(loft(anel(4, g.A / 2, true), zb, O, anel(4, g.A / 2, true), -g.Lf, O));
       }
       const [b, c] = fuste(g.a / 2, true, -g.Lf, g.G, O, top); baixo.push(...b); cima.push(...c);
+    } else if (ft === 'vl') {
+      const ret = (hx, hy) => [[-hx, -hy], [hx, -hy], [hx, hy], [-hx, hy]], yv = -g.a / 2 + g.c / 2;
+      baixo.push(loft(ret(g.l / 2, g.a / 2), -g.H, O, ret(g.l / 2, g.a / 2), -g.H + g.c, O),
+        loft(ret(g.l / 2, g.c / 2), -g.H + g.c, [0, yv], ret(g.l / 2, g.c / 2), -g.H + g.b, [0, yv]));
     }
     const all = baixo.concat(cima), topo = all[all.length - 1];
     return { baixo, cima, hastes, topo: [topo.c1[0], topo.c1[1], topo.z1], fundo: Math.min(...all.map(s => s.z0)) - (hastes.length ? g.Lb : 0), larg: Math.max(...all.map(s => Math.max(...s.b.map(p => Math.hypot(p[0], p[1]))))) };
@@ -2917,10 +2932,11 @@ class Component extends DCLogic {
     const R = Math.max(S.larg * 1.6 + 0.35, 1.1), disco = (z, n) => Array.from({ length: n }, (_, i) => [R * Math.cos(2 * Math.PI * i / n), R * Math.sin(2 * Math.PI * i / n), z]);
     const plano = (key, z, rgb, a) => { const pts = disco(z, 64).map(pr); return h('polygon', { key, points: pts.map(p => p.join(',')).join(' '), fill: 'rgba(' + rgb.join(',') + ',' + a + ')', stroke: 'rgba(' + rgb.join(',') + ',.75)', strokeWidth: 1, strokeDasharray: '5 4', vectorEffect: 'non-scaling-stroke' }); };
     // caixa do desenho que não muda ao girar: raio horizontal e faixa de cotas
-    const Rb = Math.max(R, Math.hypot(S.topo[0], S.topo[1]) + 1.1), zt = S.topo[2] + 1.2, zf = S.fundo - 0.2;
+    const d = norm([tg[0], tg[1], 1]), Ls = ft === 'vl' ? -S.topo[2] / d[2] + 0.9 : 1.0;
+    const st0 = [S.topo[0] - d[0] * 0.25, S.topo[1] - d[1] * 0.25, S.topo[2] - d[2] * 0.25], st1 = [S.topo[0] + d[0] * Ls, S.topo[1] + d[1] * Ls, S.topo[2] + d[2] * Ls];
+    const Rb = Math.max(R, Math.hypot(S.topo[0], S.topo[1]) + 1.1, Math.hypot(st1[0], st1[1]) + 0.3), zt = Math.max(S.topo[2] + 1.2, st1[2] + 0.3), zf = S.fundo - 0.2;
     const x0 = -Rb * 1.05, W = Rb * 2.1, y0 = -zt * ce - Rb * se - Rb * 0.05, H = (zt - zf) * ce + 2 * Rb * se + Rb * 0.1;
     // stub: do topo do fuste para cima, na inclinação das secantes
-    const d = norm([tg[0], tg[1], 1]), st0 = [S.topo[0] - d[0] * 0.25, S.topo[1] - d[1] * 0.25, S.topo[2] - d[2] * 0.25], st1 = [S.topo[0] + d[0] * 1.0, S.topo[1] + d[1] * 1.0, S.topo[2] + d[2] * 1.0];
     const els = [
       ...S.hastes.map((p, i) => { const a = pr([p[0], p[1], p[2]]), b = pr([p[0], p[1], p[3]]); return h('line', { key: 'h' + i, x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'rgb(58,110,170)', strokeWidth: 2.2, strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke' }); }),
       ...S.baixo.flatMap(s => faces(s, conc, 1, borda)),
@@ -2928,7 +2944,7 @@ class Component extends DCLogic {
       plano('terreno', 0, [196, 150, 96], 0.2),
       ...S.cima.flatMap(s => faces(s, conc, 1, borda)),
       (() => { const a = pr(st0), b = pr(st1); return h('line', { key: 'stub', x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: 'rgb(40,96,160)', strokeWidth: 4, strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke' }); })()];
-    return h('svg', { viewBox: x0 + ' ' + y0 + ' ' + W + ' ' + H, role: 'img', 'aria-label': 'Vista 3D da fundação', style: { width: '100%', maxWidth: 520, height: 'auto', maxHeight: 420, display: 'block' } }, els);
+    return h('svg', { viewBox: x0 + ' ' + y0 + ' ' + W + ' ' + H, role: 'img', 'aria-label': 'Vista 3D da fundação', style: { width: '100%', maxWidth: 380, height: 'auto', maxHeight: 320, display: 'block' } }, els);
   }
   // vista 3D que gira: arraste na horizontal (azimute) e na vertical (inclinação); duplo clique volta à posição inicial
   get Gira3D() {
@@ -2946,18 +2962,21 @@ class Component extends DCLogic {
   }
   vista3dVals() {
     const ft = this.ft(), T = this.torre(), F = this.fundAtual(), tip = this.tipFund(), n = v => this.num(v), f = this.fmt.bind(this);
-    if (!tip || ['tsb', 'tcb', 'sap', 'ba'].indexOf(ft) < 0) return { tem3d: false };
+    if (!tip || ['tsb', 'tcb', 'sap', 'ba', 'vl'].indexOf(ft) < 0) return { tem3d: false };
     const nomes = ft === 'ba' ? (tip.rochas || []).map(r => String(r.nome)) : (tip.solos || []).map(s => String(s.nome));
     const padrao = ft === 'ba' && !nomes.length;                       // sem rochas cadastradas: medidas padrão do bloco
     if (!nomes.length && !padrao) return { tem3d: false };
     if (padrao) nomes.push('');
     const nome = nomes.indexOf(this.state.v3dSolo) >= 0 ? this.state.v3dSolo : nomes[0], i = nomes.indexOf(nome);
     const tgS = [this.tgSec(T.stub.secante_alfa_transversal), this.tgSec(T.stub.secante_alfa_longitudinal)];
-    const tgF = ft === 'sap' || (ft === 'ba' && this.baDe(F).inclinado !== 'Não') ? tgS : [0, 0];   // fuste segue o stub na sapata e no bloco
+    const tgF = ft === 'sap' || ft === 'vl' || (ft === 'ba' && this.baDe(F).inclinado !== 'Não') ? tgS : [0, 0];   // fuste segue o stub na sapata e no bloco
     let g, leg;
     if (ft === 'tsb') { const x = this.geoDe(F, nome, tip.id); g = { D: n(x.diametro_m), L: n(x.comprimento_enterrado_m), G: n(x.afloramento_max_m) }; leg = [['D', g.D], ['L', g.L], ['G máx', g.G]]; }
     else if (ft === 'tcb') { const x = this.geoTB(F, nome, tip.id, i); g = { D: n(x.diametro_m), Db: n(x.diametro_base_m), L: n(x.comprimento_enterrado_m), lb: n(x.altura_rodape_m), alfa: n(x.angulo_base_graus), G: n(x.afloramento_max_m) }; leg = [['Df', g.D], ['Db', g.Db], ['L', g.L], ['G máx', g.G]]; }
     else if (ft === 'sap') { const x = this.sapSolo(F, tip.id, nome); g = { A: n(x.A), a: n(x.a), La: n(x.La), Lb: n(x.Lb), Lf: n(x.Lf), G: n(x.gmax) }; leg = [['A', g.A], ['a', g.a], ['La + Lb', g.La + g.Lb], ['Lf', g.Lf], ['G máx', g.G]]; }
+    else if (ft === 'vl') { const V = this.vlDe(F), so = (tip.solos || []).find(x => String(x.nome) === nome) || {}, p = this.vlSolo(F, tip.id, so), th = n(T.angulo_estai_graus) || 45;
+      g = { a: n(V.a), b: n(V.b), l: n(V.l), c: n(V.c), H: n(p.H) }; leg = [['a', g.a], ['b', g.b], ['l', g.l], ['c', g.c], ['H', g.H]];
+      tgS[0] = 0; tgS[1] = 1 / Math.tan(Math.max(5, Math.min(85, th)) * Math.PI / 180); }
     else { const x = this.baRocha(F, tip.id, nome); g = { A: n(x.A), a: n(x.a), La: n(x.La), Lb: n(x.Lb), Lf: n(x.lfmax), G: n(x.gmax), L1: n(x.L1), n: n(x.n), nb: n(x.nb) >= 1 ? Math.round(n(x.nb)) : this.baNbFuro(this.runAtual(), nome) }; leg = [['A', g.A], ['a', g.a], ['La', g.La], ['Lb', g.Lb], ['Lf máx', g.Lf]]; }
     if (Object.keys(g).some(k => !isFinite(g[k]))) return { tem3d: false };
     let svg = null; try { this.vista3D(ft, g, tgF, tgS, ft === 'ba'); svg = React.createElement(this.Gira3D, { key: ft + '|' + nome, desenhar: (az, el) => this.vista3D(ft, g, tgF, tgS, ft === 'ba', az, el) }); } catch (e) { svg = null; }
@@ -4045,11 +4064,13 @@ class Component extends DCLogic {
         materiais: { fck_mpa: materiais.fck_mpa, fck_kgf_cm2: materiais.fck_mpa * 10, fyk_kgf_cm2: materiais.fyk_mpa * 10, gamma_c: chk(M.gamma_concreto_demais, 'γc demais'), gamma_s: materiais.gamma_aco, gamma_concreto: materiais.peso_especifico_concreto_kgf_m3, gamma_aco: materiais.peso_especifico_aco_kgf_m3, cob_cm: materiais.cobrimento_cm },
         coef_geo: materiais.coef_geotecnico, coef_estr: materiais.coef_estrutural, solos: ss, geometrias: {}, cargas_compressao: cg(C.compressao, 'compressão'), cargas_tracao: cg(C.tracao, 'tração'),
         tipificacao: tip ? tip.nome : '', sistema_cargas: sisNome, linha: L ? L.nome : '' };
+      e2.__bad = bad;
       if (bad.length) e2.__erro = 'Valores inválidos: ' + bad.slice(0, 6).join(', ') + (bad.length > 6 ? '…' : '');
       if (erroTipo) e2.__erro = erroTipo;
       return e2;
     }
     const e = { nome_torre: T.nome, tipo_fundacao: ft === 'tcb' ? 'TB' : 'T', stub, materiais, solos, geometrias, cargas_compressao: doEstai ? [] : cg(C.compressao, 'compressão'), cargas_tracao: cg(C.tracao, 'tração'), armaduras, afloramentos_cm: af, excentricidade_horizontal_mm: stub.e_horiz_mm != null ? stub.e_horiz_mm : 0, acrescimo_nivelamento_n1_m: ft === 'tcb' ? chk(TBd.nivel, 'nivelamento N1') : 0, tipificacao: tip ? tip.nome : '', sistema_cargas: sisNome, linha: L ? L.nome : '' };
+    e.__bad = bad;
     if (bad.length) e.__erro = 'Valores inválidos: ' + bad.slice(0, 6).join(', ') + (bad.length > 6 ? '…' : '');
     if (erroTipo) e.__erro = erroTipo;
     return e;
@@ -4057,7 +4078,8 @@ class Component extends DCLogic {
   async calcular() {
     if (this.state.rodando || !this._worker || !this.motores || !this.motores[this.ft()]) return;
     const entrada = this.montarEntrada();
-    if (entrada.__erro) { this.setState({ erro: entrada.__erro }); return; }
+    if (entrada.__erro) { this.setState({ erro: entrada.__erro, erroBad: entrada.__bad || [] }); return; }
+    delete entrada.__bad;
     this.setState({ rodando: true, erro: null });
     await new Promise(r => setTimeout(r, 30));
     let log = [];
@@ -4086,7 +4108,7 @@ class Component extends DCLogic {
     const ft = this.ft(), o0 = this.state.otima;
     if (ft === 'sap' || this.state.rodando || (o0 && o0.status === 'rodando') || !this._worker || !this.motores || !this.motores[ft]) return;
     const entrada = this.montarEntrada();
-    if (entrada.__erro) { this.setState({ erro: entrada.__erro }); return; }
+    if (entrada.__erro) { this.setState({ erro: entrada.__erro, erroBad: entrada.__bad || [] }); return; }
     const nomes = entrada.solos.map(x => x.nome), res = {}, erros = {}, chave = this.chaveOtima();
     const por = o => this.setState(st => ({ otima: Object.assign({}, st.otima, o) }));
     this.setState({ erro: null, otima: { chave, status: 'rodando', prog: '', res: {}, erros: {} } });
@@ -4741,7 +4763,7 @@ class Component extends DCLogic {
     const fixCh = (chave, lista) => [{ t: 'Auto', on: !(+F.arm[chave] > 0) || lista.indexOf(+F.arm[chave]) < 0, v: '' }].concat(lista.map(b => ({ t: 'Ø' + this.fmt(b, b % 1 ? 1 : 0), on: +F.arm[chave] === b, v: b }))).map(x => ({ t: x.t, bg: x.on ? 'var(--ax-primaria)' : 'var(--ax-card)', c: x.on ? '#fff' : 'var(--ax-texto)', onClick: () => this.updFund(['arm', chave], x.v) }));
     const armChips = [{ label: 'Ø N1 (barra longitudinal)', items: fixCh('n1fix', this.lista(F.arm.longs)) }, { label: 'Ø N2 (estribo)', items: fixCh('n2fix', this.lista(F.arm.estr)) }];
     const extraGrids = isSap && tipF ? [{
-      titulo: 'Parâmetros da sapata por solo', rot: 'Solo', unid: 'σadm kgf/cm² · γsc kgf/m³ · Ø mm', head: ['σadm', 'γsc', 'Ø base', 'Ø fuste', '+ barras base'], cols: '40px repeat(5,minmax(58px,1fr))', minW: '0px',
+      titulo: 'Parâmetros da sapata por solo', ks: ['sigma_adm', 'gamma_sc', 'barra_base_mm', 'barra_fuste_mm', 'barras_extra_base'], rot: 'Solo', unid: 'σadm kgf/cm² · γsc kgf/m³ · Ø mm', head: ['σadm', 'γsc', 'Ø base', 'Ø fuste', '+ barras base'], cols: '40px repeat(5,minmax(58px,1fr))', minW: '0px',
       rows: solosF.map(so => { const p = this.sapSolo(F, tipF.id, so.nome); return { nome: String(so.nome), cells: ['sigma_adm', 'gamma_sc', 'barra_base_mm', 'barra_fuste_mm', 'barras_extra_base'].map(k => ({ value: String(p[k]), onChange: e => setSap(tipF.id, so.nome, { [k]: e.target.value }) })) }; }),
       chips: [
         { label: 'Solo-cimento', items: solosF.map(so => { const p = this.sapSolo(F, tipF.id, so.nome), on = p.solo_cimento === 'Sim'; return { t: so.nome + ' · ' + (on ? 'Sim' : 'Não'), bg: on ? 'var(--ax-primaria-suave)' : 'var(--ax-card)', c: on ? 'var(--ax-primaria-escura)' : 'var(--ax-texto2)', onClick: () => setSap(tipF.id, so.nome, { solo_cimento: on ? 'Não' : 'Sim' }) }; }) },
@@ -4752,35 +4774,51 @@ class Component extends DCLogic {
     const CS = T.cargas[sis] || { compressao: [], tracao: [] };
     const daEstrutura = [{ label: 'Linha · torre', val: (linhaT ? linhaT.nome + ' · ' : '') + T.nome }, { label: 'Stub', val: (T.stub.codigo || '—').slice(-14) }, { label: 'Compressão máx. (' + (sis === 'ret' ? 'ret.' : 'obl.') + ')', val: f(vmax(CS.compressao), 0) + ' kgf' }, { label: 'Tração máx. (' + (sis === 'ret' ? 'ret.' : 'obl.') + ')', val: f(vmax(CS.tracao), 0) + ' kgf' }, { label: 'Hipóteses', val: CS.compressao.length + ' C · ' + CS.tracao.length + ' T' }, { label: 'Excentricidade', val: sc ? f(sc.x, 3) + ' mm' : '—' }];
     // ---- opção G (23/12): uma grade só, com os solos (ou rochas) em colunas; a vista 3D mostra a coluna destacada
-    const DESC = { diametro_m: isTCB ? 'Diâmetro do fuste' : 'Diâmetro', diametro_base_m: 'Diâmetro da base', comprimento_enterrado_m: 'Comprimento enterrado', altura_rodape_m: 'Altura do rodapé', angulo_base_graus: 'Ângulo da base',
-      afloramento_min_m: 'Afloramento mín.', afloramento_max_m: 'Afloramento máx.', gmin: 'Afloramento mín.', gmax: 'Afloramento máx.' };
-    const DESC_SAP = { A: 'Lado da base', a: 'Lado do fuste', La: 'Altura do talude', Lb: 'Altura da borda', Lf: 'Altura do fuste' };
-    const DESC_H = { 'σadm': 'Tensão admissível', 'γsc': 'γ do solo-cimento', 'Ø base': 'Barra da base', 'Ø fuste': 'Barra do fuste', '+ barras base': 'Barras extras na base',
-      'A': 'Lado do bloco', 'a': 'Lado do fuste', 'G mín': 'Afloramento mín.', 'G máx': 'Afloramento máx.', 'Lf mín': 'Fuste no reaterro mín.', 'Lf máx': 'Fuste no reaterro máx.', 'La': 'Altura do bloco',
-      'Lb': 'Chumbador na rocha', 'L1': 'Quadrado dos furos', 'Ø furo': 'Diâmetro do furo', 'Ø chumb.': 'Diâmetro do chumbador', 'Nº furos': 'Número de furos', 'μ': 'Atrito rocha × concreto', 'Chumb./furo': 'Chumbadores por furo',
-      'H': 'Profundidade', 'Solo-cim.': 'Solo-cimento' };
+    // por chave: [nome por extenso, sigla, unidade]
+    const ROT = { diametro_m: [isTCB ? 'Diâmetro do fuste' : 'Diâmetro', isTCB ? 'Df' : 'D', 'm'], diametro_base_m: ['Diâmetro da base', 'Db', 'm'], comprimento_enterrado_m: ['Comprimento enterrado', 'L', 'm'],
+      altura_rodape_m: ['Altura do rodapé', 'Lb', 'm'], angulo_base_graus: ['Ângulo da base', 'α', '°'], afloramento_min_m: ['Afloramento mín.', 'G', 'm'], afloramento_max_m: ['Afloramento máx.', 'G', 'm'],
+      gmin: ['Afloramento mín.', 'G', 'm'], gmax: ['Afloramento máx.', 'G', 'm'],
+      ...(isSap ? { A: ['Lado da base', 'A', 'm'], a: ['Lado do fuste', 'a', 'm'], La: ['Altura do talude', 'La', 'm'], Lb: ['Altura da borda', 'Lb', 'm'], Lf: ['Altura do fuste', 'Lf', 'm'] }
+        : { A: ['Lado do bloco', 'A', 'm'], a: ['Lado do fuste', 'a', 'm'], La: ['Altura do bloco', 'La', 'm'], Lb: ['Chumbador na rocha', 'Lb', 'm'] }),
+      lfmin: ['Fuste no reaterro mín.', 'Lf', 'm'], lfmax: ['Fuste no reaterro máx.', 'Lf', 'm'], L1: ['Quadrado dos furos', 'L1', 'm'], furo_mm: ['Diâmetro do furo', 'Ø', 'mm'], ch_mm: ['Diâmetro do chumbador', 'Ø', 'mm'],
+      n: ['Número de furos', '', ''], nb: ['Chumbadores por furo', '', ''], mu: ['Atrito rocha × concreto', 'μ', ''],
+      sigma_adm: ['Tensão admissível', 'σadm', 'kgf/cm²'], gamma_sc: ['γ do solo-cimento', 'γsc', 'kgf/m³'], barra_base_mm: ['Barra da base', 'Ø', 'mm'], barra_fuste_mm: ['Barra do fuste', 'Ø', 'mm'],
+      barras_extra_base: ['Barras extras na base', '', ''], H: ['Profundidade', 'H', 'm'], sc: ['Solo-cimento', 'sc', 'm'], sadm: ['Tensão admissível', 'σadm', 'kgf/cm²'] };
     const gtNomes = !tipF ? [] : !ehNv ? solosF.map(so => String(so.nome)) : (extraGrids[0] ? extraGrids[0].rows.map(r => String(r.nome)) : []);
     const gtGrupos = [];
-    if (tipF && !ehNv) gtGrupos.push({ t: isSap ? 'Geometria' : 'Geometria do tubulão', u: isTCB ? 'm · α em graus' : 'm',
-      linhas: geoKeys.map(([k, l], j) => ({ rot: (isSap && DESC_SAP[k]) || DESC[k] || l, sig: ({ 'L enterr.': 'L', 'G mín': 'G', 'G máx': 'G', 'α (°)': 'α °' })[l] || l, cells: geoRows.map(r => r.cells[j]) })),
-      botoes: (isTCB ? [{ label: 'σadm medida em', items: profChips }] : []).concat(!isSap ? [{ label: 'Calcular', items: calcChips }] : []),
-      nota: isTCB ? 'La (alargamento) e Lf (fuste reto) são calculados pelo motor. σadm: padrão L do fuste em todos os solos (a planilha de referência usa L total no solo I).' : '' });
-    extraGrids.forEach(xg => gtGrupos.push({ t: xg.titulo, u: xg.unid, linhas: xg.head.map((h, j) => ({ rot: DESC_H[h] || h, sig: ({ 'G mín': 'G', 'G máx': 'G', 'Lf mín': 'Lf', 'Lf máx': 'Lf', 'Ø furo': 'mm', 'Ø chumb.': 'mm', 'Nº furos': '', 'Chumb./furo': '', 'Solo-cim.': 'm', '+ barras base': '', 'Ø base': 'mm', 'Ø fuste': 'mm' })[h] != null ? ({ 'G mín': 'G', 'G máx': 'G', 'Lf mín': 'Lf', 'Lf máx': 'Lf', 'Ø furo': 'mm', 'Ø chumb.': 'mm', 'Nº furos': '', 'Chumb./furo': '', 'Solo-cim.': 'm', '+ barras base': '', 'Ø base': 'mm', 'Ø fuste': 'mm' })[h] : h, cells: xg.rows.map(r => r.cells[j]) })), botoes: xg.chips || [], nota: xg.nota }));
+    if (tipF && !ehNv) gtGrupos.push({ t: isSap ? 'Geometria' : 'Geometria do tubulão', ks: geoKeys.map(x => x[0]), head: geoKeys.map(x => x[1]), rows: geoRows,
+      botoes: (isTCB ? [{ label: 'σadm medida em', items: profChips, nota: 'Padrão: L do fuste em todos os solos (a planilha de referência usa L total no solo I). Clique para alternar.' }] : []).concat(!isSap ? [{ label: 'Calcular', items: calcChips }] : []),
+      nota: isTCB ? 'La (alargamento) e Lf (fuste reto) são calculados pelo motor.' : '' });
+    extraGrids.forEach(xg => gtGrupos.push({ t: xg.titulo, ks: xg.ks || xg.head, head: xg.head, rows: xg.rows, botoes: xg.chips || [], nota: xg.nota }));
     const nomeV3d = gtNomes.indexOf(s.v3dSolo) >= 0 ? s.v3dSolo : gtNomes[0];
     const corCol = nm => nm === nomeV3d ? 'var(--ax-primaria-suave)' : 'transparent';
     const limpa = (x, nm) => { let u = String(x == null ? '' : x); if (nm != null && u.indexOf(nm) === 0) u = u.slice(nm.length).replace(/^\s*·?\s*/, ''); return u === '✓' ? 'Sim' : u === '—' ? 'Não' : u; };
+    // coluna fora do cálculo fica esmaecida (o botão Calcular dela continua aceso para religar)
+    const calcB = gtGrupos.reduce((a, g) => a.concat(g.botoes), []).find(b => b.label === 'Calcular');
+    const colOn = gtNomes.map((nm, i) => !calcB || !calcB.items[i] || limpa(calcB.items[i].t, nm) !== 'Não'), opc = i => colOn[i] === false ? 0.4 : 1;
+    const NOTA_CALC = 'Só as colunas marcadas com Sim entram no cálculo e nos quantitativos.';
     const gtLinhas = [];
     gtGrupos.forEach(g => {
-      gtLinhas.push({ grp: true, inp: false, btn: false, t: g.t, u: g.u || '' });
-      g.linhas.forEach(l => gtLinhas.push({ grp: false, inp: true, btn: false, rot: l.rot, sig: l.sig === l.rot ? '' : l.sig, cells: l.cells.map((c, i) => ({ bg: corCol(gtNomes[i]), value: this.brNum(c.value), onChange: e => c.onChange({ target: { value: this.deBr(e.target.value) } }) })) }));
-      g.botoes.forEach(b => gtLinhas.push({ grp: false, inp: false, btn: true, rot: b.label, items: (b.items || []).map((it, i) => ({ t: limpa(it.t, gtNomes[i]), onClick: it.onClick, bg: it.bg, c: it.c, cel: corCol(gtNomes[i]) })) }));
+      gtLinhas.push({ grp: true, inp: false, btn: false, t: g.t, temNota: !!g.nota, nota: g.nota || '' });
+      g.ks.forEach((k, j) => { const r = ROT[k] || [(g.head && g.head[j]) || k, '', ''];
+        gtLinhas.push({ grp: false, inp: true, btn: false, rot: r[0], sig: [r[1], r[2]].filter(Boolean).join(' · '), temNota: false, nota: '',
+          cells: g.rows.map((row, i) => { const c = row.cells[j] || {}; return { bg: corCol(gtNomes[i]), op: opc(i), k, n: gtNomes[i], value: this.brNum(c.value), onChange: e => c.onChange && c.onChange({ target: { value: this.deBr(e.target.value) } }) }; }) }); });
+      g.botoes.forEach(b => { const ehCalc = b.label === 'Calcular';
+        gtLinhas.push({ grp: false, inp: false, btn: true, rot: b.label, temNota: !!(b.nota || ehCalc), nota: b.nota || (ehCalc ? NOTA_CALC : ''),
+          items: (b.items || []).map((it, i) => ({ t: limpa(it.t, gtNomes[i]), onClick: it.onClick, bg: it.bg, c: it.c, cel: corCol(gtNomes[i]), op: ehCalc ? 1 : opc(i) })) }); });
     });
-    const gtNotas = gtGrupos.map(g => g.nota).filter(Boolean).concat((!isSap && !ehNv) ? ['Só os solos marcados entram no cálculo, nos quantitativos e no transpasse padronizado.'] : []);
+    // lista do que falta ao clicar em Calcular: "chave solo|rocha nome" vira nome por extenso e leva ao campo
+    const erroBad = s.erro && /^Valores inválidos/.test(s.erro) ? (s.erroBad || []) : [];
+    const erroItens = erroBad.map(b => { const m = /^(\S+) (solo|rocha) (.+)$/.exec(String(b)), r = m && ROT[m[1]];
+      if (!m || !r) return { t: String(b), cur: 'default', onClick: () => {} };
+      return { t: r[0] + ' · ' + (m[2] === 'rocha' ? 'rocha ' : 'solo ') + m[3], cur: 'pointer', onClick: () => {
+        const el = [...document.querySelectorAll('.ax-gt input')].find(x => x.getAttribute('data-k') === m[1] && x.getAttribute('data-n') === m[3]);
+        if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus(); el.select(); } } }; });
     const tipsT = this.tipsDaTorre(T), nRo = tipF ? (tipF.rochas || []).length : 0;
     const gtVals = { temGT: gtNomes.length > 0, temGTVazio: !!tipF && !gtNomes.length, gtVazioMsg: (extraGrids[0] && extraGrids[0].nota) || 'A tipificação ' + (tipF ? tipF.nome : '') + ' não tem solos.',
       gtUnid: FT === 'ba' ? 'Rocha' : 'Solo', gtCols: 'minmax(170px,1.6fr) repeat(' + Math.max(1, gtNomes.length) + ',minmax(66px,1fr))', gtMinW: (180 + gtNomes.length * 70) + 'px',
-      gtHead: gtNomes.map(nm => ({ t: (FT === 'ba' ? 'Rocha ' : 'Solo ') + nm, onClick: () => this.setState({ v3dSolo: nm }), bg: corCol(nm), sh: nm === nomeV3d ? 'inset 0 -2px 0 var(--ax-primaria)' : 'none' })),
-      gtLinhas, gtNotas,
+      gtHead: gtNomes.map((nm, i) => ({ t: (FT === 'ba' ? 'Rocha ' : 'Solo ') + nm, op: opc(i), onClick: () => this.setState({ v3dSolo: nm }), bg: corCol(nm), sh: nm === nomeV3d ? 'inset 0 -2px 0 var(--ax-primaria)' : 'none' })),
+      gtLinhas, erroItens, temErroItens: erroItens.length > 0, semErroItens: !erroItens.length,
       temEsqCh: ['ba', 'tsb', 'tcb', 'sap', 'vl'].indexOf(FT) >= 0, esqBA: FT === 'ba', esqTSB: FT === 'tsb', esqTCB: FT === 'tcb', esqSAP: FT === 'sap', esqVL: FT === 'vl',
       tipSelect: this.selCmd(tipF ? tipF.id : '', tipsT.map(x => ({ v: x.id, t: x.nome })), v => this.setState(st => ({ tipFund: Object.assign({}, st.tipFund, { [T.id]: v }), runAtivo: null }))),
       tipSub: !tipF ? 'Estrutura sem tipificação: vincule em Estruturas ou Solos' : tipF.solos.length + ' solos · ' + tipF.solos.map(x => x.nome).join(' ') + (nRo ? ' · ' + nRo + (nRo > 1 ? ' rochas' : ' rocha') : ''),
@@ -4796,7 +4834,10 @@ class Component extends DCLogic {
 
     // fundações — resultados
     const run = this.runAtual();
-    const out = { hasRun: !!run, noRun: !run };
+    // entradas mudaram depois do cálculo mostrado? (compara com o que foi mandado ao motor)
+    const entradaMudou = (() => { if (!run || run.ft !== FT) return false; try { const a = this.montarEntrada(), b = Object.assign({}, run.entrada);
+      ['__erro', '__bad'].forEach(k => { delete a[k]; delete b[k]; }); return JSON.stringify(a) !== JSON.stringify(b); } catch (e) { return false; } })();
+    const out = { hasRun: !!run, noRun: !run, entradaMudou };
     if (run && this.ehNovo(run.ft)) Object.assign(out, this.resNovoVals(run, s, T, tipF));
     else if (run) {
       const solosOk = run.res.solos.filter(n => run.res.resultados[n]);
@@ -4939,6 +4980,7 @@ class Component extends DCLogic {
       irEst: go('estruturas'), daEstrutura: FT === 'vl' ? (V0 => [{ label: 'Linha · torre', val: (linhaT ? linhaT.nome + ' · ' : '') + T.nome }, { label: 'Estrutura', val: T.tipoEstrutura === 'estaiada' ? 'estaiada' : 'autoportante' }, { label: 'Ângulo do estai', val: T.angulo_estai_graus == null || T.angulo_estai_graus === '' ? '—' : T.angulo_estai_graus + '°' }, { label: 'Estai V', val: V0.V === '' ? '—' : V0.V + ' kgf' }, { label: 'Estai HT', val: V0.HT === '' ? '—' : V0.HT + ' kgf' }, { label: 'Estai HL', val: V0.HL === '' ? '—' : V0.HL + ' kgf' }])(this.vlDe(F)) : daEstrutura.filter(x => !/^(Compressão|Tração) máx/.test(x.label)), geoRows, ...otimaV, ...gtVals, armListas, armFields, aflFields, temNivel: isTCB,
       calcular: () => this.calcular(), calcDisabled: !pronto || !motorOk || s.rodando || !tipF || !this.serveEstrutura(FT, T), calcLabel: !this.serveEstrutura(FT, T) ? (T.tipoEstrutura === 'estaiada' ? 'Estaiada: escolha a viga L do estai' : 'Viga L: só em estrutura estaiada') : calcLabel, calcBg: pronto && motorOk && !s.rodando && tipF ? 'var(--ax-primaria)' : 'var(--ax-texto3)',
       hasErro: !!s.erro, erro: s.erro || '',
+      calcDica: !this.serveEstrutura(FT, T) ? '' : s.rodando ? 'Calculando…' : !pronto ? (s.py === 'erro' ? 'O Python não carregou: recarregue a página.' : 'Aguarde: o Python ainda está carregando.') : !motorOk ? 'Aguarde: o motor desta fundação ainda está carregando.' : !tipF ? 'Vincule uma tipificação de solo à estrutura.' : 'Calcula as colunas marcadas com Sim.',
       exportXls: this.exportXls, exportPdf: this.exportPdf, exportDocx: this.exportDocx, exportDxf: this.exportDxf, dxfLabel: s.gerandoDxf ? 'Gerando DXF…' : 'Exportar DXF', docxLabel: s.gerandoDocx ? 'Gerando Word…' : 'Relatório Word',
       semRuns: cmpRuns.length === 0, cmpRuns, temCmp: sruns.length > 0, cmp,
       isDoc: tela === 'documento',
