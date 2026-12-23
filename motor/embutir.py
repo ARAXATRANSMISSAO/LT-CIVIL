@@ -21,6 +21,11 @@ MOTORES = {
     "desenho_dxf.py": "MOTOR_DESENHO_DXF",
 }
 UUID_TIPIF = "7a1d0c55-71f0-4c1e-9b1a-71b0a1f1e0aa"
+# motores com entrada própria no pacote (criada se não existir), como a tipificação: a tela os carrega por <script src="uuid">
+MOTORES_NOVOS = {
+    "bloco_ancorado.py": ("MOTOR_BLOCO_ANCORADO", "b1a0c0a7-2d1e-4b3a-9c5e-5a7f0b1c2d01"),
+    "viga_l.py": ("MOTOR_VIGA_L", "b1a0c0a7-2d1e-4b3a-9c5e-5a7f0b1c2d02"),
+}
 # mesma lista de MOTORES.partes na tela (fonte_v1/tela.html)
 PARTES = {
     "sapata.py": [
@@ -66,7 +71,34 @@ PARTES = {
         "autores/tombamento_cap15/winkler/calculo.py",
         "busca/tubulao.py"
     ],
+    "bloco_ancorado.py": [
+        "autores/_base.py",
+        "autores/_maestro.py",
+        "autores/bloco_ancorado/compressao_rocha/calculo.py",
+        "autores/bloco_ancorado/arrancamento_chumbadores/calculo.py",
+        "autores/bloco_ancorado/deslizamento_atrito/calculo.py"
+    ],
+    "viga_l.py": [
+        "autores/_base.py",
+        "autores/_maestro.py",
+        "autores/viga_l/arrancamento_grenoble/calculo.py",
+        "autores/viga_l/lateral_rankine/calculo.py",
+        "autores/viga_l/lateral_tensao_admissivel/calculo.py"
+    ],
 }
+
+
+def _codigo(arq):
+    with open(os.path.join(RAIZ, "motor", arq), encoding="utf-8") as f:
+        codigo = f.read()
+    # autores em arquivos próprios (cada autor um código): entram antes do motor, como faz a página
+    if PARTES.get(arq):
+        partes = []
+        for p in PARTES[arq]:
+            with open(os.path.join(RAIZ, "motor", p), encoding="utf-8") as f:
+                partes.append(f.read())
+        codigo = chr(10).join(partes) + chr(10) + "PARTES_CARREGADAS = True" + chr(10) + codigo
+    return codigo
 
 
 def main():
@@ -78,15 +110,7 @@ def main():
     for arq, glob in MOTORES.items():
         chave = next(k for k, v in manifesto.items() if v["mime"].endswith("javascript")
                      and gzip.decompress(base64.b64decode(v["data"])).startswith(f"// Gerado a partir de {arq}".encode()))
-        with open(os.path.join(RAIZ, "motor", arq), encoding="utf-8") as f:
-            codigo = f.read()
-        # autores em arquivos próprios (cada autor um código): entram antes do motor, como faz a página
-        if PARTES.get(arq):
-            partes = []
-            for p in PARTES[arq]:
-                with open(os.path.join(RAIZ, "motor", p), encoding="utf-8") as f:
-                    partes.append(f.read())
-            codigo = chr(10).join(partes) + chr(10) + "PARTES_CARREGADAS = True" + chr(10) + codigo
+        codigo = _codigo(arq)
         js = f"// Gerado a partir de {arq} — não editar à mão\nwindow.{glob} = {json.dumps(codigo, ensure_ascii=False)};\n"
         manifesto[chave]["data"] = base64.b64encode(gzip.compress(js.encode("utf-8"), mtime=0)).decode()
         print(f"{arq} -> {chave}")
@@ -110,6 +134,11 @@ def main():
     manifesto.setdefault(UUID_TIPIF, {"mime": "application/javascript", "compressed": True})
     manifesto[UUID_TIPIF]["data"] = base64.b64encode(gzip.compress(js.encode("utf-8"), mtime=0)).decode()
     print(f"{arq} -> {UUID_TIPIF}")
+    for arq, (glob, uuid) in MOTORES_NOVOS.items():
+        js = f"// Gerado a partir de {arq} — não editar à mão\nwindow.{glob} = {json.dumps(_codigo(arq), ensure_ascii=False)};\n"
+        manifesto.setdefault(uuid, {"mime": "application/javascript", "compressed": True})
+        manifesto[uuid]["data"] = base64.b64encode(gzip.compress(js.encode("utf-8"), mtime=0)).decode()
+        print(f"{arq} -> {uuid}")
     linhas[i] = json.dumps(manifesto)
     with open(caminho, "w", encoding="utf-8") as f:
         f.write("\n".join(linhas))

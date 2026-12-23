@@ -10,7 +10,7 @@ Decisões: `09-pendencias.md` §5 (R1–R13).
 |---|---|---|
 | `compressao_rocha` | compressão | σmáx na rocha ≤ σr |
 | `arrancamento_chumbadores` | arrancamento | aderência nata × rocha, cone individual e cone do grupo (o menor) |
-| `deslizamento_atrito` | deslizamento | atrito rocha × concreto (μ da tabela de rochas) |
+| `deslizamento_atrito` | deslizamento | atrito rocha × concreto (μ digitado na rocha do bloco, na tela) |
 
 No motor do tipo: pesos, reação por furo (padrões de 4 a 20 furos), aço do chumbador (fyk/1,75 × 0,9, R13), tensão
 combinada (R1), ancoragem no bloco e na nata (a nata comparada com Lb: a planilha comparava com um texto), base do bloco

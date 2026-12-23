@@ -257,9 +257,11 @@ def rodar(entrada_json):
     for rocha in e["rochas"]:
         nome = str(rocha["nome"])
         try:
-            geo = geometria_ba(e["geometria"], rocha, mat)
-            if e["geometria"].get("barras_por_furo"):
-                geo["barras_por_furo"] = int(e["geometria"]["barras_por_furo"])
+            # geometria comum, com o que a rocha tiver de próprio em "geometrias" (a tela manda uma por rocha, como os solos da sapata)
+            g_r = dict(e.get("geometria") or {}, **((e.get("geometrias") or {}).get(nome) or {}))
+            geo = geometria_ba(g_r, rocha, mat)
+            if g_r.get("barras_por_furo"):
+                geo["barras_por_furo"] = int(g_r["barras_por_furo"])
             comp, trac = cargas_ba(geo, e, cg)
             pac = montar_pacote_ba(rocha, geo, comp, trac, cg, fs_min)
             aut = {esf: rodar_autores("bloco_ancorado", esf, pac) for esf in ESFORCOS_BLOCO}

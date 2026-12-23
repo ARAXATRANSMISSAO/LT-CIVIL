@@ -244,3 +244,15 @@ def test_phi_fora_da_faixa_da_erro(phi):
     e = json.loads(EX.read_text(encoding="utf-8"))
     r = saida({"rochas": [dict(e["rochas"][0], phi_graus=phi)]})
     assert "Φ" in r["erros"]["VIb"]
+
+
+def test_geometria_por_rocha():
+    # a tela manda "geometrias" por rocha: cada rocha usa a sua; sem entrada própria, vale a geometria comum
+    e = json.loads(EX.read_text(encoding="utf-8"))
+    r2 = dict(e["rochas"][0], nome="R2")
+    g2 = dict(e["geometria"], Lb_m=3.0)
+    x = saida({"rochas": [e["rochas"][0], r2], "geometrias": {"R2": g2}})
+    base = linha()
+    assert x["resultados"]["VIb"]["FS_arrancamento"] == base["FS_arrancamento"]
+    assert x["resultados"]["R2"]["geometria"]["Lb_m"] == 3.0
+    assert x["resultados"]["R2"]["FS_arrancamento"] < base["FS_arrancamento"]

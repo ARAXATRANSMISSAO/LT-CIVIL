@@ -4,4 +4,4 @@
 
 - Compressão: FS = μ·(C + PP + PS)/(1,1·HR) ≥ 1,00, com o peso mínimo do bloco (mesma forma da sapata).
 - Tração: o H vai para os chumbadores (H/n), verificado na tensão combinada do aço (motor do tipo).
-- μ (atrito rocha × concreto) vem da tabela de rochas; o livro (2004, p.180–181) não dá valor. Sem μ: não se aplica.
+- μ (atrito rocha × concreto) é digitado por rocha na tela do bloco (a tabela de rochas da tipificação não tem μ); o livro (2004, p.180–181) não dá valor. Sem μ: não se aplica.

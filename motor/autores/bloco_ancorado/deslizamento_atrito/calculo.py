@@ -15,7 +15,7 @@ def calc_ba_deslizamento_atrito(pacote):
     mu = r.get("mu_atrito")
     if mu is None or not float(mu) > 0:
         return {"fs": None, "atende": "NA", "hipotese": "", "hipoteses": [], "detalhe": {}, "passos": [], "campos": {},
-                "nao_aplica": "sem o coeficiente de atrito rocha × concreto (μ) na tabela de rochas"}
+                "nao_aplica": "sem o coeficiente de atrito rocha × concreto (μ): informe-o na rocha do bloco"}
     mu = float(mu)
     fs_min = float((pacote.get("fs_min") or {}).get("deslizamento", BA_DESL_FS_MIN))
     cg = pacote["coef_carga"]

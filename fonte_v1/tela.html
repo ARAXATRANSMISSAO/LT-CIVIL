@@ -20,6 +20,8 @@
 <script src="5ee30790-5e48-4d28-b1b3-a0a8d94a812a"></script>
 <script src="4948b12c-9c1e-46c2-ade6-80cc21844f5c"></script>
 <script src="7a1d0c55-71f0-4c1e-9b1a-71b0a1f1e0aa"></script>
+<script src="b1a0c0a7-2d1e-4b3a-9c5e-5a7f0b1c2d01"></script>
+<script src="b1a0c0a7-2d1e-4b3a-9c5e-5a7f0b1c2d02"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -563,7 +565,7 @@ label{justify-content:space-between}
         <sc-if value="{{ ehEstaiada }}"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 14px;padding:0 16px 12px">
           <label style="display:flex;flex-direction:column;gap:5px"><span style="font:500 11px 'Inter',sans-serif;color:var(--ax-texto2)">Ângulo do estai <span style="font-family:'JetBrains Mono',monospace;color:var(--ax-texto3)">°</span></span>
           <input inputmode="decimal" value="{{ tAnguloEstai.value }}" sc-camel-on-change="{{ tAnguloEstai.onChange }}" style="height:30px;padding:0 8px;border:1px solid var(--ax-borda-forte);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;width:100%;min-width:0;text-align:right"></label></div></sc-if>
-        <sc-if value="{{ ehEstaiada }}"><div style="margin:0 16px 16px;padding:9px 12px;border-left:3px solid var(--ax-primaria-texto);background:var(--ax-primaria-suave);border-radius:0 4px 4px 0;font:400 12.5px 'Inter',sans-serif">Estrutura estaiada (mastro e estai): dimensionamento a implementar.</div></sc-if>
+        <sc-if value="{{ ehEstaiada }}"><div style="margin:0 16px 16px;padding:9px 12px;border-left:3px solid var(--ax-primaria-texto);background:var(--ax-primaria-suave);border-radius:0 4px 4px 0;font:400 12.5px 'Inter',sans-serif">Estrutura estaiada: a viga L do estai já é dimensionada (Dimensionamento → Estai · Viga L); mastro, tubulões do estai e tirante a implementar.</div></sc-if>
       </section>
 
       <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px">
@@ -878,6 +880,7 @@ label{justify-content:space-between}
           </div>
         </section>
 
+        <sc-if value="{{ fundAntiga }}">
         <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
           <div style="padding:11px 14px;border-bottom:1px solid var(--ax-borda);font:600 13px 'Inter',sans-serif;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px"><span>Geometria por solo <span style="font:400 11px 'JetBrains Mono',monospace;color:var(--ax-texto3)">{{ geoUnid }}</span></span><button sc-camel-on-click="{{ onOtima }}" disabled="{{ otimaBtnDis }}" title="{{ otimaBtnDica }}" style="height:28px;padding:0 12px;border:1px solid var(--ax-primaria);border-radius:8px;background:var(--ax-primaria-suave);color:var(--ax-primaria-texto);font:600 12px 'Inter',sans-serif">{{ otimaBtnT }}</button></div>
           
@@ -949,13 +952,14 @@ label{justify-content:space-between}
           <div style="padding:8px 14px 10px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3);text-wrap:pretty">Para cada diâmetro, a menor profundidade que atende no cálculo completo (geotecnia, N1, N2 e cisalhamento). Adotada: o menor diâmetro com As calculada ≤ As mínima (a mínima governa, sem sobra de aço); se nenhum chegar lá, o de As calculada mais próxima da mínima. Os demais diâmetros ficam como alternativas. Grade: L de 2 a 12 m (passo 0,5), D 0,6 · 0,8 · 1,0 · 1,2 m{{ otimaGradeDb }}.</div>
         </section>
         </sc-if>
+        </sc-if>
 
         <sc-for list="{{ extraGrids }}" as="xg">
         <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
           <div style="padding:11px 14px;border-bottom:1px solid var(--ax-borda);font:600 13px 'Inter',sans-serif">{{ xg.titulo }} <span style="font:400 11px 'JetBrains Mono',monospace;color:var(--ax-texto3)">{{ xg.unid }}</span></div>
           <div style="overflow-x:auto"><div style="min-width:{{ xg.minW }}">
             <div style="display:grid;grid-template-columns:{{ xg.cols }};gap:6px;padding:8px 14px;background:var(--ax-cab);font:600 10.5px/1.25 'Inter',sans-serif;color:var(--ax-texto2);align-items:end">
-              <span>Solo</span>
+              <span>{{ xg.rot }}</span>
               <sc-for list="{{ xg.head }}" as="gh"><span style="text-align:right">{{ gh }}</span></sc-for>
             </div>
             <sc-for list="{{ xg.rows }}" as="g">
@@ -972,6 +976,27 @@ label{justify-content:space-between}
             </div>
           </sc-for>
           <div style="padding:8px 14px 10px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3);text-wrap:pretty">{{ xg.nota }}</div>
+        </section>
+        </sc-for>
+
+        <sc-for list="{{ novoCampos }}" as="nc">
+        <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
+          <div style="padding:11px 14px;border-bottom:1px solid var(--ax-borda);font:600 13px 'Inter',sans-serif">{{ nc.titulo }}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:12px 14px">
+            <sc-for list="{{ nc.campos }}" as="f">
+              <label style="display:flex;flex-direction:column;gap:4px">
+                <span style="font:500 11px 'Inter',sans-serif;color:var(--ax-texto2)">{{ f.label }} <span style="font-family:'JetBrains Mono',monospace;color:var(--ax-texto3)">{{ f.unit }}</span></span>
+                <input inputmode="decimal" value="{{ f.value }}" sc-camel-on-change="{{ f.onChange }}" style="height:30px;padding:0 8px;border:1px solid var(--ax-borda-forte);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;text-align:right;width:100%;min-width:0">
+              </label>
+            </sc-for>
+          </div>
+          <sc-for list="{{ nc.chips }}" as="cr">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 14px;border-top:1px dashed var(--ax-borda);background:var(--ax-cab)">
+              <span style="font:500 11px 'Inter',sans-serif;color:var(--ax-texto2);margin-right:4px">{{ cr.label }}</span>
+              <sc-for list="{{ cr.items }}" as="pc"><button sc-camel-on-click="{{ pc.onClick }}" style="height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--ax-borda-forte);background:{{ pc.bg }};color:{{ pc.c }};font:500 11.5px 'JetBrains Mono',monospace;white-space:nowrap">{{ pc.t }}</button></sc-for>
+            </div>
+          </sc-for>
+          <sc-if value="{{ nc.temNota }}"><div style="padding:8px 14px 10px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3);text-wrap:pretty">{{ nc.nota }}</div></sc-if>
         </section>
         </sc-for>
 
@@ -1070,9 +1095,11 @@ label{justify-content:space-between}
               <span style="font:500 12px 'Inter',sans-serif;color:{{ runStatusC }}">{{ runStatus }}</span>
             </div>
             <div style="display:flex;gap:8px">
-              <button sc-camel-on-click="{{ exportXls }}" style="height:30px;border:1px solid var(--ax-borda-forte);background:var(--ax-card);border-radius:8px;padding:0 12px;white-space:nowrap;font:500 12px 'Inter',sans-serif">Exportar Excel</button>
+              <sc-if value="{{ temExport }}"><button sc-camel-on-click="{{ exportXls }}" style="height:30px;border:1px solid var(--ax-borda-forte);background:var(--ax-card);border-radius:8px;padding:0 12px;white-space:nowrap;font:500 12px 'Inter',sans-serif">Exportar Excel</button></sc-if>
+              <sc-if value="{{ temExportCompleto }}">
               <button sc-camel-on-click="{{ exportDocx }}" style="height:30px;border:1px solid var(--ax-borda-forte);background:var(--ax-card);border-radius:8px;padding:0 12px;white-space:nowrap;font:500 12px 'Inter',sans-serif">{{ docxLabel }}</button>
               <button sc-camel-on-click="{{ exportDxf }}" style="height:30px;border:1px solid var(--ax-borda-forte);background:var(--ax-card);border-radius:8px;padding:0 12px;white-space:nowrap;font:500 12px 'Inter',sans-serif">{{ dxfLabel }}</button>
+              </sc-if>
             </div>
           </div>
           <sc-if value="{{ hasErrosSolo }}">
@@ -1826,8 +1853,8 @@ class Component extends DCLogic {
     }, 400);
   }
 
-  get MOTORES() { const ST = ["autores/_base.py", "autores/_maestro.py", "autores/tubulao/estrutura_comum/calculo.py", "autores/tubulao_sem_base/compressao_terzaghi/calculo.py", "autores/tubulao_sem_base/tombamento_broms_planilha/calculo.py", "autores/tubulao_sem_base/arrancamento_biarez/calculo.py", "autores/tubulao/estribos_n2/calculo.py", "autores/tubulao/armadura_fuste_envoltoria/calculo.py", "autores/tubulao_sem_base/armadura_fuste_abaco/calculo.py", "autores/tombamento_cap15/comum/calculo.py", "autores/tombamento_cap15/broms_livro/calculo.py", "autores/tubulao/tombamento_broms_modificado/calculo.py", "autores/tubulao/compressao_alonso/calculo.py", "autores/tombamento_cap15/winkler/calculo.py", "busca/tubulao.py"], CT = ["autores/_base.py", "autores/_maestro.py", "autores/tubulao/estrutura_comum/calculo.py", "autores/tubulao_com_base/compressao_terzaghi/calculo.py", "autores/tubulao_com_base/tombamento_broms_planilha/calculo.py", "autores/tubulao_com_base/arrancamento_biarez/calculo.py", "autores/tubulao/estribos_n2/calculo.py", "autores/tubulao/armadura_fuste_envoltoria/calculo.py", "autores/tubulao_com_base/armadura_fuste_abaco/calculo.py", "autores/tombamento_cap15/comum/calculo.py", "autores/tombamento_cap15/broms_livro/calculo.py", "autores/tubulao/tombamento_broms_modificado/calculo.py", "autores/tubulao/compressao_alonso/calculo.py", "autores/tombamento_cap15/winkler/calculo.py", "busca/tubulao.py"], S = ["autores/_base.py", "autores/_maestro.py", "autores/sapata/compressao_terzaghi/calculo.py", "autores/sapata/deslizamento_sapata/calculo.py", "autores/sapata/arrancamento_biarez/calculo.py", "autores/sapata/tombamento_sapata/calculo.py", "autores/sapata/compressao_alonso/calculo.py"];   // autores (cada autor um código): mesma lista de motor/embutir.py
-    return { tsb: { nome: 'Tubulão sem base', arq: 'tubulao_sem_base.py', glob: 'MOTOR_TUBULAO_SEM_BASE', partes: ST }, tcb: { nome: 'Tubulão com base', arq: 'tubulao_com_base.py', glob: 'MOTOR_TUBULAO_COM_BASE', partes: CT }, sap: { nome: 'Sapata', arq: 'sapata.py', glob: 'MOTOR_SAPATA', pkgs: ['pandas'], lazy: true, partes: S } }; }
+  get MOTORES() { const ST = ["autores/_base.py", "autores/_maestro.py", "autores/tubulao/estrutura_comum/calculo.py", "autores/tubulao_sem_base/compressao_terzaghi/calculo.py", "autores/tubulao_sem_base/tombamento_broms_planilha/calculo.py", "autores/tubulao_sem_base/arrancamento_biarez/calculo.py", "autores/tubulao/estribos_n2/calculo.py", "autores/tubulao/armadura_fuste_envoltoria/calculo.py", "autores/tubulao_sem_base/armadura_fuste_abaco/calculo.py", "autores/tombamento_cap15/comum/calculo.py", "autores/tombamento_cap15/broms_livro/calculo.py", "autores/tubulao/tombamento_broms_modificado/calculo.py", "autores/tubulao/compressao_alonso/calculo.py", "autores/tombamento_cap15/winkler/calculo.py", "busca/tubulao.py"], CT = ["autores/_base.py", "autores/_maestro.py", "autores/tubulao/estrutura_comum/calculo.py", "autores/tubulao_com_base/compressao_terzaghi/calculo.py", "autores/tubulao_com_base/tombamento_broms_planilha/calculo.py", "autores/tubulao_com_base/arrancamento_biarez/calculo.py", "autores/tubulao/estribos_n2/calculo.py", "autores/tubulao/armadura_fuste_envoltoria/calculo.py", "autores/tubulao_com_base/armadura_fuste_abaco/calculo.py", "autores/tombamento_cap15/comum/calculo.py", "autores/tombamento_cap15/broms_livro/calculo.py", "autores/tubulao/tombamento_broms_modificado/calculo.py", "autores/tubulao/compressao_alonso/calculo.py", "autores/tombamento_cap15/winkler/calculo.py", "busca/tubulao.py"], S = ["autores/_base.py", "autores/_maestro.py", "autores/sapata/compressao_terzaghi/calculo.py", "autores/sapata/deslizamento_sapata/calculo.py", "autores/sapata/arrancamento_biarez/calculo.py", "autores/sapata/tombamento_sapata/calculo.py", "autores/sapata/compressao_alonso/calculo.py"], BA = ["autores/_base.py", "autores/_maestro.py", "autores/bloco_ancorado/compressao_rocha/calculo.py", "autores/bloco_ancorado/arrancamento_chumbadores/calculo.py", "autores/bloco_ancorado/deslizamento_atrito/calculo.py"], VL = ["autores/_base.py", "autores/_maestro.py", "autores/viga_l/arrancamento_grenoble/calculo.py", "autores/viga_l/lateral_rankine/calculo.py", "autores/viga_l/lateral_tensao_admissivel/calculo.py"];   // autores (cada autor um código): mesma lista de motor/embutir.py
+    return { tsb: { nome: 'Tubulão sem base', arq: 'tubulao_sem_base.py', glob: 'MOTOR_TUBULAO_SEM_BASE', partes: ST }, tcb: { nome: 'Tubulão com base', arq: 'tubulao_com_base.py', glob: 'MOTOR_TUBULAO_COM_BASE', partes: CT }, sap: { nome: 'Sapata', arq: 'sapata.py', glob: 'MOTOR_SAPATA', pkgs: ['pandas'], lazy: true, partes: S }, ba: { nome: 'Bloco ancorado em rocha', arq: 'bloco_ancorado.py', glob: 'MOTOR_BLOCO_ANCORADO', lazy: true, partes: BA }, vl: { nome: 'Viga L do estai', arq: 'viga_l.py', glob: 'MOTOR_VIGA_L', lazy: true, estai: true, partes: VL } }; }
   defSap(nome) {
     const D = { I: { sigma_adm: 4, solo_cimento: 'Sim', A: 2.7, La: 0.45, gmax: 1.8, extra: 1 }, II: { sigma_adm: 3, solo_cimento: 'Sim', A: 2.8, La: 0.5, gmax: 1.8, extra: 1 }, III: { sigma_adm: 2, solo_cimento: 'Não', A: 3.4, La: 0.7, gmax: 1.6, extra: 0 } };
     const x = D[nome] || D.III;
@@ -1835,6 +1862,227 @@ class Component extends DCLogic {
   }
   sapDe(F) { return Object.assign({ solos: {} }, F.sap || {}); }
   sapSolo(F, tipId, nome) { const p = (this.sapDe(F).solos[tipId] || {})[nome]; return Object.assign(this.defSap(nome), p || {}); }
+  // ---------- bloco ancorado em rocha e viga L (motores novos, "método novo, validar") ----------
+  // mesma forma da sapata: parâmetros por rocha (bloco) ou por solo (viga L) em F.ba / F.vl, cálculo pelo motor do tipo
+  ehNovo(ft) { return ft === 'ba' || ft === 'vl'; }
+  defBa() { return { calc: true, A: 2.4, a: 0.8, gmin: 0.3, gmax: 1.8, lfmin: 1.2, lfmax: 2.3, La: 0.8, Lb: 4.55, L1: 2.1, furo_mm: 100, ch_mm: 25, n: 8, mu: '' }; }
+  baDe(F) { return Object.assign({ rochas: {}, fck_nata_mpa: 15, phi_bloco_mm: 16, est_fuste_mm: 8, est_fuste_s_cm: 15, est_bloco_mm: 10, est_bloco_s_cm: 15, inclinado: 'Sim' }, F.ba || {}); }
+  baRocha(F, tipId, nome) { const p = (this.baDe(F).rochas[tipId] || {})[nome]; return Object.assign(this.defBa(), p || {}); }
+  defVl(so) { return { calc: true, categoria: 2, tipo: this.num(so && so.coesao_kgf_m2) > 0 ? 'argiloso' : 'arenoso', H: 3, sc: 0, sadm: '' }; }
+  vlDe(F) { return Object.assign({ solos: {}, a: 0.5, b: 0.5, l: 1.2, c: 0.15, d: 0.4, placa_L: 20, placa_e: 1.587, placa_h: 25, N1: 10, N1v: 10, N3: 6.3, N4: 6.3, gamma_sc: 1800, V: '', HT: '', HL: '' }, F.vl || {}); }
+  vlSolo(F, tipId, so) { const p = (this.vlDe(F).solos[tipId] || {})[String(so.nome)]; return Object.assign(this.defVl(so), p || {}); }
+  // inclinação do fuste do bloco pela secante do stub (tg α = √(sec² − 1)); sec ≤ 1 ou vazia: fuste vertical
+  tgSec(v) { const x = this.num(v); return isFinite(x) && x > 1 ? Math.sqrt(x * x - 1) : 0; }
+  montarEntradaNova() {
+    const T = this.torre(), F = this.fundAtual(), n = x => this.num(x), bad = [], M = this.state.mat, tip = this.tipFund(), sis = this.sisAtual(), ft = this.ft();
+    const chk = (v, nome) => { const x = n(v); if (isNaN(x)) bad.push(nome); return x; };
+    const opc = v => (String(v == null ? '' : v).trim() === '' || isNaN(n(v)) ? null : n(v));
+    const L = this.state.linhas.find(l => l.id === T.linhaId), sisNome = sis === 'ret' ? 'Retangulares' : 'Oblíquas';
+    if (!tip) bad.push('estrutura sem tipificação');
+    const fim = e => { if (bad.length) e.__erro = 'Valores inválidos: ' + bad.slice(0, 6).join(', ') + (bad.length > 6 ? '…' : ''); return e; };
+    const fck = chk(M.fck_mpa, 'fck') * 10, fyk = chk(M.fyk_mpa, 'fyk') * 10;
+    const base = { nome_torre: T.nome, tipificacao: tip ? tip.nome : '', linha: L ? L.nome : '' };
+    if (ft === 'ba') {
+      const B = this.baDe(F), rochas = [], geometrias = {}, incl = B.inclinado !== 'Não';
+      const tgL = incl ? this.tgSec(T.stub.secante_alfa_longitudinal) : 0, tgT = incl ? this.tgSec(T.stub.secante_alfa_transversal) : 0;
+      ((tip && tip.rochas) || []).forEach(ro => {
+        const nome = String(ro.nome), p = this.baRocha(F, tip.id, nome); if (!p.calc) return;
+        const r = { nome, gamma_t_kgf_m3: chk(ro.gamma_t_kgf_m3, 'γt rocha ' + nome), sigma_r_kgf_cm2: chk(ro.sigma_r_kgf_cm2, 'σr rocha ' + nome), tau_ar_kgf_m2: chk(ro.tau_ar_kgf_m2, 'τar rocha ' + nome), tau_br_kgf_m2: chk(ro.tau_br_kgf_m2, 'τbr rocha ' + nome) };
+        const phi = opc(ro.phi_arranc_graus), mu = opc(p.mu);
+        if (phi != null) r.phi_graus = phi;
+        if (mu != null) r.mu_atrito = mu;
+        rochas.push(r);
+        const g = k => chk(p[k], k + ' rocha ' + nome);
+        geometrias[nome] = { A_m: g('A'), a_m: g('a'), Gmin_m: g('gmin'), Gmax_m: g('gmax'), Lfmin_m: g('lfmin'), Lfmax_m: g('lfmax'), La_m: g('La'), Lb_m: g('Lb'), L1_m: g('L1'),
+          D_furo_m: g('furo_mm') / 1000, phi_chumbador_m: g('ch_mm') / 1000, n_furos: Math.round(g('n')), tan_alfa_long: tgL, tan_alfa_trans: tgT };
+      });
+      if (tip && !(tip.rochas || []).length) bad.push('tipificação sem rochas (cadastre em Solos típicos)');
+      else if (tip && !rochas.length) bad.push('nenhuma rocha marcada para calcular');
+      const C = (T.cargas && T.cargas[sis]) || { compressao: [], tracao: [] };
+      if (!C.compressao.length) bad.push('cargas ' + sisNome.toLowerCase() + ' (mínimo 1 hipótese de compressão)');
+      const cc = C.compressao.map((c, i) => ({ hipotese: String(c.hipotese), C: Math.abs(chk(c.vertical_kgf, 'compressão ' + (i + 1))), HT: chk(c.transversal_kgf, 'compressão ' + (i + 1)), HL: chk(c.longitudinal_kgf, 'compressão ' + (i + 1)) }));
+      const ct = C.tracao.map((c, i) => { const v = chk(c.vertical_kgf, 'tração ' + (i + 1)); if (v < 0) bad.push('V da tração ' + c.hipotese + ' negativo (tração é positiva)'); return { hipotese: String(c.hipotese), T: v, HT: chk(c.transversal_kgf, 'tração ' + (i + 1)), HL: chk(c.longitudinal_kgf, 'tração ' + (i + 1)) }; });
+      return fim(Object.assign(base, { tipo_fundacao: 'BA', coef_carga: chk(M.coef_geotecnico, 'γf geotécnico'),
+        materiais: { gamma_concreto: chk(M.peso_especifico_concreto_kgf_m3, 'γ concreto'), fck_kgf_cm2: fck, fck_nata_kgf_cm2: chk(B.fck_nata_mpa, 'fck da nata') * 10, fyk_kgf_cm2: fyk, cobrimento_m: chk(M.cobrimento_cm, 'cobrimento') / 100,
+          gamma_s: chk(M.gamma_aco, 'γs'), gamma_c: chk(M.gamma_concreto_demais, 'γc demais'), fs_chumbador: 1.75, fator_chumbador: 0.9, fck_mpa: n(M.fck_mpa) },
+        geometria: {}, geometrias, rochas, estrutura: { phi_bloco_mm: chk(B.phi_bloco_mm, 'Ø do bloco'), estribo_fuste: { phi_mm: chk(B.est_fuste_mm, 'Ø estribo do fuste'), s_cm: chk(B.est_fuste_s_cm, 's estribo do fuste') }, estribo_bloco: { phi_mm: chk(B.est_bloco_mm, 'Ø estribo do bloco'), s_cm: chk(B.est_bloco_s_cm, 's estribo do bloco') } },
+        cargas_compressao: cc, cargas_tracao: ct, sistema_cargas: sisNome, fuste_inclinado: incl }));
+    }
+    // viga L (estai): carga do estai digitada (V5), solos da tipificação com categoria e tipo de Grenoble por solo
+    const V = this.vlDe(F), solos = [];
+    ((tip && tip.solos) || []).forEach(so => {
+      const p = this.vlSolo(F, tip.id, so), nome = String(so.nome); if (!p.calc) return;
+      const o = { nome, categoria: +p.categoria === 1 ? 1 : 2, tipo: p.tipo === 'argiloso' ? 'argiloso' : 'arenoso', gamma_kgf_m3: chk(so.gamma_kgf_m3, 'γ solo ' + nome), phi_graus: chk(so.phi_graus, 'φ solo ' + nome),
+        c_kgf_m2: chk(so.coesao_kgf_m2, 'c solo ' + nome), submerso: !!so.submerso, H_m: chk(p.H, 'H solo ' + nome), solo_cimento_m: chk(p.sc === '' ? 0 : p.sc, 'solo-cimento solo ' + nome) };
+      const sa = opc(p.sadm); if (sa != null) o.sadm_kgf_cm2 = sa;
+      solos.push(o);
+    });
+    if (tip && !solos.length) bad.push(tip.solos.length ? 'nenhum solo marcado para calcular' : 'tipificação sem solos');
+    ['V', 'HT', 'HL'].forEach(k => { if (String(V[k] == null ? '' : V[k]).trim() === '') bad.push('carga do estai ' + k); });
+    const vv = k => chk(V[k], k);
+    return fim(Object.assign(base, { tipo_fundacao: 'VL', coef_geo: chk(M.coef_geotecnico, 'γf geotécnico'), coef_estr: chk(M.coef_estrutural, 'γf estrutural'),
+      cargas_kgf: { V: Math.abs(n(V.V)), HTT: n(V.HT), HLT: n(V.HL) },
+      viga: { a: vv('a'), b: vv('b'), l: vv('l'), c: vv('c'), d: vv('d') },
+      materiais: { gamma_concreto: chk(M.peso_especifico_concreto_kgf_m3, 'γ concreto'), gamma_solo_cimento: vv('gamma_sc'), fck_kgf_cm2: fck, fyk_kgf_cm2: fyk, gamma_c: chk(M.gamma_concreto_demais, 'γc demais'), gamma_s: chk(M.gamma_aco, 'γs'), cobrimento_cm: chk(M.cobrimento_cm, 'cobrimento'), fck_mpa: n(M.fck_mpa) },
+      placa_cm: { L: vv('placa_L'), e: vv('placa_e'), h_adotada: vv('placa_h') },
+      bitolas_mm: { N1: vv('N1'), N1v: vv('N1v'), N3: vv('N3'), N4: vv('N4') }, solos }));
+  }
+  // grades do formulário (mesmo desenho das da sapata): uma linha por rocha (bloco) ou por solo (viga L)
+  gradesNovas(F, tipF) {
+    const ft = this.ft(), chip = on => ({ bg: on ? 'var(--ax-primaria)' : 'var(--ax-card)', c: on ? '#fff' : 'var(--ax-texto3)' }), suave = on => ({ bg: on ? 'var(--ax-primaria-suave)' : 'var(--ax-card)', c: on ? 'var(--ax-primaria-escura)' : 'var(--ax-texto2)' });
+    if (ft === 'ba') {
+      const B = this.baDe(F), ro = tipF.rochas || [];
+      const set = (nome, patch) => this.updFund(['ba'], this.setIn(B, ['rochas', tipF.id, nome], Object.assign({}, this.baRocha(F, tipF.id, nome), patch)));
+      const grade = (titulo, unid, ks, head, nota, chips) => ({ titulo, unid, rot: 'Rocha', head, cols: '48px repeat(' + ks.length + ',minmax(58px,1fr))', minW: (60 + ks.length * 64) + 'px',
+        rows: ro.map(r => { const p = this.baRocha(F, tipF.id, String(r.nome)); return { nome: String(r.nome), cells: ks.map(k => ({ value: String(p[k] == null ? '' : p[k]), onChange: e => set(String(r.nome), { [k]: e.target.value }) })) }; }), chips: chips || [], nota });
+      if (!ro.length) return [{ titulo: 'Geometria por rocha', unid: '', rot: 'Rocha', head: [], cols: '1fr', minW: '0px', rows: [], chips: [], nota: 'A tipificação ' + tipF.nome + ' não tem rochas. Cadastre-as em Solos típicos (tabela "Rochas da tipificação": γt, σr, τar, τbr e Φ).' }];
+      return [grade('Geometria do bloco por rocha', 'm', ['A', 'a', 'gmin', 'gmax', 'lfmin', 'lfmax', 'La'], ['A', 'a', 'G mín', 'G máx', 'Lf mín', 'Lf máx', 'La'], 'A lado do bloco · a lado do fuste · G afloramento · Lf fuste enterrado no reaterro · La altura do bloco. Rocha (γt, σr, τar, τbr, Φ) vem da tabela de rochas da tipificação.',
+        [{ label: 'Calcular', items: ro.map(r => { const p = this.baRocha(F, tipF.id, String(r.nome)); return Object.assign({ t: r.nome + (p.calc ? ' ✓' : ' —'), onClick: () => set(String(r.nome), { calc: !p.calc }) }, chip(p.calc)); }) }]),
+        grade('Chumbadores por rocha', 'Lb · L1 m · Ø mm', ['Lb', 'L1', 'furo_mm', 'ch_mm', 'n', 'mu'], ['Lb', 'L1', 'Ø furo', 'Ø chumb.', 'Nº furos', 'μ'], 'Lb comprimento do chumbador na rocha · L1 lado do quadrado dos furos · nº de furos 4, 8, 12, 16 ou 20 · μ atrito rocha × concreto (em branco, o deslizamento fica NA).')];
+    }
+    const V = this.vlDe(F), so = tipF.solos || [];
+    const set = (s0, patch) => this.updFund(['vl'], this.setIn(V, ['solos', tipF.id, String(s0.nome)], Object.assign({}, this.vlSolo(F, tipF.id, s0), patch)));
+    return [{ titulo: 'Parâmetros da viga L por solo', unid: 'H · solo-cimento m · σadm kgf/cm²', rot: 'Solo', head: ['H', 'Solo-cim.', 'σadm'], cols: '40px repeat(3,minmax(58px,1fr))', minW: '0px',
+      rows: so.map(s0 => { const p = this.vlSolo(F, tipF.id, s0); return { nome: String(s0.nome), cells: ['H', 'sc', 'sadm'].map(k => ({ value: String(p[k] == null ? '' : p[k]), onChange: e => set(s0, { [k]: e.target.value }) })) }; }),
+      chips: [
+        { label: 'Categoria (Grenoble)', items: so.map(s0 => { const p = this.vlSolo(F, tipF.id, s0), um = +p.categoria === 1; return Object.assign({ t: s0.nome + ' · ' + (um ? '1' : '2'), onClick: () => set(s0, { categoria: um ? 2 : 1 }) }, suave(um)); }) },
+        { label: 'Tipo', items: so.map(s0 => { const p = this.vlSolo(F, tipF.id, s0), arg = p.tipo === 'argiloso'; return Object.assign({ t: s0.nome + ' · ' + (arg ? 'argiloso' : 'arenoso'), onClick: () => set(s0, { tipo: arg ? 'arenoso' : 'argiloso' }) }, suave(arg)); }) },
+        { label: 'Calcular', items: so.map(s0 => { const p = this.vlSolo(F, tipF.id, s0); return Object.assign({ t: s0.nome + (p.calc ? ' ✓' : ' —'), onClick: () => set(s0, { calc: !p.calc }) }, chip(p.calc)); }) }],
+      nota: 'H profundidade da viga · solo-cimento: espessura em volta da viga (0 = sem) · σadm só para o autor alternativo da tensão admissível (em branco: não se aplica). Categoria 1 ou 2 e tipo arenoso (não coesivo) ou argiloso (coesivo), como na planilha. γ, φ, c e submerso vêm da tipificação.' }];
+  }
+  // parâmetros comuns do tipo (caixas de campos, como "Coeficiente da sapata")
+  camposNovos(F) {
+    const ft = this.ft();
+    if (ft === 'ba') {
+      const B = this.baDe(F), c = (k, l, u) => this.fld(B[k], v => this.updFund(['ba'], Object.assign({}, B, { [k]: v })), l, u);
+      const inc = B.inclinado !== 'Não', T = this.torre(), tl = this.tgSec(T.stub.secante_alfa_longitudinal), tt = this.tgSec(T.stub.secante_alfa_transversal);
+      return [{ titulo: 'Bloco ancorado · materiais e armaduras', campos: [c('fck_nata_mpa', 'fck da nata de cimento', 'MPa'), c('phi_bloco_mm', 'Ø das barras do bloco', 'mm'), c('est_fuste_mm', 'Ø estribo do fuste', 'mm'), c('est_fuste_s_cm', 'Espaçamento estribo do fuste', 'cm'), c('est_bloco_mm', 'Ø estribo do bloco', 'mm'), c('est_bloco_s_cm', 'Espaçamento estribo do bloco', 'cm')],
+        chips: [{ label: 'Fuste inclinado como o stub (excentricidade do livro)', items: [['Sim', true], ['Não', false]].map(([t, on]) => Object.assign({ t, onClick: () => this.updFund(['ba'], Object.assign({}, B, { inclinado: t })) }, this.chip(inc === on))) }],
+        nota: 'Aço do chumbador: fyk/1,75 × 0,9 e carga × γf (R13). Concreto, aço e γ das demais fundações vêm de Materiais. ' + (inc ? 'Inclinação pela secante do stub: tg α long. ' + this.fmt(tl, 3) + ' · transv. ' + this.fmt(tt, 3) + (tl === 0 && tt === 0 ? ' (secantes 1: fuste vertical).' : '.') : 'Fuste vertical: momentos sem a excentricidade do livro.') }];
+    }
+    const V = this.vlDe(F), c = (k, l, u) => this.fld(V[k], v => this.updFund(['vl'], Object.assign({}, V, { [k]: v })), l, u);
+    return [
+      { titulo: 'Carga do estai (por fundação)', campos: [c('V', 'V — vertical (arrancamento)', 'kgf'), c('HT', 'HT — transversal', 'kgf'), c('HL', 'HL — longitudinal', 'kgf')], chips: [], nota: 'Carga característica do estai, digitada como na planilha (V5); o motor aplica γf geotécnico e estrutural de Materiais.' },
+      { titulo: 'Viga L · geometria', campos: [c('a', 'a — aba horizontal', 'm'), c('b', 'b — aba vertical', 'm'), c('l', 'l — comprimento', 'm'), c('c', 'c — espessura', 'm'), c('d', 'd — mísula', 'm'), c('gamma_sc', 'γ do solo-cimento', 'kgf/m³')], chips: [], nota: '' },
+      { titulo: 'Viga L · placa e armaduras', campos: [c('placa_L', 'Placa — L', 'cm'), c('placa_e', 'Placa — espessura e', 'cm'), c('placa_h', 'Embutimento adotado h', 'cm'), c('N1', 'Ø N1', 'mm'), c('N1v', 'Ø N1 vertical', 'mm'), c('N3', 'Ø N3', 'mm'), c('N4', 'Ø N4', 'mm')], chips: [], nota: '' }];
+  }
+  stNovo(st) { return st === 'ATENDE' ? 'ATENDE' : st === 'NA' || st == null ? 'NA' : 'REVER'; }
+  resumoNovo(run) {
+    const f = this.fmt.bind(this), cS = st => (st === 'ATENDE' ? this.cor('ATENDE') : st === 'NA' ? 'var(--ax-texto3)' : this.cor('REVER'));
+    const fs = (v, st, s0) => { const s1 = this.stNovo(st); return { t: v == null ? '—' : 'FS ' + f(v), s: (s0 ? s0 + ' · ' : '') + (s1 === 'NA' ? 'não verificado' : s1), c: cS(s1) }; };
+    return run.res.solos.map(nome => {
+      const r = run.res.resultados[nome];
+      if (!r) return { solo: nome, geral: 'ERRO', cells: [] };
+      if (run.ft === 'ba') {
+        const ch = r.chumbador || {}, b = r.base || {}, fu = r.fuste || {}, an = (ch.ancoragens || {}).bloco || {};
+        return { solo: nome, geral: this.geralSolo(r), cells: [fs(r.FS_compressao, r.compressao), fs(r.FS_arrancamento, r.arrancamento), fs(r.FS_deslizamento, r.deslizamento),
+          fs(ch.FS_aco, ch.aco, ch.barras_por_furo + ' barra(s)/furo'), fs(ch.FS_tensao_combinada, ch.tensao_combinada), fs(ch.FS_ancoragem, ch.ancoragem, an.lb_nec_adot_cm != null ? 'lb ' + f(an.lb_nec_adot_cm, 0) + ' cm' : ''),
+          { t: (b.n_barras_sup != null ? b.n_barras_sup + '/' + b.n_barras_inf + ' Ø' + f(b.phi_mm, 0) : '—'), s: 'base ' + this.stNovo(b.base) + ' · fuste FS ' + f(fu.FS_min), c: cS(this.stNovo(b.base === 'ATENDE' && fu.cisalhamento_fuste === 'ATENDE' ? 'ATENDE' : 'NÃO')) }] };
+      }
+      const e = run.res.estrutura || {};
+      return { solo: nome, geral: this.geralSolo(r), cells: [fs(r.FS_arrancamento, r.arrancamento, r.condicao), fs(r.FS_lateral, r.lateral), fs(e.FS_embutimento, e.embutimento), fs(e.FS_contato, e.contato), fs(e.FS_placa, e.placa),
+        { t: this.stNovo(e.flexao), s: 'flexões das abas', c: cS(this.stNovo(e.flexao)) }, { t: r.As_long_aba_horizontal_cm2 == null ? '—' : f(r.As_long_aba_horizontal_cm2) + ' cm²', s: 'As long. aba horizontal · ' + this.stNovo(r.estrutura), c: cS(this.stNovo(r.estrutura)) }] };
+    });
+  }
+  resumoHeadNovo(ft) {
+    return ft === 'ba' ? ['Rocha', 'Situação', 'Compressão', 'Arrancamento', 'Deslizamento', 'Aço do chumbador', 'Tensão combinada', 'Ancoragem', 'Base · fuste']
+      : ['Solo', 'Situação', 'Arrancamento', 'Empuxo lateral', 'Embutimento', 'Contato', 'Placa', 'Flexão', 'Aba horizontal'];
+  }
+  // tabelas da aba Verificações (e do Excel): grandezas por rocha/solo e hipóteses do escolhido
+  tabelasNovas(run, so) {
+    const S = st => (st == null ? null : this.stNovo(st)), out = [], ft = run.ft;
+    if (ft === 'ba') {
+      const g = k => r => (r.geometria || {})[k], ch = k => r => (r.chumbador || {})[k], an = (q, k) => r => (((r.chumbador || {}).ancoragens || {})[q] || {})[k], b = k => r => (r.base || {})[k], bc = k => r => ((r.base || {}).cisalhamento || {})[k];
+      out.push(this.tabelaT(run, 'Geometria e pesos', [[g('A_m'), 'Lado do bloco A', 'm', 2], [g('a_m'), 'Lado do fuste a', 'm', 2], [g('La_m'), 'Altura do bloco La', 'm', 2], [g('h_fuste_min_m'), 'Fuste h mín.', 'm', 2], [g('h_fuste_max_m'), 'Fuste h máx.', 'm', 2], [g('Hmax_m'), 'Braço H máx. (Gmáx + Lfmáx + La)', 'm', 2],
+        [g('n_furos'), 'Nº de furos', '', 0], [g('L1_m'), 'Lado L1 dos furos', 'm', 2], [g('Lb_m'), 'Chumbador na rocha Lb', 'm', 2], [g('D_furo_m'), 'Ø do furo', 'm', 3], [g('phi_chumbador_m'), 'Ø do chumbador', 'm', 3], [g('Sx2_m2'), 'Σx² dos furos', 'm²', 3],
+        [g('PP_kgf'), 'Peso próprio mín. PP', 'kgf', 0], [g('PfM_kgf'), 'Peso próprio máx. PfM', 'kgf', 0], [g('PS_min_kgf'), 'Peso de terra mín. PS', 'kgf', 0], [g('PS_max_kgf'), 'Peso de terra máx. PS', 'kgf', 0], [g('tan_alfa_long'), 'tg α longitudinal', '', 3], [g('tan_alfa_trans'), 'tg α transversal', '', 3]], so));
+      out.push(this.tabelaT(run, 'Geotecnia', [['FS_compressao', 'FS compressão (σr / σmáx)', '', 2, true], [r => S(r.compressao), 'Situação compressão', '', null], ['FS_arrancamento', 'FS arrancamento (aderência e cones)', '', 2, true], [r => S(r.arrancamento), 'Situação arrancamento', '', null],
+        ['FS_deslizamento', 'FS deslizamento (μ)', '', 2, true], [r => S(r.deslizamento), 'Situação deslizamento', '', null]], so));
+      out.push(this.tabelaT(run, 'Chumbadores', [[ch('fyd_chumbador_kgf_cm2'), 'fyd = fyk / 1,75 × 0,9', 'kgf/cm²', 1], [ch('barras_por_furo'), 'Barras por furo', '', 0], [ch('As_furo_cm2'), 'As por furo', 'cm²', 2],
+        [ch('FS_aco'), 'FS aço', '', 2, true], [r => S((r.chumbador || {}).aco), 'Situação aço', '', null], [ch('FS_tensao_combinada'), 'FS tensão combinada', '', 2, true], [r => S((r.chumbador || {}).tensao_combinada), 'Situação tensão combinada', '', null],
+        ['#', 'Ancoragem'], [an('bloco', 'lb_nec_adot_cm'), 'No bloco: lb necessário', 'cm', 0], [an('bloco', 'disponivel_cm'), 'No bloco: disponível', 'cm', 0], [an('nata', 'lb_nec_adot_cm'), 'Na nata: lb necessário', 'cm', 0], [an('nata', 'disponivel_cm'), 'Na nata: disponível', 'cm', 0],
+        [ch('FS_ancoragem'), 'FS ancoragem', '', 2, true], [r => S((r.chumbador || {}).ancoragem), 'Situação ancoragem', '', null]], so));
+      out.push(this.tabelaT(run, 'Bloco (base) e fuste', [[b('d_flexao_cm'), 'd de flexão', 'cm', 1], [b('Md_min_kgfm'), 'Md mínimo', 'kgf·m', 0], [b('As_min_cm2'), 'As mínima (0,15%)', 'cm²', 2], [b('As_sup_cm2'), 'As face superior', 'cm²', 2], [b('n_barras_sup'), 'Barras face superior', '', 0], [b('As_inf_cm2'), 'As face inferior', 'cm²', 2], [b('n_barras_inf'), 'Barras face inferior', '', 0], [b('phi_mm'), 'Ø das barras', 'mm', 1],
+        [bc('Vd_kgf'), 'Cisalhamento: Vd', 'kgf', 0], [bc('FS_VRd2'), 'FS VRd2', '', 2], [bc('FS_VRd3'), 'FS VRd3', '', 2], [r => S((r.base || {}).base), 'Situação do bloco', '', null],
+        [r => (r.fuste || {}).FS_min, 'Fuste: FS cisalhamento', '', 2, true], [r => S((r.fuste || {}).cisalhamento_fuste), 'Situação do fuste', '', null], [r => S(r.estrutura), 'Situação estrutural', '', null]], so));
+      const r = so != null ? run.res.resultados[so] : null;
+      if (r) {
+        const hc = (((r.autores || {}).compressao || {})['ba.compressao.rocha'] || {}).detalhe || {}, ha = (((r.autores || {}).arrancamento || {})['ba.arrancamento.chumbadores'] || {}).detalhe || {};
+        const comp = (r.compressao_hipoteses || []).map((h, i) => Object.assign({}, h, ((hc.hipoteses || [])[i]) || {}));
+        out.push(this.tabelaH('Compressão por hipótese — rocha ' + so, comp, [['hipotese', 'Hipótese'], ['C_kgf', 'C (kgf)', 0], ['HR_kgf', 'HR (kgf)', 0], ['N_kgf', 'N (kgf)', 0], ['M_T_kgfm', 'MT (kgf·m)', 0], ['M_L_kgfm', 'ML (kgf·m)', 0], ['sigma_max_kgf_cm2', 'σmáx (kgf/cm²)', 2], ['fs', 'FS', 2]]));
+        const trac = (r.tracao_hipoteses || []).map((h, i) => Object.assign({}, h, { fs_arr: (((ha.hipoteses || [])[i]) || {}).fs, governa: (((ha.hipoteses || [])[i]) || {}).governa, fs_aco: ((((r.chumbador || {}).hipoteses || [])[i]) || {}).FS_aco }));
+        out.push(this.tabelaH('Tração por hipótese — rocha ' + so, trac, [['hipotese', 'Hipótese'], ['T_kgf', 'T (kgf)', 0], ['P_kgf', 'P (kgf)', 0], ['M_T_kgfm', 'MT (kgf·m)', 0], ['M_L_kgfm', 'ML (kgf·m)', 0], ['Nt_kgf', 'Nt chumbador (kgf)', 0], ['fs_arr', 'FS arranc.', 2], ['fs_aco', 'FS aço', 2]]));
+        if ((r.avisos || []).length) out.push(this.tabelaH('Avisos do motor — rocha ' + so, r.avisos.map(t => ({ resultado: t })), [['resultado', 'Aviso']]));
+      }
+      return out;
+    }
+    const e = run.res.estrutura || {}, E = k => () => e[k];
+    out.push(this.tabelaT(run, 'Geometria e pesos', [['A_m', 'A (aba horizontal + solo-cimento)', 'm', 2], ['B_m', 'B (aba vertical + solo-cimento)', 'm', 2], ['L_m', 'L (comprimento + 2·solo-cimento)', 'm', 2], ['H_m', 'Profundidade H', 'm', 2], ['solo_cimento_m', 'Solo-cimento', 'm', 2],
+      ['Vconc_m3', 'Volume de concreto', 'm³', 3], ['Vsc_m3', 'Volume de solo-cimento', 'm³', 3], ['Vsolo_m3', 'Volume de solo', 'm³', 3], ['Pf_kgf', 'Peso da viga', 'kgf', 0], ['Psc_kgf', 'Peso do solo-cimento', 'kgf', 0], ['PS_kgf', 'Peso do solo', 'kgf', 0]], so));
+    out.push(this.tabelaT(run, 'Geotecnia', [['D_m', 'D', 'm', 2], ['Dc_m', 'Dc', 'm', 2], ['condicao', 'Condição', '', null], ['regime_arrancamento', 'Regime (Grenoble)', '', null], ['FS_arrancamento', 'FS arrancamento', '', 2, true], [r => S(r.arrancamento), 'Situação arrancamento', '', null],
+      ['FS_lateral', 'FS empuxo lateral (Rankine)', '', 2, true], [r => S(r.lateral), 'Situação lateral', '', null]], so));
+    out.push(this.tabelaT(run, 'Estrutura (igual em todos os solos, exceto a aba horizontal)', [[E('Tr_d_kgf'), 'Tr de cálculo', 'kgf', 0], [E('h_nec_cm'), 'Embutimento necessário', 'cm', 1], [E('FS_embutimento'), 'FS embutimento', '', 2, true], [() => S(e.embutimento), 'Situação embutimento', '', null],
+      [E('sigma_contato_kgf_cm2'), 'σ de contato', 'kgf/cm²', 2], [E('FS_contato'), 'FS contato', '', 2, true], [() => S(e.contato), 'Situação contato', '', null], [E('sigma_placa_kgf_cm2'), 'σ na placa', 'kgf/cm²', 1], [E('FS_placa'), 'FS placa', '', 2, true], [() => S(e.placa), 'Situação placa', '', null],
+      [E('As_long_aba_vertical_cm2'), 'As long. aba vertical', 'cm²', 2], [E('As_transv_aba_horizontal_cm2'), 'As transv. aba horizontal', 'cm²', 2], [E('As_transv_aba_vertical_cm2'), 'As transv. aba vertical', 'cm²', 2], [E('As_min_long_cm2'), 'As mín. longitudinal', 'cm²', 2], [E('As_fretagem_cm2'), 'As de fretagem', 'cm²', 2],
+      ['As_long_aba_horizontal_cm2', 'As long. aba horizontal (por solo)', 'cm²', 2], [r => S(r.estrutura), 'Situação estrutural', '', null]], so));
+    out.push(this.tabelaH('Flexões das abas', (e.flexoes || []).map(x => Object.assign({ hipotese: x.nome }, x)), [['hipotese', 'Flexão'], ['M_kgfm', 'M (kgf·m)', 1], ['d_cm', 'd (cm)', 2], ['x_d', 'x/d', 3], ['As_cm2', 'As (cm²)', 2], ['atende', 'Situação']]));
+    const r = so != null ? run.res.resultados[so] : null, av = ((r || {}).avisos_estrutura || []).concat(r && r.erro_estrutura ? ['erro na estrutura: ' + r.erro_estrutura] : []);
+    if (av.length) out.push(this.tabelaH('Avisos do motor — solo ' + so, av.map(t => ({ resultado: t })), [['resultado', 'Aviso']]));
+    return out;
+  }
+  // resultados da tela para os tipos novos (abas Autores, Resumo e Verificações)
+  resNovoVals(run, s, T, tipF) {
+    const solosOk = run.res.solos.filter(n => run.res.resultados[n]);
+    const soloVis = solosOk.indexOf(s.soloVis) >= 0 ? s.soloVis : solosOk[0];
+    const rs = this.resumoData(run), nOk = rs.filter(r => r.geral === 'ATENDE').length, rot = run.ft === 'ba' ? 'Rocha ' : 'Solo ';
+    const aba = ['autores', 'resumo', 'verif'].indexOf(s.aba) >= 0 ? s.aba : 'autores';
+    const tabs = aba === 'verif' ? this.tabelasNovas(run, soloVis) : [];
+    const vl = run.ft === 'vl', av = vl && run.res.estrutura === null ? ['Estrutura: o cálculo estrutural da viga não rodou — veja os erros.'] : [];
+    return {
+      runSelect: this.sel(run.id, s.runs.filter(r => r.torreId === T.id && (r.ft || 'tsb') === this.ft() && (!r.tipId || !tipF || r.tipId === tipF.id)).map(r => ({ v: r.id, t: (r.sistema ? r.sistema.slice(0, 3) + '. · ' : '') + new Date(r.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) })), v => this.setState({ runAtivo: v }), 170),
+      runStatus: nOk + ' / ' + rs.length + (run.ft === 'ba' ? ' rochas atendem' : ' solos atendem') + ' · método novo, validar', runStatusC: nOk === rs.length ? this.cor('ATENDE') : this.cor('REVER'),
+      errosSolo: Object.keys(run.res.erros || {}).map(k => rot + k + ': ' + String(run.res.erros[k]).replace(/^[A-Za-z]*Error: /, '')).concat(av), hasErrosSolo: Object.keys(run.res.erros || {}).length > 0 || av.length > 0,
+      abas: [['autores', 'Autores'], ['resumo', 'Resumo'], ['verif', 'Verificações']].map(([id, label]) => ({ label, onClick: () => this.setState({ aba: id }), w: aba === id ? 600 : 500, c: aba === id ? 'var(--ax-texto)' : 'var(--ax-texto2)', bc: aba === id ? 'var(--ax-primaria-texto)' : 'transparent' })),
+      abaAutores: aba === 'autores', abaCalc: false, semSolosOk: solosOk.length === 0, ...this.autoresVals(run, soloVis, aba),
+      abaResumo: aba === 'resumo', abaTabelas: aba === 'verif', abaQuant: false, abaEsq: false, chipsTab: true, temEnvoltoria: false, temMxmy: false, temZoom: false,
+      resumoFrase: (nOk === rs.length ? 'Todas as verificações atendem em ' + (run.ft === 'ba' ? 'todas as rochas.' : 'todos os solos.') : 'Revisar: ' + rs.filter(r => r.geral !== 'ATENDE').map(r => rot.toLowerCase() + r.solo).join(', ') + '.') + ' Método novo, validar.',
+      resumoHead: this.resumoHeadNovo(run.ft),
+      resumoRows: rs.map(r => ({ solo: r.solo, geral: r.geral, gC: this.cor(r.geral), gBg: r.geral === 'ATENDE' ? 'var(--ax-sucesso-suave)' : 'var(--ax-erro-suave)', cells: r.cells })),
+      tabelas: tabs,
+      soloChips: solosOk.map(n => ({ t: n, onClick: () => this.setState({ soloVis: n }), bg: n === soloVis ? 'var(--ax-primaria)' : 'var(--ax-card)', c: n === soloVis ? '#fff' : 'var(--ax-texto)', bd: n === soloVis ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)' })),
+      temExport: true, temExportCompleto: false
+    };
+  }
+  // memória do autor (página do autor) para os tipos novos: dados = detalhe do motor, passos = expressões do autor, tabela das hipóteses
+  passosNovo(esf, autor, run, solo, r) {
+    const f = this.fmt.bind(this), aut = ((r || {}).autores || {})[esf] || {}, id = Object.keys(aut).find(k => this.autorCurto(k) === autor), x = id ? aut[id] : null;
+    if (!x) return null;
+    const P = (titulo, formula, conta, resultado, tabela) => ({ titulo, formula: formula || '', conta: conta || '', resultado: resultado || '', tabela: tabela || null });
+    if (x.erro) return { dados: [], passos: [P('Erro no cálculo deste autor', '', '', x.erro)], conclusao: { texto: x.erro, cor: 'var(--ax-erro)', bg: 'var(--ax-erro-suave)', rotulo: 'ERRO' } };
+    if (x.nao_aplica || x.atende === 'NA') return { dados: [], passos: [P('Não se aplica', '', '', x.nao_aplica || 'sem dados para este autor')], conclusao: { texto: 'Verificação não feita: ' + (x.nao_aplica || 'não se aplica') + '.', cor: 'var(--ax-texto2)', bg: 'var(--ax-cab)', rotulo: 'NÃO SE APLICA' } };
+    const UN = { kgf_m3: 'kgf/m³', kgf_m2: 'kgf/m²', kgf_cm2: 'kgf/cm²', kgfm: 'kgf·m', kgf: 'kgf', cm2: 'cm²', m2: 'm²', mm: 'mm', cm: 'cm', m: 'm', graus: '°' };
+    const rot = k => { const m = /_(kgf_m3|kgf_m2|kgf_cm2|kgfm|kgf|cm2|m2|mm|cm|m|graus)$/.exec(k); return m ? k.slice(0, m.index).replace(/_/g, ' ') : k.replace(/_/g, ' '); };
+    const uni = k => { const m = /_(kgf_m3|kgf_m2|kgf_cm2|kgfm|kgf|cm2|m2|mm|cm|m|graus)$/.exec(k); return m ? ' ' + UN[m[1]] : ''; };
+    const val = (k, v) => (typeof v === 'number' ? (isFinite(v) ? f(v, Number.isInteger(v) ? 0 : Math.abs(v) < 10 ? 3 : 1) + uni(k) : '—') : typeof v === 'boolean' ? (v ? 'sim' : 'não') : String(v));
+    const d = x.detalhe || {}, ks = Object.keys(d);
+    const dados = ks.filter(k => d[k] != null && ['number', 'string', 'boolean'].indexOf(typeof d[k]) >= 0).map(k => [rot(k), val(k, d[k])]);
+    const kt = ks.find(k => Array.isArray(d[k]) && d[k].length && d[k].every(o => o && typeof o === 'object' && !Array.isArray(o)));
+    const cols = kt ? Object.keys(d[kt][0]).filter(c => d[kt].every(o => o[c] == null || ['number', 'string', 'boolean'].indexOf(typeof o[c]) >= 0)) : [];
+    const passos = (x.passos || []).map(t => P(String(t)));
+    if (kt) passos.push(P('Valores por ' + (kt === 'hipoteses' ? 'hipótese' : kt.replace(/_/g, ' ')), '', '', '', { head: cols.map(c => rot(c) + uni(c)), rows: d[kt].map(o => cols.map(c => (o[c] == null ? '—' : typeof o[c] === 'number' ? f(o[c], Math.abs(o[c]) < 10 ? 3 : 1) : String(o[c])))) }));
+    const ok = x.atende === 'ATENDE';
+    return { dados, passos, conclusao: { texto: (x.fs != null && isFinite(x.fs) ? 'FS = ' + f(x.fs, 2) : (x.informacao || '')) + (d.FS_min != null ? (ok ? ' ≥ ' : ' < ') + f(d.FS_min, 2) : '') + (x.hipotese ? ' · ' + x.hipotese : '') + ' · método novo, validar', cor: ok ? 'var(--ax-sucesso)' : 'var(--ax-erro)', bg: ok ? 'var(--ax-sucesso-suave)' : 'var(--ax-erro-suave)', rotulo: ok ? 'ATENDE' : 'NÃO ATENDE' } };
+  }
+  // Excel (tabela HTML) dos tipos novos: resumo e verificações de todas as rochas/solos, hipóteses de cada um
+  htmlRelatorioNovo(run) {
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const tb = t => '<h3>' + esc(t.titulo) + '</h3><table><tr>' + t.head.map(x => '<th>' + esc(x.t) + '</th>').join('') + '</tr>' + t.rows.map(r => '<tr>' + r.cells.map(c => '<td>' + esc(c.t) + '</td>').join('') + '</tr>').join('') + '</table>';
+    const rs = this.resumoData(run), all = [{ titulo: 'Resumo', head: this.resumoHeadNovo(run.ft).map(t => ({ t })), rows: rs.map(r => ({ cells: [{ t: r.solo }, { t: r.geral }].concat(r.cells.map(c => ({ t: c.t + (c.s ? ' (' + c.s + ')' : '') }))) })) }];
+    this.tabelasNovas(run, null).forEach(t => all.push(t));
+    run.res.solos.filter(n => run.res.resultados[n]).forEach(n => this.tabelasNovas(run, n).filter(t => /—/.test(t.titulo)).forEach(t => all.push(t)));
+    const cab = '<h2>' + esc(run.tipo) + ' — Torre ' + esc(run.torreNome) + '</h2><p>' + esc((run.tipNome ? 'Tipificação ' + run.tipNome + ' · ' : '') + (run.sistema ? 'cargas ' + run.sistema.toLowerCase() + ' · ' : '') + 'calculado em ' + new Date(run.t).toLocaleString('pt-BR')) + ' · método novo, validar</p>';
+    return '<html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;font-size:10pt}h3{font-size:11pt;margin:14pt 0 4pt}table{border-collapse:collapse}td,th{border:1px solid #999;padding:3pt 6pt}th{background:#eef1f5}</style></head><body>' + cab + all.map(tb).join('') + '</body></html>';
+  }
   defsSap() {
     return {
       verif: [
@@ -2261,7 +2509,7 @@ class Component extends DCLogic {
   }
   // cálculo com as bitolas N1 escolhidas aplicadas (resultados e quantitativos por solo)
   runEfetivo(run) {
-    if (!run || run.ft === 'sap' || !run.res || !run.res.resultados) return run;
+    if (!run || run.ft === 'sap' || this.ehNovo(run.ft) || !run.res || !run.res.resultados) return run;
     const m = this.state.n1Bit || {}, pre = run.id + '|', ks = Object.keys(m).filter(k => m[k] != null && k.indexOf(pre) === 0);
     if (!ks.length) return run;
     const res = Object.assign({}, run.res, { resultados: Object.assign({}, run.res.resultados), quantitativos: Object.assign({}, run.res.quantitativos || {}) });
@@ -2828,13 +3076,14 @@ class Component extends DCLogic {
     return c[ft];
   }
   autoresCatMontar(ft, run) {
-    const lin = ft === 'tsb' || ft === 'tcb' || ft === 'sap' ? this.linhaAutores(run) : null;
-    if (!lin) return this.autoresCatAntigo(ft);
+    const lin = ft === 'tsb' || ft === 'tcb' || ft === 'sap' || ft === 'ba' || ft === 'vl' ? this.linhaAutores(run) : null;
+    if (!lin) return this.ehNovo(ft) ? [] : this.autoresCatAntigo(ft);
     const f = this.fmt.bind(this), ant = {};
-    this.autoresCatAntigo(ft).forEach(e => e.autores.forEach(a => { if (a.ok && a.detalhe) ant[e.id + '/' + a.id] = a; }));
+    if (!this.ehNovo(ft)) this.autoresCatAntigo(ft).forEach(e => e.autores.forEach(a => { if (a.ok && a.detalhe) ant[e.id + '/' + a.id] = a; }));
     // só os esforços geotécnicos (com autores a comparar); N1 e N2 seguem como motores próprios no motor, mas são mostrados
     // na aba Armaduras N1 · N2 (decisão da usuária em 11/12: o cartão estrutural repetia aquela aba)
-    const ESF = [['compressao', 'Compressão'], ['arrancamento', 'Arrancamento'], ['tombamento', 'Tombamento']].concat(ft === 'sap' ? [['deslizamento', 'Deslizamento']] : []);
+    const ESF = ft === 'ba' ? [['compressao', 'Compressão'], ['arrancamento', 'Arrancamento'], ['deslizamento', 'Deslizamento']] : ft === 'vl' ? [['arrancamento', 'Arrancamento'], ['lateral', 'Empuxo lateral']]
+      : [['compressao', 'Compressão'], ['arrancamento', 'Arrancamento'], ['tombamento', 'Tombamento']].concat(ft === 'sap' ? [['deslizamento', 'Deslizamento']] : []);
     // autores ainda sem código (chips "aguardando"), com a posição entre os calculados; por tipo, os mesmos do catálogo antigo
     const AGUARDANDO = { tsb: { compressao: [['decourt', 'Décourt-Quaresma', 'aguardando', 20], ['aoki', 'Aoki-Velloso', '', 30], ['alonso', 'Alonso', 'P2', 40]],
       arrancamento: [['decourt', 'Décourt-Quaresma', '', 20], ['aoki', 'Aoki-Velloso', '', 30]],
@@ -2973,6 +3222,7 @@ class Component extends DCLogic {
     if (aba !== 'autores' && aba !== 'calc' && this.state.dimNivel !== 'autor') return { autGrupos: [], autGeo: [], autEst: [], temEst: false, calc: null, temCalc: false, semCalc: true };
     const ft = run.ft || 'tsb', r = this.linhaTb((run.res.resultados || {})[solo] || {}), f = this.fmt.bind(this), cat = this.autoresCat(ft, run);
     const det = this.state.autorDet || {};
+    if (!cat.length) return { autGrupos: [], autGeo: [], autEst: [], temEst: false, calc: null, temCalc: false, semCalc: true };
     const ESTRUT = ['armadura_fuste', 'estribos', 'armadura_base', 'puncao'];   // dimensionamento estrutural: bloco à parte na aba
     const autGrupos = cat.map(e => ({ nome: e.nome, estrutural: ESTRUT.indexOf(e.id) >= 0, autores: e.autores.map(a => {
       const v = a.ok && a.valor ? a.valor(r) : null, rel = a.ok && this.autorRel(ft, e.id, run) === a.id, semRel = a.pend === 'informativo' || a.relatorio === false;
@@ -3044,6 +3294,7 @@ class Component extends DCLogic {
 
   // ---------- memória passo a passo de cada autor (mesmo layout para todos) ----------
   passosAutor(ft, esf, autor, run, solo, r) {
+    if (this.ehNovo(ft)) return this.passosNovo(esf, autor, run, solo, r);
     const f = this.fmt.bind(this), N = (v, d) => (v == null || !isFinite(v) ? '—' : f(v, d));
     const so = ((run.entrada || {}).solos || []).find(x => String(x.nome) === String(solo)) || {};
     const phi = so.phi_graus != null ? so.phi_graus : so.phi, gam = so.gamma_kgf_m3 != null ? so.gamma_kgf_m3 : so.gamma, coes = so.coesao_kgf_m2 != null ? so.coesao_kgf_m2 : so.coesao;
@@ -3147,6 +3398,7 @@ class Component extends DCLogic {
 
   // ---------- montar entrada / rodar ----------
   montarEntrada() {
+    if (this.ehNovo(this.ft())) return this.montarEntradaNova();
     const T = this.torre(), F = this.fundAtual(), n = x => this.num(x), bad = [], M = this.state.mat, tip = this.tipFund(), sis = this.sisAtual();
     const chk = (v, nome) => { const x = n(v); if (isNaN(x)) bad.push(nome); return x; };
     const stub = { codigo: String(T.stub.codigo || '') };
@@ -3217,6 +3469,7 @@ class Component extends DCLogic {
       if (m.timeout) { this.initPy(); throw new Error(m.erro); }
       if (m.erro) throw new Error(m.erro);
       const res = JSON.parse(m.out);
+      if (!res.solos && res.rochas) res.solos = res.rochas;   // bloco ancorado: uma linha por rocha
       const T = this.torre();
       const run = { id: 'r' + Date.now(), ft, torreId: T.id, torreNome: T.nome, tipo: this.MOTORES[ft].nome, t: Date.now(), entrada, res, log, tipId: (this.tipFund() || {}).id, tipNome: entrada.tipificacao, sistema: entrada.sistema_cargas, linhaNome: entrada.linha };
       this.setState(s => ({ rodando: false, runs: [run].concat(s.runs).slice(0, 15), runAtivo: run.id, soloVis: s.soloVis }));
@@ -3305,10 +3558,12 @@ class Component extends DCLogic {
   geralSolo(r) {
     if (!r) return 'ERRO';
     if (r.sap) return r.situacao;
+    if (r.bloco_ancorado || r.viga_l) return r.situacao === 'ATENDE' ? 'ATENDE' : 'REVER';
     const ok = ['compressao', 'tombamento', 'arrancamento', 'cisalhamento'].every(k => r[k] === 'ATENDE') && r.faixa_espacamento_n1 !== 'REVER';
     return ok ? 'ATENDE' : 'REVER';
   }
   resumoData(run) {
+    if (this.ehNovo(run.ft)) return this.resumoNovo(run);
     const f = this.fmt.bind(this);
     if (run.ft === 'sap') return run.res.solos.map(nome => {
       const r = run.res.resultados[nome];
@@ -3361,7 +3616,7 @@ class Component extends DCLogic {
   }
   tabelaT(run, titulo, campos, so) {   // so: só esse solo (abas por solo); sem so, todos (exportação)
     const solos = run.res.solos.filter(n => run.res.resultados[n] && (so == null || n === so));
-    const head = [{ t: 'Grandeza', al: 'left' }, { t: 'Unid.', al: 'left' }].concat(solos.map(n => ({ t: 'Solo ' + n, al: 'right' })));
+    const head = [{ t: 'Grandeza', al: 'left' }, { t: 'Unid.', al: 'left' }].concat(solos.map(n => ({ t: (run.ft === 'ba' ? 'Rocha ' : 'Solo ') + n, al: 'right' })));
     // campo: [chave ou função (linha) => valor, rótulo, unidade, casas (null = texto), destaque?]; ['#', 'Subtítulo'] abre um grupo
     const rows = campos.map(([k, lab, un, d, dest]) => {
       if (k === '#') return { bg: 'var(--ax-cab)', cells: [{ t: lab, al: 'left', c: 'var(--ax-texto2)', w: 600 }, { t: '', al: 'left', c: '', w: 400 }].concat(solos.map(() => ({ t: '', al: 'right', c: '', w: 400 }))) };
@@ -3535,6 +3790,7 @@ class Component extends DCLogic {
 
   // ---------- exportação ----------
   htmlRelatorio(run) {
+    if (this.ehNovo(run.ft)) return this.htmlRelatorioNovo(run);
     const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const tb = t => '<h3>' + esc(t.titulo) + '</h3><table><tr>' + t.head.map(x => '<th>' + esc(x.t) + '</th>').join('') + '</tr>' + t.rows.map(r => '<tr>' + r.cells.map(c => '<td>' + esc(c.t) + '</td>').join('') + '</tr>').join('') + '</table>';
     const rs = this.resumoData(run);
@@ -3555,6 +3811,7 @@ class Component extends DCLogic {
   // relatório em Word (.docx) editável
   exportDocx = async () => {
     const run = this.runAtual(); if (!run) return;
+    if (this.ehNovo(run.ft)) { this.setState({ erro: 'Relatório Word, PDF e DXF de ' + run.tipo.toLowerCase() + ' ainda não estão prontos: use Exportar Excel.' }); return; }
     if (!window.RelatorioDocx) { this.setState({ erro: 'modelo/relatorio.js não carregado' }); return; }
     if (this.state.gerandoDocx) return;
     this.setState({ gerandoDocx: true, erro: null });
@@ -3570,6 +3827,7 @@ class Component extends DCLogic {
   // desenhos em DXF (uma prancha A1 por solo, em escala)
   exportDxf = async () => {
     const run = this.runAtual(); if (!run) return;
+    if (this.ehNovo(run.ft)) { this.setState({ erro: 'Relatório Word, PDF e DXF de ' + run.tipo.toLowerCase() + ' ainda não estão prontos: use Exportar Excel.' }); return; }
     if (!window.DxfFundacao) { this.setState({ erro: 'modelo/dxf.js não carregado' }); return; }
     if (!this.motores || !this.motores.dxf) { this.setState({ erro: this.state.dxfErro ? 'Desenho DXF indisponível: ' + this.state.dxfErro : 'O gerador de DXF (biblioteca ezdxf) ainda está carregando. Aguarde alguns segundos e tente de novo.' }); return; }
     if (this.state.gerandoDxf) return;
@@ -3588,6 +3846,7 @@ class Component extends DCLogic {
   };
   exportPdf = () => {
     const run = this.runAtual(); if (!run) return;
+    if (this.ehNovo(run.ft)) { this.setState({ erro: 'Relatório Word, PDF e DXF de ' + run.tipo.toLowerCase() + ' ainda não estão prontos: use Exportar Excel.' }); return; }
     if (!window.RelatorioTubulao) { this.setState({ erro: 'modelo/relatorio.js não carregado' }); return; }
     try { this.setState({ preview: window.RelatorioTubulao(Object.assign({}, run, { autoresRel: this.autoresRelNomes(run), autoresRelIds: this.autoresRelIds(run) }), this.state.doc, window.LOGOS_RELATORIO || {}, this.figurasRelatorio(run)) }); }
     catch (e) { this.setState({ erro: 'Relatório: ' + (e.message || e) }); }
@@ -3714,7 +3973,7 @@ class Component extends DCLogic {
     document.documentElement.setAttribute('data-theme', tema === 'escuro' ? 'dark' : 'light');
     const s = this.state, T = this.torre(), ti = this.tIdx(), F = this.fundAtual(), f = this.fmt.bind(this);
     const tela = s.tela, go = t => () => this.setState({ tela: t });
-    const navDef = [['estruturas', 'Série de estruturas', s.torres.length], ['solos', 'Solos típicos', s.tipificacoes.length], ['materiais', 'Materiais', ''], ['fundacoes', 'Dimensionamento', ''], ['tipifLT', 'Tipificação da LT', Object.keys(s.tipifLT || {}).reduce((n, k) => n + (((s.tipifLT[k] || {}).torres || []).length), 0) || ''], ['comparar', 'Comparar', s.runs.length || ''], ['documento', 'Memória de cálculo', '']];
+    const navDef = [['estruturas', 'Série de estruturas', s.torres.length], ['solos', 'Solos típicos', s.tipificacoes.length], ['materiais', 'Materiais', ''], ['fundacoes', 'Dimensionamento', ''], ['tipifLT', 'Tipificação da LT', Object.keys(s.tipifLT || {}).reduce((n, k) => n + (((s.tipifLT[k] || {}).torres || []).length), 0) || ''], ['comparar', 'Comparar', s.runs.filter(r => !this.ehNovo(r.ft)).length || ''], ['documento', 'Memória de cálculo', '']];
     const nav = navDef.map(([id, label, count]) => ({ label, count: String(count), onClick: go(id), bg: tela === id ? 'var(--ax-primaria-suave)' : 'transparent', c: tela === id ? 'var(--ax-primaria-texto)' : 'var(--ax-menu-texto)' }));
     const tipF = this.tipFund(), sis = this.sisAtual(), tipE = this.tipEdit(), teI = s.tipificacoes.indexOf(tipE), linhaT = s.linhas.find(l => l.id === T.linhaId) || s.linhas[0], liI = s.linhas.indexOf(linhaT);
     const titulos = { estruturas: ['Série de estruturas', 'Empreendimentos, estruturas, stub e cargas — base para todas as fundações'], solos: ['Solos típicos', 'Conjuntos de solos típicos — cada estrutura pode pertencer a mais de um'], materiais: ['Materiais', 'Características dos materiais e coeficientes'], fundacoes: [(s.dimNivel || 'tipos') === 'tipos' ? 'Dimensionamento' : 'Dimensionamento · ' + this.MOTORES[this.ft()].nome, (linhaT ? linhaT.nome + ' · ' : '') + 'Torre ' + T.nome + ' · ' + (tipF ? tipF.nome : 'sem tipificação') + ' · cargas ' + (sis === 'ret' ? 'retangulares' : 'oblíquas')], tipifLT: ['Tipificação da LT', 'Torres, sondagens e fundações da planilha de tipificação, ligadas aos cálculos salvos'], comparar: ['Comparar', 'Cálculos salvos lado a lado'], documento: ['Memória de cálculo', 'Dados da folha de rosto e do cabeçalho da memória de cálculo'] };
@@ -3840,7 +4099,7 @@ class Component extends DCLogic {
     const matResumo = [{ label: 'fck / fyk', val: M.fck_mpa + ' / ' + M.fyk_mpa + ' MPa' }, { label: 'Cobrimento', val: M.cobrimento_cm + ' cm' }, { label: 'γc tubulão / γs', val: M.gamma_concreto_tubulao + ' / ' + M.gamma_aco }, { label: 'γf geot. / estr.', val: M.coef_geotecnico + ' / ' + M.coef_estrutural }, { label: 'γ concreto', val: M.peso_especifico_concreto_kgf_m3 + ' kgf/m³' }, { label: 'γ aço', val: M.peso_especifico_aco_kgf_m3 + ' kgf/m³' }];
     const armListas = [this.fld(F.arm.longs, v => this.updFund(['arm', 'longs'], v), 'Bitolas N1 disponíveis', 'mm'), this.fld(F.arm.estr, v => this.updFund(['arm', 'estr'], v), 'Bitolas N2 disponíveis', 'mm')];
     const armFields = [['espacamento_longitudinal_min_cm', 'Espaç. N1 mín'], ['espacamento_longitudinal_ideal_min_cm', 'Ideal mín'], ['espacamento_longitudinal_ideal_max_cm', 'Ideal máx'], ['espacamento_longitudinal_max_cm', 'Espaç. N1 máx']].map(([k, l]) => this.fld(F.arm[k], v => this.updFund(['arm', k], v), l, 'cm'));
-    const FT = this.ft(), isTCB = FT === 'tcb', isSap = FT === 'sap', TBd = this.tbDe(F), SPd = this.sapDe(F);
+    const FT = this.ft(), isTCB = FT === 'tcb', isSap = FT === 'sap', TBd = this.tbDe(F), SPd = this.sapDe(F), ehNv = this.ehNovo(FT);
     const setSap = (tipId, nome, patch) => this.updFund(['sap'], this.setIn(SPd, ['solos', tipId, nome], Object.assign({}, this.sapSolo(F, tipId, nome), patch)));
     const aflFields = isTCB ? [this.fld(TBd.nivel, v => this.updFund(['tb'], Object.assign({}, TBd, { nivel: v })), 'Nivelamento N1', 'm')] : [];
     const geoKeys = isSap ? [['A', 'A'], ['a', 'a'], ['La', 'La'], ['Lb', 'Lb'], ['Lf', 'Lf'], ['gmin', 'G mín'], ['gmax', 'G máx']] : isTCB ? [['diametro_m', 'Df'], ['diametro_base_m', 'Db'], ['comprimento_enterrado_m', 'L enterr.'], ['altura_rodape_m', 'Lb'], ['angulo_base_graus', 'α (°)'], ['afloramento_min_m', 'G mín'], ['afloramento_max_m', 'G máx']] : [['diametro_m', 'D'], ['comprimento_enterrado_m', 'L enterr.'], ['afloramento_min_m', 'G mín'], ['afloramento_max_m', 'G máx']];
@@ -3856,13 +4115,13 @@ class Component extends DCLogic {
     const fixCh = (chave, lista) => [{ t: 'Auto', on: !(+F.arm[chave] > 0) || lista.indexOf(+F.arm[chave]) < 0, v: '' }].concat(lista.map(b => ({ t: 'Ø' + this.fmt(b, b % 1 ? 1 : 0), on: +F.arm[chave] === b, v: b }))).map(x => ({ t: x.t, bg: x.on ? 'var(--ax-primaria)' : 'var(--ax-card)', c: x.on ? '#fff' : 'var(--ax-texto)', onClick: () => this.updFund(['arm', chave], x.v) }));
     const armChips = [{ label: 'Ø N1 (barra longitudinal)', items: fixCh('n1fix', this.lista(F.arm.longs)) }, { label: 'Ø N2 (estribo)', items: fixCh('n2fix', this.lista(F.arm.estr)) }];
     const extraGrids = isSap && tipF ? [{
-      titulo: 'Parâmetros da sapata por solo', unid: 'σadm kgf/cm² · γsc kgf/m³ · Ø mm', head: ['σadm', 'γsc', 'Ø base', 'Ø fuste', '+ barras base'], cols: '40px repeat(5,minmax(58px,1fr))', minW: '0px',
+      titulo: 'Parâmetros da sapata por solo', rot: 'Solo', unid: 'σadm kgf/cm² · γsc kgf/m³ · Ø mm', head: ['σadm', 'γsc', 'Ø base', 'Ø fuste', '+ barras base'], cols: '40px repeat(5,minmax(58px,1fr))', minW: '0px',
       rows: solosF.map(so => { const p = this.sapSolo(F, tipF.id, so.nome); return { nome: String(so.nome), cells: ['sigma_adm', 'gamma_sc', 'barra_base_mm', 'barra_fuste_mm', 'barras_extra_base'].map(k => ({ value: String(p[k]), onChange: e => setSap(tipF.id, so.nome, { [k]: e.target.value }) })) }; }),
       chips: [
         { label: 'Solo-cimento', items: solosF.map(so => { const p = this.sapSolo(F, tipF.id, so.nome), on = p.solo_cimento === 'Sim'; return { t: so.nome + ' · ' + (on ? 'Sim' : 'Não'), bg: on ? 'var(--ax-primaria-suave)' : 'var(--ax-card)', c: on ? 'var(--ax-primaria-escura)' : 'var(--ax-texto2)', onClick: () => setSap(tipF.id, so.nome, { solo_cimento: on ? 'Não' : 'Sim' }) }; }) },
         { label: 'Calcular', items: solosF.map(so => { const p = this.sapSolo(F, tipF.id, so.nome), on = !!p.calc; return { t: so.nome + (on ? ' ✓' : ' —'), bg: on ? 'var(--ax-primaria)' : 'var(--ax-card)', c: on ? '#fff' : 'var(--ax-texto3)', onClick: () => setSap(tipF.id, so.nome, { calc: !on }) }; }) }],
       nota: 'Dimensões da sapata em m. A referência calcula só os solos I, II e III; IV e V começam desmarcados com a geometria do III, revise antes de calcular. A sapata usa γc das demais fundações (' + s.mat.gamma_concreto_demais + ').'
-    }] : [];
+    }] : ehNv && tipF ? this.gradesNovas(F, tipF) : [];
     const vmax = a => Math.max.apply(null, a.map(c => this.num(c.vertical_kgf) || 0).concat([0]));
     const CS = T.cargas[sis] || { compressao: [], tracao: [] };
     const daEstrutura = [{ label: 'Linha · torre', val: (linhaT ? linhaT.nome + ' · ' : '') + T.nome }, { label: 'Stub', val: (T.stub.codigo || '—').slice(-14) }, { label: 'Compressão máx. (' + (sis === 'ret' ? 'ret.' : 'obl.') + ')', val: f(vmax(CS.compressao), 0) + ' kgf' }, { label: 'Tração máx. (' + (sis === 'ret' ? 'ret.' : 'obl.') + ')', val: f(vmax(CS.tracao), 0) + ' kgf' }, { label: 'Hipóteses', val: CS.compressao.length + ' C · ' + CS.tracao.length + ' T' }, { label: 'Excentricidade', val: sc ? f(sc.x, 3) + ' mm' : '—' }];
@@ -3874,7 +4133,8 @@ class Component extends DCLogic {
     // fundações — resultados
     const run = this.runAtual();
     const out = { hasRun: !!run, noRun: !run };
-    if (run) {
+    if (run && this.ehNovo(run.ft)) Object.assign(out, this.resNovoVals(run, s, T, tipF));
+    else if (run) {
       const solosOk = run.res.solos.filter(n => run.res.resultados[n]);
       const soloVis = solosOk.indexOf(s.soloVis) >= 0 ? s.soloVis : solosOk[0];
       const rs = this.resumoData(run), nOk = rs.filter(r => r.geral === 'ATENDE').length;
@@ -3883,7 +4143,7 @@ class Component extends DCLogic {
       const aba = s.aba === 'log' ? 'autores' : s.aba === 'arm' ? 'esq' : s.aba;
       const d = this.defsTabelas(run);
       Object.assign(out, {
-        runSelect: this.sel(run.id, s.runs.filter(r => r.torreId === T.id && (r.ft || 'tsb') === this.ft() && (!r.tipId || !tipF || r.tipId === tipF.id)).map(r => ({ v: r.id, t: (r.sistema ? r.sistema.slice(0, 3) + '. · ' : '') + new Date(r.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) })), v => this.setState({ runAtivo: v }), 170),
+        temExport: true, temExportCompleto: true, runSelect: this.sel(run.id, s.runs.filter(r => r.torreId === T.id && (r.ft || 'tsb') === this.ft() && (!r.tipId || !tipF || r.tipId === tipF.id)).map(r => ({ v: r.id, t: (r.sistema ? r.sistema.slice(0, 3) + '. · ' : '') + new Date(r.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) })), v => this.setState({ runAtivo: v }), 170),
         runStatus: nOk + ' / ' + rs.length + ' solos atendem', runStatusC: nOk === rs.length ? this.cor('ATENDE') : this.cor('REVER'),
         errosSolo: Object.keys(run.res.erros || {}).map(k => 'Solo ' + k + ': ' + String(run.res.erros[k]).replace(/^[A-Za-z]*Error: /, '')), hasErrosSolo: Object.keys(run.res.erros || {}).length > 0,
         abas: abaIds.map(([id, label]) => ({ label, onClick: () => this.setState({ aba: id }), w: aba === id ? 600 : 500, c: aba === id ? 'var(--ax-texto)' : 'var(--ax-texto2)', bc: aba === id ? 'var(--ax-primaria-texto)' : 'transparent' })),
@@ -3923,8 +4183,8 @@ class Component extends DCLogic {
     }
 
     // comparar
-    const cmpSel = s.cmpSel.filter(id => s.runs.some(r => r.id === id));
-    const cmpRuns = s.runs.map(r => {
+    const cmpSel = s.cmpSel.filter(id => s.runs.some(r => r.id === id && !this.ehNovo(r.ft)));   // bloco e viga L ainda fora do Comparar
+    const cmpRuns = s.runs.filter(r => !this.ehNovo(r.ft)).map(r => {
       const on = cmpSel.indexOf(r.id) >= 0, rs = this.resumoData(r), nOk = rs.filter(x => x.geral === 'ATENDE').length;
       return {
         label: r.torreNome + ' · ' + r.entrada.tipo_fundacao + ' · ' + r.tipo, sub: (r.tipNome ? r.tipNome + ' · ' : '') + (r.sistema ? 'cargas ' + r.sistema.toLowerCase() + ' · ' : '') + new Date(r.t).toLocaleString('pt-BR') + ' · fck ' + r.entrada.materiais.fck_mpa + (r.ft === 'sap' ? ' · A ' + (r.entrada.solos || []).map(x => x.A).join('/') + ' m' : ' · D ' + r.res.solos.map(n => (r.entrada.geometrias[n] || {}).diametro_m).join('/') + ' m'),
@@ -4000,21 +4260,21 @@ class Component extends DCLogic {
       rochaRows, semRocha: rochaRows.length === 0,
       addRocha: () => this.setState(st => this.setIn(st, ['tipificacoes', teI, 'rochas'], (st.tipificacoes[teI].rochas || []).concat([{ nome: 'R' + ((st.tipificacoes[teI].rochas || []).length + 1), descricao: '', gamma_t_kgf_m3: '', sigma_r_kgf_cm2: '', tau_ar_kgf_m2: '', tau_br_kgf_m2: '', phi_arranc_graus: '' }]))),
       soloRows, addSolo: () => this.setState(st => this.setIn(st, ['tipificacoes', teI, 'solos'], st.tipificacoes[teI].solos.concat([{ nome: 'VI', gamma_kgf_m3: 1000, phi_graus: 20, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.1, submerso: false }]))),
-      tiposAtivos: (T.tipoEstrutura === 'estaiada' ? [] : Object.keys(this.MOTORES)).map(k => { const on = k === this.ft(); return { t: this.MOTORES[k].nome, s: 'motor/' + this.MOTORES[k].arq, onClick: () => this.setState({ fundTipo: k, runAtivo: null, dimNivel: 'fundacao', aba: 'autores' }), bg: on ? 'var(--ax-primaria)' : 'var(--ax-card)', c: on ? '#fff' : 'var(--ax-texto)', bd: on ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)' }; }),
-      isTCB, profChips, calcChips, armChips, geoHead: geoKeys.map(x => x[1]), geoCols: '40px repeat(' + geoKeys.length + ',minmax(58px,1fr))', geoMinW: isTCB ? '520px' : isSap ? '440px' : '0px', geoUnid: isTCB ? 'm · α em graus' : 'm', extraGrids, notSap: !isSap,
+      tiposAtivos: Object.keys(this.MOTORES).filter(k => (T.tipoEstrutura === 'estaiada') === !!this.MOTORES[k].estai).map(k => { const on = k === this.ft(); return { t: this.MOTORES[k].nome, s: 'motor/' + this.MOTORES[k].arq, onClick: () => this.setState({ fundTipo: k, runAtivo: null, dimNivel: 'fundacao', aba: 'autores' }), bg: on ? 'var(--ax-primaria)' : 'var(--ax-card)', c: on ? '#fff' : 'var(--ax-texto)', bd: on ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)' }; }),
+      isTCB, profChips, calcChips, armChips, geoHead: geoKeys.map(x => x[1]), geoCols: '40px repeat(' + geoKeys.length + ',minmax(58px,1fr))', geoMinW: isTCB ? '520px' : isSap ? '440px' : '0px', geoUnid: isTCB ? 'm · α em graus' : 'm', extraGrids, notSap: !isSap && !ehNv, fundAntiga: !ehNv, novoCampos: ehNv ? this.camposNovos(F).map(x => Object.assign({ temNota: !!x.nota }, x)) : [],
       // como no fluxograma: autoportante (tubulões, sapata, bloco ancorado); estaiada: mastro e estai
       nivTipos: (s.dimNivel || 'tipos') === 'tipos', nivFund: s.dimNivel === 'fundacao', nivAutor: s.dimNivel === 'autor',
-      nivTiposSub: T.tipoEstrutura === 'estaiada' ? 'Estrutura estaiada · ' + T.nome + ': fundações de mastro e estai (ainda sem código)' : 'Estrutura autoportante · ' + T.nome + ' · clique na fundação para ver os autores e dimensionar',
+      nivTiposSub: T.tipoEstrutura === 'estaiada' ? 'Estrutura estaiada · ' + T.nome + ' · viga L do estai já com código; as demais fundações de mastro e estai aguardam código' : 'Estrutura autoportante · ' + T.nome + ' · clique na fundação para ver os autores e dimensionar',
       fundNome: this.MOTORES[this.ft()].nome,
       irTipos: () => this.setState({ dimNivel: 'tipos' }), irFund: () => this.setState({ dimNivel: 'fundacao', aba: 'autores' }),
       tiposPendentes: (T.tipoEstrutura === 'estaiada'
-        ? ['Mastro · Tubulão com base', 'Mastro · Sapata para mastro', 'Mastro · Bloco ancorado', 'Estai · Tubulão sem base', 'Estai · Tubulão com base', 'Estai · Viga L', 'Estai · Tirante']
-        : ['Bloco ancorado em rocha']).map(t => ({ t })),
-      irEst: go('estruturas'), daEstrutura, geoRows, ...otimaV, armListas, armFields, aflFields, temNivel: isTCB,
-      calcular: () => this.calcular(), calcDisabled: !pronto || !motorOk || s.rodando || !tipF || T.tipoEstrutura === 'estaiada', calcLabel: T.tipoEstrutura === 'estaiada' ? 'Estaiada: fundações a implementar' : calcLabel, calcBg: pronto && motorOk && !s.rodando && tipF ? 'var(--ax-primaria)' : 'var(--ax-texto3)',
+        ? ['Mastro · Tubulão com base', 'Mastro · Sapata para mastro', 'Mastro · Bloco ancorado', 'Estai · Tubulão sem base', 'Estai · Tubulão com base', 'Estai · Tirante']
+        : []).map(t => ({ t })),
+      irEst: go('estruturas'), daEstrutura: FT === 'vl' ? (V0 => [{ label: 'Linha · torre', val: (linhaT ? linhaT.nome + ' · ' : '') + T.nome }, { label: 'Estrutura', val: T.tipoEstrutura === 'estaiada' ? 'estaiada' : 'autoportante' }, { label: 'Ângulo do estai', val: T.angulo_estai_graus == null || T.angulo_estai_graus === '' ? '—' : T.angulo_estai_graus + '°' }, { label: 'Estai V', val: V0.V === '' ? '—' : V0.V + ' kgf' }, { label: 'Estai HT', val: V0.HT === '' ? '—' : V0.HT + ' kgf' }, { label: 'Estai HL', val: V0.HL === '' ? '—' : V0.HL + ' kgf' }])(this.vlDe(F)) : daEstrutura, geoRows, ...otimaV, armListas, armFields, aflFields, temNivel: isTCB,
+      calcular: () => this.calcular(), calcDisabled: !pronto || !motorOk || s.rodando || !tipF || (T.tipoEstrutura === 'estaiada') !== !!this.MOTORES[FT].estai, calcLabel: (T.tipoEstrutura === 'estaiada') !== !!this.MOTORES[FT].estai ? (T.tipoEstrutura === 'estaiada' ? 'Estaiada: escolha a viga L do estai' : 'Viga L: só em estrutura estaiada') : calcLabel, calcBg: pronto && motorOk && !s.rodando && tipF ? 'var(--ax-primaria)' : 'var(--ax-texto3)',
       hasErro: !!s.erro, erro: s.erro || '',
       exportXls: this.exportXls, exportPdf: this.exportPdf, exportDocx: this.exportDocx, exportDxf: this.exportDxf, dxfLabel: s.gerandoDxf ? 'Gerando DXF…' : 'Exportar DXF', docxLabel: s.gerandoDocx ? 'Gerando Word…' : 'Relatório Word',
-      semRuns: s.runs.length === 0, cmpRuns, temCmp: sruns.length > 0, cmp,
+      semRuns: cmpRuns.length === 0, cmpRuns, temCmp: sruns.length > 0, cmp,
       isDoc: tela === 'documento',
       docFields: [['numDoc', 'Nº documento / projeto', 2], ['numEmp', 'Nº empreendimento', 1], ['unidade', 'Unidade', 1], ['local', 'Local', 2], ['codInst', 'Cód. instalação', 1], ['tag', 'TAG', 1], ['titulo', 'Título', 2], ['subtitulo', 'Subtítulo (+ “– MEMÓRIA DE CÁLCULO”)', 2], ['numForn', 'Nº fornecedor', 1], ['rev', 'Revisão', 1], ['revDesc', 'Descrição da revisão', 2], ['ref11', 'Referência adicional [10]', 2]].map(([k, l, sp]) => Object.assign(this.fld(s.doc[k], v => this.upd(['doc', k], v), l), { span: sp })),
       gradeFields: [['data', 'Data'], ['projeto', 'Projeto'], ['execucao', 'Execução'], ['verificacao', 'Verificação'], ['aprovacao', 'Aprovação']].map(([k, l]) => this.fld(s.doc[k], v => this.upd(['doc', k], v), l)),
