@@ -95,8 +95,8 @@ Ainda não feito: armadura longitudinal do fuste (N1) pela envoltória resistent
 | E8 | Mastro: FS teórico exigido ou só informativo (hoje os casos só passam no empírico)? | [trava] |
 | E9 | Mastro: deslizamento com ou sem coesão; solo-cimento (espessura, peso, τcs) | [detalhe] |
 | E10 | Mastro: verificar pino/calota/chapa? Com qual referência? | [detalhe] |
-| E11 | Tirante injetado: só em rocha, como a planilha `TIRANTE EM ROCHA` (aderência nata × rocha e cone de rocha), ou também em solo (bulbo, NBR 5629, sem planilha nem fonte)? | [trava] |
-| E12 | Estai com cargas V, T, L (E2): para que entra o ângulo digitado (E1)? Só na inclinação do tirante/tubulão (eixo da barra e comprimento na rocha) ou também em alguma verificação? | [detalhe] |
+| E11 | Tirante injetado: só em rocha, como a planilha `TIRANTE EM ROCHA` (aderência nata × rocha e cone de rocha), ou também em solo (bulbo, NBR 5629, sem planilha nem fonte)? | ✅ 23/12: **só em rocha** |
+| E12 | Estai com cargas V, T, L (E2): para que entra o ângulo digitado (E1)? Só na inclinação do tirante/tubulão (eixo da barra e comprimento na rocha) ou também em alguma verificação? | ✅ 23/12: **informativo** (não entra nas verificações) |
 
 ## 7. Viga L (estai) — ver 04-viga-l.md §5 (19 dúvidas)
 
