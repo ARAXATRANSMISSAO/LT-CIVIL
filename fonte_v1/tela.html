@@ -24,7 +24,7 @@
 <script src="b1a0c0a7-2d1e-4b3a-9c5e-5a7f0b1c2d02"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>/* cyrillic-ext */
 @font-face {
   font-family: 'IBM Plex Mono';
@@ -449,14 +449,149 @@ label{justify-content:space-between}
   body{-webkit-text-size-adjust:100%}
 }
 </style>
+<style id="ax-pele">
+/* ============================================================
+   Pele visual "Perfil de sondagem" — camada por cima da tela v1.
+   Só aparência: nada aqui muda cálculo nem comportamento.
+   Trilho escuro cor de petróleo, área de trabalho mineral, painéis
+   brancos com cabeçalho de painel, IBM Plex Sans na interface e
+   JetBrains Mono nos números.
+   ============================================================ */
+
+/* ---------- tokens: claro ---------- */
+:root{
+  --ax-primaria:#13C193;--ax-primaria-texto:#08795B;--ax-primaria-suave:#E2F4EE;--ax-primaria-escura:#06523F;
+  --ax-cheio:#0A8564;            /* fundo de botão cheio com texto branco (contraste AA) */
+  --ax-bg:#EBF0EE;--ax-card:#FFFFFF;--ax-cab:#F4F7F6;
+  --ax-texto:#14231F;--ax-texto2:#566A65;--ax-texto3:#879994;
+  --ax-borda:#DAE2DF;--ax-borda-forte:#BFCCC8;
+  --ax-trilho:#0F2B2D;--ax-trilho2:#0B2123;
+  --ax-sombra:0 1px 0 rgba(15,43,45,.04),0 1px 3px rgba(15,43,45,.06);
+  --ax-sombra-alta:0 2px 4px rgba(15,43,45,.05),0 12px 28px -8px rgba(15,43,45,.18);
+  --ax-ui:'IBM Plex Sans','Inter',system-ui,'Segoe UI',sans-serif;
+}
+/* ---------- tokens: escuro ---------- */
+[data-theme="dark"]{
+  --ax-primaria:#26D07C;--ax-primaria-texto:#4FDE9C;--ax-primaria-suave:rgba(38,208,124,.13);--ax-primaria-escura:#8AF0BF;
+  --ax-cheio:#14A57A;
+  --ax-bg:#0B1A1C;--ax-card:#112426;--ax-cab:#162D30;
+  --ax-texto:#E3EEEB;--ax-texto2:#97ADA8;--ax-texto3:#66807B;
+  --ax-borda:#21393B;--ax-borda-forte:#2E4C4E;
+  --ax-trilho:#071416;--ax-trilho2:#061113;
+  --ax-sombra:0 1px 0 rgba(0,0,0,.25);
+  --ax-sombra-alta:0 12px 28px -8px rgba(0,0,0,.6);
+}
+
+/* ---------- tipografia ---------- */
+body{font-family:var(--ax-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+[style*="Inter, sans-serif"]{font-family:var(--ax-ui)!important}
+[style*="JetBrains Mono"]{font-variant-numeric:tabular-nums slashed-zero}
+.app-head [style*="font: 600 19px"]{font-size:20px!important;letter-spacing:-.012em}
+[style*="font: 600 18px"]{letter-spacing:-.01em}
+
+/* ---------- trilho lateral ---------- */
+.app-nav{
+  --ax-texto:#E4EEEB;--ax-texto2:#9CB3AE;--ax-texto3:#6D8A84;--ax-menu-texto:#BFD0CC;
+  --ax-borda:rgba(228,238,235,.10);--ax-borda-forte:rgba(228,238,235,.18);
+  --ax-primaria-suave:rgba(38,208,124,.12);--ax-primaria-texto:#5FE3A6;--ax-card:transparent;
+  background:linear-gradient(180deg,var(--ax-trilho) 0%,var(--ax-trilho2) 100%)!important;
+  border-right:0!important;padding:16px 10px!important;flex-basis:224px!important;
+  box-shadow:inset -1px 0 0 rgba(255,255,255,.04);color-scheme:dark;
+}
+.ax-marca{display:flex;align-items:center;gap:11px;padding:4px 8px 22px}
+.ax-marca svg{flex:none;width:34px;height:34px;display:block}
+.ax-marca b{display:block;font:600 15px/1.15 var(--ax-ui);color:#F2F8F6;letter-spacing:-.005em}
+.ax-marca small{display:block;font:400 11.5px/1.3 var(--ax-ui);color:#86A19B;margin-top:2px}
+.app-nav>sc-for>button,.app-nav>button{position:relative}
+.app-nav button[style*="justify-content: space-between"]{padding:9px 12px 9px 14px!important;border-radius:7px!important;font-weight:400!important}
+.app-nav button[style*="justify-content: space-between"]:hover{background:rgba(255,255,255,.05)!important;filter:none!important;color:#F2F8F6!important}
+.app-nav button[style*="primaria-suave"]{color:#F2F8F6!important;font-weight:600!important;background:linear-gradient(90deg,rgba(38,208,124,.16),rgba(0,178,169,.05))!important}
+.app-nav button[style*="primaria-suave"]::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#00B2A9,#26D07C)}
+.app-nav button[style*="justify-content: space-between"]>span[style*="JetBrains"]{min-width:20px;text-align:center;padding:1px 6px;border-radius:9px;background:rgba(255,255,255,.06);font-size:10.5px!important}
+.app-nav button[style*="justify-content: space-between"]>span[style*="JetBrains"]:has(>.sc-interp:empty){display:none}
+.app-nav .proj-box button,.app-nav>button{border-color:rgba(228,238,235,.12)!important;color:#D4E2DE!important;border-radius:7px!important;font-weight:400!important}
+.app-nav .proj-box button:hover,.app-nav>button:hover{background:rgba(255,255,255,.06)!important;filter:none!important}
+.app-nav .py-box{border-top-color:rgba(228,238,235,.08)!important}
+
+/* ---------- cabeçalho ---------- */
+.app-head{
+  background:color-mix(in srgb,var(--ax-card) 86%,transparent)!important;
+  -webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);
+  border-bottom-color:var(--ax-borda)!important;padding:14px 28px!important;min-height:68px;
+}
+.ax-rotulo{font:500 12px var(--ax-ui);color:var(--ax-texto2)}
+.app-head select{height:34px!important;min-width:140px;border-radius:7px!important;font-weight:600!important}
+
+/* ---------- painéis ---------- */
+.app-main section,.app-main aside{border-radius:10px!important;border-color:var(--ax-borda)!important;box-shadow:var(--ax-sombra)}
+.app-main section>div:first-child[style*="border-bottom"],
+.app-main aside>div:first-child[style*="border-bottom"]{background:var(--ax-cab);border-radius:10px 10px 0 0}
+.app-main section>div:first-child[style*="border-bottom"]>span:first-child,
+.app-main aside>div:first-child[style*="border-bottom"]>span:first-child{font-weight:600!important;letter-spacing:-.003em}
+.app-main [style*="border: 1px dashed"]{border-color:var(--ax-borda-forte)!important;background:repeating-linear-gradient(135deg,transparent 0 9px,color-mix(in srgb,var(--ax-borda) 45%,transparent) 9px 10px)}
+
+/* ---------- campos ---------- */
+.app-main input:not([type=checkbox]):not([type=radio]),.app-main select,.app-main textarea{border-radius:6px!important;border-color:var(--ax-borda-forte)!important}
+.app-main input:not([type=checkbox]):not([type=radio]):not(:focus):hover,.app-main select:not(:focus):hover{border-color:var(--ax-texto3)!important}
+.app-main input[readonly],.app-main input:disabled{background:var(--ax-cab)!important}
+input[type=checkbox],input[type=radio]{accent-color:var(--ax-cheio);width:15px;height:15px}
+label>span:first-child[style*="font: 500 11px"]{color:var(--ax-texto2)!important;font-size:11.5px!important}
+
+/* ---------- botões ---------- */
+.app-main button[style*="border-radius: 8px"],.app-main button[style*="border-radius: 4px"]{border-radius:7px!important}
+/* cheios: verde da marca escurecido para o branco ler bem */
+button[style*="background: var(--ax-primaria);"]{
+  background:var(--ax-cheio)!important;border-color:var(--ax-cheio)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(6,82,63,.25)}
+.app-main button[style*="border: 1px solid var(--ax-borda-forte)"]{box-shadow:0 1px 0 rgba(15,43,45,.04)}
+.app-main button[style*="border: 1px solid var(--ax-borda-forte)"]:not(:disabled):hover{border-color:var(--ax-texto3)!important;filter:none!important;background:var(--ax-cab)!important}
+
+/* ---------- tabelas ---------- */
+.app-main table{border-collapse:separate;border-spacing:0}
+.app-main th{background:var(--ax-cab);color:var(--ax-texto2);font-weight:600}
+.app-main tbody tr:hover>td{background:color-mix(in srgb,var(--ax-primaria-suave) 55%,transparent)}
+
+/* ---------- escolha da fundação ---------- */
+.ax-tipo{position:relative;overflow:hidden;padding:0 0 18px!important;min-height:0!important;gap:4px!important;border-color:var(--ax-borda)!important;border-radius:12px!important;box-shadow:var(--ax-sombra);transition:border-color .15s,box-shadow .2s,transform .2s!important}
+.ax-tipo>span{padding:0 20px}
+.ax-tipo:hover{border-color:var(--ax-primaria)!important;box-shadow:var(--ax-sombra-alta);transform:translateY(-2px);filter:none!important}
+.ax-tipo:hover .ax-pict::after{background:var(--ax-primaria-texto)}
+.ax-pict{display:block;width:100%;height:132px;margin-bottom:12px;position:relative;
+  background:linear-gradient(180deg,var(--ax-cab) 0 48px,color-mix(in srgb,var(--ax-primaria-suave) 60%,var(--ax-cab)) 48px 100%);
+  border-bottom:1px solid var(--ax-borda);padding:0!important}
+.ax-pict::after{content:"";position:absolute;inset:8px 0 4px;background:var(--ax-texto2);transition:background .2s;
+  -webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.ax-pict[data-k="tsb"]{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M10 40H150'/%3E%3Cpath d='M16 40l-6 7M30 40l-6 7M44 40l-6 7M58 40l-6 7M100 40l-6 7M114 40l-6 7M128 40l-6 7M142 40l-6 7' stroke-opacity='.45'/%3E%3Cpath d='M80 46L96 6M86 46L102 6' /%3E%3C/g%3E%3Crect x='70' y='34' width='20' height='78' rx='1.5' fill='%23000' fill-opacity='.16' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E")}
+.ax-pict[data-k="tcb"]{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M10 40H150'/%3E%3Cpath d='M16 40l-6 7M30 40l-6 7M44 40l-6 7M58 40l-6 7M100 40l-6 7M114 40l-6 7M128 40l-6 7M142 40l-6 7' stroke-opacity='.45'/%3E%3Cpath d='M80 46L96 6M86 46L102 6'/%3E%3C/g%3E%3Cpath d='M71 34h18v52l17 18v8H54v-8l17-18z' fill='%23000' fill-opacity='.16' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.ax-pict[data-k="sap"]{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M10 40H150'/%3E%3Cpath d='M16 40l-6 7M30 40l-6 7M44 40l-6 7M118 40l-6 7M132 40l-6 7M146 40l-6 7' stroke-opacity='.45'/%3E%3Cpath d='M80 46L96 6M86 46L102 6'/%3E%3C/g%3E%3Cpath d='M72 34h16v48l28 12v16H44V94l28-12z' fill='%23000' fill-opacity='.16' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.ax-pict[data-k="ba"]{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 40H150'/%3E%3Cpath d='M80 46L96 6M86 46L102 6'/%3E%3Cpath d='M10 66l14-3 12 5 16-4M108 64l16 4 12-5 14 3M20 86l12 6 14-4M114 90l14-4 12 6M30 108l14-4M118 108l14 3' stroke-opacity='.45'/%3E%3Cpath d='M64 62v48M96 62v48M80 62v50' stroke-dasharray='3 3'/%3E%3C/g%3E%3Crect x='54' y='34' width='52' height='28' rx='1.5' fill='%23000' fill-opacity='.16' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E")}
+.ax-pict[data-k="vl"]{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M10 40H150'/%3E%3Cpath d='M16 40l-6 7M30 40l-6 7M44 40l-6 7M58 40l-6 7M130 40l-6 7M144 40l-6 7' stroke-opacity='.45'/%3E%3Cpath d='M24 6L96 84'/%3E%3C/g%3E%3Cpath d='M92 70h10v30h30v10H92z' fill='%23000' fill-opacity='.16' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+
+/* ---------- miudezas ---------- */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ax-texto3) 45%,transparent);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:var(--ax-texto3)}
+::-webkit-scrollbar-track{background:transparent}
+@media (max-width:860px){
+  .app-nav{flex-basis:auto!important;padding:8px 10px!important}
+  .ax-marca{padding:2px 10px 2px 2px}.ax-marca span{display:none}
+  .app-main [style*="padding: 40px 0px 20px"]{padding-top:16px!important}
+  .app-main [style*="padding: 40px 0px 20px"]>div{max-width:100%}
+  .app-main [style*="minmax(220px,260px)"],.app-main [style*="minmax(220px, 260px)"]{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}
+  .ax-pict{height:96px}
+  .ax-tipo>span{padding:0 14px}
+  .app-nav button[style*="primaria-suave"]::before{left:8px;right:8px;top:auto;bottom:0;width:auto;height:2px;border-radius:2px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.ax-tipo:hover{transform:none}}
+</style>
 <title>Dimensionamento de Fundações</title>
 </helmet>
 <div class="app" style="display:flex;min-height:100vh;align-items:stretch">
 
 <nav class="app-nav" style="flex:0 0 212px;min-width:0;background:var(--ax-menu);color:var(--ax-menu-texto);border-right:1px solid var(--ax-borda);display:flex;flex-direction:column;padding:18px 12px;gap:4px;position:sticky;top:0;height:100vh">
-  <div style="padding:4px 10px 20px;display:flex;flex-direction:column;gap:3px">
-    <div style="font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.14em;background:linear-gradient(135deg,#00B2A9 0%,#26D07C 100%);-webkit-background-clip:text;background-clip:text;color:transparent">ARAXÁ · FUNDAÇÕES</div>
-    <div style="font:600 16px/1.2 'Inter',sans-serif;color:var(--ax-texto)">Dimensionamento</div>
+  <div class="ax-marca">
+    <svg viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="axg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00B2A9"/><stop offset="1" stop-color="#26D07C"/></linearGradient></defs><rect width="34" height="34" rx="8" fill="url(#axg)"/><path d="M6 14h22" stroke="#0F2B2D" stroke-width="1.6" stroke-linecap="round"/><path d="M14 14v13h6V14" fill="#0F2B2D" fill-opacity=".85"/><path d="M17 14L22 5" stroke="#0F2B2D" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span><b>Fundações</b><small>Araxá Engenharia</small></span>
   </div>
   <sc-for list="{{ nav }}" as="n" hint-placeholder-count="4">
     <button sc-camel-on-click="{{ n.onClick }}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border:0;border-radius:8px;text-align:left;background:{{ n.bg }};color:{{ n.c }};font:500 13px/1.2 'Inter',sans-serif">
@@ -485,7 +620,7 @@ label{justify-content:space-between}
       <div style="font:400 12px/1.3 'Inter',sans-serif;color:var(--ax-texto2)">{{ subtitulo }}</div>
     </div>
     <div style="display:flex;align-items:center;gap:10px">
-      <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em">ESTRUTURA</span>
+      <span class="ax-rotulo">Estrutura</span>
       {{ torreSelect }}
     </div>
   </header>
@@ -826,7 +961,8 @@ label{justify-content:space-between}
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,260px));gap:14px;justify-content:center;width:100%;max-width:1100px">
         <sc-for list="{{ tiposAtivos }}" as="tp" hint-placeholder-count="3">
-          <button sc-camel-on-click="{{ tp.onClick }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:22px 20px;border-radius:8px;background:var(--ax-card);color:var(--ax-texto);border:1px solid var(--ax-borda-forte);text-align:left;cursor:pointer;min-height:120px" style-hover="border-color:var(--ax-primaria);background:var(--ax-card)">
+          <button class="ax-tipo" sc-camel-on-click="{{ tp.onClick }}" style="display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:22px 20px;border-radius:8px;background:var(--ax-card);color:var(--ax-texto);border:1px solid var(--ax-borda-forte);text-align:left;cursor:pointer;min-height:120px" style-hover="border-color:var(--ax-primaria);background:var(--ax-card)">
+            <span class="ax-pict" data-k="{{ tp.k }}"></span>
             <span style="font:600 16px/1.3 'Inter',sans-serif">{{ tp.t }}</span>
             <span style="font:400 11px/1.3 'JetBrains Mono',monospace;color:var(--ax-texto2)">{{ tp.s }}</span>
             <span style="margin-top:auto;font:600 12px 'Inter',sans-serif;color:var(--ax-primaria-texto)">Dimensionar →</span>
@@ -4260,7 +4396,7 @@ class Component extends DCLogic {
       rochaRows, semRocha: rochaRows.length === 0,
       addRocha: () => this.setState(st => this.setIn(st, ['tipificacoes', teI, 'rochas'], (st.tipificacoes[teI].rochas || []).concat([{ nome: 'R' + ((st.tipificacoes[teI].rochas || []).length + 1), descricao: '', gamma_t_kgf_m3: '', sigma_r_kgf_cm2: '', tau_ar_kgf_m2: '', tau_br_kgf_m2: '', phi_arranc_graus: '' }]))),
       soloRows, addSolo: () => this.setState(st => this.setIn(st, ['tipificacoes', teI, 'solos'], st.tipificacoes[teI].solos.concat([{ nome: 'VI', gamma_kgf_m3: 1000, phi_graus: 20, coesao_kgf_m2: 0, aderencia_kgf_cm2: 0.1, submerso: false }]))),
-      tiposAtivos: Object.keys(this.MOTORES).filter(k => (T.tipoEstrutura === 'estaiada') === !!this.MOTORES[k].estai).map(k => { const on = k === this.ft(); return { t: this.MOTORES[k].nome, s: 'motor/' + this.MOTORES[k].arq, onClick: () => this.setState({ fundTipo: k, runAtivo: null, dimNivel: 'fundacao', aba: 'autores' }), bg: on ? 'var(--ax-primaria)' : 'var(--ax-card)', c: on ? '#fff' : 'var(--ax-texto)', bd: on ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)' }; }),
+      tiposAtivos: Object.keys(this.MOTORES).filter(k => (T.tipoEstrutura === 'estaiada') === !!this.MOTORES[k].estai).map(k => { const on = k === this.ft(); return { k, t: this.MOTORES[k].nome, s: 'motor/' + this.MOTORES[k].arq, onClick: () => this.setState({ fundTipo: k, runAtivo: null, dimNivel: 'fundacao', aba: 'autores' }), bg: on ? 'var(--ax-primaria)' : 'var(--ax-card)', c: on ? '#fff' : 'var(--ax-texto)', bd: on ? 'var(--ax-primaria)' : 'var(--ax-borda-forte)' }; }),
       isTCB, profChips, calcChips, armChips, geoHead: geoKeys.map(x => x[1]), geoCols: '40px repeat(' + geoKeys.length + ',minmax(58px,1fr))', geoMinW: isTCB ? '520px' : isSap ? '440px' : '0px', geoUnid: isTCB ? 'm · α em graus' : 'm', extraGrids, notSap: !isSap && !ehNv, fundAntiga: !ehNv, novoCampos: ehNv ? this.camposNovos(F).map(x => Object.assign({ temNota: !!x.nota }, x)) : [],
       // como no fluxograma: autoportante (tubulões, sapata, bloco ancorado); estaiada: mastro e estai
       nivTipos: (s.dimNivel || 'tipos') === 'tipos', nivFund: s.dimNivel === 'fundacao', nivAutor: s.dimNivel === 'autor',
