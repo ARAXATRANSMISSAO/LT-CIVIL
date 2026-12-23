@@ -85,16 +85,18 @@ Ainda não feito: armadura longitudinal do fuste (N1) pela envoltória resistent
 
 | # | Pergunta | Tipo |
 |---|---|---|
-| E1 | O ângulo do estai na tela é medido da vertical ou da horizontal? | [trava] |
-| E2 | As cargas do estai chegam como V, T, L ou como tração no cabo (decompor pelo ângulo)? | [trava] |
-| E3 | "Estai · Tirante" é: barra + bloco enterrado (Meyerhof-Adams), barra em rocha (chumbador + cone) ou tirante injetado? | [trava] |
+| E1 | O ângulo do estai na tela é medido da vertical ou da horizontal? | ✅ 23/12: **digitado pelo engenheiro, medido da vertical** |
+| E2 | As cargas do estai chegam como V, T, L ou como tração no cabo (decompor pelo ângulo)? | ✅ 23/12: **chegam como V, T e L** (não decompor) |
+| E3 | "Estai · Tirante" é: barra + bloco enterrado (Meyerhof-Adams), barra em rocha (chumbador + cone) ou tirante injetado? | ✅ 23/12: **tirante injetado**. Referência encontrada: `00-CCCC-TIRANTE EM ROCHA - RXX.xlsx` (barra autoinjetável INCO/GEWI, furo 100 mm, ancorada em rocha, para estais), que o estudo de 17/12 não tinha visto |
 | E4 | Arrancamento do estai em tubulão: só Biarez ou também o tronco de cone como 2º autor (α 20°/30°, FS 1,5/2,0)? | [detalhe] |
 | E5 | Onde aplicar H: topo do concreto ou olhal do grampo (≈ 0,20 m acima)? | [detalhe] |
-| E6 | FS do estai: γf 1,1 e FS ≥ 1 das planilhas, ou 2,5 (Meyerhof-Adams) / 1,5–2,0 (cone)? | [trava] |
+| E6 | FS do estai: γf 1,1 e FS ≥ 1 das planilhas, ou 2,5 (Meyerhof-Adams) / 1,5–2,0 (cone)? | ✅ 23/12: **os das planilhas** |
 | E7 | Mastro: qual Terzaghi (o da planilha, sem fatores de forma, ou o do programa)? Diferença de 27–53% | [trava] |
 | E8 | Mastro: FS teórico exigido ou só informativo (hoje os casos só passam no empírico)? | [trava] |
 | E9 | Mastro: deslizamento com ou sem coesão; solo-cimento (espessura, peso, τcs) | [detalhe] |
 | E10 | Mastro: verificar pino/calota/chapa? Com qual referência? | [detalhe] |
+| E11 | Tirante injetado: só em rocha, como a planilha `TIRANTE EM ROCHA` (aderência nata × rocha e cone de rocha), ou também em solo (bulbo, NBR 5629, sem planilha nem fonte)? | [trava] |
+| E12 | Estai com cargas V, T, L (E2): para que entra o ângulo digitado (E1)? Só na inclinação do tirante/tubulão (eixo da barra e comprimento na rocha) ou também em alguma verificação? | [detalhe] |
 
 ## 7. Viga L (estai) — ver 04-viga-l.md §5 (19 dúvidas)
 
