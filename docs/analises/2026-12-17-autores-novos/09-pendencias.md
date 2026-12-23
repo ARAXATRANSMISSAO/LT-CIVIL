@@ -67,6 +67,20 @@ Já decidido: FS mínimo, FS em força, aço do chumbador do livro, correção d
 | R12 | Fendilhamento do mastro sem tração dá #DIV/0! (item 21) | ✅ 18/12: **não considerar o fendilhamento do mastro por enquanto** |
 | R13 | γf do aço: proposta no fim do 03b | ✅ 18/12: **1,75 no aço do chumbador, conforme normativa** (como a planilha, C17 "FSchumb"), no lugar do fyk/1,15 do livro decidido em 17/12. Confirmado 18/12: **como a planilha**, fyd = fyk/1,75 × 0,9 (C10) e a carga com o 1,1 (C14); FS 1,19 no caso M5AH |
 
+**Motor do bloco feito em 18–23/12** (`motor/bloco_ancorado.py` e 3 autores; commit 13fd575) e **na tela desde 23/12**
+(2108c6c). A revisão independente levantou estas questões de método (hoje o motor segue o livro/planilha como abaixo):
+
+| # | Pergunta | Tipo |
+|---|---|---|
+| R14 | Alívio da excentricidade (R9): M = H·γf·Hmáx − N·e1 ± PF·e2. Pode ficar abaixo de H·Hmáx, sendo que o H pode vir de vento? O N do alívio leva o γf 1,1? | [muda número] |
+| R15 | Braço e1 = h_fuste·tgα (hoje) ou (h_fuste + La)·tgα, até a base? | [muda número] |
+| R16 | Cisalhamento da base: hoje com a força horizontal (FS 9,5 no M5AH). Pela flexão da aba seria a força vertical, cerca de σ·A·(A − a)/2 ≈ 128 t, e o FS cai para cerca de 1,29. Trocar? | [muda número] |
+| R17 | Φ da tabela de rochas é a abertura do cone (30°, como a planilha) ou o ângulo de atrito (38°/45° da aba PARÂMETROS)? Com 38° o cone do grupo vai de 1,66 para 2,15 | [muda número] |
+| R18 | "Super Dimensionamento" da planilha (M202, ×2): trazer para o motor? | [detalhe] |
+| R19 | μ (atrito rocha × concreto): hoje é digitado por rocha na tela do bloco. Vai para a tabela "Rochas da tipificação" ou fica no bloco? Algum valor de referência? | [detalhe] |
+
+Ainda não feito: armadura longitudinal do fuste (N1) pela envoltória resistente (R2/R5).
+
 ## 6. Estaiadas: estai em tubulão, tirante e mastro — ver 05-estai-tubuloes-tirante.md §6 e 07-mastro-viga-l-rxx.md
 
 | # | Pergunta | Tipo |
@@ -96,7 +110,8 @@ As que travam o motor:
 | V6 | FS mínimos: 1,35 (arrancamento) e 1,2 (empuxo) da aba SOLO, já com o 1,1 na carga? ✅ 18/12: **sim** |
 | V7 | Espessura da placa: o W está por placa inteira e o M por cm (com W por cm o FS cai de 21,6 para 1,08) ✅ 18/12: **W por cm** |
 
-**Motor da viga L feito em 18/12** (`motor/viga_l.py` e `motor/autores/viga_l/`, ainda sem tela). Confere com as
+**Motor da viga L feito em 18/12** (`motor/viga_l.py` e `motor/autores/viga_l/`; na tela desde 23/12, só em estrutura
+estaiada, com a carga do estai digitada). Confere com as
 células da planilha nos 15 casos (erro 4e-16); difere só onde as decisões V4 e V7 pedem. A revisão independente
 levantou estas questões de método (hoje o motor segue a planilha):
 
@@ -110,3 +125,13 @@ levantou estas questões de método (hoje o motor segue a planilha):
 
 As outras 12 (D com solo-cimento, α π/16 × arctg 0,2, empuxo integrado, NA, As mín, rótulos CRup/CEsc…) podem seguir
 com a proposta do 04-viga-l.md e ser revistas depois.
+
+## 8. Tela do bloco e da viga L (23/12)
+
+| # | Pergunta | Tipo |
+|---|---|---|
+| L1 | Código da tipificação da LT para bloco e viga L: qual sigla a planilha usa (ex.: M5AH-BA-VIb, M2EL-VL-I)? Sem isso o perfil da linha mostra "tipo não calculado" | [detalhe] |
+| L2 | Relatório Word/PDF e DXF do bloco e da viga L: mesmo modelo da memória dos tubulões? (hoje só Excel) | [detalhe] |
+| L3 | Comparar e radar: incluir bloco e viga L (com quais grandezas)? | [detalhe] |
+| L4 | Bloco como fundação de mastro (estaiada): mesmas verificações, só com compressão? | [detalhe] |
+| L5 | Fuste do bloco inclinado como o stub vem marcado "Sim" (excentricidade do livro, R9). Manter esse padrão? | [detalhe] |
