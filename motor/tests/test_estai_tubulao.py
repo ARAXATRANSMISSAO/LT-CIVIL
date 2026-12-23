@@ -49,3 +49,22 @@ def test_tombamento_e_armadura_calculados(par):
         assert r["tombamento"] in ("ATENDE", "NÃO ATENDE")
         assert r["fs_tombamento"] and r["fs_tombamento"] > 0
         assert r["quantidade_barras"] > 0
+
+
+@pytest.mark.parametrize("tipo, exemplos", CASOS, ids=["tsb", "tcb"])
+def test_busca_da_dimensao_otima_ignora_a_compressao(tipo, exemplos):
+    """E13 (23/12): no estai a busca desconsidera a compressão (NA) e escolhe pelas demais verificações."""
+    import contextlib, importlib.util, io, json
+    from conftest import MOTOR
+    e = json.loads(next(iter(exemplos().values())).read_text(encoding="utf-8"))
+    e["cargas_compressao"] = []
+    spec = importlib.util.spec_from_file_location("busca_" + tipo, MOTOR / (tipo + ".py"))
+    m = importlib.util.module_from_spec(spec)
+    with contextlib.redirect_stdout(io.StringIO()):
+        spec.loader.exec_module(m)
+        r = m.buscar_dimensao_otima(e)
+    assert not r["erros"]
+    for v in r["busca"].values():
+        a = v["adotada"]
+        assert a, v.get("motivo")
+        assert a["completa"]["reprovadas"] == [] and a["completa"]["fs"]["compressao"] is None

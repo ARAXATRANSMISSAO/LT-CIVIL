@@ -57,9 +57,10 @@ def _geotecnia(solo, g, fatores, mat, cc, ct):
     r.update(verificar_compressao(solo, geo, mat, fatores, cc))
     r.update(verificar_tombamento(solo, geo, mat, fatores, cc + ct))
     r.update(verificar_arrancamento_grenoble(solo, geo, mat, ct))
-    fs = {"compressao": (r["sigma_admissivel_kgf_cm2"] / r["sigma_solicitante_kgf_cm2"]) if r["sigma_solicitante_kgf_cm2"] > 0 else None,
+    fs = {"compressao": (r["sigma_admissivel_kgf_cm2"] / r["sigma_solicitante_kgf_cm2"]) if (r.get("sigma_solicitante_kgf_cm2") or 0) > 0 else None,
           "tombamento": r.get("fs_tombamento"), "arrancamento": r.get("fs_arrancamento")}
-    reprovadas = [k for k in VERIFICACOES_GEO if r.get(k) != "ATENDE"]
+    # estai (sem hipótese de compressão): a compressão é NA e não entra na escolha (E13, 23/12)
+    reprovadas = [k for k in VERIFICACOES_GEO if r.get(k) != "ATENDE" and (cc or k != "compressao")]
     return {"atende": not reprovadas, "reprovadas": reprovadas, "fs": fs, "status": {k: r.get(k) for k in VERIFICACOES_GEO}}
 
 
@@ -76,7 +77,7 @@ def _completa(e, solo_nome, g, prof_tensao):
     r = res["resultados"].get(solo_nome)
     if r is None:
         return {"atende": False, "erro": str(res["erros"].get(solo_nome, "erro no cálculo")).split(": ", 1)[-1]}
-    reprov = [k for k in ("compressao", "tombamento", "arrancamento", "cisalhamento") if r.get(k) != "ATENDE"]
+    reprov = [k for k in ("compressao", "tombamento", "arrancamento", "cisalhamento") if r.get(k) != "ATENDE" and (e["cargas_compressao"] or k != "compressao")]
     if r.get("faixa_espacamento_n1") == "REVER":
         reprov.append("espacamento_n1")
     asc, amin = r.get("As_calculada_cm2"), r.get("As_minima_cm2")
@@ -84,7 +85,7 @@ def _completa(e, solo_nome, g, prof_tensao):
             "razao_As": (asc / amin) if asc is not None and amin else None,
             "n1": "%s Ø %s" % (r.get("quantidade_barras"), r.get("bitola_longitudinal_mm")),
             "n2": "Ø %s c/%s" % (r.get("bitola_estribo_adotada_mm"), r.get("espacamento_estribo_adotado_cm")),
-            "fs": {"compressao": (r["sigma_admissivel_kgf_cm2"] / r["sigma_solicitante_kgf_cm2"]) if r.get("sigma_solicitante_kgf_cm2", 0) > 0 else None,
+            "fs": {"compressao": (r["sigma_admissivel_kgf_cm2"] / r["sigma_solicitante_kgf_cm2"]) if (r.get("sigma_solicitante_kgf_cm2") or 0) > 0 else None,
                    "tombamento": r.get("fs_tombamento"), "arrancamento": r.get("fs_arrancamento"), "cisalhamento": r.get("fs_cisalhamento")}}
 
 
