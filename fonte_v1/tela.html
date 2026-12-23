@@ -1108,7 +1108,8 @@ button[style*="background: var(--ax-primaria);"]{
       <div style="padding:10px 12px;border-radius:5px;background:var(--ax-erro-suave);color:var(--ax-erro);font:500 12px/1.45 'JetBrains Mono',monospace;word-break:break-word">{{ erro }}</div>
     </sc-if>
 
-    <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="ax-topo" style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
       <div class="ax-ent" style="flex:3 1 520px;min-width:0;display:flex;flex-direction:column;gap:14px">
 
         <sc-if value="{{ temGT }}">
@@ -1303,7 +1304,9 @@ button[style*="background: var(--ax-primaria);"]{
         </sc-if>
       </div>
 
-      <div class="res-col" style="flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:14px">
+      </div>
+
+      <div class="res-col" style="min-width:0;display:flex;flex-direction:column;gap:14px">
         <sc-if value="{{ noRun }}">
           <div style="border:1px dashed var(--ax-borda-forte);border-radius:8px;padding:48px 28px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
             <div style="font:600 15px 'Inter',sans-serif">Nenhum cálculo para esta torre ainda</div>
