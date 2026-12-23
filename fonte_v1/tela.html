@@ -684,7 +684,8 @@ button[style*="background: var(--ax-primaria);"]{
 .ax-gt-cel button{height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--ax-borda-forte);font:500 11.5px 'JetBrains Mono',monospace;white-space:nowrap}
 .ax-gt-nota{padding:8px 14px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3);border-top:1px dashed var(--ax-borda);text-wrap:pretty}
 .ax-info{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:7px;border-radius:50%;border:1px solid var(--ax-borda-forte);font:600 10px/1 'Inter',sans-serif;color:var(--ax-texto2);cursor:help;vertical-align:1px;text-transform:none;letter-spacing:0}
-.ax-info:hover{border-color:var(--ax-primaria);color:var(--ax-primaria-texto)}
+.ax-info:hover,.ax-info:focus-visible{border-color:var(--ax-primaria);color:var(--ax-primaria-texto);outline:none}
+.ax-dica{position:fixed;z-index:9999;max-width:300px;padding:8px 11px;border-radius:8px;background:var(--ax-texto);color:var(--ax-card);font:400 12px/1.45 'Inter',sans-serif;letter-spacing:0;text-transform:none;text-wrap:pretty;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
 .ax-erro-box{padding:10px 12px;border-radius:8px;background:var(--ax-erro-suave);color:var(--ax-erro);font:500 12.5px/1.45 'Inter',sans-serif;display:flex;flex-direction:column;gap:8px}
 .ax-erro-l{display:flex;flex-wrap:wrap;gap:6px}
 .ax-erro-l button{height:28px;padding:0 10px;border-radius:14px;border:1px solid currentColor;background:transparent;color:inherit;font:500 12px 'Inter',sans-serif}
@@ -1158,7 +1159,7 @@ button[style*="background: var(--ax-primaria);"]{
               <sc-for list="{{ gtHead }}" as="gh"><button sc-camel-on-click="{{ gh.onClick }}" title="Ver na vista 3D" style="background:{{ gh.bg }};box-shadow:{{ gh.sh }};opacity:{{ gh.op }}">{{ gh.t }}</button></sc-for>
             </div>
             <sc-for list="{{ gtLinhas }}" as="gl">
-              <sc-if value="{{ gl.grp }}"><div class="ax-gt-grp">{{ gl.t }}<sc-if value="{{ gl.temNota }}"><span class="ax-info" title="{{ gl.nota }}">i</span></sc-if></div></sc-if>
+              <sc-if value="{{ gl.grp }}"><div class="ax-gt-grp">{{ gl.t }}<sc-if value="{{ gl.temNota }}"><span class="ax-info" tabindex="0" role="img" aria-label="{{ gl.nota }}" data-nota="{{ gl.nota }}">i</span></sc-if></div></sc-if>
               <sc-if value="{{ gl.inp }}">
                 <div class="ax-gt-lin" style="grid-template-columns:{{ gtCols }}">
                   <span class="ax-gt-rot">{{ gl.rot }} <u>{{ gl.sig }}</u></span>
@@ -1167,7 +1168,7 @@ button[style*="background: var(--ax-primaria);"]{
               </sc-if>
               <sc-if value="{{ gl.btn }}">
                 <div class="ax-gt-lin" style="grid-template-columns:{{ gtCols }}">
-                  <span class="ax-gt-rot">{{ gl.rot }}<sc-if value="{{ gl.temNota }}"><span class="ax-info" title="{{ gl.nota }}">i</span></sc-if></span>
+                  <span class="ax-gt-rot">{{ gl.rot }}<sc-if value="{{ gl.temNota }}"><span class="ax-info" tabindex="0" role="img" aria-label="{{ gl.nota }}" data-nota="{{ gl.nota }}">i</span></sc-if></span>
                   <sc-for list="{{ gl.items }}" as="pc"><span class="ax-gt-cel" style="background:{{ pc.cel }};opacity:{{ pc.op }}"><button sc-camel-on-click="{{ pc.onClick }}" style="background:{{ pc.bg }};color:{{ pc.c }}">{{ pc.t }}</button></span></sc-for>
                 </div>
               </sc-if>
@@ -2138,9 +2139,26 @@ class Component extends DCLogic {
       if (nx) { nx.focus(); nx.select(); }
     };
     document.addEventListener('keydown', this._enterGrade);
+    // balão das notas ⓘ: aparece na hora (o title nativo do navegador demora ~1 s e só mostrava o cursor "?")
+    this._dica = document.createElement('div'); this._dica.className = 'ax-dica'; this._dica.setAttribute('role', 'tooltip'); this._dica.hidden = true;
+    document.body.appendChild(this._dica);
+    this._dicaMostra = e => {
+      const el = e.target && e.target.closest && e.target.closest('.ax-info[data-nota]'); if (!el) return;
+      const d = this._dica, r = el.getBoundingClientRect(); d.textContent = el.getAttribute('data-nota'); d.hidden = false;
+      const w = d.offsetWidth, hh = d.offsetHeight, vw = document.documentElement.clientWidth;
+      let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), vw - w - 8), y = r.bottom + 8;
+      if (y + hh > window.innerHeight - 8) y = r.top - hh - 8;
+      d.style.left = x + 'px'; d.style.top = Math.max(8, y) + 'px';
+    };
+    this._dicaEsconde = e => { const el = e.target && e.target.closest && e.target.closest('.ax-info[data-nota]'); if (el && this._dica) this._dica.hidden = true; };
+    this._dicaSome = () => { if (this._dica) this._dica.hidden = true; };
+    document.addEventListener('mouseover', this._dicaMostra); document.addEventListener('focusin', this._dicaMostra);
+    document.addEventListener('mouseout', this._dicaEsconde); document.addEventListener('focusout', this._dicaEsconde);
+    window.addEventListener('scroll', this._dicaSome, true);
   }
   componentWillUnmount() {
     window.removeEventListener('keydown', this._atalho); window.removeEventListener('popstate', this._voltar); document.removeEventListener('keydown', this._enterGrade);
+    document.removeEventListener('mouseover', this._dicaMostra); document.removeEventListener('focusin', this._dicaMostra); document.removeEventListener('mouseout', this._dicaEsconde); document.removeEventListener('focusout', this._dicaEsconde); window.removeEventListener('scroll', this._dicaSome, true); if (this._dica) this._dica.remove();
     if (this._worker) try { this._worker.terminate(); } catch (e) {}
   }
   // registra um passo no histórico quando o nível da navegação muda (chamado a cada desenho da tela)
