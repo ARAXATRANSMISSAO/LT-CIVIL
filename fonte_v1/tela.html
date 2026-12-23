@@ -689,7 +689,22 @@ button[style*="background: var(--ax-primaria);"]{
 .ax-esqch-corpo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding:14px;background:var(--ax-cab)}
 .ax-esqch-corpo figure{margin:0;display:flex;flex-direction:column;gap:6px;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:10px;padding:10px}
 .ax-esqch-corpo figcaption{font:600 12px 'Inter',sans-serif;color:var(--ax-texto2)}
-.ax-esqch-corpo svg{width:100%;height:auto;max-height:520px}
+.ax-esqch-corpo svg{width:100%;height:auto;max-height:440px}
+.ax-esqs .so{fill:color-mix(in srgb,#B8925E 16%,transparent)}
+.ax-esqs .ro{fill:color-mix(in srgb,var(--ax-texto3) 18%,transparent)}
+.ax-esqs .g{stroke:#B8925E;stroke-width:1.6}
+.ax-esqs .cc{fill:var(--ax-card);stroke:var(--ax-texto);stroke-width:1.5;stroke-linejoin:round}
+.ax-esqs .fu{fill:none;stroke:var(--ax-texto3);stroke-width:1;stroke-dasharray:3 2}
+.ax-esqs .ch{fill:none;stroke:#3E8EDB;stroke-width:2.4;stroke-linecap:round}
+.ax-esqs .chp{fill:#3E8EDB}
+.ax-esqs .st{stroke:#3E8EDB;stroke-width:3;stroke-linecap:round}
+.ax-esqs .ln{fill:none;stroke:var(--ax-texto3);stroke-dasharray:5 3}
+.ax-esqs .k{stroke:var(--ax-texto2);stroke-width:1}
+.ax-esqs .e{stroke:var(--ax-texto3);stroke-width:.8;stroke-dasharray:2 2}
+.ax-esqs .t{fill:var(--ax-texto);font:600 13px 'Inter',sans-serif;paint-order:stroke;stroke:var(--ax-card);stroke-width:3px}
+.ax-esqs .s{fill:var(--ax-texto3);font:400 11px 'Inter',sans-serif}
+.ax-esqs .sa{fill:#3E8EDB;font:500 11px 'Inter',sans-serif}
+.ax-esq-leg{margin:4px 0 0;font:400 11px/1.5 'Inter',sans-serif;color:var(--ax-texto3);text-wrap:pretty}
 .ax-mais{background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden}
 .ax-mais>summary{padding:11px 14px;background:var(--ax-cab);cursor:pointer;font:600 13px 'Inter',sans-serif;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 .ax-mais-r{font-style:normal;font:400 11.5px 'JetBrains Mono',monospace;color:var(--ax-texto3)}
@@ -1149,10 +1164,10 @@ button[style*="background: var(--ax-primaria);"]{
           <sc-for list="{{ gtNotas }}" as="gn"><div class="ax-gt-nota">{{ gn }}</div></sc-for>
           <sc-if value="{{ temEsqCh }}">
           <details class="ax-esqch">
-            <summary><b>Esquema das cotas</b> <i class="ax-mais-r">{{ esqChSub }}</i></summary>
+            <summary><b>Esquema das cotas</b> <i class="ax-mais-r">o que cada letra mede</i></summary>
             <div class="ax-esqch-corpo">
-              <figure><figcaption>Corte longitudinal</figcaption>{{ esqChCorte }}</figure>
-              <figure><figcaption>Seção transversal · planta do bloco</figcaption>{{ esqChPlanta }}</figure>
+              <figure><figcaption>Corte longitudinal</figcaption><svg class="ax-esqs" viewBox="0 0 320 450" role="img" aria-label="Esquema das cotas do bloco ancorado, corte"><rect class="ro" x="70" y="315" width="230" height="100"/><line class="g" x1="70" y1="315" x2="300" y2="315"/><text class="s" x="296" y="331" text-anchor="end">rocha</text><rect class="so" x="70" y="95" width="230" height="220"/><line class="g" x1="70" y1="95" x2="300" y2="95"/><text class="s" x="296" y="89" text-anchor="end">terreno</text><rect class="fu" x="99" y="315" width="12" height="80"/><path class="ch" d="M105 395V275h14"/><rect class="fu" x="234" y="315" width="12" height="80"/><path class="ch" d="M240 395V275h-14"/><rect class="cc" x="90" y="265" width="165" height="50"/><path class="cc" d="M168 50h40L192 265h-40z"/><line class="st" x1="203" y1="18" x2="178" y2="259"/><line class="e" x1="168" y1="50" x2="40" y2="50"/><line class="e" x1="70" y1="95" x2="40" y2="95"/><line class="e" x1="90" y1="265" x2="40" y2="265"/><line class="e" x1="90" y1="315" x2="18" y2="315"/><line class="e" x1="105" y1="395" x2="40" y2="395"/><line class="k" x1="52" y1="50" x2="52" y2="95"/><line class="k" x1="48" y1="54" x2="56" y2="46"/><line class="k" x1="48" y1="99" x2="56" y2="91"/><text class="t" x="45" y="72.5" transform="rotate(-90 45 72.5)" text-anchor="middle">G</text><line class="k" x1="52" y1="95" x2="52" y2="265"/><line class="k" x1="48" y1="99" x2="56" y2="91"/><line class="k" x1="48" y1="269" x2="56" y2="261"/><text class="t" x="45" y="180.0" transform="rotate(-90 45 180.0)" text-anchor="middle">Lf</text><line class="k" x1="52" y1="265" x2="52" y2="315"/><line class="k" x1="48" y1="269" x2="56" y2="261"/><line class="k" x1="48" y1="319" x2="56" y2="311"/><text class="t" x="45" y="290.0" transform="rotate(-90 45 290.0)" text-anchor="middle">La</text><line class="k" x1="52" y1="315" x2="52" y2="395"/><line class="k" x1="48" y1="319" x2="56" y2="311"/><line class="k" x1="48" y1="399" x2="56" y2="391"/><text class="t" x="45" y="355.0" transform="rotate(-90 45 355.0)" text-anchor="middle">Lb</text><line class="k" x1="26" y1="50" x2="26" y2="315"/><line class="k" x1="22" y1="54" x2="30" y2="46"/><line class="k" x1="22" y1="319" x2="30" y2="311"/><text class="t" x="19" y="182.5" transform="rotate(-90 19 182.5)" text-anchor="middle">H</text><line class="k" x1="160.6" y1="150" x2="200.6" y2="150"/><line class="k" x1="156.6" y1="154" x2="164.6" y2="146"/><line class="k" x1="196.6" y1="154" x2="204.6" y2="146"/><text class="t" x="210" y="155">a</text><line class="e" x1="90" y1="315" x2="90" y2="423"/><line class="e" x1="255" y1="315" x2="255" y2="423"/><line class="k" x1="90" y1="419" x2="255" y2="419"/><line class="k" x1="86" y1="423" x2="94" y2="415"/><line class="k" x1="251" y1="423" x2="259" y2="415"/><text class="t" x="172.5" y="433" text-anchor="middle">A</text><line class="k" x1="105" y1="381" x2="240" y2="381"/><line class="k" x1="101" y1="385" x2="109" y2="377"/><line class="k" x1="236" y1="385" x2="244" y2="377"/><text class="t" x="172.5" y="375" text-anchor="middle">L1</text><line class="k" x1="234" y1="355" x2="276" y2="355"/><text class="t" x="280" y="359">Ø furo</text><text class="s" x="112" y="293">bloco</text><text class="s" x="118" y="200">fuste</text><text class="sa" x="207" y="30">stub</text></svg></figure>
+              <figure><figcaption>Seção transversal · planta do bloco</figcaption><svg class="ax-esqs" viewBox="0 0 300 300" role="img" aria-label="Esquema das cotas do bloco ancorado, planta" style="overflow:visible"><rect class="cc" x="50" y="50" width="200" height="200"/><rect class="cc" x="120" y="120" width="60" height="60"/><rect class="ln" x="68" y="68" width="164" height="164"/><circle class="fu" cx="68" cy="68" r="7"/><circle class="chp" cx="68" cy="68" r="2.6"/><circle class="fu" cx="150" cy="68" r="7"/><circle class="chp" cx="150" cy="68" r="2.6"/><circle class="fu" cx="232" cy="68" r="7"/><circle class="chp" cx="232" cy="68" r="2.6"/><circle class="fu" cx="232" cy="150" r="7"/><circle class="chp" cx="232" cy="150" r="2.6"/><circle class="fu" cx="232" cy="232" r="7"/><circle class="chp" cx="232" cy="232" r="2.6"/><circle class="fu" cx="150" cy="232" r="7"/><circle class="chp" cx="150" cy="232" r="2.6"/><circle class="fu" cx="68" cy="232" r="7"/><circle class="chp" cx="68" cy="232" r="2.6"/><circle class="fu" cx="68" cy="150" r="7"/><circle class="chp" cx="68" cy="150" r="2.6"/><line class="e" x1="68" y1="68" x2="68" y2="30"/><line class="e" x1="232" y1="68" x2="232" y2="30"/><line class="k" x1="68" y1="34" x2="232" y2="34"/><line class="k" x1="64" y1="38" x2="72" y2="30"/><line class="k" x1="228" y1="38" x2="236" y2="30"/><text class="t" x="150.0" y="28" text-anchor="middle">L1</text><line class="e" x1="50" y1="250" x2="50" y2="282"/><line class="e" x1="250" y1="250" x2="250" y2="282"/><line class="k" x1="50" y1="278" x2="250" y2="278"/><line class="k" x1="46" y1="282" x2="54" y2="274"/><line class="k" x1="246" y1="282" x2="254" y2="274"/><text class="t" x="150.0" y="292" text-anchor="middle">A</text><line class="k" x1="120" y1="196" x2="180" y2="196"/><line class="k" x1="116" y1="200" x2="124" y2="192"/><line class="k" x1="176" y1="200" x2="184" y2="192"/><text class="t" x="150.0" y="210" text-anchor="middle">a</text><text class="t" x="150" y="155" text-anchor="middle" style="font-size:11px">fuste</text><line class="k" x1="238" y1="74" x2="262" y2="50"/><text class="t" x="262" y="44" text-anchor="middle">Ø furo</text></svg><p class="ax-esq-leg">G afloramento · Lf fuste no reaterro · La altura do bloco · H = G + Lf + La · Lb chumbador na rocha · A lado do bloco · a lado do fuste · L1 lado do quadrado dos furos · furos nos cantos e no meio dos lados (4, 8, 12…)</p></figure>
             </div>
           </details>
           </sc-if>
@@ -2736,17 +2751,6 @@ class Component extends DCLogic {
     const x0 = L1 / 2, m = Math.max(1, Math.round(n / 4)), lado = [];
     for (let k = 0; k < m; k++) lado.push(-x0 + 2 * x0 * k / m);
     return [].concat(lado.map(t => [t, x0]), lado.map(t => [x0, -t]), lado.map(t => [-t, -x0]), lado.map(t => [-x0, t]));
-  }
-  // entradas do bloco (rocha nome) no formato de run.entrada, para desenhar o esquema antes do cálculo
-  baRunEntrada(nome) {
-    const F = this.fundAtual(), tip = this.tipFund(), T = this.torre(), B = this.baDe(F), n = v => this.num(v) || 0;
-    if (!tip) return null;
-    const p = this.baRocha(F, tip.id, nome), incl = B.inclinado !== 'Não';
-    const g = { A_m: n(p.A), a_m: n(p.a), Gmin_m: n(p.gmin), Gmax_m: n(p.gmax), Lfmin_m: n(p.lfmin), Lfmax_m: n(p.lfmax), La_m: n(p.La), Lb_m: n(p.Lb), L1_m: n(p.L1),
-      D_furo_m: n(p.furo_mm) / 1000, phi_chumbador_m: n(p.ch_mm) / 1000, n_furos: Math.round(n(p.n)) || 4,
-      tan_alfa_long: incl ? this.tgSec(T.stub.secante_alfa_longitudinal) : 0, tan_alfa_trans: incl ? this.tgSec(T.stub.secante_alfa_transversal) : 0 };
-    if (!(g.A_m > 0 && g.a_m > 0 && g.La_m > 0)) return null;
-    return { entrada: { geometrias: { [nome]: g }, materiais: { cobrimento_m: n(this.state.mat.cobrimento_cm) / 100 || 0.05 } } };
   }
   esquemaBA(run, nome) {
     const g = ((run.entrada || {}).geometrias || {})[nome];
@@ -4740,9 +4744,7 @@ class Component extends DCLogic {
       gtUnid: FT === 'ba' ? 'Rocha' : 'Solo', gtCols: 'minmax(170px,1.6fr) repeat(' + Math.max(1, gtNomes.length) + ',minmax(66px,1fr))', gtMinW: (180 + gtNomes.length * 70) + 'px',
       gtHead: gtNomes.map(nm => ({ t: (FT === 'ba' ? 'Rocha ' : 'Solo ') + nm, onClick: () => this.setState({ v3dSolo: nm }), bg: corCol(nm), sh: nm === nomeV3d ? 'inset 0 -2px 0 var(--ax-primaria)' : 'none' })),
       gtLinhas, gtNotas,
-      ...(() => { if (FT !== 'ba' || !gtNomes.length) return { temEsqCh: false }; let rr = null, c = null, pl = null;
-        try { rr = this.baRunEntrada(nomeV3d); if (rr) { c = this.esquemaBA(rr, nomeV3d); pl = this.plantaBA(rr, nomeV3d); } } catch (e) { c = pl = null; }
-        return { temEsqCh: !!(c || pl), esqChCorte: c, esqChPlanta: pl, esqChSub: 'rocha ' + nomeV3d + ' · clique no nome da rocha para trocar' }; })(),
+      temEsqCh: FT === 'ba',
       tipSelect: this.selCmd(tipF ? tipF.id : '', tipsT.map(x => ({ v: x.id, t: x.nome })), v => this.setState(st => ({ tipFund: Object.assign({}, st.tipFund, { [T.id]: v }), runAtivo: null }))),
       tipSub: !tipF ? 'Estrutura sem tipificação: vincule em Estruturas ou Solos' : tipF.solos.length + ' solos · ' + tipF.solos.map(x => x.nome).join(' ') + (nRo ? ' · ' + nRo + (nRo > 1 ? ' rochas' : ' rocha') : ''),
       tipSubC: tipF ? 'var(--ax-texto2)' : 'var(--ax-erro)',
