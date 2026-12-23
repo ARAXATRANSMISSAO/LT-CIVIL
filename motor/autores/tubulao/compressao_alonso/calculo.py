@@ -56,6 +56,9 @@ def _alonso_resultado(pacote, sigma_sol, detalhe_sol, passos_sol):
 
 
 def calc_tsb_compressao_alonso(pacote):
+    if not pacote["cargas_compressao"]:   # fundação de estai: só tração (E2, 23/12)
+        return {"fs": None, "atende": "NA", "hipotese": "", "hipoteses": [], "detalhe": {}, "passos": [],
+                "campos": {}, "nao_aplica": "sem hipótese de compressão (fundação de estai: só tração)"}
     solo, g, m = obj(pacote["solo"]), obj(pacote["geometria"]), obj(pacote["materiais"])
     pp = pacote["pesos"]["peso_proprio_max_kgf"]
     cmax = max(c["vertical_kgf"] for c in pacote["cargas_compressao"])
@@ -66,6 +69,9 @@ def calc_tsb_compressao_alonso(pacote):
 
 
 def calc_tcb_compressao_alonso(pacote):
+    if not pacote["cargas_compressao"]:   # fundação de estai: só tração (E2, 23/12)
+        return {"fs": None, "atende": "NA", "hipotese": "", "hipoteses": [], "detalhe": {}, "passos": [],
+                "campos": {}, "nao_aplica": "sem hipótese de compressão (fundação de estai: só tração)"}
     solo, g, m = obj(pacote["solo"]), obj(pacote["geometria"]), obj(pacote["materiais"])
     trecho = g.comprimento_enterrado_m - 1.5 * g.diametro_base_m
     if trecho < 0:

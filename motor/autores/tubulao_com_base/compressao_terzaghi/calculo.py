@@ -5,6 +5,9 @@ import math
 
 
 def calc_tcb_compressao_terzaghi(pacote):
+    if not pacote["cargas_compressao"]:   # fundação de estai: só tração (E2, 23/12)
+        return {"fs": None, "atende": "NA", "hipotese": "", "hipoteses": [], "detalhe": {}, "passos": [],
+                "campos": {"compressao": "NA"}, "nao_aplica": "sem hipótese de compressão (fundação de estai: só tração)"}
     # Inputs!B106:F107. A área resistente é a área da BASE.
     solo, g, materiais = obj(pacote["solo"]), obj(pacote["geometria"]), obj(pacote["materiais"])
     fatores, cargas_compressao = pacote["fatores"], obj(pacote["cargas_compressao"])

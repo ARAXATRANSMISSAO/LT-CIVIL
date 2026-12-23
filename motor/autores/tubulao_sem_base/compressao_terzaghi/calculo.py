@@ -5,6 +5,9 @@ import math
 
 
 def calc_tsb_compressao_terzaghi(pacote):
+    if not pacote["cargas_compressao"]:   # fundação de estai: só tração (E2, 23/12)
+        return {"fs": None, "atende": "NA", "hipotese": "", "hipoteses": [], "detalhe": {}, "passos": [],
+                "campos": {"compressao": "NA"}, "nao_aplica": "sem hipótese de compressão (fundação de estai: só tração)"}
     solo, geometria, materiais = obj(pacote["solo"]), obj(pacote["geometria"]), obj(pacote["materiais"])
     fatores, pesos, cargas_compressao = pacote["fatores"], pacote["pesos"], obj(pacote["cargas_compressao"])
     vertical_max = max(c.vertical_kgf for c in cargas_compressao)
