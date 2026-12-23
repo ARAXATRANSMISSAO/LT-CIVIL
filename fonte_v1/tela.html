@@ -521,7 +521,7 @@ body{font-family:var(--ax-ui);-webkit-font-smoothing:antialiased;text-rendering:
   -webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);
   border-bottom-color:var(--ax-borda)!important;padding:14px 28px!important;min-height:68px;
 }
-.ax-rotulo{font:500 12px var(--ax-ui);color:var(--ax-texto2)}
+.ax-rotulo{font:500 11px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--ax-texto2)}
 .app-head select{height:34px!important;min-width:140px;border-radius:7px!important;font-weight:600!important}
 
 /* ---------- painéis ---------- */
@@ -572,10 +572,10 @@ button[style*="background: var(--ax-primaria);"]{
 .ax-pict::after{content:"";background:var(--ax-traco);transition:background .2s}
 .ax-pict[data-k="ba"]{--ax-solo:var(--ax-rocha);--ax-grao:transparent;--ax-seixo:transparent}
 .ax-pict[data-k="ba"]::before{background:var(--ax-rocha)}
-.ax-pict[data-k="tsb"]{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M80 46L96 6M86 46L102 6'/%3E%3Crect x='70' y='34' width='20' height='78' rx='1.5'/%3E%3C/g%3E%3C/svg%3E");--c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='%23000'%3E%3Crect x='70' y='34' width='20' height='78' rx='1.5'/%3E%3C/g%3E%3C/svg%3E")}
-.ax-pict[data-k="tcb"]{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M80 46L96 6M86 46L102 6'/%3E%3Cpath d='M71 34h18v52l17 18v8H54v-8l17-18z'/%3E%3C/g%3E%3C/svg%3E");--c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='%23000'%3E%3Cpath d='M71 34h18v52l17 18v8H54v-8l17-18z'/%3E%3C/g%3E%3C/svg%3E")}
-.ax-pict[data-k="sap"]{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M80 46L96 6M86 46L102 6'/%3E%3Cpath d='M72 34h16v48l28 12v16H44V94l28-12z'/%3E%3C/g%3E%3C/svg%3E");--c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='%23000'%3E%3Cpath d='M72 34h16v48l28 12v16H44V94l28-12z'/%3E%3C/g%3E%3C/svg%3E")}
-.ax-pict[data-k="ba"]{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M80 46L96 6M86 46L102 6'/%3E%3Cpath d='M10 66l14-3 12 5 16-4M108 64l16 4 12-5 14 3M20 86l12 6 14-4M114 90l14-4 12 6M30 108l14-4M118 108l14 3' stroke-opacity='.55'/%3E%3Cpath d='M64 62v48M96 62v48M80 62v50' stroke-dasharray='3 3'/%3E%3Crect x='54' y='34' width='52' height='28' rx='1.5'/%3E%3C/g%3E%3C/svg%3E");--c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='%23000'%3E%3Crect x='54' y='34' width='52' height='28' rx='1.5'/%3E%3C/g%3E%3C/svg%3E")}
+.ax-pict[data-k="tsb"]{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='70' y='34' width='20' height='78' rx='1.5'/%3E%3Cpath d='M80 44L96 4' stroke-width='3.2'/%3E%3C/g%3E%3C/svg%3E");--c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='%23000'%3E%3Crect x='70' y='34' width='20' height='78' rx='1.5'/%3E%3C/g%3E%3C/svg%3E")}
+.ax-pict[data-k="tcb"]{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M71 34h18v52l17 18v8H54v-8l17-18z'/%3E%3Cpath d='M80 44L96 4' stroke-width='3.2'/%3E%3C/g%3E%3C/svg%3E");--c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='%23000'%3E%3Cpath d='M71 34h18v52l17 18v8H54v-8l17-18z'/%3E%3C/g%3E%3C/svg%3E")}
+.ax-pict[data-k="sap"]{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M91 34h16L88 82l28 12v16H44V94l28-12z'/%3E%3Cpath d='M99 40L115 0' stroke-width='3.2'/%3E%3C/g%3E%3C/svg%3E");--c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='%23000'%3E%3Cpath d='M91 34h16L88 82l28 12v16H44V94l28-12z'/%3E%3C/g%3E%3C/svg%3E")}
+.ax-pict[data-k="ba"]{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 66l14-3 12 5 16-4M114 66l14 4 10-5 12 3M20 92l12 6 14-4M114 96l14-4 12 6M30 112l14-4M118 112l14 3' stroke-opacity='.55'/%3E%3Cpath d='M60 80v34M80 80v36M100 80v34' stroke-dasharray='3 3'/%3E%3Cpath d='M83 30h16L88 62h20v18H52V62h20z'/%3E%3Cpath d='M91 36L107 -4' stroke-width='3.2'/%3E%3C/g%3E%3C/svg%3E");--c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='%23000'%3E%3Cpath d='M83 30h16L88 62h20v18H52V62h20z'/%3E%3C/g%3E%3C/svg%3E")}
 .ax-pict[data-k="vl"]{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 6L96 84'/%3E%3Cpath d='M92 70h10v30h30v10H92z'/%3E%3C/g%3E%3C/svg%3E");--c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='%23000'%3E%3Cpath d='M92 70h10v30h30v10H92z'/%3E%3C/g%3E%3C/svg%3E")}
 
 /* ---------- desenhos técnicos no tema escuro ----------
@@ -584,6 +584,7 @@ button[style*="background: var(--ax-primaria);"]{
    traços claros, cores de cota mais vivas e halo do texto na cor do painel. */
 [data-theme="dark"] .app-main svg [fill="#fffefb"]{fill:var(--ax-card)}
 [data-theme="dark"] .app-main svg [stroke="#fffefb"]{stroke:var(--ax-card)}
+[data-theme="dark"] .app-main svg [fill="#dedbd3"]{fill:#2A2D2E}
 [data-theme="dark"] .app-main svg [fill="#fafaf7"]{fill:#2B4042}
 [data-theme="dark"] .app-main svg [stroke="#fafaf7"]{stroke:#2B4042}
 [data-theme="dark"] .app-main svg [fill="#ebe6dc"]{fill:#3A3125}
@@ -688,7 +689,7 @@ button[style*="background: var(--ax-primaria);"]{
       <div style="font:400 12px/1.3 'Inter',sans-serif;color:var(--ax-texto2)">{{ subtitulo }}</div>
     </div>
     <div style="display:flex;align-items:center;gap:10px">
-      <span class="ax-rotulo">Estrutura</span>
+      <span class="ax-rotulo">ESTRUTURA</span>
       {{ torreSelect }}
     </div>
   </header>
@@ -804,10 +805,10 @@ button[style*="background: var(--ax-primaria);"]{
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center;padding:14px 16px;border-top:1px dashed var(--ax-borda)">
-          <img src="{{ cotasImg }}" width="380" alt="Croqui em planta das cotas E do stub" style="flex:none;max-width:100%;background:#fff;border:1px solid var(--ax-borda);border-radius:4px">
+          <div style="flex:none;max-width:100%;padding:8px;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:8px">{{ cotasSvg }}</div>
           <div style="flex:1 1 260px;font:400 12px/1.6 'Inter',sans-serif;color:var(--ax-texto2);text-wrap:pretty">
             <div style="font-weight:600;margin-bottom:4px">Cotas E do stub (em planta)</div>
-            <div>O stub é inclinado: ao longo da <b>altura vertical H</b>, o pé se desloca na horizontal. <b>E</b> é esse deslocamento em planta, E = H·√(sec² − 1).</div>
+            <div>O stub é inclinado: do <b>topo</b> até o <b>contato com o concreto</b> (altura vertical aflorada H), a cantoneira se desloca em planta. <b>E</b> é esse deslocamento, E = H·√(sec² − 1).</div>
             <div><b style="color:var(--ax-sucesso)">E transversal</b>: na direção transversal à linha (ângulo α transversal).</div>
             <div><b style="color:var(--ax-sucesso)">E longitudinal</b>: na direção da linha (ângulo α longitudinal).</div>
             <div><b style="color:var(--ax-primaria-texto)">E real</b>: na diagonal do pé (ângulo β real) = √(Et² + El²).</div>
@@ -1379,7 +1380,7 @@ button[style*="background: var(--ax-primaria);"]{
                   </div>
                 </sc-if>
                 <div style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
-                  <span style="font:600 12px 'Inter',sans-serif">Planta · seção do fuste e armadura</span>
+                  <span style="font:600 12px 'Inter',sans-serif">{{ plantaTit }}</span>
                   <sc-if value="{{ temN1Alt }}">
                     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
                       <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em;margin-right:2px">BITOLA N1</span>
@@ -2234,21 +2235,31 @@ class Component extends DCLogic {
     if (av.length) out.push(this.tabelaH('Avisos do motor — solo ' + so, av.map(t => ({ resultado: t })), [['resultado', 'Aviso']]));
     return out;
   }
+  esqBAVals(run, nome) {
+    const g = ((run.entrada || {}).geometrias || {})[nome] || {}, f = this.fmt.bind(this), mm = v => (+v || 0) * 1000;
+    return { esquemaSvg: this.esquemaBA(run, nome), plantaSvg: this.plantaBA(run, nome), plantaTit: 'Planta · bloco, fuste e chumbadores',
+      esquemaGminSvg: null, temStubSit: false, temRecob: false, temArmSolo: false, temN1Alt: false, n1Chips: [],
+      esqReadout: [['Rocha', nome], ['A × a', f(g.A_m, 2) + ' × ' + f(g.a_m, 2) + ' m'], ['La · Lb', f(g.La_m, 2) + ' · ' + f(g.Lb_m, 2) + ' m'],
+        ['G mín · G máx', f(g.Gmin_m, 2) + ' · ' + f(g.Gmax_m, 2) + ' m'], ['Lf mín · Lf máx', f(g.Lfmin_m, 2) + ' · ' + f(g.Lfmax_m, 2) + ' m'],
+        ['Chumbadores', Math.round(+g.n_furos || 0) + ' × Ø' + f(mm(g.phi_chumbador_m), 0) + ' mm'], ['Furo · L1', 'Ø' + f(mm(g.D_furo_m), 0) + ' mm · ' + f(g.L1_m, 2) + ' m']]
+        .map(([label, val]) => ({ label, val, c: 'var(--ax-texto)' })) };
+  }
   // resultados da tela para os tipos novos (abas Autores, Resumo e Verificações)
   resNovoVals(run, s, T, tipF) {
     const solosOk = run.res.solos.filter(n => run.res.resultados[n]);
     const soloVis = solosOk.indexOf(s.soloVis) >= 0 ? s.soloVis : solosOk[0];
     const rs = this.resumoData(run), nOk = rs.filter(r => r.geral === 'ATENDE').length, rot = run.ft === 'ba' ? 'Rocha ' : 'Solo ';
-    const aba = ['autores', 'resumo', 'verif'].indexOf(s.aba) >= 0 ? s.aba : 'autores';
+    const temEsq = run.ft === 'ba', aba = ['autores', 'resumo', 'verif'].concat(temEsq ? ['esq'] : []).indexOf(s.aba) >= 0 ? s.aba : 'autores';
     const tabs = aba === 'verif' ? this.tabelasNovas(run, soloVis) : [];
     const vl = run.ft === 'vl', av = vl && run.res.estrutura === null ? ['Estrutura: o cálculo estrutural da viga não rodou — veja os erros.'] : [];
     return {
       runSelect: this.sel(run.id, s.runs.filter(r => r.torreId === T.id && (r.ft || 'tsb') === this.ft() && (!r.tipId || !tipF || r.tipId === tipF.id)).map(r => ({ v: r.id, t: (r.sistema ? r.sistema.slice(0, 3) + '. · ' : '') + new Date(r.t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) })), v => this.setState({ runAtivo: v }), 170),
       runStatus: nOk + ' / ' + rs.length + (run.ft === 'ba' ? ' rochas atendem' : ' solos atendem') + ' · método novo, validar', runStatusC: nOk === rs.length ? this.cor('ATENDE') : this.cor('REVER'),
       errosSolo: Object.keys(run.res.erros || {}).map(k => rot + k + ': ' + String(run.res.erros[k]).replace(/^[A-Za-z]*Error: /, '')).concat(av), hasErrosSolo: Object.keys(run.res.erros || {}).length > 0 || av.length > 0,
-      abas: [['autores', 'Autores'], ['resumo', 'Resumo'], ['verif', 'Verificações']].map(([id, label]) => ({ label, onClick: () => this.setState({ aba: id }), w: aba === id ? 600 : 500, c: aba === id ? 'var(--ax-texto)' : 'var(--ax-texto2)', bc: aba === id ? 'var(--ax-primaria-texto)' : 'transparent' })),
+      abas: [['autores', 'Autores'], ['resumo', 'Resumo'], ['verif', 'Verificações']].concat(temEsq ? [['esq', 'Esquema']] : []).map(([id, label]) => ({ label, onClick: () => this.setState({ aba: id }), w: aba === id ? 600 : 500, c: aba === id ? 'var(--ax-texto)' : 'var(--ax-texto2)', bc: aba === id ? 'var(--ax-primaria-texto)' : 'transparent' })),
       abaAutores: aba === 'autores', abaCalc: false, semSolosOk: solosOk.length === 0, ...this.autoresVals(run, soloVis, aba),
-      abaResumo: aba === 'resumo', abaTabelas: aba === 'verif', abaQuant: false, abaEsq: false, chipsTab: true, temEnvoltoria: false, temMxmy: false, temZoom: false,
+      abaResumo: aba === 'resumo', abaTabelas: aba === 'verif', abaQuant: false, abaEsq: aba === 'esq', chipsTab: true,
+      ...(aba === 'esq' ? this.esqBAVals(run, soloVis) : {}), temEnvoltoria: false, temMxmy: false, temZoom: false,
       resumoFrase: (nOk === rs.length ? 'Todas as verificações atendem em ' + (run.ft === 'ba' ? 'todas as rochas.' : 'todos os solos.') : 'Revisar: ' + rs.filter(r => r.geral !== 'ATENDE').map(r => rot.toLowerCase() + r.solo).join(', ') + '.') + ' Método novo, validar.',
       resumoHead: this.resumoHeadNovo(run.ft),
       resumoRows: rs.map(r => ({ solo: r.solo, geral: r.geral, gC: this.cor(r.geral), gBg: r.geral === 'ATENDE' ? 'var(--ax-sucesso-suave)' : 'var(--ax-erro-suave)', cells: r.cells })),
@@ -2619,6 +2630,82 @@ class Component extends DCLogic {
           ...cotaV('ent', xr, zs[0], topo, 'enterrado = ' + this.fmt(ent, 0) + ' mm', ponta),
           ...cotaV('lf', xr2, z, topo, 'Lf + G mín = ' + this.fmt(Lf + topo, 0) + ' mm', a / 2 + (topo - z) * incl)];
       })() : [])]);
+  }
+  // ---------- bloco ancorado em rocha: corte e planta esquemáticos (método novo, validar) ----------
+  // geometria da entrada (m): fuste a×a de G (acima do terreno) até Lf abaixo; bloco A×A com altura La; chumbadores
+  // em furos de Ø D_furo, n furos no perímetro do quadrado de lado L1 (mesmas posições do motor), Lb na rocha abaixo do bloco.
+  baFuros(n, L1) {
+    const x0 = L1 / 2, m = Math.max(1, Math.round(n / 4)), lado = [];
+    for (let k = 0; k < m; k++) lado.push(-x0 + 2 * x0 * k / m);
+    return [].concat(lado.map(t => [t, x0]), lado.map(t => [x0, -t]), lado.map(t => [-t, -x0]), lado.map(t => [-x0, t]));
+  }
+  esquemaBA(run, nome) {
+    const g = ((run.entrada || {}).geometrias || {})[nome];
+    if (!g) return null;
+    const mm = v => (+v || 0) * 1000, A = mm(g.A_m), a = mm(g.a_m), La = mm(g.La_m), Lb = mm(g.Lb_m), G = mm(g.Gmax_m), Gmin = mm(g.Gmin_m), Lf = mm(g.Lfmax_m);
+    const L1 = g.L1_m != null ? mm(g.L1_m) : A - 300, Df = mm(g.D_furo_m), phi = mm(g.phi_chumbador_m), n = Math.round(+g.n_furos || 4);
+    const cob = mm(((run.entrada || {}).materiais || {}).cobrimento_m || 0.05), tl = +g.tan_alfa_long || 0;
+    const zb = -Lf, zf = -Lf - La, zc = zf - Lb;            // topo do bloco, base do bloco, ponta dos chumbadores
+    const K = this.corteKit(G, zc, 560), { h, H, fs, Y, txt, cotaV, cotaH, nivel, ns } = K;
+    const dx = y => (y - zb) * tl;                           // fuste inclinado como o stub (tan α longitudinal)
+    const xs = Array.from(new Set(this.baFuros(n, L1).map(p => Math.round(p[0] * 10) / 10))).sort((p, q) => p - q);
+    const xmin = -A / 2 - 6.4 * fs, xmax = Math.max(A / 2 + 8.5 * fs, a / 2 + dx(G) + 8.5 * fs, xs[xs.length - 1] + Df / 2 + 14 * fs), W = xmax - xmin;
+    const ink = '#1d1f21', mute = '#6b6f74', aco = 'oklch(0.45 0.12 245)', rocha = '#dedbd3';
+    const fissuras = [];
+    for (let i = 0; i < 9; i++) {
+      const y = -(i + 0.6) * (-zc + 2 * fs) / 9, x0 = xmin + ((i * 0.37) % 1) * W * 0.35, x1 = xmax - ((i * 0.53) % 1) * W * 0.3;
+      [[x0, x0 + W * 0.09], [x1 - W * 0.1, x1]].forEach(([p, q], j) => fissuras.push(h('path', { key: 'f' + i + j, d: 'M' + p + ' ' + Y(y) + ' l' + (q - p) / 3 + ' ' + fs * 0.35 + ' l' + (q - p) / 3 + ' ' + (-fs * 0.5) + ' l' + (q - p) / 3 + ' ' + fs * 0.25, fill: 'none', stroke: '#8a8e93', strokeWidth: 0.9, vectorEffect: ns })));
+    }
+    const fuste = [[-a / 2, zb], [a / 2, zb], [a / 2 + dx(G), G], [-a / 2 + dx(G), G]];
+    const els = [
+      h('rect', { key: 'rocha', x: xmin, y: Y(0), width: W, height: H - Y(0), fill: rocha }),
+      ...fissuras,
+      // furos com nata (abaixo do bloco) e chumbadores (do topo do bloco, menos o cobrimento, até a ponta)
+      ...xs.map((x, i) => h('rect', { key: 'fu' + i, x: x - Df / 2, y: Y(zf), width: Df, height: Lb, fill: 'rgba(29,31,33,.08)', stroke: mute, strokeWidth: 0.8, strokeDasharray: '4 3', vectorEffect: ns })),
+      h('rect', { key: 'bloco', x: -A / 2, y: Y(zb), width: A, height: La, fill: '#fafaf7', stroke: ink, strokeWidth: 1.5, vectorEffect: ns }),
+      h('polygon', { key: 'fuste', points: fuste.map(p => p[0] + ',' + Y(p[1])).join(' '), fill: '#fafaf7', stroke: ink, strokeWidth: 1.5, vectorEffect: ns }),
+      h('line', { key: 'junta', x1: -a / 2, y1: Y(zb), x2: a / 2, y2: Y(zb), stroke: '#fafaf7', strokeWidth: 2.4, vectorEffect: ns }),
+      ...xs.map((x, i) => h('line', { key: 'ch' + i, x1: x, y1: Y(zb - cob), x2: x, y2: Y(zc), stroke: aco, strokeWidth: Math.max(phi, fs * 0.16), strokeLinecap: 'round' })),
+      h('line', { key: 'ter', x1: xmin, y1: Y(0), x2: xmax, y2: Y(0), stroke: '#8a6d45', strokeWidth: 2, vectorEffect: ns }),
+      txt('tt', xmax - fs * 0.4, Y(0) - fs * 0.45, 'Terreno', { textAnchor: 'end', fill: '#7a5d35', stroke: '#fffefb' }),
+      txt('tr', xmax - fs * 0.4, Y(zc) + fs * 1.4, 'Rocha ' + nome, { textAnchor: 'end', fill: '#5d6166', fontWeight: 600 }),
+      ...nivel('gmax', G, -A / 2 - 0.4 * fs, xmax, 'G máx = ' + this.fmt(G / 1000, 2) + ' m'),
+      ...(Gmin > 0 && Gmin < G - 1 ? nivel('gmin', Gmin, -A / 2 - 0.4 * fs, xmax, 'G mín = ' + this.fmt(Gmin / 1000, 2) + ' m') : []),
+      txt('tch', xs[xs.length - 1] + Df / 2 + fs * 0.5, Y(zf - Lb / 2), n + ' chumbadores Ø' + this.fmt(phi, phi % 1 ? 1 : 0), { fill: aco, fontWeight: 600 }),
+      txt('tfu', xs[xs.length - 1] + Df / 2 + fs * 0.5, Y(zf - Lb / 2) + fs * 1.25, 'furo Ø' + this.fmt(Df, 0) + ' mm com nata'),
+      // cotas: à esquerda, de cima para baixo; embaixo, L1 e A; no topo, a
+      ...(G > 1 ? cotaV('G', -A / 2 - 1.5 * fs, 0, G, 'G = ' + this.fmt(G / 1000, 2), -a / 2) : []),
+      ...cotaV('Lf', -A / 2 - 1.5 * fs, zb, 0, 'Lf = ' + this.fmt(Lf / 1000, 2), -A / 2),
+      ...cotaV('La', -A / 2 - 1.5 * fs, zf, zb, 'La = ' + this.fmt(La / 1000, 2), -A / 2),
+      ...cotaV('Lb', -A / 2 - 1.5 * fs, zc, zf, 'Lb = ' + this.fmt(Lb / 1000, 2), xs[0]),
+      ...cotaV('Ht', -A / 2 - 4.2 * fs, zf, G, 'H = ' + this.fmt((G + Lf + La) / 1000, 2) + ' m'),
+      ...cotaH('a', -a / 2 + dx(G), a / 2 + dx(G), Y(G) - fs * 1.1, 'a = ' + this.fmt(a / 1000, 2) + ' m'),
+      ...cotaH('L1', xs[0], xs[xs.length - 1], Y(zc) + fs * 1.6, 'L1 = ' + this.fmt(L1 / 1000, 2) + ' m', true),
+      ...cotaH('A', -A / 2, A / 2, Y(zc) + fs * 4.1, 'A = ' + this.fmt(A / 1000, 2) + ' m', true)];
+    return h('svg', { viewBox: xmin + ' 0 ' + W + ' ' + (H + fs * 3.2), style: { height: K.PX, width: 'auto', maxWidth: '100%', display: 'block' } }, els);
+  }
+  plantaBA(run, nome) {
+    const g = ((run.entrada || {}).geometrias || {})[nome];
+    if (!g) return null;
+    const h = React.createElement, mm = v => (+v || 0) * 1000, A = mm(g.A_m), a = mm(g.a_m), Df = mm(g.D_furo_m), phi = mm(g.phi_chumbador_m), n = Math.round(+g.n_furos || 4);
+    const L1 = g.L1_m != null ? mm(g.L1_m) : A - 300, pts = this.baFuros(n, L1);
+    const fs = A / 17, pad = fs * 4.2, V = A + 2 * pad, ns = 'non-scaling-stroke', ink = '#1d1f21', mute = '#4a4e53', aco = 'oklch(0.45 0.12 245)', t = fs * 0.32;
+    const txt = (key, x, y, s, o) => h('text', Object.assign({ key, x, y, fontSize: fs, fill: mute, fontFamily: "'Inter', sans-serif", paintOrder: 'stroke', stroke: '#fffefb', strokeWidth: fs * 0.28, strokeLinejoin: 'round', textAnchor: 'middle' }, o || {}), s);
+    const cota = (key, x1, x2, y, s) => [h('line', { key: key + 'l', x1, y1: y, x2, y2: y, stroke: mute, strokeWidth: 1, vectorEffect: ns }),
+      ...[x1, x2].map((x, i) => h('line', { key: key + i, x1: x - t, y1: y + t, x2: x + t, y2: y - t, stroke: mute, strokeWidth: 1.2, vectorEffect: ns })),
+      txt(key + 't', (x1 + x2) / 2, y - fs * 0.45, s)];
+    return h('svg', { viewBox: (-V / 2) + ' ' + (-V / 2) + ' ' + V + ' ' + V, style: { height: 360, width: 'auto', maxWidth: '100%', display: 'block' } }, [
+      h('rect', { key: 'A', x: -A / 2, y: -A / 2, width: A, height: A, fill: '#fafaf7', stroke: ink, strokeWidth: 1.5, vectorEffect: ns }),
+      h('rect', { key: 'L1', x: -L1 / 2, y: -L1 / 2, width: L1, height: L1, fill: 'none', stroke: mute, strokeWidth: 0.8, strokeDasharray: '6 4', vectorEffect: ns }),
+      h('rect', { key: 'a', x: -a / 2, y: -a / 2, width: a, height: a, fill: 'rgba(29,31,33,.07)', stroke: ink, strokeWidth: 1.2, vectorEffect: ns }),
+      h('line', { key: 'ex', x1: -V / 2 + fs, y1: 0, x2: V / 2 - fs, y2: 0, stroke: '#8a8e93', strokeWidth: 0.8, strokeDasharray: '10 4 2 4', vectorEffect: ns }),
+      h('line', { key: 'ey', x1: 0, y1: -V / 2 + fs, x2: 0, y2: V / 2 - fs, stroke: '#8a8e93', strokeWidth: 0.8, strokeDasharray: '10 4 2 4', vectorEffect: ns }),
+      ...pts.map((p, i) => h('circle', { key: 'f' + i, cx: p[0], cy: -p[1], r: Df / 2, fill: '#fffefb', stroke: mute, strokeWidth: 0.9, vectorEffect: ns })),
+      ...pts.map((p, i) => h('circle', { key: 'c' + i, cx: p[0], cy: -p[1], r: Math.max(phi / 2, fs * 0.12), fill: aco })),
+      ...cota('cA', -A / 2, A / 2, A / 2 + fs * 2.4, 'A = ' + this.fmt(A / 1000, 2) + ' m'),
+      ...cota('cL1', -L1 / 2, L1 / 2, -A / 2 - fs * 1.1, 'L1 = ' + this.fmt(L1 / 1000, 2) + ' m'),
+      txt('ta', 0, a / 2 - fs * 0.5, 'a = ' + this.fmt(a / 1000, 2) + ' m', { fontWeight: 600 }),
+      txt('tn', 0, A / 2 + fs * 3.9, n + ' furos Ø' + this.fmt(Df, 0) + ' mm · chumbador Ø' + this.fmt(phi, phi % 1 ? 1 : 0), { fill: aco, fontWeight: 600 })]);
   }
   // ---------- planta: seção do fuste com armadura N1 (360°) e estribo N2 ----------
   // o = { quad, dim (mm), cob (mm), phiL (mm), n, esp (cm), phiT (mm), espT (cm), stub: [[x1,y1,x2,y2,cor]], dimNome }
@@ -4217,28 +4304,41 @@ class Component extends DCLogic {
     const eDiag = sc ? Math.hypot(sc.proj_transversal, sc.proj_longitudinal) : NaN;
     const eDif = sc ? Math.abs(eDiag - sc.proj_real) : NaN;
     const eConf = sc ? '√(Et² + El²) = ' + f(eDiag, 2) + ' mm · E real = ' + f(sc.proj_real, 2) + ' mm' + (eDif > Math.max(1, 0.01 * sc.proj_real) ? ' · confira as secantes ou os E digitados' : ' · confere') : '';
-    // croqui em planta com os valores usados no cálculo (escala proporcional a Et e El)
-    const cotasImg = (() => {
-      const et = sc ? sc.proj_transversal : 1, el = sc ? sc.proj_longitudinal : 1, m = Math.max(et, el, 1), k = 130 / m;
-      const x0 = 70, y0 = 80, x1 = x0 + et * k, y1 = y0 + el * k, A = 'oklch(0.5 0.12 245)', V = 'oklch(0.5 0.13 155)', F = 'font-family="IBM Plex Sans,Arial,sans-serif"';
-      const n = v => (sc ? f(v, 2) : '—');
-      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 290">'
-        + '<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + A + '"/></marker>'
-        + '<marker id="v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + V + '"/></marker></defs>'
-        + '<rect x="' + (x0 - 18) + '" y="' + (y0 - 18) + '" width="36" height="36" fill="#f3f2ee" stroke="#1d1f21" stroke-width="1.5"/>'
-        + '<text x="' + (x0 - 18) + '" y="' + (y0 - 26) + '" font-size="11" ' + F + ' fill="#1d1f21">pé no nível de referência</text>'
-        + '<rect x="' + (x1 - 18) + '" y="' + (y1 - 18) + '" width="36" height="36" fill="none" stroke="#1d1f21" stroke-width="1.5" stroke-dasharray="4 3"/>'
-        + '<text x="' + (x1 - 18) + '" y="' + (y1 + 32) + '" font-size="11" ' + F + ' fill="#1d1f21">pé deslocado</text>'
-        + '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y1 + '" stroke="' + A + '" stroke-width="2.5" marker-end="url(#a)"/>'
-        + '<text x="' + ((x0 + x1) / 2 - 70) + '" y="' + ((y0 + y1) / 2 + 4) + '" font-size="12" font-weight="700" ' + F + ' fill="' + A + '">E real ' + n(sc && sc.proj_real) + '</text>'
-        + '<line x1="' + x0 + '" y1="262" x2="' + x1 + '" y2="262" stroke="' + V + '" stroke-width="2" marker-start="url(#v)" marker-end="url(#v)"/>'
-        + '<line x1="' + x0 + '" y1="' + (y0 + 20) + '" x2="' + x0 + '" y2="270" stroke="#b5b8bb" stroke-dasharray="3 3"/><line x1="' + x1 + '" y1="' + (y1 + 20) + '" x2="' + x1 + '" y2="270" stroke="#b5b8bb" stroke-dasharray="3 3"/>'
-        + '<text x="' + ((x0 + x1) / 2) + '" y="284" text-anchor="middle" font-size="12" font-weight="700" ' + F + ' fill="' + V + '">E transversal ' + n(et) + '</text>'
-        + '<line x1="' + (x1 + 70) + '" y1="' + y0 + '" x2="' + (x1 + 70) + '" y2="' + y1 + '" stroke="' + V + '" stroke-width="2" marker-start="url(#v)" marker-end="url(#v)"/>'
-        + '<line x1="' + (x0 + 20) + '" y1="' + y0 + '" x2="' + (x1 + 78) + '" y2="' + y0 + '" stroke="#b5b8bb" stroke-dasharray="3 3"/><line x1="' + (x1 + 20) + '" y1="' + y1 + '" x2="' + (x1 + 78) + '" y2="' + y1 + '" stroke="#b5b8bb" stroke-dasharray="3 3"/>'
-        + '<text x="' + (x1 + 78) + '" y="' + ((y0 + y1) / 2 + 4) + '" font-size="12" font-weight="700" ' + F + ' fill="' + V + '">E long. ' + n(el) + '</text>'
-        + '</svg>';
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    // croqui em planta, em escala: a cantoneira do stub no contato com o concreto e no topo, deslocada de E (Et, El)
+    // pela inclinação ao longo da altura vertical aflorada; as linhas ligam os mesmos pontos das duas posições
+    const cotasSvg = (() => {
+      const h = React.createElement, et = sc ? +sc.proj_transversal || 0 : 0, el = sc ? +sc.proj_longitudinal || 0 : 0, er = sc ? +sc.proj_real || Math.hypot(et, el) : 0;
+      const w = this.num(T.geom && T.geom.largura_aba_mm) > 0 ? this.num(T.geom.largura_aba_mm) : 150, e = Math.max(this.num(T.stub.espessura_mm) || 0, w * 0.06);
+      const fs = Math.max(et, el, w * 1.6, 1) / 15, ns = 'non-scaling-stroke', ink = '#1d1f21', mute = '#4a4e53', lin = '#8a8e93', A = 'oklch(0.5 0.12 245)', V = 'oklch(0.5 0.13 150)';
+      const P = (x, y) => [x, -y];                         // y para cima
+      const L = (dx, dy) => [[0, 0], [w, 0], [w, e], [e, e], [e, w], [0, w]].map(([x, y]) => P(x + dx, y + dy));
+      const poly = (key, pts, o) => h('polygon', Object.assign({ key, points: pts.map(p => p.join(',')).join(' '), vectorEffect: ns }, o));
+      const ln = (key, a, b, o) => h('line', Object.assign({ key, x1: a[0], y1: a[1], x2: b[0], y2: b[1], vectorEffect: ns }, o));
+      const txt = (key, x, y, s, o) => h('text', Object.assign({ key, x, y, fontSize: fs, fill: mute, fontFamily: "'IBM Plex Sans', 'Inter', sans-serif", paintOrder: 'stroke', stroke: '#fffefb', strokeWidth: fs * 0.3, strokeLinejoin: 'round' }, o || {}), s);
+      const t = fs * 0.3, tick = (key, p) => ln(key, [p[0] - t, p[1] + t], [p[0] + t, p[1] - t], { stroke: mute, strokeWidth: 1.2 });
+      const cota = (key, a, b, s, cor, lado) => {                // cota alinhada de a a b, deslocada para o lado (normal)
+        const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, nx = -dy / d * lado, ny = dx / d * lado, a2 = [a[0] + nx, a[1] + ny], b2 = [b[0] + nx, b[1] + ny];
+        const ang = Math.atan2(dy, dx) * 180 / Math.PI, rot = ang > 90 || ang < -90 ? ang + 180 : ang, mx = (a2[0] + b2[0]) / 2, my = (a2[1] + b2[1]) / 2, off = fs * 0.45 * Math.sign(lado || 1);
+        return [ln(key + 'e1', a, [a2[0] + nx * 0.15, a2[1] + ny * 0.15], { stroke: lin, strokeWidth: 0.6, strokeDasharray: '3 3' }),
+          ln(key + 'e2', b, [b2[0] + nx * 0.15, b2[1] + ny * 0.15], { stroke: lin, strokeWidth: 0.6, strokeDasharray: '3 3' }),
+          ln(key + 'l', a2, b2, { stroke: cor, strokeWidth: 1.3 }), tick(key + 'a', a2), tick(key + 'b', b2),
+          txt(key + 't', mx + nx / Math.abs(lado || 1) * off, my + ny / Math.abs(lado || 1) * off + fs * 0.35, s, { textAnchor: 'middle', fill: cor, fontWeight: 600, transform: 'rotate(' + rot + ' ' + (mx + nx / Math.abs(lado || 1) * off) + ' ' + (my + ny / Math.abs(lado || 1) * off) + ')' })];
+      };
+      const n = v => (sc ? f(v, 2) : '—'), c0 = P(0, 0), c1 = P(et, el), base = L(0, 0), topo = L(et, el);
+      const xmin = -6 * fs, xmax = et + w + 8.5 * fs, ymin = -(el + w) - 3.2 * fs, ymax = 5 * fs;
+      return h('svg', { viewBox: xmin + ' ' + ymin + ' ' + (xmax - xmin) + ' ' + (ymax - ymin), role: 'img', 'aria-label': 'Planta da cantoneira do stub no contato com o concreto e no topo', style: { width: 380, maxWidth: '100%', height: 'auto', display: 'block', flex: 'none' } }, [
+        // faixa varrida pela cantoneira entre as duas posições
+        poly('var1', [base[1], topo[1], topo[0], base[0]], { fill: 'oklch(0.5 0.12 245 / 0.08)', stroke: 'none' }),
+        poly('var2', [base[5], topo[5], topo[0], base[0]], { fill: 'oklch(0.5 0.12 245 / 0.08)', stroke: 'none' }),
+        ...[0, 1, 5].map(k => ln('g' + k, base[k], topo[k], { stroke: A, strokeWidth: 0.9 })),
+        poly('Lb', base, { fill: '#fafaf7', stroke: ink, strokeWidth: 1.5 }),
+        poly('Lt', topo, { fill: 'none', stroke: ink, strokeWidth: 1.5, strokeDasharray: '5 3' }),
+        txt('tb', c0[0], c0[1] + fs * 1.5, 'contato com o concreto', { fill: ink }),
+        txt('tt', c1[0] + w + fs * 0.6, c1[1] - w + fs * 0.4, 'topo do stub', { fill: ink }),
+        ...cota('er', c0, c1, 'E real ' + n(er), A, -2.6 * fs),
+        ...cota('et', c0, [c1[0], c0[1]], 'E transversal ' + n(et), V, 2.4 * fs),
+        ...cota('el', [c1[0] + w, c0[1]], [c1[0] + w, c1[1]], 'E long. ' + n(el), V, 2.4 * fs),
+        ...cota('w', [c1[0], c1[1] - w], [c1[0] + w, c1[1] - w], 'aba ' + f(w, 0), mute, -1.6 * fs)]);
     })();
     // cartões de E: calculado em destaque; com E digitado, mostra os dois e a diferença
     const eCards = sc ? [['real', 'E real', 'β ' + f(sc.ang_real, 3) + '°', 'var(--ax-primaria-texto)'], ['transversal', 'E transversal', 'α ' + f(sc.ang_transversal, 3) + '°', 'var(--ax-sucesso)'], ['longitudinal', 'E longitudinal', 'α ' + f(sc.ang_longitudinal, 3) + '°', 'var(--ax-sucesso)']].map(([d, nome, ang, cor]) => {
@@ -4378,7 +4478,7 @@ class Component extends DCLogic {
         ...this.zoomVals(run, aba === 'verif' ? s.grafZoom : null, soloVis, !!s.grafTab),
         temMxmy: aba === 'verif' && !!this.mxmyDados(run, soloVis),
         temEnvoltoria: aba === 'verif' && !!this.envoltoriaDados(run, soloVis),
-        plantaSvg: aba === 'esq' ? this.planta(run, soloVis) : null,
+        plantaSvg: aba === 'esq' ? this.planta(run, soloVis) : null, plantaTit: 'Planta · seção do fuste e armadura',
         recobSvg: aba === 'esq' ? (() => { try { return this.corteRecob(run, soloVis); } catch (e) { return null; } })() : null,
         ...(() => { const sit = aba === 'esq' ? this.stubSapSituacao(run, soloVis) : null; return { temStubSit: !!sit, stubSitTxt: sit ? 'Stub ' + sit.texto + ' (' + sit.detalhe + ')' : '', stubSitCor: sit ? sit.cor : '' }; })(),
         ...(() => { const Rr = aba === 'esq' ? this.stubRecob(run, soloVis) : null; return { temRecob: !!Rr, recobCor: Rr && Rr.min < 0 ? 'var(--ax-erro)' : 'var(--ax-texto)',
@@ -4449,7 +4549,7 @@ class Component extends DCLogic {
       tipoEstOpts: [['autoportante', 'Autoportante'], ['estaiada', 'Estaiada']].map(([k, t]) => Object.assign({ t, onClick: () => this.upd(tp.concat(['tipoEstrutura']), k) }, this.chip((T.tipoEstrutura || 'autoportante') === k))),
       ehEstaiada: T.tipoEstrutura === 'estaiada',
       tAnguloEstai: this.fld(T.angulo_estai_graus == null ? '' : T.angulo_estai_graus, v => this.upd(tp.concat(['angulo_estai_graus']), v)),
-      cotasImg, eCards, eAlerta, eTemAlerta: !!eAlerta, eConf, eConfCor: sc && eDif > Math.max(1, 0.01 * sc.proj_real) ? 'var(--ax-erro)' : 'var(--ax-texto2)',
+      cotasSvg, eCards, eAlerta, eTemAlerta: !!eAlerta, eConf, eConfCor: sc && eDif > Math.max(1, 0.01 * sc.proj_real) ? 'var(--ax-erro)' : 'var(--ax-texto2)',
       stubDuplo: !!T.stub.duplo, onStubDuplo: e => this.upd(tp.concat(['stub', 'duplo']), !!e.target.checked),
       tFornecedor: this.fld(T.fornecedor || '', v => this.upd(tp.concat(['fornecedor']), v)),
       sisCargaOpts: [['ort', 'Oblíquas'], ['ret', 'Retangulares']].map(([k, t]) => Object.assign({ t, onClick: () => this.setState({ sisCarga: k }) }, this.chip(sisCarga === k))),
