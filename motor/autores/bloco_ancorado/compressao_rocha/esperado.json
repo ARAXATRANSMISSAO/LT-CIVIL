@@ -1,0 +1,53 @@
+{
+ "M5AH-VIb (0A)": {
+  "VIb": {
+   "fs": 1.1980545653015786,
+   "atende": "ATENDE",
+   "hipotese": "A4 11II",
+   "sigma_r_kgf_cm2": 8.0,
+   "FS_min": 1.0,
+   "hipoteses": [
+    {
+     "nome": "C3 1I",
+     "fs": 2.0688066783665584,
+     "atende": "ATENDE",
+     "N_kgf": 127603.6,
+     "M_T_kgfm": 22891.33,
+     "M_L_kgfm": 15162.07,
+     "sigma_max_kgf_cm2": 3.8669635416666672,
+     "sigma_min_kgf_cm2": 0.5637170138888887
+    },
+    {
+     "nome": "A4 1",
+     "fs": 1.5781417774421103,
+     "atende": "ATENDE",
+     "N_kgf": 117285.6,
+     "M_T_kgfm": 38522.33,
+     "M_L_kgfm": 31359.019999999997,
+     "sigma_max_kgf_cm2": 5.069253038194446,
+     "sigma_min_kgf_cm2": -0.9968363715277782
+    },
+    {
+     "nome": "A4 11I",
+     "fs": 1.3312562307840148,
+     "atende": "ATENDE",
+     "N_kgf": 111202.6,
+     "M_T_kgfm": 39368.56,
+     "M_L_kgfm": 54606.09,
+     "sigma_max_kgf_cm2": 6.009361545138889,
+     "sigma_min_kgf_cm2": -2.14816015625
+    },
+    {
+     "nome": "A4 11II",
+     "fs": 1.1980545653015786,
+     "atende": "ATENDE",
+     "N_kgf": 84319.7,
+     "M_T_kgfm": 65720.27,
+     "M_L_kgfm": 54401.27,
+     "sigma_max_kgf_cm2": 6.6774921875,
+     "sigma_min_kgf_cm2": -3.74972482638889
+    }
+   ]
+  }
+ }
+}

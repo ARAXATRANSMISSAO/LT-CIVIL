@@ -28,6 +28,9 @@ Cada pasta é um método de cálculo (autor) com código separado, como pede o f
 | `viga_l/arrancamento_grenoble` | arrancamento | Arrancamento da viga L · Grenoble, placa retangular (VIGA L.xlsm) | viga L (estai) | método novo, validar |
 | `viga_l/lateral_rankine` | lateral | Empuxo lateral da viga L · Rankine | viga L (estai) | método novo, validar |
 | `viga_l/lateral_tensao_admissivel` | lateral | Empuxo lateral da viga L · tensão admissível (alternativa) | viga L (estai) | método novo, validar |
+| `bloco_ancorado/compressao_rocha` | compressao | Compressão do bloco ancorado · σmáx na rocha ≤ σr | bloco ancorado em rocha | método novo, validar |
+| `bloco_ancorado/arrancamento_chumbadores` | arrancamento | Arrancamento · aderência nata × rocha, cone individual e do grupo | bloco ancorado em rocha | método novo, validar |
+| `bloco_ancorado/deslizamento_atrito` | deslizamento | Deslizamento · atrito rocha × concreto | bloco ancorado em rocha | método novo, validar |
 
 O ábaco de cada tubulão (`tubulao_sem_base/armadura_fuste_abaco`, `tubulao_com_base/armadura_fuste_abaco`) é informativo; a armadura do fuste que vale é a da envoltória.
 

@@ -1,0 +1,21 @@
+{
+ "nome_torre": "M5AH",
+ "fonte": "BLOCO ANCORADO.xlsx, aba 'M5AH-VIb (0A)'; rocha VIb da aba PARÂMETROS (cone a 30°, como a planilha)",
+ "coef_carga": 1.1,
+ "materiais": {"gamma_concreto": 2500, "fck_kgf_cm2": 250, "fck_nata_kgf_cm2": 150, "fyk_kgf_cm2": 5000, "cobrimento_m": 0.05,
+               "gamma_s": 1.15, "gamma_c": 1.4, "fs_chumbador": 1.75, "fator_chumbador": 0.9},
+ "geometria": {"A_m": 2.4, "a_m": 0.8, "Gmin_m": 0.3, "Gmax_m": 1.8, "Lfmin_m": 1.2, "Lfmax_m": 2.3, "La_m": 0.8, "Lb_m": 4.55,
+               "L1_m": 2.1, "D_furo_m": 0.10, "phi_chumbador_m": 0.025, "n_furos": 8},
+ "estrutura": {"phi_bloco_mm": 16, "estribo_fuste": {"phi_mm": 8, "s_cm": 15}, "estribo_bloco": {"phi_mm": 10, "s_cm": 15}},
+ "rochas": [{"nome": "VIb", "gamma_t_kgf_m3": 2000, "sigma_r_kgf_cm2": 8, "tau_ar_kgf_m2": 18000, "tau_br_kgf_m2": 3000, "phi_graus": 30}],
+ "cargas_compressao": [
+  {"hipotese": "C3 1I", "C": 78156, "HT": 4247, "HL": 2813},
+  {"hipotese": "A4 1", "C": 68776, "HT": 7147, "HL": 5818},
+  {"hipotese": "A4 11I", "C": 63246, "HT": 7304, "HL": 10131},
+  {"hipotese": "A4 11II", "C": 38807, "HT": 12193, "HL": 10093}],
+ "cargas_tracao": [
+  {"hipotese": "C5 1R", "T": 66960, "HT": 3013, "HL": 3583},
+  {"hipotese": "A5 1R", "T": 61834, "HT": 5036, "HL": 7335},
+  {"hipotese": "A5 11HR", "T": 51033, "HT": 7149, "HL": 11517},
+  {"hipotese": "A5 11HRI", "T": 24021, "HT": 9767, "HL": 9749}]
+}

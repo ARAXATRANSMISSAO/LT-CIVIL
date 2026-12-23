@@ -1,0 +1,61 @@
+{
+ "M5AH-VIb (0A)": {
+  "VIb": {
+   "fs": 1.3053551800069583,
+   "atende": "ATENDE",
+   "hipotese": "A5 11HR · aderência nata × rocha",
+   "Ru_aderencia_kgf": 25729.643832900405,
+   "Rc_cone_kgf": 130077.64382188534,
+   "SL_grupo_m2": 87.49186918415012,
+   "Fr_grupo_kgf": 262475.6075524504,
+   "Fru_grupo_kgf": 32809.4509440563,
+   "area_cone_m2": 43.359214607295115,
+   "phi_cone_graus": 30.0,
+   "tau_ar_kgf_m2": 18000.0,
+   "tau_br_kgf_m2": 3000.0,
+   "FS_min": 1.25,
+   "hipoteses": [
+    {
+     "nome": "C5 1R",
+     "fs": 2.2230085044774093,
+     "governa": "aderencia",
+     "atende": "ATENDE",
+     "Nt_kgf": 11574.244444444445,
+     "FS_aderencia": 2.2230085044774093,
+     "FS_cone_individual": 11.23854299485801,
+     "FS_cone_grupo": 2.834694834858495
+    },
+    {
+     "nome": "A5 1R",
+     "fs": 1.6274024327469894,
+     "governa": "aderencia",
+     "atende": "ATENDE",
+     "Nt_kgf": 15810.25277777778,
+     "FS_aderencia": 1.6274024327469894,
+     "FS_cone_individual": 8.227423409998666,
+     "FS_cone_grupo": 2.0752009095118247
+    },
+    {
+     "nome": "A5 11HR",
+     "fs": 1.3053551800069583,
+     "governa": "aderencia",
+     "atende": "ATENDE",
+     "Nt_kgf": 19710.8375,
+     "FS_aderencia": 1.3053551800069583,
+     "FS_cone_individual": 6.599295632257398,
+     "FS_cone_grupo": 1.664538655146251
+    },
+    {
+     "nome": "A5 11HRI",
+     "fs": 1.5384945422607514,
+     "governa": "aderencia",
+     "atende": "ATENDE",
+     "Nt_kgf": 16723.90972222222,
+     "FS_aderencia": 1.5384945422607514,
+     "FS_cone_individual": 7.777944630318242,
+     "FS_cone_grupo": 1.9618289914863691
+    }
+   ]
+  }
+ }
+}
