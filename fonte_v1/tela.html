@@ -653,6 +653,42 @@ button[style*="background: var(--ax-primaria);"]{
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.ax-tipo:hover{transform:none}}
 </style>
+<style id="ax-cmd">
+/* Dimensionamento, opção G (23/12): barra de comandos, grade com solos em colunas, vista 3D ao lado */
+.ax-cmd{background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden;box-shadow:var(--ax-sombra)}
+.ax-cmd-l1{display:flex;flex-wrap:wrap;align-items:stretch}
+.ax-sel{position:relative;display:flex;flex-direction:column;gap:2px;padding:9px 40px 9px 16px;border-right:1px solid var(--ax-borda);min-width:220px;cursor:pointer;transition:background .15s}
+.ax-sel>span{font:500 11px 'Inter',sans-serif;color:var(--ax-texto3)}
+.ax-sel small{font:400 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);white-space:nowrap}
+.app-main select.ax-selc{appearance:none;-webkit-appearance:none;border:0!important;background:transparent!important;padding:0!important;height:auto!important;min-height:0!important;min-width:0!important;font:600 15px 'Inter',sans-serif!important;color:var(--ax-texto);cursor:pointer;outline:none;box-shadow:none!important}
+.ax-selc option{background:var(--ax-card);color:var(--ax-texto)}
+.ax-sel::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--ax-texto2);border-bottom:1.5px solid var(--ax-texto2);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.ax-sel:hover,.ax-sel:focus-within{background:var(--ax-primaria-suave)}
+.ax-cmd-acoes{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 12px}
+.ax-cmd-otima{height:38px;padding:0 14px;border:1px solid var(--ax-primaria);border-radius:8px;background:var(--ax-primaria-suave);color:var(--ax-primaria-texto);font:600 12.5px 'Inter',sans-serif;white-space:nowrap}
+.ax-cmd-calc{height:40px;padding:0 22px;border:0;border-radius:8px;color:#fff;font:600 14px 'Inter',sans-serif;letter-spacing:.01em;white-space:nowrap}
+.ax-cmd-l2{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:7px 16px;border-top:1px solid var(--ax-borda);background:var(--ax-cab);font:400 11.5px 'Inter',sans-serif;color:var(--ax-texto2)}
+.ax-cmd-l2 b{font:600 12px 'JetBrains Mono',monospace;color:var(--ax-texto)}
+.ax-cmd-l2 button{margin-left:auto;border:0;background:none;padding:0;color:var(--ax-primaria-texto);font:600 12px 'Inter',sans-serif}
+.ax-gt-cab{display:grid;background:var(--ax-cab);border-bottom:1px solid var(--ax-borda);align-items:stretch}
+.ax-gt-cab>span{padding:10px 14px;font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto3);align-self:center}
+.ax-gt-cab button{border:0;border-radius:0;padding:10px 12px;font:600 12.5px 'Inter',sans-serif;color:var(--ax-texto);text-align:right;cursor:pointer}
+.ax-gt-grp{padding:12px 14px 4px;font:600 10.5px 'JetBrains Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ax-texto3)}
+.ax-gt-u{font-style:normal;text-transform:none;letter-spacing:0;font-weight:400}
+.ax-gt-lin{display:grid;align-items:stretch;border-bottom:1px solid var(--ax-borda)}
+.ax-gt-rot{padding:6px 14px;font:500 12px 'Inter',sans-serif;color:var(--ax-texto2);align-self:center}
+.ax-gt-rot u{text-decoration:none;font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto3);margin-left:6px}
+.ax-gt-cel{display:flex;align-items:center;justify-content:flex-end;padding:3px 5px}
+.app-main .ax-gt-cel input{width:100%;min-width:0;height:30px;padding:0 8px;border:1px solid var(--ax-borda)!important;border-radius:5px;background:transparent;text-align:right;font:500 13px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;color:var(--ax-texto)}
+.app-main .ax-gt-cel input:focus{outline:none;border-color:var(--ax-primaria)!important;background:var(--ax-card);box-shadow:0 0 0 3px var(--ax-primaria-suave)}
+.ax-gt-cel button{height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--ax-borda-forte);font:500 11.5px 'JetBrains Mono',monospace;white-space:nowrap}
+.ax-gt-nota{padding:8px 14px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3);border-top:1px dashed var(--ax-borda);text-wrap:pretty}
+.ax-mais{background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden}
+.ax-mais>summary{padding:11px 14px;background:var(--ax-cab);cursor:pointer;font:600 13px 'Inter',sans-serif;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.ax-mais-r{font-style:normal;font:400 11.5px 'JetBrains Mono',monospace;color:var(--ax-texto3)}
+.ax-mais[open]>summary{border-bottom:1px solid var(--ax-borda)}
+@media (max-width:860px){.ax-lado3d{position:static!important}.ax-sel{flex:1 1 100%;border-right:0;border-bottom:1px solid var(--ax-borda)}.ax-cmd-acoes{margin-left:0;width:100%}}
+</style>
 <title>Dimensionamento de Fundações</title>
 </helmet>
 <div class="app" style="display:flex;min-height:100vh;align-items:stretch">
@@ -1054,69 +1090,56 @@ button[style*="background: var(--ax-primaria);"]{
       <span style="color:var(--ax-texto3)">›</span><span style="font-weight:600">{{ fundNome }}</span>
     </div>
 
-    <div style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding:12px 16px;background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em">TIPIFICAÇÃO DE SOLO</span>
-        <sc-for list="{{ tipFundChips }}" as="tc"><button sc-camel-on-click="{{ tc.onClick }}" style="height:30px;padding:0 12px;border-radius:8px;border:1px solid {{ tc.bd }};background:{{ tc.bg }};color:{{ tc.c }};font:500 12px 'Inter',sans-serif;white-space:nowrap">{{ tc.t }}</button></sc-for>
-        <sc-if value="{{ semTipTorre }}"><span style="font:500 12px 'Inter',sans-serif;color:var(--ax-erro)">Estrutura sem tipificação — vincule em Estruturas ou Solos</span></sc-if>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <span style="font:500 11px 'JetBrains Mono',monospace;color:var(--ax-texto2);letter-spacing:.06em">CARGAS</span>
-        <div style="display:flex;border:1px solid var(--ax-borda-forte);border-radius:4px;overflow:hidden;height:30px">
-          <sc-for list="{{ sisOpts }}" as="o"><button sc-camel-on-click="{{ o.onClick }}" style="border:0;border-right:1px solid var(--ax-borda);padding:0 12px;background:{{ o.bg }};color:{{ o.c }};font:500 12px 'Inter',sans-serif;white-space:nowrap">{{ o.t }}</button></sc-for>
+    <div class="ax-cmd">
+      <div class="ax-cmd-l1">
+        <label class="ax-sel"><span>Solos da tipificação</span>{{ tipSelect }}<small style="color:{{ tipSubC }}">{{ tipSub }}</small></label>
+        <label class="ax-sel"><span>Sistema de cargas</span>{{ sisSelect }}<small>{{ sisSub }}</small></label>
+        <div class="ax-cmd-acoes">
+          <sc-if value="{{ fundAntiga }}"><button class="ax-cmd-otima" sc-camel-on-click="{{ onOtima }}" disabled="{{ otimaBtnDis }}" title="{{ otimaBtnDica }}">{{ otimaBtnT }}</button></sc-if>
+          <button class="ax-cmd-calc" sc-camel-on-click="{{ calcular }}" disabled="{{ calcDisabled }}" style="background:{{ calcBg }}">{{ calcLabel }}</button>
         </div>
       </div>
+      <div class="ax-cmd-l2">
+        <sc-for list="{{ daEstrutura }}" as="r" hint-placeholder-count="6"><span>{{ r.label }} <b>{{ r.val }}</b></span></sc-for>
+        <button sc-camel-on-click="{{ irEst }}">Editar estrutura</button>
+      </div>
     </div>
+    <sc-if value="{{ hasErro }}">
+      <div style="padding:10px 12px;border-radius:5px;background:var(--ax-erro-suave);color:var(--ax-erro);font:500 12px/1.45 'JetBrains Mono',monospace;word-break:break-word">{{ erro }}</div>
+    </sc-if>
 
     <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
-      <div style="flex:1 1 340px;max-width:430px;display:flex;flex-direction:column;gap:14px">
-        <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--ax-borda)">
-            <span style="font:600 13px 'Inter',sans-serif">Da estrutura</span>
-            <button sc-camel-on-click="{{ irEst }}" style="border:0;background:transparent;color:var(--ax-primaria-texto);font:500 12px 'Inter',sans-serif;padding:0">Editar →</button>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px 14px">
-            <sc-for list="{{ daEstrutura }}" as="r" hint-placeholder-count="6">
-              <div style="display:flex;flex-direction:column;gap:2px">
-                <span style="font:400 11px 'Inter',sans-serif;color:var(--ax-texto2)">{{ r.label }}</span>
-                <span style="font:600 12.5px 'JetBrains Mono',monospace">{{ r.val }}</span>
-              </div>
-            </sc-for>
-          </div>
-        </section>
+      <div class="ax-ent" style="flex:3 1 520px;min-width:0;display:flex;flex-direction:column;gap:14px">
 
-        <sc-if value="{{ fundAntiga }}">
-        <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
-          <div style="padding:11px 14px;border-bottom:1px solid var(--ax-borda);font:600 13px 'Inter',sans-serif;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px"><span>Geometria por solo <span style="font:400 11px 'JetBrains Mono',monospace;color:var(--ax-texto3)">{{ geoUnid }}</span></span><button sc-camel-on-click="{{ onOtima }}" disabled="{{ otimaBtnDis }}" title="{{ otimaBtnDica }}" style="height:28px;padding:0 12px;border:1px solid var(--ax-primaria);border-radius:8px;background:var(--ax-primaria-suave);color:var(--ax-primaria-texto);font:600 12px 'Inter',sans-serif">{{ otimaBtnT }}</button></div>
-          
-          <div style="overflow-x:auto"><div style="min-width:{{ geoMinW }}">
-            <div style="display:grid;grid-template-columns:{{ geoCols }};gap:6px;padding:8px 14px;background:var(--ax-cab);font:600 10.5px/1.25 'Inter',sans-serif;color:var(--ax-texto2);align-items:end">
-              <span>Solo</span>
-              <sc-for list="{{ geoHead }}" as="gh"><span style="text-align:right">{{ gh }}</span></sc-for>
+        <sc-if value="{{ temGT }}">
+        <section class="ax-gt" style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
+          <div style="overflow-x:auto"><div style="min-width:{{ gtMinW }}">
+            <div class="ax-gt-cab" style="grid-template-columns:{{ gtCols }}">
+              <span>{{ gtUnid }}</span>
+              <sc-for list="{{ gtHead }}" as="gh"><button sc-camel-on-click="{{ gh.onClick }}" title="Ver na vista 3D" style="background:{{ gh.bg }};box-shadow:{{ gh.sh }}">{{ gh.t }}</button></sc-for>
             </div>
-            <sc-for list="{{ geoRows }}" as="g" hint-placeholder-count="5">
-              <div style="display:grid;grid-template-columns:{{ geoCols }};gap:6px;padding:4px 14px;align-items:center;border-bottom:1px solid var(--ax-borda)">
-                <span style="font:600 12.5px 'JetBrains Mono',monospace">{{ g.nome }}</span>
-                <sc-for list="{{ g.cells }}" as="gc"><input inputmode="decimal" value="{{ gc.value }}" sc-camel-on-change="{{ gc.onChange }}" style="height:28px;padding:0 6px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;text-align:right;width:100%;min-width:0"></sc-for>
-              </div>
+            <sc-for list="{{ gtLinhas }}" as="gl">
+              <sc-if value="{{ gl.grp }}"><div class="ax-gt-grp">{{ gl.t }} <i class="ax-gt-u">{{ gl.u }}</i></div></sc-if>
+              <sc-if value="{{ gl.inp }}">
+                <div class="ax-gt-lin" style="grid-template-columns:{{ gtCols }}">
+                  <span class="ax-gt-rot">{{ gl.rot }} <u>{{ gl.sig }}</u></span>
+                  <sc-for list="{{ gl.cells }}" as="gc"><span class="ax-gt-cel" style="background:{{ gc.bg }}"><input inputmode="decimal" value="{{ gc.value }}" sc-camel-on-change="{{ gc.onChange }}"></span></sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ gl.btn }}">
+                <div class="ax-gt-lin" style="grid-template-columns:{{ gtCols }}">
+                  <span class="ax-gt-rot">{{ gl.rot }}</span>
+                  <sc-for list="{{ gl.items }}" as="pc"><span class="ax-gt-cel" style="background:{{ pc.cel }}"><button sc-camel-on-click="{{ pc.onClick }}" style="background:{{ pc.bg }};color:{{ pc.c }}">{{ pc.t }}</button></span></sc-for>
+                </div>
+              </sc-if>
             </sc-for>
           </div></div>
-          <sc-if value="{{ isTCB }}">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 14px;border-top:1px dashed var(--ax-borda);background:var(--ax-cab)">
-              <span style="font:500 11px 'Inter',sans-serif;color:var(--ax-texto2);margin-right:4px">Profundidade p/ σadm</span>
-              <sc-for list="{{ profChips }}" as="pc"><button sc-camel-on-click="{{ pc.onClick }}" style="height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--ax-borda-forte);background:{{ pc.bg }};color:{{ pc.c }};font:500 11.5px 'JetBrains Mono',monospace;white-space:nowrap">{{ pc.t }}</button></sc-for>
-            </div>
-            <div style="padding:8px 14px 10px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3);text-wrap:pretty">Df fuste · Db base · Lb rodapé · α ângulo da base. La (alargamento) e Lf (fuste reto) são calculados pelo motor. Padrão: L do fuste em todos os solos, inclusive no solo I (a planilha de referência usa L total no solo I; clique no solo para alternar).</div>
-          </sc-if>
-          <sc-if value="{{ notSap }}">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 14px;border-top:1px dashed var(--ax-borda);background:var(--ax-cab)">
-              <span style="font:500 11px 'Inter',sans-serif;color:var(--ax-texto2);margin-right:4px">Solos a calcular</span>
-              <sc-for list="{{ calcChips }}" as="pc"><button sc-camel-on-click="{{ pc.onClick }}" style="height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--ax-borda-forte);background:{{ pc.bg }};color:{{ pc.c }};font:500 11.5px 'JetBrains Mono',monospace;white-space:nowrap">{{ pc.t }}</button></sc-for>
-            </div>
-            <div style="padding:8px 14px 10px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3);text-wrap:pretty">Só os solos marcados (✓) entram no cálculo, nos quantitativos e no transpasse padronizado.</div>
-          </sc-if>
+          <sc-for list="{{ gtNotas }}" as="gn"><div class="ax-gt-nota">{{ gn }}</div></sc-for>
         </section>
+        </sc-if>
+        <sc-if value="{{ temGTVazio }}"><div style="padding:14px;border:1px dashed var(--ax-borda-forte);border-radius:10px;font:400 12.5px/1.5 'Inter',sans-serif;color:var(--ax-texto2)">{{ gtVazioMsg }}</div></sc-if>
 
+        <sc-if value="{{ fundAntiga }}">
         <sc-if value="{{ temOtima }}">
         <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-left:4px solid var(--ax-primaria);border-radius:12px;overflow:hidden">
           <div style="padding:11px 14px;border-bottom:1px solid var(--ax-borda);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
@@ -1159,30 +1182,6 @@ button[style*="background: var(--ax-primaria);"]{
         </sc-if>
         </sc-if>
 
-        <sc-for list="{{ extraGrids }}" as="xg">
-        <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
-          <div style="padding:11px 14px;border-bottom:1px solid var(--ax-borda);font:600 13px 'Inter',sans-serif">{{ xg.titulo }} <span style="font:400 11px 'JetBrains Mono',monospace;color:var(--ax-texto3)">{{ xg.unid }}</span></div>
-          <div style="overflow-x:auto"><div style="min-width:{{ xg.minW }}">
-            <div style="display:grid;grid-template-columns:{{ xg.cols }};gap:6px;padding:8px 14px;background:var(--ax-cab);font:600 10.5px/1.25 'Inter',sans-serif;color:var(--ax-texto2);align-items:end">
-              <span>{{ xg.rot }}</span>
-              <sc-for list="{{ xg.head }}" as="gh"><span style="text-align:right">{{ gh }}</span></sc-for>
-            </div>
-            <sc-for list="{{ xg.rows }}" as="g">
-              <div style="display:grid;grid-template-columns:{{ xg.cols }};gap:6px;padding:4px 14px;align-items:center;border-bottom:1px solid var(--ax-borda)">
-                <span style="font:600 12.5px 'JetBrains Mono',monospace">{{ g.nome }}</span>
-                <sc-for list="{{ g.cells }}" as="gc"><input inputmode="decimal" value="{{ gc.value }}" sc-camel-on-change="{{ gc.onChange }}" style="height:28px;padding:0 6px;border:1px solid var(--ax-borda);border-radius:4px;background:var(--ax-card);font:400 12.5px 'JetBrains Mono',monospace;text-align:right;width:100%;min-width:0"></sc-for>
-              </div>
-            </sc-for>
-          </div></div>
-          <sc-for list="{{ xg.chips }}" as="cr">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 14px;border-top:1px dashed var(--ax-borda);background:var(--ax-cab)">
-              <span style="font:500 11px 'Inter',sans-serif;color:var(--ax-texto2);margin-right:4px">{{ cr.label }}</span>
-              <sc-for list="{{ cr.items }}" as="pc"><button sc-camel-on-click="{{ pc.onClick }}" style="height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--ax-borda-forte);background:{{ pc.bg }};color:{{ pc.c }};font:500 11.5px 'JetBrains Mono',monospace;white-space:nowrap">{{ pc.t }}</button></sc-for>
-            </div>
-          </sc-for>
-          <div style="padding:8px 14px 10px;font:400 11px/1.45 'Inter',sans-serif;color:var(--ax-texto3);text-wrap:pretty">{{ xg.nota }}</div>
-        </section>
-        </sc-for>
 
         <sc-for list="{{ novoCampos }}" as="nc">
         <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
@@ -1206,6 +1205,10 @@ button[style*="background: var(--ax-primaria);"]{
         </sc-for>
 
 
+        <sc-if value="{{ temMais }}">
+        <details class="ax-mais">
+          <summary><b>{{ maisTit }}</b> <i class="ax-mais-r">{{ maisResumo }}</i></summary>
+          <div style="display:flex;flex-direction:column;gap:14px;padding:12px">
         <sc-if value="{{ notSap }}">
         <section style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px">
           <div style="padding:11px 14px;border-bottom:1px solid var(--ax-borda);font:600 13px 'Inter',sans-serif">Coeficiente do tubulão</div>
@@ -1276,16 +1279,13 @@ button[style*="background: var(--ax-primaria);"]{
         </section>
         </sc-if>
         </sc-if>
+          </div>
+        </details>
+        </sc-if>
 
-        <div style="position:sticky;bottom:0;padding:10px 0;background:linear-gradient(transparent,var(--ax-cab) 30%);display:flex;flex-direction:column;gap:8px">
-          <button sc-camel-on-click="{{ calcular }}" disabled="{{ calcDisabled }}" style="height:44px;border:0;border-radius:8px;background:{{ calcBg }};color:#fff;font:600 14px 'Inter',sans-serif;letter-spacing:.01em">{{ calcLabel }}</button>
-          <sc-if value="{{ hasErro }}">
-            <div style="padding:10px 12px;border-radius:5px;background:var(--ax-erro-suave);color:var(--ax-erro);font:500 12px/1.45 'JetBrains Mono',monospace;word-break:break-word">{{ erro }}</div>
-          </sc-if>
-        </div>
       </div>
 
-      <div class="res-col" style="flex:10 1 560px;min-width:0;display:flex;flex-direction:column;gap:14px">
+      <div class="ax-lado3d" style="flex:2 1 380px;min-width:0;position:sticky;top:12px;display:flex;flex-direction:column;gap:14px">
         <sc-if value="{{ tem3d }}">
           <section class="ax-v3d" style="background:var(--ax-card);border:1px solid var(--ax-borda);border-radius:12px;overflow:hidden">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--ax-borda)">
@@ -1301,6 +1301,9 @@ button[style*="background: var(--ax-primaria);"]{
             </div>
           </section>
         </sc-if>
+      </div>
+
+      <div class="res-col" style="flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:14px">
         <sc-if value="{{ noRun }}">
           <div style="border:1px dashed var(--ax-borda-forte);border-radius:8px;padding:48px 28px;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
             <div style="font:600 15px 'Inter',sans-serif">Nenhum cálculo para esta torre ainda</div>
@@ -3379,6 +3382,11 @@ class Component extends DCLogic {
     return o;
   }
   fld(val, set, label, unit) { return { label, unit: unit || '', value: val == null ? '' : String(val), onChange: e => set(e.target.value) }; }
+  // seletor da barra de comandos do Dimensionamento (sem moldura; a barra desenha o campo)
+  selCmd(value, opts, onChange) {
+    return React.createElement('select', { className: 'ax-selc', value, disabled: !opts.length, onChange: e => onChange(e.target.value) },
+      (opts.length ? opts : [{ v: '', t: '—' }]).map(o => React.createElement('option', { key: o.v, value: o.v }, o.t)));
+  }
   sel(value, opts, onChange, w) {
     return React.createElement('select', { value, onChange: e => onChange(e.target.value), style: { height: 30, minWidth: w || 140, padding: '0 8px', border: '1px solid var(--ax-borda-forte)', borderRadius: 4, background: 'var(--ax-card)', font: "500 12.5px 'JetBrains Mono',monospace" } },
       opts.map(o => React.createElement('option', { key: o.v, value: o.v }, o.t)));
@@ -4576,6 +4584,43 @@ class Component extends DCLogic {
     const vmax = a => Math.max.apply(null, a.map(c => this.num(c.vertical_kgf) || 0).concat([0]));
     const CS = T.cargas[sis] || { compressao: [], tracao: [] };
     const daEstrutura = [{ label: 'Linha · torre', val: (linhaT ? linhaT.nome + ' · ' : '') + T.nome }, { label: 'Stub', val: (T.stub.codigo || '—').slice(-14) }, { label: 'Compressão máx. (' + (sis === 'ret' ? 'ret.' : 'obl.') + ')', val: f(vmax(CS.compressao), 0) + ' kgf' }, { label: 'Tração máx. (' + (sis === 'ret' ? 'ret.' : 'obl.') + ')', val: f(vmax(CS.tracao), 0) + ' kgf' }, { label: 'Hipóteses', val: CS.compressao.length + ' C · ' + CS.tracao.length + ' T' }, { label: 'Excentricidade', val: sc ? f(sc.x, 3) + ' mm' : '—' }];
+    // ---- opção G (23/12): uma grade só, com os solos (ou rochas) em colunas; a vista 3D mostra a coluna destacada
+    const DESC = { diametro_m: isTCB ? 'Diâmetro do fuste' : 'Diâmetro', diametro_base_m: 'Diâmetro da base', comprimento_enterrado_m: 'Comprimento enterrado', altura_rodape_m: 'Altura do rodapé', angulo_base_graus: 'Ângulo da base',
+      afloramento_min_m: 'Afloramento mín.', afloramento_max_m: 'Afloramento máx.', gmin: 'Afloramento mín.', gmax: 'Afloramento máx.' };
+    const DESC_SAP = { A: 'Lado da base', a: 'Lado do fuste', La: 'Altura do talude', Lb: 'Altura da borda', Lf: 'Altura do fuste' };
+    const DESC_H = { 'σadm': 'Tensão admissível', 'γsc': 'γ do solo-cimento', 'Ø base': 'Barra da base', 'Ø fuste': 'Barra do fuste', '+ barras base': 'Barras extras na base',
+      'A': 'Lado do bloco', 'a': 'Lado do fuste', 'G mín': 'Afloramento mín.', 'G máx': 'Afloramento máx.', 'Lf mín': 'Fuste no reaterro mín.', 'Lf máx': 'Fuste no reaterro máx.', 'La': 'Altura do bloco',
+      'Lb': 'Chumbador na rocha', 'L1': 'Quadrado dos furos', 'Ø furo': 'Diâmetro do furo', 'Ø chumb.': 'Diâmetro do chumbador', 'Nº furos': 'Número de furos', 'μ': 'Atrito rocha × concreto',
+      'H': 'Profundidade', 'Solo-cim.': 'Solo-cimento' };
+    const gtNomes = !tipF ? [] : !ehNv ? solosF.map(so => String(so.nome)) : (extraGrids[0] ? extraGrids[0].rows.map(r => String(r.nome)) : []);
+    const gtGrupos = [];
+    if (tipF && !ehNv) gtGrupos.push({ t: isSap ? 'Geometria' : 'Geometria do tubulão', u: isTCB ? 'm · α em graus' : 'm',
+      linhas: geoKeys.map(([k, l], j) => ({ rot: (isSap && DESC_SAP[k]) || DESC[k] || l, sig: ({ 'L enterr.': 'L', 'G mín': 'G', 'G máx': 'G', 'α (°)': 'α °' })[l] || l, cells: geoRows.map(r => r.cells[j]) })),
+      botoes: (isTCB ? [{ label: 'σadm medida em', items: profChips }] : []).concat(!isSap ? [{ label: 'Calcular', items: calcChips }] : []),
+      nota: isTCB ? 'La (alargamento) e Lf (fuste reto) são calculados pelo motor. σadm: padrão L do fuste em todos os solos (a planilha de referência usa L total no solo I).' : '' });
+    extraGrids.forEach(xg => gtGrupos.push({ t: xg.titulo, u: xg.unid, linhas: xg.head.map((h, j) => ({ rot: DESC_H[h] || h, sig: ({ 'G mín': 'G', 'G máx': 'G', 'Lf mín': 'Lf', 'Lf máx': 'Lf', 'Ø furo': 'mm', 'Ø chumb.': 'mm', 'Nº furos': '', 'Solo-cim.': 'm', '+ barras base': '', 'Ø base': 'mm', 'Ø fuste': 'mm' })[h] != null ? ({ 'G mín': 'G', 'G máx': 'G', 'Lf mín': 'Lf', 'Lf máx': 'Lf', 'Ø furo': 'mm', 'Ø chumb.': 'mm', 'Nº furos': '', 'Solo-cim.': 'm', '+ barras base': '', 'Ø base': 'mm', 'Ø fuste': 'mm' })[h] : h, cells: xg.rows.map(r => r.cells[j]) })), botoes: xg.chips || [], nota: xg.nota }));
+    const nomeV3d = gtNomes.indexOf(s.v3dSolo) >= 0 ? s.v3dSolo : gtNomes[0];
+    const corCol = nm => nm === nomeV3d ? 'var(--ax-primaria-suave)' : 'transparent';
+    const limpa = (x, nm) => { let u = String(x == null ? '' : x); if (nm != null && u.indexOf(nm) === 0) u = u.slice(nm.length).replace(/^\s*·?\s*/, ''); return u === '✓' ? 'Sim' : u === '—' ? 'Não' : u; };
+    const gtLinhas = [];
+    gtGrupos.forEach(g => {
+      gtLinhas.push({ grp: true, inp: false, btn: false, t: g.t, u: g.u || '' });
+      g.linhas.forEach(l => gtLinhas.push({ grp: false, inp: true, btn: false, rot: l.rot, sig: l.sig === l.rot ? '' : l.sig, cells: l.cells.map((c, i) => Object.assign({ bg: corCol(gtNomes[i]) }, c)) }));
+      g.botoes.forEach(b => gtLinhas.push({ grp: false, inp: false, btn: true, rot: b.label, items: (b.items || []).map((it, i) => ({ t: limpa(it.t, gtNomes[i]), onClick: it.onClick, bg: it.bg, c: it.c, cel: corCol(gtNomes[i]) })) }));
+    });
+    const gtNotas = gtGrupos.map(g => g.nota).filter(Boolean).concat((!isSap && !ehNv) ? ['Só os solos marcados entram no cálculo, nos quantitativos e no transpasse padronizado.'] : []);
+    const tipsT = this.tipsDaTorre(T), nRo = tipF ? (tipF.rochas || []).length : 0;
+    const gtVals = { temGT: gtNomes.length > 0, temGTVazio: !!tipF && !gtNomes.length, gtVazioMsg: (extraGrids[0] && extraGrids[0].nota) || 'A tipificação ' + (tipF ? tipF.nome : '') + ' não tem solos.',
+      gtUnid: FT === 'ba' ? 'Rocha' : 'Solo', gtCols: 'minmax(170px,1.6fr) repeat(' + Math.max(1, gtNomes.length) + ',minmax(66px,1fr))', gtMinW: (180 + gtNomes.length * 70) + 'px',
+      gtHead: gtNomes.map(nm => ({ t: (FT === 'ba' ? 'Rocha ' : 'Solo ') + nm, onClick: () => this.setState({ v3dSolo: nm }), bg: corCol(nm), sh: nm === nomeV3d ? 'inset 0 -2px 0 var(--ax-primaria)' : 'none' })),
+      gtLinhas, gtNotas,
+      tipSelect: this.selCmd(tipF ? tipF.id : '', tipsT.map(x => ({ v: x.id, t: x.nome })), v => this.setState(st => ({ tipFund: Object.assign({}, st.tipFund, { [T.id]: v }), runAtivo: null }))),
+      tipSub: !tipF ? 'Estrutura sem tipificação: vincule em Estruturas ou Solos' : tipF.solos.length + ' solos · ' + tipF.solos.map(x => x.nome).join(' ') + (nRo ? ' · ' + nRo + (nRo > 1 ? ' rochas' : ' rocha') : ''),
+      tipSubC: tipF ? 'var(--ax-texto2)' : 'var(--ax-erro)',
+      sisSelect: this.selCmd(sis, [{ v: 'ort', t: 'Oblíquas' }, { v: 'ret', t: 'Retangulares' }], v => { this.updFund(['sistema'], v); this.setState({ runAtivo: null }); }),
+      sisSub: FT === 'vl' ? 'a viga L usa a carga do estai' : 'C ' + f(vmax(CS.compressao), 0) + ' · T ' + f(vmax(CS.tracao), 0) + ' kgf · ' + CS.compressao.length + ' C · ' + CS.tracao.length + ' T',
+      temMais: !ehNv, maisTit: isSap ? 'Coeficiente da sapata' : 'Coeficiente, armaduras e nivelamento',
+      maisResumo: isSap ? 'γc ' + M.gamma_concreto_demais : 'γc ' + M.gamma_concreto_tubulao + ' · N1 ' + (F.arm.longs || '') + ' · N2 ' + (F.arm.estr || '') + ' mm · Ø ' + (+F.arm.n1fix > 0 ? 'N1 ' + F.arm.n1fix : 'auto') };
     const pronto = s.py === 'pronto';
     const motorOk = !!(s.motOk && s.motOk[FT]);
     const otimaV = this.otimaVals(s, FT, F, tipF, pronto, motorOk);
@@ -4722,7 +4767,7 @@ class Component extends DCLogic {
       tiposPendentes: (T.tipoEstrutura === 'estaiada'
         ? ['Mastro · Tubulão com base', 'Mastro · Sapata para mastro', 'Mastro · Bloco ancorado', 'Estai · Tirante']
         : []).map(t => ({ t })),
-      irEst: go('estruturas'), daEstrutura: FT === 'vl' ? (V0 => [{ label: 'Linha · torre', val: (linhaT ? linhaT.nome + ' · ' : '') + T.nome }, { label: 'Estrutura', val: T.tipoEstrutura === 'estaiada' ? 'estaiada' : 'autoportante' }, { label: 'Ângulo do estai', val: T.angulo_estai_graus == null || T.angulo_estai_graus === '' ? '—' : T.angulo_estai_graus + '°' }, { label: 'Estai V', val: V0.V === '' ? '—' : V0.V + ' kgf' }, { label: 'Estai HT', val: V0.HT === '' ? '—' : V0.HT + ' kgf' }, { label: 'Estai HL', val: V0.HL === '' ? '—' : V0.HL + ' kgf' }])(this.vlDe(F)) : daEstrutura, geoRows, ...otimaV, armListas, armFields, aflFields, temNivel: isTCB,
+      irEst: go('estruturas'), daEstrutura: FT === 'vl' ? (V0 => [{ label: 'Linha · torre', val: (linhaT ? linhaT.nome + ' · ' : '') + T.nome }, { label: 'Estrutura', val: T.tipoEstrutura === 'estaiada' ? 'estaiada' : 'autoportante' }, { label: 'Ângulo do estai', val: T.angulo_estai_graus == null || T.angulo_estai_graus === '' ? '—' : T.angulo_estai_graus + '°' }, { label: 'Estai V', val: V0.V === '' ? '—' : V0.V + ' kgf' }, { label: 'Estai HT', val: V0.HT === '' ? '—' : V0.HT + ' kgf' }, { label: 'Estai HL', val: V0.HL === '' ? '—' : V0.HL + ' kgf' }])(this.vlDe(F)) : daEstrutura.filter(x => !/^(Compressão|Tração) máx/.test(x.label)), geoRows, ...otimaV, ...gtVals, armListas, armFields, aflFields, temNivel: isTCB,
       calcular: () => this.calcular(), calcDisabled: !pronto || !motorOk || s.rodando || !tipF || !this.serveEstrutura(FT, T), calcLabel: !this.serveEstrutura(FT, T) ? (T.tipoEstrutura === 'estaiada' ? 'Estaiada: escolha a viga L do estai' : 'Viga L: só em estrutura estaiada') : calcLabel, calcBg: pronto && motorOk && !s.rodando && tipF ? 'var(--ax-primaria)' : 'var(--ax-texto3)',
       hasErro: !!s.erro, erro: s.erro || '',
       exportXls: this.exportXls, exportPdf: this.exportPdf, exportDocx: this.exportDocx, exportDxf: this.exportDxf, dxfLabel: s.gerandoDxf ? 'Gerando DXF…' : 'Exportar DXF', docxLabel: s.gerandoDocx ? 'Gerando Word…' : 'Relatório Word',
