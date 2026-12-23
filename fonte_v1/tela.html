@@ -2183,7 +2183,7 @@ class Component extends DCLogic {
   // ---------- bloco ancorado em rocha e viga L (motores novos, "método novo, validar") ----------
   // mesma forma da sapata: parâmetros por rocha (bloco) ou por solo (viga L) em F.ba / F.vl, cálculo pelo motor do tipo
   ehNovo(ft) { return ft === 'ba' || ft === 'vl'; }
-  defBa() { return { calc: true, A: 2.4, a: 0.8, gmin: 0.3, gmax: 1.8, lfmin: 1.2, lfmax: 2.3, La: 0.8, Lb: 4.55, L1: 2.1, furo_mm: 100, ch_mm: 25, n: 8, mu: '' }; }
+  defBa() { return { calc: true, A: 2.4, a: 0.8, gmin: 0.3, gmax: 1.8, lfmin: 1.2, lfmax: 2.3, La: 0.8, Lb: 4.55, L1: 2.1, furo_mm: 100, ch_mm: 25, n: 8, nb: '', mu: '' }; }
   baDe(F) { return Object.assign({ rochas: {}, fck_nata_mpa: 15, phi_bloco_mm: 16, est_fuste_mm: 8, est_fuste_s_cm: 15, est_bloco_mm: 10, est_bloco_s_cm: 15, inclinado: 'Sim' }, F.ba || {}); }
   baRocha(F, tipId, nome) { const p = (this.baDe(F).rochas[tipId] || {})[nome]; return Object.assign(this.defBa(), p || {}); }
   defVl(so) { return { calc: true, categoria: 2, tipo: this.num(so && so.coesao_kgf_m2) > 0 ? 'argiloso' : 'arenoso', H: 3, sc: 0, sadm: '' }; }
@@ -2206,13 +2206,15 @@ class Component extends DCLogic {
       ((tip && tip.rochas) || []).forEach(ro => {
         const nome = String(ro.nome), p = this.baRocha(F, tip.id, nome); if (!p.calc) return;
         const r = { nome, gamma_t_kgf_m3: chk(ro.gamma_t_kgf_m3, 'γt rocha ' + nome), sigma_r_kgf_cm2: chk(ro.sigma_r_kgf_cm2, 'σr rocha ' + nome), tau_ar_kgf_m2: chk(ro.tau_ar_kgf_m2, 'τar rocha ' + nome), tau_br_kgf_m2: chk(ro.tau_br_kgf_m2, 'τbr rocha ' + nome) };
-        const phi = opc(ro.phi_arranc_graus), mu = opc(p.mu);
+        const phi = opc(ro.phi_arranc_graus), mu = opc(p.mu), nb = opc(p.nb);
+        if (nb != null && !(nb >= 1 && nb <= 6 && Math.round(nb) === nb)) bad.push('chumbadores por furo rocha ' + nome + ' (inteiro de 1 a 6, ou em branco = automático)');
         if (phi != null) r.phi_graus = phi;
         if (mu != null) r.mu_atrito = mu;
         rochas.push(r);
         const g = k => chk(p[k], k + ' rocha ' + nome);
         geometrias[nome] = { A_m: g('A'), a_m: g('a'), Gmin_m: g('gmin'), Gmax_m: g('gmax'), Lfmin_m: g('lfmin'), Lfmax_m: g('lfmax'), La_m: g('La'), Lb_m: g('Lb'), L1_m: g('L1'),
           D_furo_m: g('furo_mm') / 1000, phi_chumbador_m: g('ch_mm') / 1000, n_furos: Math.round(g('n')), tan_alfa_long: tgL, tan_alfa_trans: tgT };
+        if (nb != null) geometrias[nome].barras_por_furo = Math.round(nb);   // fixo, como a planilha permite; em branco o motor escolhe
       });
       if (tip && !(tip.rochas || []).length) bad.push('tipificação sem rochas (cadastre em Solos típicos)');
       else if (tip && !rochas.length) bad.push('nenhuma rocha marcada para calcular');
@@ -2256,7 +2258,7 @@ class Component extends DCLogic {
       if (!ro.length) return [{ titulo: 'Geometria por rocha', unid: '', rot: 'Rocha', head: [], cols: '1fr', minW: '0px', rows: [], chips: [], nota: 'A tipificação ' + tipF.nome + ' não tem rochas. Cadastre-as em Solos típicos (tabela "Rochas da tipificação": γt, σr, τar, τbr e Φ).' }];
       return [grade('Geometria do bloco por rocha', 'm', ['A', 'a', 'gmin', 'gmax', 'lfmin', 'lfmax', 'La'], ['A', 'a', 'G mín', 'G máx', 'Lf mín', 'Lf máx', 'La'], 'A lado do bloco · a lado do fuste · G afloramento · Lf fuste enterrado no reaterro · La altura do bloco. Rocha (γt, σr, τar, τbr, Φ) vem da tabela de rochas da tipificação.',
         [{ label: 'Calcular', items: ro.map(r => { const p = this.baRocha(F, tipF.id, String(r.nome)); return Object.assign({ t: r.nome + (p.calc ? ' ✓' : ' —'), onClick: () => set(String(r.nome), { calc: !p.calc }) }, chip(p.calc)); }) }]),
-        grade('Chumbadores por rocha', 'Lb · L1 m · Ø mm', ['Lb', 'L1', 'furo_mm', 'ch_mm', 'n', 'mu'], ['Lb', 'L1', 'Ø furo', 'Ø chumb.', 'Nº furos', 'μ'], 'Lb comprimento do chumbador na rocha · L1 lado do quadrado dos furos · nº de furos 4, 8, 12, 16 ou 20 · μ atrito rocha × concreto (em branco, o deslizamento fica NA).')];
+        grade('Chumbadores por rocha', 'Lb · L1 m · Ø mm', ['Lb', 'L1', 'furo_mm', 'ch_mm', 'n', 'nb', 'mu'], ['Lb', 'L1', 'Ø furo', 'Ø chumb.', 'Nº furos', 'Chumb./furo', 'μ'], 'Lb comprimento do chumbador na rocha · L1 lado do quadrado dos furos · nº de furos 4, 8, 12, 16 ou 20 · chumbadores por furo: em branco o programa escolhe o menor número que atende o aço e a tensão combinada (até 6), ou digite o número (1 a 6) · μ atrito rocha × concreto (em branco, o deslizamento fica NA).')];
     }
     const V = this.vlDe(F), so = tipF.solos || [];
     const set = (s0, patch) => this.updFund(['vl'], this.setIn(V, ['solos', tipF.id, String(s0.nome)], Object.assign({}, this.vlSolo(F, tipF.id, s0), patch)));

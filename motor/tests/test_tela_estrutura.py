@@ -181,3 +181,10 @@ def test_radar_na_tela_comparar():
     assert "cmpSolo" in exclui
     assert "'cmpSolo'" in _metodo("restaurar")
     assert "const radar = this.radarVals(s, sruns, solosCmp)" in _metodo("renderVals0")
+
+
+def test_bloco_chumbadores_por_furo_na_tela():
+    """Como a planilha: mais de um chumbador por furo; em branco o motor escolhe (23/12)."""
+    m = _metodo("montarEntradaNova")
+    assert "geometrias[nome].barras_por_furo = Math.round(nb)" in m
+    assert "'nb'" in _metodo("gradesNovas") and "Chumb./furo" in _metodo("gradesNovas")
