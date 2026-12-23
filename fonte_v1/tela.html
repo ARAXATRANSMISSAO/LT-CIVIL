@@ -2800,8 +2800,9 @@ class Component extends DCLogic {
       txt('tsc', xmax - fs * 0.4, Y(zb) - fs * 0.5, 'solo compactado', { textAnchor: 'end', fill: '#7a5d35' }),
       ...nivel('gmax', G, -A / 2 - 0.4 * fs, xmax, 'G máx = ' + this.fmt(G / 1000, 2) + ' m'),
       ...(Gmin > 0 && Gmin < G - 1 ? nivel('gmin', Gmin, -A / 2 - 0.4 * fs, xmax, 'G mín = ' + this.fmt(Gmin / 1000, 2) + ' m') : []),
-      txt('tch', xs[xs.length - 1] + Df / 2 + fs * 0.5, Y(zf - Lb / 2), (nb > 1 ? n * nb + ' chumbadores Ø' + this.fmt(phi, phi % 1 ? 1 : 0) + ' (' + nb + ' por furo)' : n + ' chumbadores Ø' + this.fmt(phi, phi % 1 ? 1 : 0)), { fill: aco, fontWeight: 600 }),
+      txt('tch', xs[xs.length - 1] + Df / 2 + fs * 0.5, Y(zf - Lb / 2), n * nb + ' chumbadores Ø' + this.fmt(phi, phi % 1 ? 1 : 0), { fill: aco, fontWeight: 600 }),
       txt('tfu', xs[xs.length - 1] + Df / 2 + fs * 0.5, Y(zf - Lb / 2) + fs * 1.25, 'furo Ø' + this.fmt(Df, 0) + ' mm com nata'),
+      ...(nb > 1 ? [txt('tnb', xs[xs.length - 1] + Df / 2 + fs * 0.5, Y(zf - Lb / 2) + fs * 2.5, nb + ' por furo', { fill: aco })] : []),
       // cotas: à esquerda, de cima para baixo; embaixo, L1 e A; no topo, a
       ...(G > 1 ? cotaV('G', -A / 2 - 1.5 * fs, 0, G, 'G = ' + this.fmt(G / 1000, 2), -a / 2) : []),
       ...cotaV('Lf', -A / 2 - 1.5 * fs, zb, 0, 'Lf = ' + this.fmt(Lf / 1000, 2), -A / 2),
@@ -2829,8 +2830,8 @@ class Component extends DCLogic {
       h('rect', { key: 'a', x: -a / 2, y: -a / 2, width: a, height: a, fill: 'rgba(29,31,33,.07)', stroke: ink, strokeWidth: 1.2, vectorEffect: ns }),
       h('line', { key: 'ex', x1: -V / 2 + fs, y1: 0, x2: V / 2 - fs, y2: 0, stroke: '#8a8e93', strokeWidth: 0.8, strokeDasharray: '10 4 2 4', vectorEffect: ns }),
       h('line', { key: 'ey', x1: 0, y1: -V / 2 + fs, x2: 0, y2: V / 2 - fs, stroke: '#8a8e93', strokeWidth: 0.8, strokeDasharray: '10 4 2 4', vectorEffect: ns }),
-      ...pts.map((p, i) => h('circle', { key: 'f' + i, cx: p[0], cy: -p[1], r: Df / 2, fill: '#fffefb', stroke: mute, strokeWidth: 0.9, vectorEffect: ns })),
-      ...[].concat(...pts.map((p, i) => { const rb = Math.max(phi / 2, fs * 0.12), rr = nb > 1 ? Math.min(Df / 2 - rb, rb * 1.08 / Math.sin(Math.PI / nb)) : 0;
+      ...pts.map((p, i) => h('circle', { key: 'f' + i, cx: p[0], cy: -p[1], r: Math.max(Df / 2, nb > 1 ? fs * 0.6 : 0), fill: '#fffefb', stroke: mute, strokeWidth: 0.9, vectorEffect: ns })),
+      ...[].concat(...pts.map((p, i) => { const Rf = Math.max(Df / 2, nb > 1 ? fs * 0.6 : 0), k = Rf / (Df / 2 || 1), rb = Math.max(phi / 2 * k, fs * 0.1), rr = nb > 1 ? Math.min(Rf - rb * 1.1, rb * 1.15 / Math.sin(Math.PI / nb)) : 0;
         return Array.from({ length: nb }, (_, k) => h('circle', { key: 'c' + i + '_' + k, cx: p[0] + rr * Math.cos(2 * Math.PI * k / nb), cy: -p[1] + rr * Math.sin(2 * Math.PI * k / nb), r: rb, fill: aco })); })),
       ...cota('cA', -A / 2, A / 2, A / 2 + fs * 2.4, 'A = ' + this.fmt(A / 1000, 2) + ' m'),
       ...cota('cL1', -L1 / 2, L1 / 2, -A / 2 - fs * 1.1, 'L1 = ' + this.fmt(L1 / 1000, 2) + ' m'),
