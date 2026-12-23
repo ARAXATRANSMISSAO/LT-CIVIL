@@ -78,6 +78,7 @@ Já decidido: FS mínimo, FS em força, aço do chumbador do livro, correção d
 | R17 | Φ da tabela de rochas é a abertura do cone (30°, como a planilha) ou o ângulo de atrito (38°/45° da aba PARÂMETROS)? Com 38° o cone do grupo vai de 1,66 para 2,15 | [muda número] |
 | R18 | "Super Dimensionamento" da planilha (M202, ×2): trazer para o motor? | [detalhe] |
 | R19 | μ (atrito rocha × concreto): hoje é digitado por rocha na tela do bloco. Vai para a tabela "Rochas da tipificação" ou fica no bloco? Algum valor de referência? | [detalhe] |
+| R20 | Mais de um chumbador por furo (feixe): a planilha calcula φequi,adot = φ√n (`C96` = 35,4 mm com 2 Ø25), mas **não o usa**: a ancoragem no bloco e na nata (`N95`, `R95`) é feita com o φ de uma barra (25 mm), e o motor faz igual. A NBR 6118 ancora o feixe com φn = φ√n, o que aumenta lb em √n (2 Ø25: lb nec no bloco 55 → ≈ 80 cm, contra 75 cm disponíveis; η3 cai para 0,96 com φn > 32 mm). Ancorar com φ da barra (planilha) ou com φn (norma)? | [muda número] |
 
 Ainda não feito: armadura longitudinal do fuste (N1) pela envoltória resistente (R2/R5).
 
